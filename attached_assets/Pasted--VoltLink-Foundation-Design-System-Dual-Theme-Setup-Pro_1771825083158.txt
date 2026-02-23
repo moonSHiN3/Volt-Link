@@ -1,0 +1,643 @@
+# VoltLink - Foundation & Design System (Dual Theme Setup)
+
+## Project Overview
+
+You are building **VoltLink**, a B2B grid-aware EV charging decision intelligence platform for an investor demo. This must be visually stunning, accessible, and award-worthy (targeting RedDot Design Award standards).
+
+**Design Philosophy:** Swedish minimalism meets futuristic technology
+- Clean, uncluttered interfaces with generous whitespace
+- BOTH dark mode (primary) and light mode (secondary) support
+- Sophisticated glassmorphism with depth
+- Purposeful, fluid GSAP animations
+- Accessibility-first (WCAG 2.2 AA compliant)
+- Keyboard navigation throughout
+
+**Visual Inspiration:**
+- Swedish minimalism: Spotify, Klarna
+- Component design: shadcn/ui aesthetic (minimal, accessible)
+- Professional B2B: Linear, Stripe dashboards
+- Premium feel: Apple marketing pages
+
+---
+
+## Technical Stack
+
+**Core:**
+- React 18.3+ with TypeScript 5.0+
+- Vite 5.0+
+- Tailwind CSS 3.4+ (custom dual-theme configuration)
+
+**Animations:**
+- GSAP 3.12+ (primary animation library)
+
+**UI Libraries:**
+- shadcn/ui components (install as base)
+- Lucide React (icons)
+- Recharts (charts with GSAP integration)
+
+**Maps:**
+- Mapbox GL JS (preferred) OR Google Maps JavaScript API
+
+**State Management:**
+- React Context + hooks (simple for demo)
+- TanStack Query (for API state)
+
+---
+
+## Installation Commands
+```bash
+npm install react react-dom
+npm install -D typescript @types/react @types/react-dom
+npm install tailwindcss postcss autoprefixer
+npm install tailwind-merge clsx class-variance-authority tailwindcss-animate
+npx shadcn-ui@latest init
+# Choose: Default style, Slate color, CSS variables: Yes
+npm install gsap lucide-react recharts
+npm install @radix-ui/react-slot @radix-ui/react-dropdown-menu @radix-ui/react-dialog
+npm install mapbox-gl @tanstack/react-query axios date-fns
+npm install -D @types/mapbox-gl
+npm install react-router-dom @types/react-router-dom
+```
+
+---
+
+## Exact Folder Structure
+```
+src/
+├── components/
+│   ├── ui/ (shadcn components: button, card, badge, input, select, dialog, dropdown-menu, skeleton)
+│   ├── layout/ (Header, Sidebar, Container, ThemeToggle)
+│   ├── data-display/ (VehicleCard, StationCard, MetricCard, BatteryIndicator, StatusBadge, AlertBanner)
+│   ├── interactive/ (GlassButton, Modal, Tooltip)
+│   ├── maps/ (FleetMap, VehicleMarker, StationMarker, MapControls)
+│   ├── charts/ (CostChart, UsageChart, HeatMap)
+│   └── feedback/ (LoadingSpinner, SkeletonCard, EmptyState)
+├── pages/
+│   ├── DesignSystem.tsx (showcase page)
+│   ├── FleetManager/ (empty)
+│   ├── CPO/ (empty)
+│   └── DISCOM/ (empty)
+├── shared/ (FILES TO SHARE WITH MOBILE TEAM)
+│   ├── design-tokens.ts
+│   ├── types.ts
+│   ├── api-contracts.ts
+│   └── mock-data.ts
+├── services/
+│   ├── api.service.ts
+│   ├── mock.service.ts
+│   └── backend.service.ts
+├── hooks/
+│   ├── useApi.ts
+│   ├── useAnimation.ts
+│   ├── useTheme.ts
+│   └── useMediaQuery.ts
+├── utils/
+│   ├── animations/ (hero.animations.ts, card.animations.ts, alert.animations.ts, page-transition.animations.ts)
+│   ├── cn.ts
+│   ├── gsap.utils.ts
+│   ├── format.utils.ts
+│   └── constants.ts
+├── styles/
+│   ├── globals.css
+│   └── animations.css
+├── config/
+│   ├── api.config.ts
+│   └── routes.config.ts
+├── providers/
+│   ├── ThemeProvider.tsx
+│   └── QueryProvider.tsx
+├── App.tsx
+├── main.tsx
+└── vite-env.d.ts
+
+## 1. src/shared/design-tokens.ts
+```typescript
+export const colorTokens = {
+  dark: {
+    bg: { primary: '#0a0a0a', secondary: '#111111', tertiary: '#1a1a1a', overlay: 'rgba(0, 0, 0, 0.8)' },
+    text: { primary: '#ffffff', secondary: 'rgba(255, 255, 255, 0.7)', muted: 'rgba(255, 255, 255, 0.4)', disabled: 'rgba(255, 255, 255, 0.2)' },
+    border: { default: 'rgba(255, 255, 255, 0.1)', hover: 'rgba(255, 255, 255, 0.2)', focus: 'rgba(0, 212, 255, 0.5)' },
+    glass: { light: 'rgba(255, 255, 255, 0.05)', medium: 'rgba(255, 255, 255, 0.08)', strong: 'rgba(255, 255, 255, 0.12)' },
+  },
+  light: {
+    bg: { primary: '#ffffff', secondary: '#f8f9fa', tertiary: '#f1f3f5', overlay: 'rgba(255, 255, 255, 0.9)' },
+    text: { primary: '#111111', secondary: 'rgba(17, 17, 17, 0.7)', muted: 'rgba(17, 17, 17, 0.5)', disabled: 'rgba(17, 17, 17, 0.3)' },
+    border: { default: 'rgba(17, 17, 17, 0.1)', hover: 'rgba(17, 17, 17, 0.2)', focus: 'rgba(0, 212, 255, 0.5)' },
+    glass: { light: 'rgba(255, 255, 255, 0.6)', medium: 'rgba(255, 255, 255, 0.75)', strong: 'rgba(255, 255, 255, 0.9)' },
+  },
+  brand: {
+    primary: { 50: '#e0f7ff', 100: '#b3ecff', 200: '#80e3ff', 300: '#4dd9ff', 400: '#1ad0ff', 500: '#00d4ff', 600: '#00a8cc', 700: '#007d99', 800: '#005366', 900: '#003d52', 950: '#002433' },
+    accent: { 50: '#e0f2fe', 100: '#b3e4fc', 200: '#80d6fa', 300: '#4dc8f7', 400: '#1ab9f5', 500: '#0ea5e9', 600: '#0b84ba', 700: '#08638c', 800: '#06425d', 900: '#04314a', 950: '#022137' },
+  },
+  semantic: {
+    success: { DEFAULT: '#00ff88', light: '#33ffaa', dark: '#00cc6a', glow: 'rgba(0, 255, 136, 0.3)' },
+    warning: { orange: '#f97316', red: '#ff4444', orangeGlow: 'rgba(249, 115, 22, 0.3)', redGlow: 'rgba(255, 68, 68, 0.4)' },
+    info: '#3b82f6',
+    error: '#ef4444',
+  },
+};
+
+export const typography = {
+  fonts: { sans: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif", mono: "'JetBrains Mono', 'SF Mono', Consolas, monospace" },
+  sizes: { xs: '0.6875rem', sm: '0.8125rem', base: '1rem', lg: '1.125rem', xl: '1.5rem', '2xl': '2rem', '3xl': '3rem', '4xl': '4rem' },
+  weights: { normal: '400', medium: '500', semibold: '600', bold: '700', black: '900' },
+  spacing: { tight: '-0.02em', normal: '0', wide: '0.05em', wider: '0.1em', widest: '0.15em' },
+  leading: { tight: '1.2', normal: '1.5', relaxed: '1.75' },
+};
+
+export const spacing = { 0: '0', px: '1px', 0.5: '0.125rem', 1: '0.25rem', 2: '0.5rem', 3: '0.75rem', 4: '1rem', 5: '1.25rem', 6: '1.5rem', 8: '2rem', 10: '2.5rem', 12: '3rem', 16: '4rem', 20: '5rem', 24: '6rem' };
+export const borderRadius = { none: '0', sm: '0.25rem', DEFAULT: '0.5rem', md: '0.5rem', lg: '0.75rem', xl: '1rem', '2xl': '1.5rem', full: '9999px' };
+export const shadows = { glow: { primary: '0 0 20px rgba(0, 212, 255, 0.4)', success: '0 0 20px rgba(0, 255, 136, 0.3)', warning: '0 0 20px rgba(255, 68, 68, 0.4)' } };
+export const transitions = { fast: '150ms cubic-bezier(0.4, 0, 0.2, 1)', base: '300ms cubic-bezier(0.4, 0, 0.2, 1)', slow: '500ms cubic-bezier(0.4, 0, 0.2, 1)', spring: '600ms cubic-bezier(0.34, 1.56, 0.64, 1)' };
+```
+
+## 2. src/shared/types.ts
+```typescript
+export type UserRole = 'FLEET_MGR' | 'CPO_MGR' | 'DISCOM_MGR' | 'DRIVER' | 'NORMAL_USER' | 'SUPER_ADMIN';
+
+export interface User { id: string; name: string; email: string; role: UserRole; isActive: boolean; createdAt: string; updatedAt: string; }
+export interface Fleet { id: string; name: string; description?: string; fleetManagerId: string; totalVehicles: number; activeVehicles: number; createdAt: string; updatedAt: string; }
+export interface Vehicle { id: string; fleetId: string; vehicleIdentifier: string; batteryCapacityKwh: number; efficiencyKmPerKwh: number; currentSoc: number; status: 'active' | 'charging' | 'idle' | 'maintenance'; isAvailable: boolean; latitude?: number; longitude?: number; lastLocationUpdate?: string; createdAt: string; updatedAt: string; }
+export interface ChargingStation { id: string; name: string; cpoId: string; cpoName: string; city: string; latitude: number; longitude: number; availableChargers: number; totalChargers: number; pricePerKwh: number; gridWindow: 'peak' | 'off-peak'; createdAt: string; }
+export interface ChargingSession { id: string; connectorId: string; userId: string; fleetId: string; vehicleId: string; startTime: string; endTime?: string; kwh?: number; totalCost?: number; status: 'active' | 'completed' | 'failed'; currentSoc?: number; chargingRateKw?: number; }
+export interface Recommendation { id: string; vehicleId: string; stationId: string; stationName: string; type: 'CHARGE_NOW' | 'CHARGE_LATER'; reasonSummary: string; predictedCost: number; predictedWaitTime: number; status: 'ACCEPTED' | 'REJECTED' | 'WAITING'; createdAt: string; }
+export interface FleetAnalytics { fleetId: string; totalVehicles: number; activeVehicles: number; chargingVehicles: number; lowBatteryVehicles: number; averageSoc: number; todayChargingCost: number; monthlyChargingCost: number; costSavingsVsPeak: number; }
+```
+
+## 3. src/shared/api-contracts.ts
+```typescript
+export const API_BASE_URL = process.env.VITE_API_URL || 'http://localhost:8080';
+export const API_ENDPOINTS = {
+  vehicles: { getByFleet: (fleetId: string) => `/api/v1/fleets/${fleetId}/vehicles`, getById: (id: string) => `/api/v1/vehicles/${id}`, getRecommendations: (id: string) => `/api/v1/vehicles/${id}/recommendations` },
+  stations: { getAll: '/api/v1/charging-stations', getById: (id: string) => `/api/v1/charging-stations/${id}` },
+  sessions: { getByFleet: (fleetId: string) => `/api/v1/fleets/${fleetId}/sessions` },
+  analytics: { fleet: (fleetId: string) => `/api/v1/fleets/${fleetId}/analytics` },
+};
+```
+
+## 4. src/shared/mock-data.ts
+```typescript
+import type { Vehicle, ChargingStation, Recommendation } from './types';
+
+export const mockVehicles: Vehicle[] = [
+  { id: 'VH001', fleetId: 'FLEET001', vehicleIdentifier: 'KA01AB1234', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 15, status: 'active', isAvailable: true, latitude: 12.9716, longitude: 77.5946, lastLocationUpdate: new Date().toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH002', fleetId: 'FLEET001', vehicleIdentifier: 'KA01AB5678', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 85, status: 'charging', isAvailable: true, latitude: 12.9352, longitude: 77.6245, lastLocationUpdate: new Date().toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH003', fleetId: 'FLEET001', vehicleIdentifier: 'KA01AB9999', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 45, status: 'active', isAvailable: true, latitude: 12.9141, longitude: 77.6411, lastLocationUpdate: new Date().toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+];
+
+export const mockStations: ChargingStation[] = [
+  { id: 'STN001', name: 'Statiq Koramangala Hub', cpoId: 'CPO001', cpoName: 'Statiq', city: 'Bangalore', latitude: 12.9352, longitude: 77.6191, availableChargers: 3, totalChargers: 5, pricePerKwh: 12, gridWindow: 'peak', createdAt: '2024-01-01' },
+  { id: 'STN002', name: 'Tata Power HSR Layout', cpoId: 'CPO002', cpoName: 'Tata Power', city: 'Bangalore', latitude: 12.9121, longitude: 77.6446, availableChargers: 2, totalChargers: 4, pricePerKwh: 8, gridWindow: 'off-peak', createdAt: '2024-01-01' },
+];
+
+export const mockRecommendations: Recommendation[] = [
+  { id: 'REC001', vehicleId: 'VH001', stationId: 'STN001', stationName: 'Statiq Koramangala Hub', type: 'CHARGE_NOW', reasonSummary: 'Charge now at peak pricing', predictedCost: 450, predictedWaitTime: 0, status: 'WAITING', createdAt: new Date().toISOString() },
+  { id: 'REC002', vehicleId: 'VH001', stationId: 'STN002', stationName: 'Tata Power HSR Layout', type: 'CHARGE_LATER', reasonSummary: 'Wait 2 hours for off-peak pricing and save ₹170', predictedCost: 280, predictedWaitTime: 120, status: 'WAITING', createdAt: new Date().toISOString() },
+];
+```
+
+## 5. src/config/api.config.ts
+```typescript
+export const API_CONFIG = { USE_MOCK_DATA: true, API_BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:8080' };
+```
+
+## 6. src/services/api.service.ts
+```typescript
+import { API_CONFIG } from '@/config/api.config';
+import { mockService } from './mock.service';
+import { backendService } from './backend.service';
+
+export const apiService = {
+  getVehicles: async (fleetId: string) => API_CONFIG.USE_MOCK_DATA ? mockService.getVehicles(fleetId) : backendService.getVehicles(fleetId),
+  getVehicleById: async (id: string) => API_CONFIG.USE_MOCK_DATA ? mockService.getVehicleById(id) : backendService.getVehicleById(id),
+  getStations: async () => API_CONFIG.USE_MOCK_DATA ? mockService.getStations() : backendService.getStations(),
+  getRecommendations: async (vehicleId: string) => API_CONFIG.USE_MOCK_DATA ? mockService.getRecommendations(vehicleId) : backendService.getRecommendations(vehicleId),
+};
+```
+
+## 7. src/services/mock.service.ts
+```typescript
+import { mockVehicles, mockStations, mockRecommendations } from '@/shared/mock-data';
+
+export const mockService = {
+  getVehicles: async (fleetId: string) => { await new Promise(r => setTimeout(r, 500)); return mockVehicles.filter(v => v.fleetId === fleetId); },
+  getVehicleById: async (id: string) => { await new Promise(r => setTimeout(r, 500)); return mockVehicles.find(v => v.id === id) || null; },
+  getStations: async () => { await new Promise(r => setTimeout(r, 500)); return mockStations; },
+  getRecommendations: async (vehicleId: string) => { await new Promise(r => setTimeout(r, 500)); return mockRecommendations.filter(r => r.vehicleId === vehicleId); },
+};
+```
+
+## 8. src/services/backend.service.ts
+```typescript
+import { API_BASE_URL, API_ENDPOINTS } from '@/shared/api-contracts';
+
+const apiCall = async (endpoint: string) => {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers: { 'Content-Type': 'application/json' } });
+  if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+  return response.json();
+};
+
+export const backendService = {
+  getVehicles: (fleetId: string) => apiCall(API_ENDPOINTS.vehicles.getByFleet(fleetId)),
+  getVehicleById: (id: string) => apiCall(API_ENDPOINTS.vehicles.getById(id)),
+  getStations: () => apiCall(API_ENDPOINTS.stations.getAll),
+  getRecommendations: (vehicleId: string) => apiCall(API_ENDPOINTS.vehicles.getRecommendations(vehicleId)),
+};
+```
+
+## 9. tailwind.config.js
+```javascript
+import { colorTokens, typography, spacing, borderRadius } from './src/shared/design-tokens';
+
+export default {
+  darkMode: ['class'],
+  content: ['./src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        border: "hsl(var(--border))", input: "hsl(var(--input))", ring: "hsl(var(--ring))", background: "hsl(var(--background))", foreground: "hsl(var(--foreground))",
+        primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
+        secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
+        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
+        accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
+        'brand-primary': colorTokens.brand.primary[500],
+        'success': colorTokens.semantic.success.DEFAULT,
+        'warning-red': colorTokens.semantic.warning.red,
+      },
+      fontFamily: { sans: typography.fonts.sans.split(','), mono: typography.fonts.mono.split(',') },
+      spacing: spacing,
+      borderRadius: borderRadius,
+      backdropBlur: { glass: '20px' },
+      keyframes: {
+        "fade-in": { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        "slide-up": { '0%': { transform: 'translateY(100px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+        "pulse-glow": { '0%, 100%': { opacity: '1', transform: 'scale(1)' }, '50%': { opacity: '0.7', transform: 'scale(1.05)' } },
+      },
+      animation: {
+        "fade-in": "fade-in 0.5s ease-out",
+        "slide-up": "slide-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
+      },
+    },
+  },
+  plugins: [require("tailwindcss-animate")],
+};
+```
+
+## 10. src/styles/globals.css
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%; --foreground: 222.2 84% 4.9%; --card: 0 0% 100%; --card-foreground: 222.2 84% 4.9%;
+    --primary: 194 100% 50%; --primary-foreground: 210 40% 98%; --secondary: 210 40% 96.1%; --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%; --muted-foreground: 215.4 16.3% 46.9%; --accent: 210 40% 96.1%; --accent-foreground: 222.2 47.4% 11.2%;
+    --border: 214.3 31.8% 91.4%; --input: 214.3 31.8% 91.4%; --ring: 194 100% 50%;
+  }
+  .dark {
+    --background: 0 0% 3.9%; --foreground: 0 0% 98%; --card: 0 0% 6.7%; --card-foreground: 0 0% 98%;
+    --primary: 194 100% 50%; --primary-foreground: 0 0% 9%; --secondary: 217.2 32.6% 17.5%; --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%; --muted-foreground: 215 20.2% 65.1%; --accent: 217.2 32.6% 17.5%; --accent-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%; --input: 217.2 32.6% 17.5%; --ring: 194 100% 50%;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  html { scroll-behavior: smooth; }
+  *:focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+}
+
+@layer components {
+  .glass-container { @apply backdrop-blur-glass border transition-all duration-300; }
+  .dark .glass-container { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+  .dark .glass-container:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); }
+  .btn-outlined { @apply bg-transparent border-2 px-8 py-3 rounded uppercase tracking-widest text-sm font-semibold transition-all duration-300 focus-visible:ring-2; backdrop-filter: blur(10px); }
+  .dark .btn-outlined { @apply border-white/30 text-white hover:bg-white/10 hover:border-white/50; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+```
+
+## 11. src/providers/ThemeProvider.tsx
+```typescript
+import { createContext, useContext, useEffect, useState } from 'react';
+
+type Theme = 'dark' | 'light' | 'system';
+type ThemeProviderState = { theme: Theme; setTheme: (theme: Theme) => void; actualTheme: 'dark' | 'light'; };
+const ThemeProviderContext = createContext<ThemeProviderState>({ theme: 'dark', setTheme: () => null, actualTheme: 'dark' });
+
+export function ThemeProvider({ children, defaultTheme = 'dark', storageKey = 'voltlink-theme' }: { children: React.ReactNode; defaultTheme?: Theme; storageKey?: string }) {
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem(storageKey) as Theme) || defaultTheme);
+  const [actualTheme, setActualTheme] = useState<'dark' | 'light'>('dark');
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+    const resolved = theme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme;
+    root.classList.add(resolved);
+    setActualTheme(resolved);
+  }, [theme]);
+
+  return <ThemeProviderContext.Provider value={{ theme, setTheme: (t) => { localStorage.setItem(storageKey, t); setTheme(t); }, actualTheme }}>{children}</ThemeProviderContext.Provider>;
+}
+
+export const useTheme = () => { const ctx = useContext(ThemeProviderContext); if (!ctx) throw new Error('useTheme must be within ThemeProvider'); return ctx; };
+```
+
+## 12. src/components/layout/ThemeToggle.tsx
+```typescript
+import { Moon, Sun } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useTheme } from "@/providers/ThemeProvider";
+
+export function ThemeToggle() {
+  const { setTheme } = useTheme();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="icon" className="glass-container">
+          <Sun className="h-5 w-5 rotate-0 scale-100 dark:-rotate-90 dark:scale-0 transition-all" />
+          <Moon className="absolute h-5 w-5 rotate-90 scale-0 dark:rotate-0 dark:scale-100 transition-all" />
+          <span className="sr-only">Toggle theme</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => setTheme("light")}>Light</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("dark")}>Dark</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("system")}>System</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+```
+
+## 13. src/utils/animations/hero.animations.ts
+```typescript
+import gsap from 'gsap';
+
+export const heroAnimation = (selector: string) => {
+  const tl = gsap.timeline();
+  tl.from(`${selector} .header`, { y: -100, opacity: 0, duration: 0.8, ease: 'back.out(1.7)' })
+    .from(`${selector} .metric-card`, { scale: 0, opacity: 0, stagger: 0.1, duration: 0.6, ease: 'back.out(2)' }, '-=0.5')
+    .from(`${selector} .map`, { opacity: 0, scale: 0.95, duration: 1, ease: 'power3.out' }, '-=0.4')
+    .from(`${selector} .vehicle-marker`, { scale: 0, opacity: 0, stagger: 0.08, duration: 0.5, ease: 'elastic.out(1, 0.6)' }, '-=0.5');
+};
+```
+
+## 14. src/utils/cn.ts
+```typescript
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
+```
+
+## 15. src/pages/DesignSystem.tsx - COMPREHENSIVE SHOWCASE
+```typescript
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Battery, Zap, TrendingUp, AlertTriangle } from 'lucide-react';
+import { useTheme } from '@/providers/ThemeProvider';
+
+export default function DesignSystem() {
+  const { actualTheme } = useTheme();
+
+  return (
+    <div className="min-h-screen bg-background p-8">
+      <div className="max-w-7xl mx-auto space-y-12">
+        
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-4xl font-black uppercase tracking-widest">VoltLink Design System</h1>
+          <ThemeToggle />
+        </div>
+
+        {/* Color Palette */}
+        <section>
+          <h2 className="section-heading">Color Palette</h2>
+          <div className="grid grid-cols-4 gap-6">
+            <div className="space-y-2">
+              <div className="h-24 rounded-lg bg-brand-primary flex items-center justify-center text-white font-bold">Primary</div>
+              <p className="text-sm text-muted-foreground">#00d4ff</p>
+            </div>
+            <div className="space-y-2">
+              <div className="h-24 rounded-lg bg-success flex items-center justify-center text-white font-bold">Success</div>
+              <p className="text-sm text-muted-foreground">#00ff88</p>
+            </div>
+            <div className="space-y-2">
+              <div className="h-24 rounded-lg bg-warning-red flex items-center justify-center text-white font-bold">Warning</div>
+              <p className="text-sm text-muted-foreground">#ff4444</p>
+            </div>
+            <div className="space-y-2">
+              <div className="h-24 rounded-lg bg-secondary flex items-center justify-center font-bold">Secondary</div>
+              <p className="text-sm text-muted-foreground">Adaptive</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Typography */}
+        <section>
+          <h2 className="section-heading">Typography</h2>
+          <div className="space-y-4">
+            <p className="text-4xl font-black">Hero Heading</p>
+            <p className="text-3xl font-bold">Section Heading</p>
+            <p className="text-xl font-semibold">Subheading</p>
+            <p className="text-base">Body text - Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            <p className="text-sm text-muted-foreground">Caption text - smaller secondary information</p>
+            <p className="font-mono text-sm">Monospace - KA01AB1234</p>
+          </div>
+        </section>
+
+        {/* Glassmorphism */}
+        <section>
+          <h2 className="section-heading">Glassmorphism</h2>
+          <div className="grid grid-cols-3 gap-6">
+            <div className={`glass-container ${actualTheme} rounded-lg p-6`}>
+              <h3 className="font-bold mb-2">Light Glass</h3>
+              <p className="text-sm text-muted-foreground">Subtle transparency with blur</p>
+            </div>
+            <div className={`glass-container ${actualTheme} rounded-lg p-6`}>
+              <h3 className="font-bold mb-2">Medium Glass</h3>
+              <p className="text-sm text-muted-foreground">Hover for effect</p>
+            </div>
+            <Card className="p-6">
+              <h3 className="font-bold mb-2">Standard Card</h3>
+              <p className="text-sm text-muted-foreground">shadcn/ui card component</p>
+            </Card>
+          </div>
+        </section>
+
+        {/* Buttons */}
+        <section>
+          <h2 className="section-heading">Buttons</h2>
+          <div className="flex flex-wrap gap-4">
+            <button className={`btn-outlined ${actualTheme}`}>Outlined Button</button>
+            <button className="btn-accent">Accent Gradient</button>
+            <Button variant="default">Default</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Destructive</Button>
+            <Button size="sm">Small</Button>
+            <Button size="lg">Large</Button>
+            <Button disabled>Disabled</Button>
+          </div>
+        </section>
+
+        {/* Badges */}
+        <section>
+          <h2 className="section-heading">Status Badges</h2>
+          <div className="flex flex-wrap gap-3">
+            <Badge variant="default">Active</Badge>
+            <Badge variant="secondary">Idle</Badge>
+            <Badge variant="outline">Maintenance</Badge>
+            <Badge variant="destructive">Critical</Badge>
+            <Badge className="bg-success text-white">Charging</Badge>
+          </div>
+        </section>
+
+        {/* Icons & Metrics */}
+        <section>
+          <h2 className="section-heading">Metric Cards</h2>
+          <div className="grid grid-cols-4 gap-6">
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <Battery className="w-5 h-5 text-brand-primary" />
+                <span className="text-sm text-muted-foreground uppercase tracking-wider">Total Vehicles</span>
+              </div>
+              <p className="metric-large">248</p>
+            </Card>
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <Zap className="w-5 h-5 text-success" />
+                <span className="text-sm text-muted-foreground uppercase tracking-wider">Charging</span>
+              </div>
+              <p className="metric-large">18</p>
+            </Card>
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <TrendingUp className="w-5 h-5 text-brand-accent" />
+                <span className="text-sm text-muted-foreground uppercase tracking-wider">Cost Savings</span>
+              </div>
+              <p className="metric-large">₹1.2L</p>
+            </Card>
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-2">
+                <AlertTriangle className="w-5 h-5 text-warning-red" />
+                <span className="text-sm text-muted-foreground uppercase tracking-wider">Low Battery</span>
+              </div>
+              <p className="metric-large animate-pulse-glow">3</p>
+            </Card>
+          </div>
+        </section>
+
+        {/* Animations Demo */}
+        <section>
+          <h2 className="section-heading">Animations</h2>
+          <div className="grid grid-cols-3 gap-6">
+            <Card className="p-6 animate-fade-in">
+              <p className="font-semibold">Fade In</p>
+              <p className="text-sm text-muted-foreground">Smooth entrance</p>
+            </Card>
+            <Card className="p-6 animate-slide-up">
+              <p className="font-semibold">Slide Up</p>
+              <p className="text-sm text-muted-foreground">Elastic bounce</p>
+            </Card>
+            <Card className="p-6">
+              <div className="w-12 h-12 rounded-full bg-brand-primary animate-pulse-glow" />
+              <p className="font-semibold mt-2">Pulse Glow</p>
+              <p className="text-sm text-muted-foreground">Continuous attention</p>
+            </Card>
+          </div>
+        </section>
+
+        {/* Accessibility */}
+        <section>
+          <h2 className="section-heading">Accessibility Features</h2>
+          <div className="space-y-4">
+            <p className="text-sm">✅ WCAG 2.2 AA contrast ratios</p>
+            <p className="text-sm">✅ Keyboard navigation (Tab to focus elements)</p>
+            <p className="text-sm">✅ Screen reader support (sr-only labels)</p>
+            <p className="text-sm">✅ Reduced motion support (prefers-reduced-motion)</p>
+            <p className="text-sm">✅ Focus visible indicators</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  );
+}
+```
+
+## 16. src/App.tsx
+```typescript
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ThemeProvider } from './providers/ThemeProvider';
+import DesignSystem from './pages/DesignSystem';
+
+function App() {
+  return (
+    <ThemeProvider defaultTheme="dark">
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<DesignSystem />} />
+          <Route path="/design-system" element={<DesignSystem />} />
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
+  );
+}
+
+export default App;
+```
+
+## 17. src/main.tsx
+```typescript
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+import './styles/globals.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+```
+
+## CRITICAL INSTRUCTIONS FOR REPLIT AGENT
+
+1. **Install ALL dependencies first** (see installation commands)
+2. **Run shadcn init** before creating components
+3. **Create EXACT folder structure** as specified
+4. **All files must be created** - don't skip any
+5. **DesignSystem.tsx must be comprehensive** - showcase ALL features
+6. **Test theme toggle** - verify dark/light switching works
+7. **Verify accessibility** - keyboard nav, focus states, screen reader labels
+8. **GSAP must be imported** in animation files
+9. **Mock data must return after simulated delay** (realistic API feel)
+10. **All components must use cn() utility** for class merging
+
+## SUCCESS CRITERIA
+- ✅ Design system page loads at http://localhost:5173
+- ✅ Theme toggle switches between dark/light modes smoothly
+- ✅ All colors, typography, glassmorphism visible
+- ✅ Buttons, badges, cards display correctly
+- ✅ Animations work (fade-in, slide-up, pulse-glow)
+- ✅ Keyboard navigation works (Tab key)
+- ✅ Mock API calls work (check console for no errors)
+- ✅ Shared files in /shared/ folder ready to copy to mobile team
+
+## FINAL NOTES
+- Default theme: DARK mode
+- Primary color: Electric Blue (#00d4ff) - PLACEHOLDER, will be replaced with client brand colors
+- All measurements in rem for accessibility
+- All animations respect prefers-reduced-motion
+- Focus on QUALITY over speed - this is award-worthy work
+
+BUILD THIS EXACTLY AS SPECIFIED. DO NOT DEVIATE.
