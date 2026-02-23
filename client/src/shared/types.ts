@@ -32,6 +32,7 @@ export interface Vehicle {
   isAvailable: boolean;
   latitude?: number;
   longitude?: number;
+  zone?: string;
   lastLocationUpdate?: string;
   createdAt: string;
   updatedAt: string;

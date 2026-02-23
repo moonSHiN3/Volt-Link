@@ -1,0 +1,945 @@
+# VoltLink - Fleet Status Page (Primary Fleet Manager View)
+
+## Context
+
+Create the PRIMARY page that Fleet Managers see after login. This combines fleet overview (status cards, metrics) with the existing analytics/charts from the current dashboard. The page should match the established design system (light/dark themes, glassmorphism, generous spacing).
+
+**Reference:** Wireframe shows 4 status cards → live map → vehicle grid → pagination
+
+---
+
+## Page Structure
+
+### URL & Navigation
+- Route: `/dashboard` or `/fleet-status` (primary fleet manager view)
+- Sidebar nav: "Dashboard" should be active/selected
+- This is the FIRST page fleet managers see after login
+
+### Layout Hierarchy
+1. Page Header (title + actions)
+2. Status Cards Row (4 cards)
+3. Live Map Section (Mapbox with vehicle markers)
+4. Analytics Section (charts from existing dashboard - keep these)
+5. Vehicle Grid Section (searchable, filterable, paginated)
+
+---
+
+## 1. Page Header
+
+**File:** `src/pages/FleetManager/Dashboard.tsx` (or create `FleetStatus.tsx`)
+```tsx
+<div className="page-container">
+  <div className="page-header">
+    <div>
+      <h1 className="page-title">Fleet Status</h1>
+      <p className="page-subtitle">Manage vehicles and charging schedules</p>
+    </div>
+    
+    <div className="page-actions">
+      <button className="btn-secondary">
+        <Upload className="w-4 h-4" />
+        Import Data
+      </button>
+      <button className="btn-primary">
+        <Plus className="w-4 h-4" />
+        Add Vehicle
+      </button>
+    </div>
+  </div>
+  
+  {/* Rest of page content below... */}
+</div>
+```
+
+**Styling:**
+```css
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 3rem;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.page-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  background: #ff4444;
+  color: white;
+  font-weight: 600;
+  border: none;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background: #ff6666;
+  transform: translateY(-2px);
+}
+```
+
+---
+
+## 2. Status Cards (4 Cards)
+
+Create 4 status cards showing fleet overview metrics:
+```tsx
+<div className="status-cards-grid">
+  {/* Card 1: Critical - Vehicles Need Charging */}
+  <div className="status-card status-critical glass-container">
+    <div className="status-card-header">
+      <AlertCircle className="status-icon" />
+      <span className="status-badge critical">Critical</span>
+    </div>
+    <div className="status-value">{lowBatteryCount}</div>
+    <div className="status-label">Vehicles need charging</div>
+    <a href="#recommendations" className="status-link">View Recommendations →</a>
+  </div>
+  
+  {/* Card 2: Good - Online Vehicles */}
+  <div className="status-card status-good glass-container">
+    <div className="status-card-header">
+      <CheckCircle className="status-icon" />
+      <span className="status-badge good">Online</span>
+    </div>
+    <div className="status-value">{activeVehicles}/{totalVehicles}</div>
+    <div className="status-label">Online Vehicles</div>
+    <div className="status-detail">{availabilityPercent}% availability</div>
+  </div>
+  
+  {/* Card 3: Warning - Maintenance Due */}
+  <div className="status-card status-warning glass-container">
+    <div className="status-card-header">
+      <Tool className="status-icon" />
+      <span className="status-badge warning">Warning</span>
+    </div>
+    <div className="status-value">{maintenanceDueCount}</div>
+    <div className="status-label">Maintenance Due</div>
+    <div className="status-detail">Next 7 days</div>
+  </div>
+  
+  {/* Card 4: Neutral - Avg Efficiency */}
+  <div className="status-card glass-container">
+    <div className="status-card-header">
+      <Activity className="status-icon" />
+    </div>
+    <div className="status-value">{avgEfficiency}</div>
+    <div className="status-label">Avg. Fuel Efficiency</div>
+    <div className="status-detail">kWh per 100km</div>
+  </div>
+</div>
+```
+
+**Styling:**
+```css
+.status-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+@media (max-width: 1280px) {
+  .status-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .status-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.status-card {
+  padding: 2rem;
+  border-radius: 16px;
+  position: relative;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status variants with left accent bar */
+.status-critical {
+  border-left: 4px solid #ff4444;
+}
+
+.status-good {
+  border-left: 4px solid #00ff88;
+}
+
+.status-warning {
+  border-left: 4px solid #f97316;
+}
+
+.status-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.status-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--text-secondary);
+}
+
+.status-critical .status-icon {
+  color: #ff4444;
+}
+
+.status-good .status-icon {
+  color: #00ff88;
+}
+
+.status-warning .status-icon {
+  color: #f97316;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-badge.critical {
+  background: rgba(255, 68, 68, 0.15);
+  color: #ff4444;
+}
+
+.status-badge.good {
+  background: rgba(0, 255, 136, 0.15);
+  color: #00ff88;
+}
+
+.status-badge.warning {
+  background: rgba(249, 115, 22, 0.15);
+  color: #f97316;
+}
+
+.status-value {
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.status-label {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.status-detail {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.status-link {
+  font-size: 0.875rem;
+  color: #00d4ff;
+  font-weight: 600;
+  margin-top: auto;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.status-link:hover {
+  color: #33ddff;
+}
+```
+
+---
+
+## 3. Live Map Section (Mapbox Integration)
+
+**Install Mapbox:**
+```bash
+npm install mapbox-gl
+npm install -D @types/mapbox-gl
+```
+
+**Create Map Component:**
+
+**File:** `src/components/maps/FleetMap.tsx`
+```tsx
+import { useEffect, useRef, useState } from 'react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import { useTheme } from '@/providers/ThemeProvider';
+
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || 'pk.eyJ1IjoiZXhhbXBsZSIsImEiOiJjbGV4YW1wbGUifQ.example';
+
+interface FleetMapProps {
+  vehicles: Vehicle[];
+  stations?: ChargingStation[];
+  filter: 'all' | 'evs' | 'stations';
+}
+
+export function FleetMap({ vehicles, stations = [], filter }: FleetMapProps) {
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+  const { actualTheme } = useTheme();
+  const [mapLoaded, setMapLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!mapContainer.current) return;
+
+    // Initialize map
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: actualTheme === 'dark' 
+        ? 'mapbox://styles/mapbox/dark-v11' 
+        : 'mapbox://styles/mapbox/light-v11',
+      center: [77.5946, 12.9716], // Bangalore
+      zoom: 11,
+    });
+
+    map.current.on('load', () => {
+      setMapLoaded(true);
+    });
+
+    return () => {
+      map.current?.remove();
+    };
+  }, []);
+
+  // Update map style when theme changes
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return;
+    
+    map.current.setStyle(
+      actualTheme === 'dark' 
+        ? 'mapbox://styles/mapbox/dark-v11' 
+        : 'mapbox://styles/mapbox/light-v11'
+    );
+  }, [actualTheme, mapLoaded]);
+
+  // Add markers when data changes or filter changes
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return;
+
+    // Remove existing markers
+    document.querySelectorAll('.vehicle-marker, .station-marker').forEach(el => el.remove());
+
+    // Add vehicle markers
+    if (filter === 'all' || filter === 'evs') {
+      vehicles.forEach(vehicle => {
+        if (!vehicle.latitude || !vehicle.longitude) return;
+
+        const el = document.createElement('div');
+        el.className = 'vehicle-marker';
+        
+        // Different colors based on status
+        if (vehicle.currentSoc <= 20) {
+          el.classList.add('marker-critical');
+        } else if (vehicle.status === 'charging') {
+          el.classList.add('marker-charging');
+        } else if (vehicle.status === 'active') {
+          el.classList.add('marker-active');
+        } else {
+          el.classList.add('marker-idle');
+        }
+
+        // Create popup
+        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(`
+          <div class="map-popup">
+            <strong>${vehicle.vehicleIdentifier}</strong><br/>
+            Battery: ${vehicle.currentSoc}%<br/>
+            Status: ${vehicle.status}
+          </div>
+        `);
+
+        new mapboxgl.Marker(el)
+          .setLngLat([vehicle.longitude, vehicle.latitude])
+          .setPopup(popup)
+          .addTo(map.current!);
+      });
+    }
+
+    // Add station markers
+    if (filter === 'all' || filter === 'stations') {
+      stations.forEach(station => {
+        const el = document.createElement('div');
+        el.className = 'station-marker';
+
+        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(`
+          <div class="map-popup">
+            <strong>${station.name}</strong><br/>
+            Available: ${station.availableChargers}/${station.totalChargers}<br/>
+            Price: ₹${station.pricePerKwh}/kWh
+          </div>
+        `);
+
+        new mapboxgl.Marker(el)
+          .setLngLat([station.longitude, station.latitude])
+          .setPopup(popup)
+          .addTo(map.current!);
+      });
+    }
+  }, [vehicles, stations, filter, mapLoaded]);
+
+  return (
+    <div className="map-wrapper">
+      <div ref={mapContainer} className="map-container" />
+    </div>
+  );
+}
+```
+
+**Map Styling:**
+```css
+/* Map container */
+.map-wrapper {
+  width: 100%;
+  height: 500px;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 3rem;
+}
+
+.map-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* Vehicle markers */
+.vehicle-marker {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid white;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s;
+}
+
+.vehicle-marker:hover {
+  transform: scale(1.5);
+}
+
+.marker-critical {
+  background: #ff4444;
+  animation: pulse-critical 2s infinite;
+}
+
+.marker-charging {
+  background: #00ff88;
+}
+
+.marker-active {
+  background: #00d4ff;
+}
+
+.marker-idle {
+  background: #666666;
+}
+
+@keyframes pulse-critical {
+  0%, 100% { 
+    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+  }
+  50% { 
+    box-shadow: 0 0 0 10px rgba(255, 68, 68, 0);
+  }
+}
+
+/* Station markers */
+.station-marker {
+  width: 24px;
+  height: 24px;
+  background: #00d4ff;
+  border-radius: 4px;
+  border: 3px solid white;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  position: relative;
+}
+
+.station-marker::before {
+  content: '⚡';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  color: white;
+}
+
+/* Map popup */
+.map-popup {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.map-popup strong {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+```
+
+**Map Section with Filters:**
+```tsx
+<div className="map-section">
+  <div className="section-header">
+    <div>
+      <h2 className="section-title">Live Map</h2>
+      <div className="map-legend">
+        <span className="legend-item">
+          <span className="legend-dot charging"></span> Charging
+        </span>
+        <span className="legend-item">
+          <span className="legend-dot transit"></span> In Transit
+        </span>
+        <span className="legend-item">
+          <span className="legend-dot critical"></span> Critical
+        </span>
+        <span className="legend-item">
+          <span className="legend-dot idle"></span> Idle
+        </span>
+      </div>
+    </div>
+    
+    <div className="map-filters">
+      <button 
+        className={`filter-btn ${mapFilter === 'all' ? 'active' : ''}`}
+        onClick={() => setMapFilter('all')}
+      >
+        All
+      </button>
+      <button 
+        className={`filter-btn ${mapFilter === 'evs' ? 'active' : ''}`}
+        onClick={() => setMapFilter('evs')}
+      >
+        EVs
+      </button>
+      <button 
+        className={`filter-btn ${mapFilter === 'stations' ? 'active' : ''}`}
+        onClick={() => setMapFilter('stations')}
+      >
+        Stations
+      </button>
+    </div>
+  </div>
+  
+  <FleetMap 
+    vehicles={vehicles} 
+    stations={stations}
+    filter={mapFilter}
+  />
+</div>
+```
+
+---
+
+## 4. Keep Existing Charts Section
+
+**IMPORTANT:** Keep the analytics charts from the existing dashboard (Charging Cost Analysis, Energy Usage Pattern). Place them BETWEEN the map and vehicle grid.
+```tsx
+{/* Analytics Section - Keep from existing dashboard */}
+<div className="analytics-section">
+  <div className="charts-grid">
+    <div className="chart-card card-span-8 glass-container">
+      <h3>Charging Cost Analysis</h3>
+      {/* Keep existing chart component */}
+    </div>
+    
+    <div className="chart-card card-span-4 glass-container">
+      <h3>Energy Usage Pattern</h3>
+      {/* Keep existing chart component */}
+    </div>
+  </div>
+</div>
+```
+
+---
+
+## 5. Vehicle Grid Section
+```tsx
+<div className="vehicles-section">
+  <div className="section-header">
+    <h2 className="section-title">Vehicles</h2>
+    
+    <div className="section-actions">
+      <div className="search-input">
+        <Search className="search-icon" />
+        <input 
+          type="text" 
+          placeholder="Search vehicles..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+      
+      <div className="view-toggle">
+        <button className={`toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}>
+          <Grid className="w-4 h-4" />
+        </button>
+        <button className={`toggle-btn ${viewMode === 'list' ? 'active' : ''}`}>
+          <List className="w-4 h-4" />
+        </button>
+      </div>
+      
+      <button className="btn-primary">
+        <Settings className="w-4 h-4" />
+        Manage Vehicles
+      </button>
+    </div>
+  </div>
+  
+  <div className="vehicles-grid">
+    {filteredVehicles.slice(startIndex, endIndex).map(vehicle => (
+      <div key={vehicle.id} className="vehicle-card glass-container">
+        <div className="vehicle-header">
+          <div className="vehicle-id">
+            <Car className="w-4 h-4" />
+            {vehicle.vehicleIdentifier}
+          </div>
+          <span className={`vehicle-badge ${getStatusClass(vehicle)}`}>
+            {getStatusLabel(vehicle)}
+          </span>
+        </div>
+        
+        <div className="vehicle-battery">
+          <span className="battery-label">Battery</span>
+          <span className="battery-value" style={{color: getBatteryColor(vehicle.currentSoc)}}>
+            {vehicle.currentSoc}%
+          </span>
+        </div>
+        
+        <div className="vehicle-details">
+          <div className="detail-row">
+            <MapPin className="w-3 h-3" />
+            <span>{vehicle.zone || 'Zone A-12'}</span>
+          </div>
+          <div className="detail-row">
+            <Clock className="w-3 h-3" />
+            <span>Last charged: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
+          </div>
+          <div className="detail-row">
+            <span className="status-indicator"></span>
+            <span>Status: In Service</span>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+  
+  {/* Pagination */}
+  <div className="pagination">
+    <button 
+      disabled={currentPage === 1}
+      onClick={() => setCurrentPage(p => p - 1)}
+    >
+      Previous
+    </button>
+    
+    {Array.from({ length: totalPages }, (_, i) => (
+      <button
+        key={i + 1}
+        className={currentPage === i + 1 ? 'active' : ''}
+        onClick={() => setCurrentPage(i + 1)}
+      >
+        {i + 1}
+      </button>
+    ))}
+    
+    <button 
+      disabled={currentPage === totalPages}
+      onClick={() => setCurrentPage(p => p + 1)}
+    >
+      Next
+    </button>
+  </div>
+</div>
+```
+
+**Vehicle Grid Styling:**
+```css
+.vehicles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.vehicle-card {
+  padding: 1.5rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.vehicle-card:hover {
+  transform: translateY(-4px);
+}
+
+.vehicle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.vehicle-id {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.vehicle-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.vehicle-badge.critical {
+  background: rgba(255, 68, 68, 0.15);
+  color: #ff4444;
+}
+
+.vehicle-badge.warning {
+  background: rgba(249, 115, 22, 0.15);
+  color: #f97316;
+}
+
+.vehicle-badge.good {
+  background: rgba(0, 255, 136, 0.15);
+  color: #00ff88;
+}
+
+.vehicle-battery {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.battery-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.battery-value {
+  font-size: 1.75rem;
+  font-weight: 900;
+}
+
+.vehicle-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.status-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #00ff88;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 0;
+}
+
+.pagination button {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pagination button.active {
+  background: #00d4ff;
+  color: white;
+  border-color: #00d4ff;
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+
+---
+
+## 6. Update Mock Data (24 Vehicles)
+
+**File:** `src/shared/mock-data.ts`
+
+Extend mock data to 24 vehicles with varied statuses:
+```typescript
+export const mockVehicles: Vehicle[] = [
+  // Critical vehicles (3)
+  { id: 'VH-B159', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-B159', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 12, status: 'active', isAvailable: true, latitude: 12.9716, longitude: 77.5946, zone: 'Zone A-12', lastLocationUpdate: new Date(Date.now() - 7200000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-D523', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-D523', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 15, status: 'active', isAvailable: true, latitude: 12.9352, longitude: 77.6245, zone: 'Zone B-04', lastLocationUpdate: new Date(Date.now() - 5400000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-C992', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-C992', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 18, status: 'active', isAvailable: true, latitude: 12.9141, longitude: 77.6411, zone: 'Zone C-18', lastLocationUpdate: new Date(Date.now() - 1800000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  
+  // Warning vehicles (5) - 30-50% battery
+  { id: 'VH-F789', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-F789', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 32, status: 'active', isAvailable: true, latitude: 12.9520, longitude: 77.6100, zone: 'Zone D-05', lastLocationUpdate: new Date(Date.now() - 10800000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-G456', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-G456', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 45, status: 'active', isAvailable: true, latitude: 12.9800, longitude: 77.5700, zone: 'Zone F-11', lastLocationUpdate: new Date(Date.now() - 9000000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-A821', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-A821', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 38, status: 'active', isAvailable: true, latitude: 12.9250, longitude: 77.6350, zone: 'Zone E-08', lastLocationUpdate: new Date(Date.now() - 7200000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-H123', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-H123', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 42, status: 'active', isAvailable: true, latitude: 12.9450, longitude: 77.5850, zone: 'Zone H-15', lastLocationUpdate: new Date(Date.now() - 3600000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-J987', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-J987', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 35, status: 'active', isAvailable: true, latitude: 12.9650, longitude: 77.6050, zone: 'Zone J-20', lastLocationUpdate: new Date(Date.now() - 14400000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  
+  // Good vehicles (13) - 60%+ battery
+  { id: 'VH-E334', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-E334', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 65, status: 'active', isAvailable: true, latitude: 12.9350, longitude: 77.6150, zone: 'Zone E-22', lastLocationUpdate: new Date(Date.now() - 39600000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-K111', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-K111', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 78, status: 'active', isAvailable: true, latitude: 12.9550, longitude: 77.5950, zone: 'Zone K-14', lastLocationUpdate: new Date(Date.now() - 10800000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-L222', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-L222', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 82, status: 'active', isAvailable: true, latitude: 12.9150, longitude: 77.6250, zone: 'Zone G-09', lastLocationUpdate: new Date(Date.now() - 16200000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-M333', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-M333', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 91, status: 'active', isAvailable: true, latitude: 12.9750, longitude: 77.5750, zone: 'Zone M-07', lastLocationUpdate: new Date(Date.now() - 7200000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-N444', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-N444', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 72, status: 'active', isAvailable: true, latitude: 12.9450, longitude: 77.6350, zone: 'Zone N-16', lastLocationUpdate: new Date(Date.now() - 21600000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-P555', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-P555', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 88, status: 'active', isAvailable: true, latitude: 12.9250, longitude: 77.5850, zone: 'Zone P-03', lastLocationUpdate: new Date(Date.now() - 10800000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-Q666', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-Q666', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 95, status: 'active', isAvailable: true, latitude: 12.9850, longitude: 77.6150, zone: 'Zone Q-21', lastLocationUpdate: new Date(Date.now() - 3600000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-R777', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-R777', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 67, status: 'active', isAvailable: true, latitude: 12.9550, longitude: 77.5650, zone: 'Zone R-12', lastLocationUpdate: new Date(Date.now() - 18000000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-S888', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-S888', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 74, status: 'active', isAvailable: true, latitude: 12.9350, longitude: 77.6450, zone: 'Zone S-19', lastLocationUpdate: new Date(Date.now() - 25200000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-T999', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-T999', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 81, status: 'active', isAvailable: true, latitude: 12.9650, longitude: 77.5550, zone: 'Zone T-06', lastLocationUpdate: new Date(Date.now() - 14400000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-U100', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-U100', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 69, status: 'active', isAvailable: true, latitude: 12.9750, longitude: 77.6250, zone: 'Zone U-17', lastLocationUpdate: new Date(Date.now() - 32400000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-V200', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-V200', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 93, status: 'active', isAvailable: true, latitude: 12.9150, longitude: 77.5750, zone: 'Zone V-10', lastLocationUpdate: new Date(Date.now() - 7200000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-W300', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-W300', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 76, status: 'active', isAvailable: true, latitude: 12.9450, longitude: 77.5950, zone: 'Zone W-13', lastLocationUpdate: new Date(Date.now() - 21600000).toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  
+  // Charging vehicles (3)
+  { id: 'VH-AB5678', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-AB5678', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 85, status: 'charging', isAvailable: true, latitude: 12.9352, longitude: 77.6191, zone: 'Statiq Koramangala', lastLocationUpdate: new Date().toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-CD2233', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-CD2233', batteryCapacityKwh: 40, efficiencyKmPerKwh: 6.59, currentSoc: 72, status: 'charging', isAvailable: true, latitude: 12.9121, longitude: 77.6446, zone: 'Tata Power HSR', lastLocationUpdate: new Date().toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+  { id: 'VH-AB9999', fleetId: 'FLEET001', vehicleIdentifier: 'VEH-AB9999', batteryCapacityKwh: 30.2, efficiencyKmPerKwh: 6.59, currentSoc: 55, status: 'charging', isAvailable: true, latitude: 12.9500, longitude: 77.6000, zone: 'Ather Grid', lastLocationUpdate: new Date().toISOString(), createdAt: '2024-01-01', updatedAt: new Date().toISOString() },
+];
+
+// Calculate metrics from vehicle data
+export const getFleetMetrics = () => {
+  const totalVehicles = mockVehicles.length;
+  const activeVehicles = mockVehicles.filter(v => v.status !== 'maintenance').length;
+  const lowBatteryCount = mockVehicles.filter(v => v.currentSoc <= 20).length;
+  const maintenanceDueCount = 5; // Mock value
+  const avgEfficiency = 4.2; // Mock value
+  const availabilityPercent = ((activeVehicles / totalVehicles) * 100).toFixed(1);
+
+  return {
+    totalVehicles,
+    activeVehicles,
+    lowBatteryCount,
+    maintenanceDueCount,
+    avgEfficiency,
+    availabilityPercent
+  };
+};
+```
+
+---
+
+## 7. Environment Variable Setup
+
+**File:** `.env` (create if doesn't exist)
+```env
+VITE_MAPBOX_TOKEN=your_mapbox_token_here
+```
+
+**Instructions for Mapbox token:**
+1. User needs to create free account at mapbox.com
+2. Copy access token
+3. Add to .env file
+4. For demo, can use: pk.eyJ1IjoiZXhhbXBsZSIsImEiOiJjbGV4YW1wbGUifQ.example (limited functionality)
+
+---
+
+## CRITICAL INSTRUCTIONS
+
+### DO:
+1. ✅ **Merge** existing dashboard charts with new Fleet Status layout
+2. ✅ **Use Mapbox** with real vehicle markers (different colors for different states)
+3. ✅ **Extend mock data** to 24 vehicles with varied battery levels
+4. ✅ **Calculate metrics** dynamically from mock data
+5. ✅ **Match design system** - use established glassmorphism, spacing, colors
+6. ✅ **Add status badges** with color coding (critical=red, warning=yellow, good=green)
+7. ✅ **Implement pagination** - 8 vehicles per page
+8. ✅ **Add map filters** - All, EVs, Stations
+9. ✅ **Add search** - filter vehicles by ID/zone
+10. ✅ **Buttons present** but no modal functionality yet
+
+### DON'T:
+1. ❌ **Don't create modals** - Add Vehicle, Import Data, View Recommendations (buttons only for now)
+2. ❌ **Don't add vehicle detail modal** - clicking cards does nothing for now
+3. ❌ **Don't break existing theme** - maintain light/dark mode support
+4. ❌ **Don't change brand colors** - keep placeholders
+5. ❌ **Don't reduce spacing** - maintain generous whitespace
+
+---
+
+## Success Criteria
+
+After implementation:
+- ✅ Page loads at `/dashboard` as primary fleet manager view
+- ✅ 4 status cards show calculated metrics
+- ✅ Mapbox displays with 24 vehicle markers (colored by status)
+- ✅ Map markers pulse for critical vehicles
+- ✅ Existing charts (cost analysis, energy usage) retained
+- ✅ Vehicle grid shows 8 vehicles per page
+- ✅ Pagination works
+- ✅ Search filters vehicles
+- ✅ Map filters (All/EVs/Stations) work
+- ✅ Matches wireframe layout exactly
+- ✅ Works in both light and dark modes
+- ✅ All buttons present (Import Data, Add Vehicle, Manage Vehicles)
+
+---
+
+BUILD THIS MERGED FLEET STATUS PAGE EXACTLY AS SPECIFIED.
+INTEGRATE REAL MAPBOX WITH VEHICLE MARKERS.
+MAINTAIN DESIGN SYSTEM CONSISTENCY.

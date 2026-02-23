@@ -8,7 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import NotFound from "@/pages/not-found";
-import Dashboard from "@/pages/Dashboard";
+import FleetStatus from "@/pages/FleetStatus";
 import Fleet from "@/pages/Fleet";
 import Stations from "@/pages/Stations";
 import Charging from "@/pages/Charging";
@@ -21,7 +21,7 @@ import { Bell, Zap } from "lucide-react";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Dashboard} />
+      <Route path="/" component={FleetStatus} />
       <Route path="/fleet" component={Fleet} />
       <Route path="/stations" component={Stations} />
       <Route path="/charging" component={Charging} />
