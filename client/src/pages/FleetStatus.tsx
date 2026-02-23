@@ -135,10 +135,10 @@ function FleetMapSection() {
         else if (vehicle.currentSoc <= 50) markerClass = "marker-warning";
 
         const icon = L.divIcon({
-          html: `<div class="fleet-vehicle-dot ${markerClass}" data-testid="marker-vehicle-${vehicle.id}"></div>`,
+          html: `<div class="fleet-vehicle-icon ${markerClass}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></div>`,
           className: "fleet-marker-container",
-          iconSize: [16, 16],
-          iconAnchor: [8, 8],
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
         });
 
         const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 50 ? "warning" : "good";
@@ -165,10 +165,10 @@ function FleetMapSection() {
     if (mapFilter === "all" || mapFilter === "stations") {
       mockStations.forEach((station) => {
         const icon = L.divIcon({
-          html: `<div class="fleet-station-dot" data-testid="marker-station-${station.id}"></div>`,
+          html: `<div class="fleet-station-icon" data-testid="marker-station-${station.id}"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>`,
           className: "fleet-marker-container",
-          iconSize: [22, 22],
-          iconAnchor: [11, 11],
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
         });
 
         const popupContent = `
@@ -319,7 +319,7 @@ export default function FleetStatus() {
         </div>
 
         <div className="status-cards-grid" data-testid="section-status-cards">
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-critical">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-critical">
             <div className="card-icon-box card-icon-critical mb-4">
               <AlertCircle className="w-5 h-5" />
             </div>
@@ -331,7 +331,7 @@ export default function FleetStatus() {
             </a>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-online">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-online">
             <div className="card-icon-box card-icon-success mb-4">
               <CheckCircle className="w-5 h-5" />
             </div>
@@ -340,7 +340,7 @@ export default function FleetStatus() {
             <span className="text-xs text-muted-foreground/70" data-testid="text-availability">{availabilityPercent}% availability</span>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-maintenance">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-maintenance">
             <div className="card-icon-box card-icon-warning mb-4">
               <Wrench className="w-5 h-5" />
             </div>
@@ -349,7 +349,7 @@ export default function FleetStatus() {
             <span className="text-xs text-muted-foreground/70">Next 7 days</span>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-efficiency">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-efficiency">
             <div className="card-icon-box card-icon-neutral mb-4">
               <Activity className="w-5 h-5" />
             </div>
@@ -420,7 +420,7 @@ export default function FleetStatus() {
                 return (
                   <Card
                     key={vehicle.id}
-                    className="p-5 rounded-xl cursor-pointer transition-all duration-300 hover-elevate"
+                    className="p-5 rounded-xl cursor-pointer"
                     data-testid={`card-vehicle-${vehicle.id}`}
                   >
                     <div className="flex items-center justify-between mb-4">

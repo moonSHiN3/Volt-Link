@@ -430,28 +430,35 @@
     border: none !important;
   }
 
-  .fleet-vehicle-dot {
-    width: 14px;
-    height: 14px;
+  .fleet-vehicle-icon {
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     border: 2px solid white;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .marker-critical {
+  .fleet-vehicle-icon.marker-critical {
     background: #ff4444;
+    color: white;
     animation: pulse-critical 2s ease-in-out infinite;
   }
-  .marker-warning {
+  .fleet-vehicle-icon.marker-warning {
     background: #f97316;
+    color: white;
   }
-  .marker-charging {
+  .fleet-vehicle-icon.marker-charging {
     background: #00ff88;
+    color: #0a3d1f;
     animation: pulse-charging 2s ease-in-out infinite;
   }
-  .marker-active {
+  .fleet-vehicle-icon.marker-active {
     background: #00d4ff;
+    color: #0a2a3d;
   }
 
   @keyframes pulse-critical {
@@ -471,14 +478,18 @@
     }
   }
 
-  .fleet-station-dot {
-    width: 22px;
-    height: 22px;
+  .fleet-station-icon {
+    width: 28px;
+    height: 28px;
     background: #00d4ff;
-    border-radius: 6px;
+    border-radius: 8px;
     border: 2px solid white;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0a2a3d;
   }
 
   .leaflet-popup-content-wrapper {
