@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
@@ -22,10 +22,12 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  Zap,
+  ArrowRight,
   Navigation,
 } from "lucide-react";
 import gsap from "gsap";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 import {
   mockVehicles,
   mockStations,
@@ -34,6 +36,8 @@ import {
 } from "@/shared/mock-data";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
+
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || "";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -71,19 +75,132 @@ const badgeStyles = {
   idle: "bg-muted text-muted-foreground border-border",
 };
 
-function FleetMapVisualization() {
+function FleetMapSection() {
   const { actualTheme } = useTheme();
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "evs" | "stations">("all");
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+  const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const hasToken = !!MAPBOX_TOKEN;
+
+  const clearMarkers = useCallback(() => {
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    if (!mapContainer.current || map.current || !hasToken) return;
+    mapboxgl.accessToken = MAPBOX_TOKEN;
+
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: isDark
+        ? "mapbox://styles/mapbox/dark-v11"
+        : "mapbox://styles/mapbox/light-v11",
+      center: [77.5946, 12.9716],
+      zoom: 11.5,
+      attributionControl: false,
+    });
+
+    map.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+    map.current.on("load", () => setMapLoaded(true));
+
+    return () => {
+      clearMarkers();
+      map.current?.remove();
+      map.current = null;
+    };
+  }, [hasToken]);
+
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return;
+    map.current.setStyle(
+      isDark
+        ? "mapbox://styles/mapbox/dark-v11"
+        : "mapbox://styles/mapbox/light-v11"
+    );
+  }, [isDark, mapLoaded]);
+
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return;
+    clearMarkers();
+
+    if (mapFilter === "all" || mapFilter === "evs") {
+      mockVehicles.forEach((vehicle) => {
+        if (!vehicle.latitude || !vehicle.longitude) return;
+        const el = document.createElement("div");
+        el.className = "fleet-marker vehicle-marker";
+        el.setAttribute("data-testid", `marker-vehicle-${vehicle.id}`);
+        if (vehicle.currentSoc <= 20) el.classList.add("marker-critical");
+        else if (vehicle.status === "charging") el.classList.add("marker-charging");
+        else if (vehicle.currentSoc <= 50) el.classList.add("marker-warning");
+        else el.classList.add("marker-active");
+
+        const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 50 ? "warning" : "good";
+        const popup = new mapboxgl.Popup({
+          offset: 25,
+          closeButton: false,
+          className: "fleet-popup",
+        }).setHTML(`
+          <div class="fleet-popup-content">
+            <div class="fleet-popup-header">
+              <strong>${vehicle.vehicleIdentifier}</strong>
+              <span class="fleet-popup-badge ${socClass}">${vehicle.currentSoc}%</span>
+            </div>
+            <div class="fleet-popup-details">
+              <div class="fleet-popup-row"><span>Status</span><span>${vehicle.status}</span></div>
+              <div class="fleet-popup-row"><span>Zone</span><span>${vehicle.zone || "Unknown"}</span></div>
+            </div>
+          </div>
+        `);
+
+        const marker = new mapboxgl.Marker(el)
+          .setLngLat([vehicle.longitude, vehicle.latitude])
+          .setPopup(popup)
+          .addTo(map.current!);
+        markersRef.current.push(marker);
+      });
+    }
+
+    if (mapFilter === "all" || mapFilter === "stations") {
+      mockStations.forEach((station) => {
+        const el = document.createElement("div");
+        el.className = "fleet-marker station-marker";
+        el.setAttribute("data-testid", `marker-station-${station.id}`);
+
+        const popup = new mapboxgl.Popup({
+          offset: 25,
+          closeButton: false,
+          className: "fleet-popup",
+        }).setHTML(`
+          <div class="fleet-popup-content">
+            <div class="fleet-popup-header">
+              <strong>${station.name}</strong>
+            </div>
+            <div class="fleet-popup-details">
+              <div class="fleet-popup-row"><span>Available</span><span>${station.availableChargers}/${station.totalChargers}</span></div>
+              <div class="fleet-popup-row"><span>Price</span><span>₹${station.pricePerKwh}/kWh</span></div>
+            </div>
+          </div>
+        `);
+
+        const marker = new mapboxgl.Marker(el)
+          .setLngLat([station.longitude, station.latitude])
+          .setPopup(popup)
+          .addTo(map.current!);
+        markersRef.current.push(marker);
+      });
+    }
+  }, [mapFilter, mapLoaded, clearMarkers]);
 
   const minLat = 12.910;
   const maxLat = 12.990;
   const minLng = 77.570;
   const maxLng = 77.660;
-
   const toX = (lng: number) => ((lng - minLng) / (maxLng - minLng)) * 100;
   const toY = (lat: number) => (1 - (lat - minLat) / (maxLat - minLat)) * 100;
-
   const filteredVehicles = mapFilter === "stations" ? [] : mockVehicles;
   const filteredStations = mapFilter === "evs" ? [] : mockStations;
 
@@ -126,109 +243,74 @@ function FleetMapVisualization() {
         </div>
       </div>
 
-      <Card className="fleet-map-container rounded-xl border overflow-hidden" data-testid="section-fleet-map">
-        <svg
-          viewBox="0 0 100 100"
-          className="w-full h-full"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <defs>
-            <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={isDark ? "rgba(0,212,255,0.06)" : "rgba(0,212,255,0.04)"} />
-              <stop offset="100%" stopColor="transparent" />
-            </radialGradient>
-          </defs>
-
-          <rect width="100" height="100" fill="url(#mapGlow)" />
-
-          {[20, 40, 60, 80].map((pos) => (
-            <g key={pos}>
-              <line x1={pos} y1="0" x2={pos} y2="100" stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)"} strokeWidth="0.2" />
-              <line x1="0" y1={pos} x2="100" y2={pos} stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)"} strokeWidth="0.2" />
-            </g>
-          ))}
-
-          {[15, 35, 55, 75].map((pos) => (
-            <g key={`diag-${pos}`}>
-              <line x1={pos} y1="0" x2={pos + 30} y2="100" stroke={isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.02)"} strokeWidth="0.15" />
-            </g>
-          ))}
-
-          <text x="5" y="8" fill={isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)"} fontSize="2.5" fontFamily="Inter, sans-serif" fontWeight="600">
-            BANGALORE
-          </text>
-          <text x="5" y="12" fill={isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)"} fontSize="1.8" fontFamily="Inter, sans-serif">
-            12.97°N 77.59°E
-          </text>
-
-          {filteredStations.map((station) => {
-            const x = toX(station.longitude);
-            const y = toY(station.latitude);
-            if (x < 0 || x > 100 || y < 0 || y > 100) return null;
-            return (
-              <g key={station.id}>
-                <rect
-                  x={x - 1.5}
-                  y={y - 1.5}
-                  width="3"
-                  height="3"
-                  rx="0.5"
-                  fill="#00d4ff"
-                  opacity="0.8"
-                  stroke={isDark ? "#1a1a1a" : "#ffffff"}
-                  strokeWidth="0.4"
-                />
-                <text
-                  x={x}
-                  y={y + 4}
-                  textAnchor="middle"
-                  fill={isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)"}
-                  fontSize="1.5"
-                  fontFamily="Inter, sans-serif"
-                >
-                  {station.name.split(" ").slice(-1)[0]}
-                </text>
+      <Card className="fleet-map-wrapper rounded-xl border overflow-hidden relative" data-testid="section-fleet-map">
+        {hasToken ? (
+          <div ref={mapContainer} className="w-full h-full" />
+        ) : (
+          <svg
+            viewBox="0 0 100 100"
+            className="w-full h-full"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor={isDark ? "rgba(0,212,255,0.06)" : "rgba(0,212,255,0.04)"} />
+                <stop offset="100%" stopColor="transparent" />
+              </radialGradient>
+            </defs>
+            <rect width="100" height="100" fill="url(#mapGlow)" />
+            {[20, 40, 60, 80].map((pos) => (
+              <g key={pos}>
+                <line x1={pos} y1="0" x2={pos} y2="100" stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)"} strokeWidth="0.2" />
+                <line x1="0" y1={pos} x2="100" y2={pos} stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)"} strokeWidth="0.2" />
               </g>
-            );
-          })}
-
-          {filteredVehicles.map((vehicle) => {
-            if (!vehicle.latitude || !vehicle.longitude) return null;
-            const x = toX(vehicle.longitude);
-            const y = toY(vehicle.latitude);
-            if (x < 0 || x > 100 || y < 0 || y > 100) return null;
-            const isCritical = vehicle.currentSoc <= 20;
-            const isCharging = vehicle.status === "charging";
-            const isIdle = vehicle.status === "idle" || vehicle.status === "maintenance";
-            const color = isCritical ? "#ff4444" : isCharging ? "#00ff88" : isIdle ? "#666666" : "#00d4ff";
-            return (
-              <g key={vehicle.id}>
-                {isCritical && (
-                  <circle cx={x} cy={y} r="2.5" fill={color} opacity="0.15">
-                    <animate attributeName="r" values="2.5;4;2.5" dur="2s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" values="0.15;0;0.15" dur="2s" repeatCount="indefinite" />
-                  </circle>
-                )}
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="1.2"
-                  fill={color}
-                  stroke={isDark ? "#1a1a1a" : "#ffffff"}
-                  strokeWidth="0.4"
-                />
-              </g>
-            );
-          })}
-        </svg>
-
-        <div className="absolute bottom-4 right-4 flex flex-col gap-1.5">
+            ))}
+            <text x="5" y="8" fill={isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)"} fontSize="2.5" fontFamily="Inter, sans-serif" fontWeight="600">BANGALORE</text>
+            <text x="5" y="12" fill={isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)"} fontSize="1.8" fontFamily="Inter, sans-serif">12.97°N 77.59°E</text>
+            {filteredStations.map((station) => {
+              const x = toX(station.longitude);
+              const y = toY(station.latitude);
+              if (x < 0 || x > 100 || y < 0 || y > 100) return null;
+              return (
+                <g key={station.id}>
+                  <rect x={x - 1.5} y={y - 1.5} width="3" height="3" rx="0.5" fill="#00d4ff" opacity="0.8" stroke={isDark ? "#1a1a1a" : "#ffffff"} strokeWidth="0.4" />
+                  <text x={x} y={y + 4} textAnchor="middle" fill={isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)"} fontSize="1.5" fontFamily="Inter, sans-serif">{station.name.split(" ").slice(-1)[0]}</text>
+                </g>
+              );
+            })}
+            {filteredVehicles.map((vehicle) => {
+              if (!vehicle.latitude || !vehicle.longitude) return null;
+              const x = toX(vehicle.longitude);
+              const y = toY(vehicle.latitude);
+              if (x < 0 || x > 100 || y < 0 || y > 100) return null;
+              const isCritical = vehicle.currentSoc <= 20;
+              const isCharging = vehicle.status === "charging";
+              const isIdle = vehicle.status === "idle" || vehicle.status === "maintenance";
+              const color = isCritical ? "#ff4444" : isCharging ? "#00ff88" : isIdle ? "#666666" : "#00d4ff";
+              return (
+                <g key={vehicle.id}>
+                  {isCritical && (
+                    <circle cx={x} cy={y} r="2.5" fill={color} opacity="0.15">
+                      <animate attributeName="r" values="2.5;4;2.5" dur="2s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="0.15;0;0.15" dur="2s" repeatCount="indefinite" />
+                    </circle>
+                  )}
+                  <circle cx={x} cy={y} r="1.2" fill={color} stroke={isDark ? "#1a1a1a" : "#ffffff"} strokeWidth="0.4" />
+                </g>
+              );
+            })}
+          </svg>
+        )}
+        <div className="absolute bottom-4 right-4 z-10">
           <div className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono",
-            isDark ? "bg-black/50 text-white/60" : "bg-white/80 text-black/50"
+            "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold",
+            isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
           )}>
-            <Navigation className="w-3 h-3" />
-            <span data-testid="text-map-summary">{mockVehicles.length} vehicles · {mockStations.length} stations</span>
+            <Car className="w-3 h-3" />
+            <span data-testid="text-map-summary">{mockVehicles.length} vehicles</span>
+            <span className="opacity-30">·</span>
+            <MapPin className="w-3 h-3" />
+            <span>{mockStations.length} stations</span>
           </div>
         </div>
       </Card>
@@ -306,58 +388,47 @@ export default function FleetStatus() {
         </div>
 
         <div className="status-cards-grid" data-testid="section-status-cards">
-          <Card className="p-6 rounded-xl flex flex-col min-h-[180px] hover-elevate transition-all duration-300 relative overflow-hidden" data-testid="card-status-critical">
-            <div className="absolute left-0 top-3 bottom-3 w-1 rounded-full bg-volt-warning-red" />
-            <div className="flex items-center justify-between mb-4">
-              <AlertCircle className="w-6 h-6 text-volt-warning-red" />
-              <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-volt-warning-red/15 text-volt-warning-red">
-                Critical
-              </span>
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-critical">
+            <div className="card-icon-box card-icon-critical mb-4">
+              <AlertCircle className="w-5 h-5" />
             </div>
-            <span className="text-4xl font-black leading-none mb-2" data-testid="text-critical-count">{lowBatteryCount}</span>
-            <span className="text-sm font-semibold mb-1">Vehicles need charging</span>
-            <a href="#vehicles" className="text-sm font-semibold text-volt-cyan-500 mt-auto hover:text-volt-cyan-400 transition-colors" data-testid="link-view-recommendations">
-              View Recommendations →
+            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-critical-count">{lowBatteryCount}</span>
+            <span className="text-sm font-medium text-muted-foreground mb-1">Vehicles need charging</span>
+            <a href="#vehicles" className="flex items-center gap-1.5 text-sm font-semibold text-volt-cyan-500 mt-auto pt-3" data-testid="link-view-recommendations">
+              View Recommendations
+              <ArrowRight className="w-4 h-4" />
             </a>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[180px] hover-elevate transition-all duration-300 relative overflow-hidden" data-testid="card-status-online">
-            <div className="absolute left-0 top-3 bottom-3 w-1 rounded-full bg-volt-success" />
-            <div className="flex items-center justify-between mb-4">
-              <CheckCircle className="w-6 h-6 text-volt-success" />
-              <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-volt-success/15 text-volt-success">
-                Online
-              </span>
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-online">
+            <div className="card-icon-box card-icon-success mb-4">
+              <CheckCircle className="w-5 h-5" />
             </div>
-            <span className="text-4xl font-black leading-none mb-2" data-testid="text-online-count">{activeVehicles}/{mockVehicles.length}</span>
-            <span className="text-sm font-semibold mb-1">Online Vehicles</span>
-            <span className="text-xs text-muted-foreground" data-testid="text-availability">{availabilityPercent}% availability</span>
+            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-online-count">{activeVehicles}/{mockVehicles.length}</span>
+            <span className="text-sm font-medium text-muted-foreground mb-1">Online Vehicles</span>
+            <span className="text-xs text-muted-foreground/70" data-testid="text-availability">{availabilityPercent}% availability</span>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[180px] hover-elevate transition-all duration-300 relative overflow-hidden" data-testid="card-status-maintenance">
-            <div className="absolute left-0 top-3 bottom-3 w-1 rounded-full bg-volt-warning" />
-            <div className="flex items-center justify-between mb-4">
-              <Wrench className="w-6 h-6 text-volt-warning" />
-              <span className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-volt-warning/15 text-volt-warning">
-                Warning
-              </span>
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-maintenance">
+            <div className="card-icon-box card-icon-warning mb-4">
+              <Wrench className="w-5 h-5" />
             </div>
-            <span className="text-4xl font-black leading-none mb-2" data-testid="text-maintenance-count">{maintenanceCount}</span>
-            <span className="text-sm font-semibold mb-1">Maintenance Due</span>
-            <span className="text-xs text-muted-foreground">Next 7 days</span>
+            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-maintenance-count">{maintenanceCount}</span>
+            <span className="text-sm font-medium text-muted-foreground mb-1">Maintenance Due</span>
+            <span className="text-xs text-muted-foreground/70">Next 7 days</span>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[180px] hover-elevate transition-all duration-300" data-testid="card-status-efficiency">
-            <div className="flex items-center justify-between mb-4">
-              <Activity className="w-6 h-6 text-muted-foreground" />
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] hover-elevate transition-all duration-200" data-testid="card-status-efficiency">
+            <div className="card-icon-box card-icon-neutral mb-4">
+              <Activity className="w-5 h-5" />
             </div>
-            <span className="text-4xl font-black leading-none mb-2" data-testid="text-efficiency-value">{avgEfficiency}</span>
-            <span className="text-sm font-semibold mb-1">Avg. Fuel Efficiency</span>
-            <span className="text-xs text-muted-foreground">kWh per 100km</span>
+            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-efficiency-value">{avgEfficiency}</span>
+            <span className="text-sm font-medium text-muted-foreground mb-1">Avg. Fuel Efficiency</span>
+            <span className="text-xs text-muted-foreground/70">kWh per 100km</span>
           </Card>
         </div>
 
-        <FleetMapVisualization />
+        <FleetMapSection />
 
         <div className="dashboard-grid">
           <div className="card-span-8">
@@ -538,7 +609,7 @@ export default function FleetStatus() {
                   variant={currentPage === i + 1 ? "default" : "outline"}
                   size="sm"
                   className={cn(
-                    "rounded-xl w-9 h-9 p-0",
+                    "rounded-xl w-9 p-0",
                     currentPage === i + 1 && "bg-primary text-primary-foreground"
                   )}
                   onClick={() => setCurrentPage(i + 1)}

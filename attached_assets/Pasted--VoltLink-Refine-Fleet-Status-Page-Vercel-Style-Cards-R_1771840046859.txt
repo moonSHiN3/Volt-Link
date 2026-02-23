@@ -1,0 +1,719 @@
+# VoltLink - Refine Fleet Status Page (Vercel-Style Cards + Real Map)
+
+## Context
+
+The Fleet Status page needs refinement:
+1. **Status cards** need to match Vercel Dashboard aesthetic - cleaner, more minimal, premium feel
+2. **Map** needs to be actual Mapbox (not placeholder) with proper light/dark theme integration
+
+---
+
+## 1. Redesign Status Cards (Vercel Dashboard Style)
+
+### Current Issues:
+- Cards feel too busy with icons, badges, borders
+- Colored left borders feel dated
+- Too much visual noise
+
+### Vercel Dashboard Reference:
+Vercel's cards are:
+- Clean white/dark backgrounds (no colored accents)
+- Large bold numbers
+- Minimal text
+- Small icon top-left
+- Subtle hover effects
+- No colored borders or backgrounds
+
+### New Status Card Design:
+
+**Remove:**
+- ❌ Colored left borders (red, green, orange bars)
+- ❌ Status badges (CRITICAL, ONLINE, WARNING pills)
+- ❌ Colored backgrounds
+
+**Keep:**
+- ✅ Large numbers
+- ✅ Clean glass backgrounds
+- ✅ Simple icons
+- ✅ Minimal text
+
+**File:** Update status cards in `Dashboard.tsx`
+```tsx
+<div className="status-cards-grid">
+  {/* Card 1: Critical Vehicles */}
+  <div className="status-card glass-container">
+    <div className="card-icon critical">
+      <AlertCircle className="w-5 h-5" />
+    </div>
+    <div className="card-value">{lowBatteryCount}</div>
+    <div className="card-label">Vehicles need charging</div>
+    <a href="#recommendations" className="card-action">
+      View Recommendations
+      <ArrowRight className="w-4 h-4" />
+    </a>
+  </div>
+  
+  {/* Card 2: Online Vehicles */}
+  <div className="status-card glass-container">
+    <div className="card-icon success">
+      <CheckCircle className="w-5 h-5" />
+    </div>
+    <div className="card-value">{activeVehicles}/{totalVehicles}</div>
+    <div className="card-label">Online Vehicles</div>
+    <div className="card-meta">{availabilityPercent}% availability</div>
+  </div>
+  
+  {/* Card 3: Maintenance Due */}
+  <div className="status-card glass-container">
+    <div className="card-icon warning">
+      <Wrench className="w-5 h-5" />
+    </div>
+    <div className="card-value">{maintenanceDueCount}</div>
+    <div className="card-label">Maintenance Due</div>
+    <div className="card-meta">Next 7 days</div>
+  </div>
+  
+  {/* Card 4: Avg Efficiency */}
+  <div className="status-card glass-container">
+    <div className="card-icon neutral">
+      <Activity className="w-5 h-5" />
+    </div>
+    <div className="card-value">{avgEfficiency}</div>
+    <div className="card-label">Avg. Fuel Efficiency</div>
+    <div className="card-meta">kWh per 100km</div>
+  </div>
+</div>
+```
+
+**Styling - Vercel Clean Aesthetic:**
+```css
+.status-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+@media (max-width: 1280px) {
+  .status-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .status-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.status-card {
+  padding: 1.5rem;
+  border-radius: 12px;
+  position: relative;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+}
+
+/* Remove all colored borders and backgrounds */
+.status-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Icon styling - small, top-left, colored */
+.card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+/* Light mode icon backgrounds */
+.light .card-icon.critical {
+  background: rgba(255, 68, 68, 0.1);
+  color: #ff4444;
+}
+
+.light .card-icon.success {
+  background: rgba(0, 255, 136, 0.1);
+  color: #00cc6a;
+}
+
+.light .card-icon.warning {
+  background: rgba(249, 115, 22, 0.1);
+  color: #f97316;
+}
+
+.light .card-icon.neutral {
+  background: rgba(0, 212, 255, 0.1);
+  color: #00a8cc;
+}
+
+/* Dark mode icon backgrounds */
+.dark .card-icon.critical {
+  background: rgba(255, 68, 68, 0.15);
+  color: #ff6666;
+}
+
+.dark .card-icon.success {
+  background: rgba(0, 255, 136, 0.15);
+  color: #00ff88;
+}
+
+.dark .card-icon.warning {
+  background: rgba(249, 115, 22, 0.15);
+  color: #ff9966;
+}
+
+.dark .card-icon.neutral {
+  background: rgba(0, 212, 255, 0.15);
+  color: #33ddff;
+}
+
+/* Large number - Vercel style */
+.card-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+/* Label - clean, simple */
+.card-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+/* Meta info - smallest text */
+.card-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Action link - bottom of card */
+.card-action {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #00d4ff;
+  text-decoration: none;
+  margin-top: auto;
+  padding-top: 1rem;
+  transition: color 0.2s;
+}
+
+.card-action:hover {
+  color: #33ddff;
+}
+
+.card-action svg {
+  transition: transform 0.2s;
+}
+
+.card-action:hover svg {
+  transform: translateX(4px);
+}
+```
+
+---
+
+## 2. Integrate Real Mapbox (Theme-Aware)
+
+### Current Issue:
+Map appears to be showing but needs proper Mapbox integration with theme support.
+
+### Requirements:
+1. Real Mapbox map (not placeholder)
+2. Switches style based on light/dark theme
+3. Vehicle markers with proper colors
+4. Smooth theme transitions
+5. Proper map controls
+
+**File:** Update `FleetMap.tsx`
+```tsx
+import { useEffect, useRef, useState } from 'react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import { useTheme } from '@/providers/ThemeProvider';
+import type { Vehicle, ChargingStation } from '@/shared/types';
+
+// Set your Mapbox token
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || 'pk.eyJ1Ijoidm9sdGxpbmsiLCJhIjoiY20zbTdvZW5pMDBjajJpcjBuaWhxYjNtcSJ9.example';
+
+interface FleetMapProps {
+  vehicles: Vehicle[];
+  stations?: ChargingStation[];
+  filter: 'all' | 'evs' | 'stations';
+}
+
+export function FleetMap({ vehicles, stations = [], filter }: FleetMapProps) {
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+  const markers = useRef<mapboxgl.Marker[]>([]);
+  const { actualTheme } = useTheme();
+  const [mapLoaded, setMapLoaded] = useState(false);
+
+  // Initialize map
+  useEffect(() => {
+    if (!mapContainer.current || map.current) return;
+
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: actualTheme === 'dark' 
+        ? 'mapbox://styles/mapbox/dark-v11' 
+        : 'mapbox://styles/mapbox/light-v11',
+      center: [77.5946, 12.9716], // Bangalore center
+      zoom: 11.5,
+      attributionControl: false,
+    });
+
+    // Add navigation controls
+    map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+    map.current.on('load', () => {
+      setMapLoaded(true);
+    });
+
+    return () => {
+      if (map.current) {
+        map.current.remove();
+        map.current = null;
+      }
+    };
+  }, []);
+
+  // Update map style when theme changes
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return;
+    
+    const currentStyle = actualTheme === 'dark' 
+      ? 'mapbox://styles/mapbox/dark-v11' 
+      : 'mapbox://styles/mapbox/light-v11';
+    
+    map.current.setStyle(currentStyle);
+  }, [actualTheme, mapLoaded]);
+
+  // Update markers when data or filter changes
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return;
+
+    // Clear existing markers
+    markers.current.forEach(marker => marker.remove());
+    markers.current = [];
+
+    // Add vehicle markers
+    if (filter === 'all' || filter === 'evs') {
+      vehicles.forEach(vehicle => {
+        if (!vehicle.latitude || !vehicle.longitude) return;
+
+        // Create custom marker element
+        const el = document.createElement('div');
+        el.className = 'custom-marker vehicle-marker';
+        
+        // Add status-specific class
+        if (vehicle.currentSoc <= 20) {
+          el.classList.add('marker-critical');
+        } else if (vehicle.status === 'charging') {
+          el.classList.add('marker-charging');
+        } else if (vehicle.currentSoc > 20 && vehicle.currentSoc <= 50) {
+          el.classList.add('marker-warning');
+        } else {
+          el.classList.add('marker-active');
+        }
+
+        // Create popup
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: false,
+          className: 'custom-popup'
+        }).setHTML(`
+          <div class="popup-content">
+            <div class="popup-header">
+              <strong>${vehicle.vehicleIdentifier}</strong>
+              <span class="popup-badge ${vehicle.currentSoc <= 20 ? 'critical' : vehicle.currentSoc <= 50 ? 'warning' : 'good'}">
+                ${vehicle.currentSoc}%
+              </span>
+            </div>
+            <div class="popup-details">
+              <div class="popup-row">
+                <span>Status:</span>
+                <span>${vehicle.status}</span>
+              </div>
+              <div class="popup-row">
+                <span>Zone:</span>
+                <span>${vehicle.zone || 'Unknown'}</span>
+              </div>
+            </div>
+          </div>
+        `);
+
+        const marker = new mapboxgl.Marker(el)
+          .setLngLat([vehicle.longitude, vehicle.latitude])
+          .setPopup(popup)
+          .addTo(map.current!);
+
+        markers.current.push(marker);
+      });
+    }
+
+    // Add station markers
+    if (filter === 'all' || filter === 'stations') {
+      stations.forEach(station => {
+        const el = document.createElement('div');
+        el.className = 'custom-marker station-marker';
+
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: false,
+          className: 'custom-popup'
+        }).setHTML(`
+          <div class="popup-content">
+            <div class="popup-header">
+              <strong>${station.name}</strong>
+            </div>
+            <div class="popup-details">
+              <div class="popup-row">
+                <span>Available:</span>
+                <span>${station.availableChargers}/${station.totalChargers}</span>
+              </div>
+              <div class="popup-row">
+                <span>Price:</span>
+                <span>₹${station.pricePerKwh}/kWh</span>
+              </div>
+            </div>
+          </div>
+        `);
+
+        const marker = new mapboxgl.Marker(el)
+          .setLngLat([station.longitude, station.latitude])
+          .setPopup(popup)
+          .addTo(map.current!);
+
+        markers.current.push(marker);
+      });
+    }
+  }, [vehicles, stations, filter, mapLoaded]);
+
+  return (
+    <div className="map-wrapper">
+      <div ref={mapContainer} className="map-container" />
+      <div className="map-info">
+        <Car className="w-3 h-3" />
+        <span>{vehicles.length} vehicles</span>
+        <span className="separator">•</span>
+        <MapPin className="w-3 h-3" />
+        <span>{stations.length} stations</span>
+      </div>
+    </div>
+  );
+}
+```
+
+**Map Styling:**
+```css
+/* Map wrapper */
+.map-wrapper {
+  width: 100%;
+  height: 600px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 3rem;
+}
+
+.map-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* Map info badge */
+.map-info {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.light .map-info {
+  background: rgba(255, 255, 255, 0.95);
+  color: #1a1a1a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dark .map-info {
+  background: rgba(26, 26, 26, 0.95);
+  color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.map-info .separator {
+  opacity: 0.3;
+}
+
+/* Custom markers */
+.custom-marker {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.custom-marker:hover {
+  transform: scale(1.3);
+  z-index: 100;
+}
+
+/* Vehicle markers */
+.vehicle-marker {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.marker-critical {
+  background: #ff4444;
+  animation: pulse-critical 2s ease-in-out infinite;
+}
+
+.marker-warning {
+  background: #f97316;
+}
+
+.marker-charging {
+  background: #00ff88;
+  animation: pulse-charging 2s ease-in-out infinite;
+}
+
+.marker-active {
+  background: #00d4ff;
+}
+
+@keyframes pulse-critical {
+  0%, 100% { 
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(255, 68, 68, 0.7);
+  }
+  50% { 
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 8px rgba(255, 68, 68, 0);
+  }
+}
+
+@keyframes pulse-charging {
+  0%, 100% { 
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(0, 255, 136, 0.5);
+  }
+  50% { 
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 6px rgba(0, 255, 136, 0);
+  }
+}
+
+/* Station markers */
+.station-marker {
+  width: 24px;
+  height: 24px;
+  background: #00d4ff;
+  border-radius: 6px;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.station-marker::before {
+  content: '⚡';
+  color: white;
+  font-weight: bold;
+}
+
+/* Custom popup styling */
+.mapboxgl-popup-content {
+  padding: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  min-width: 200px;
+}
+
+.light .mapboxgl-popup-content {
+  background: white !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.dark .mapboxgl-popup-content {
+  background: #242424 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+.popup-content {
+  padding: 1rem;
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.popup-header strong {
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.popup-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.popup-badge.critical {
+  background: rgba(255, 68, 68, 0.15);
+  color: #ff4444;
+}
+
+.popup-badge.warning {
+  background: rgba(249, 115, 22, 0.15);
+  color: #f97316;
+}
+
+.popup-badge.good {
+  background: rgba(0, 255, 136, 0.15);
+  color: #00ff88;
+}
+
+.popup-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.popup-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.popup-row span:first-child {
+  color: var(--text-secondary);
+}
+
+.popup-row span:last-child {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Mapbox attribution */
+.mapboxgl-ctrl-attrib {
+  display: none !important;
+}
+
+/* Mapbox controls styling to match theme */
+.light .mapboxgl-ctrl-group {
+  background: white !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.dark .mapboxgl-ctrl-group {
+  background: #242424 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .mapboxgl-ctrl-group button {
+  background-color: #242424 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.dark .mapboxgl-ctrl-group button:hover {
+  background-color: #2e2e2e !important;
+}
+```
+
+---
+
+## 3. Environment Setup
+
+**File:** `.env` (create or update in root)
+```env
+# Mapbox Token
+VITE_MAPBOX_TOKEN=pk.eyJ1Ijoidm9sdGxpbmsiLCJhIjoiY20zbTdvZW5pMDBjajJpcjBuaWhxYjNtcSJ9.your_actual_token_here
+```
+
+**IMPORTANT:** 
+- User needs to sign up at mapbox.com (free tier works)
+- Get access token from account dashboard
+- Replace the token in .env file
+- For testing, can use default token but with limited functionality
+
+---
+
+## CRITICAL INSTRUCTIONS
+
+### DO:
+1. ✅ **Remake status cards** to match Vercel's minimal aesthetic
+2. ✅ **Remove all colored borders/backgrounds** from cards
+3. ✅ **Small colored icon** top-left of each card
+4. ✅ **Large number** as focal point
+5. ✅ **Clean typography** - minimal text
+6. ✅ **Integrate real Mapbox** with proper initialization
+7. ✅ **Theme-aware map** - switches between light-v11 and dark-v11
+8. ✅ **Custom markers** - colored circles for vehicles, squares for stations
+9. ✅ **Animated markers** - pulse effect for critical/charging vehicles
+10. ✅ **Clean popups** - theme-aware, minimal design
+
+### DON'T:
+1. ❌ **Don't keep colored left borders** on cards
+2. ❌ **Don't use status badge pills** (CRITICAL, ONLINE, etc.)
+3. ❌ **Don't use colored card backgrounds**
+4. ❌ **Don't use placeholder map** - must be real Mapbox
+5. ❌ **Don't break theme switching** - map must adapt to light/dark
+6. ❌ **Don't use default Mapbox popups** - use custom styled ones
+
+---
+
+## Success Criteria
+
+### Status Cards Should:
+- ✅ Look like Vercel Dashboard cards (clean, minimal, no color noise)
+- ✅ Small colored icon top-left
+- ✅ Large bold number
+- ✅ Minimal label text
+- ✅ Optional action link at bottom
+- ✅ Subtle hover lift effect
+- ✅ Work perfectly in light and dark modes
+
+### Map Should:
+- ✅ Be actual Mapbox (not placeholder/screenshot)
+- ✅ Switch between light-v11 and dark-v11 based on theme
+- ✅ Show 24 vehicle markers (colored by status)
+- ✅ Show station markers (if present)
+- ✅ Pulse animation for critical vehicles
+- ✅ Custom styled popups (theme-aware)
+- ✅ Navigation controls (zoom +/-)
+- ✅ Smooth theme transitions
+- ✅ Vehicle count badge bottom-right
+
+---
+
+APPLY THESE CHANGES TO MAKE STATUS CARDS MATCH VERCEL AESTHETIC.
+INTEGRATE REAL MAPBOX WITH PROPER THEME SUPPORT.
+ENSURE SMOOTH THEME SWITCHING BETWEEN LIGHT AND DARK MODES.
