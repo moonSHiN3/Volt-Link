@@ -1,0 +1,163 @@
+import { useState } from "react";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { StationCard } from "@/components/data-display/StationCard";
+import { StatusBadge } from "@/components/data-display/StatusBadge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search, MapPin, Filter, Plug, IndianRupee, Navigation } from "lucide-react";
+import { mockStations } from "@/shared/mock-data";
+import type { ChargingStation } from "@/shared/types";
+
+export default function Stations() {
+  useDocumentTitle("Charging Stations");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [gridFilter, setGridFilter] = useState<string>("all");
+  const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
+
+  const filteredStations = mockStations.filter((s) => {
+    const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.cpoName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesGrid = gridFilter === "all" || s.gridWindow === gridFilter;
+    return matchesSearch && matchesGrid;
+  });
+
+  return (
+    <ScrollArea className="h-full">
+      <div className="p-6 space-y-6 max-w-[1400px] mx-auto">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight" data-testid="text-stations-title">
+            Charging Stations
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Discover and monitor charging infrastructure
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search stations..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+              data-testid="input-search-stations"
+            />
+          </div>
+          <Select value={gridFilter} onValueChange={setGridFilter}>
+            <SelectTrigger className="w-[140px]" data-testid="select-grid-filter">
+              <Filter className="w-3 h-3 mr-1" />
+              <SelectValue placeholder="Grid" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Windows</SelectItem>
+              <SelectItem value="peak">Peak</SelectItem>
+              <SelectItem value="off-peak">Off-Peak</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <div className="flex items-center justify-between gap-1 mb-4">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-semibold">
+                  {filteredStations.length} Stations
+                </span>
+              </div>
+            </div>
+            {filteredStations.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {filteredStations.map((station, i) => (
+                  <StationCard
+                    key={station.id}
+                    station={station}
+                    index={i}
+                    onClick={() =>
+                      setSelectedStation(
+                        selectedStation?.id === station.id ? null : station
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16">
+                <MapPin className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-30" />
+                <p className="text-sm text-muted-foreground">No stations found</p>
+              </div>
+            )}
+          </div>
+
+          <div>
+            {selectedStation ? (
+              <Card className="p-5" data-testid="card-station-detail">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-md bg-volt-success/15 dark:bg-volt-success/20 flex items-center justify-center">
+                    <MapPin className="w-5 h-5 text-volt-success" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold">{selectedStation.name}</p>
+                    <p className="text-[10px] text-muted-foreground">{selectedStation.cpoName}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs text-muted-foreground">Grid Window</span>
+                    <StatusBadge status={selectedStation.gridWindow} />
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <Plug className="w-3 h-3 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Chargers</span>
+                    </div>
+                    <span className="text-xs font-mono">
+                      {selectedStation.availableChargers}/{selectedStation.totalChargers} available
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <IndianRupee className="w-3 h-3 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Price</span>
+                    </div>
+                    <span className="text-xs font-mono font-semibold">
+                      Rs.{selectedStation.pricePerKwh}/kWh
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs text-muted-foreground">City</span>
+                    <span className="text-xs">{selectedStation.city}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <Navigation className="w-3 h-3 text-muted-foreground" />
+                    <span className="text-[10px] text-muted-foreground font-mono">
+                      {selectedStation.latitude.toFixed(4)}, {selectedStation.longitude.toFixed(4)}
+                    </span>
+                  </div>
+                </div>
+              </Card>
+            ) : (
+              <div className="text-center py-16">
+                <MapPin className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
+                <p className="text-sm text-muted-foreground">Select a station</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Click on a station card to see details
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </ScrollArea>
+  );
+}

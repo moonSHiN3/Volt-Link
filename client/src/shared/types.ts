@@ -1,0 +1,116 @@
+export type UserRole = 'FLEET_MGR' | 'CPO_MGR' | 'DISCOM_MGR' | 'DRIVER' | 'NORMAL_USER' | 'SUPER_ADMIN';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Fleet {
+  id: string;
+  name: string;
+  description?: string;
+  fleetManagerId: string;
+  totalVehicles: number;
+  activeVehicles: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Vehicle {
+  id: string;
+  fleetId: string;
+  vehicleIdentifier: string;
+  batteryCapacityKwh: number;
+  efficiencyKmPerKwh: number;
+  currentSoc: number;
+  status: 'active' | 'charging' | 'idle' | 'maintenance';
+  isAvailable: boolean;
+  latitude?: number;
+  longitude?: number;
+  lastLocationUpdate?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChargingStation {
+  id: string;
+  name: string;
+  cpoId: string;
+  cpoName: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  availableChargers: number;
+  totalChargers: number;
+  pricePerKwh: number;
+  gridWindow: 'peak' | 'off-peak';
+  createdAt: string;
+}
+
+export interface ChargingSession {
+  id: string;
+  connectorId: string;
+  userId: string;
+  fleetId: string;
+  vehicleId: string;
+  startTime: string;
+  endTime?: string;
+  kwh?: number;
+  totalCost?: number;
+  status: 'active' | 'completed' | 'failed';
+  currentSoc?: number;
+  chargingRateKw?: number;
+}
+
+export interface Recommendation {
+  id: string;
+  vehicleId: string;
+  stationId: string;
+  stationName: string;
+  type: 'CHARGE_NOW' | 'CHARGE_LATER';
+  reasonSummary: string;
+  predictedCost: number;
+  predictedWaitTime: number;
+  status: 'ACCEPTED' | 'REJECTED' | 'WAITING';
+  createdAt: string;
+}
+
+export interface FleetAnalytics {
+  fleetId: string;
+  totalVehicles: number;
+  activeVehicles: number;
+  chargingVehicles: number;
+  lowBatteryVehicles: number;
+  averageSoc: number;
+  todayChargingCost: number;
+  monthlyChargingCost: number;
+  costSavingsVsPeak: number;
+}
+
+export interface CostDataPoint {
+  date: string;
+  actual: number;
+  predicted: number;
+  savings: number;
+}
+
+export interface UsageDataPoint {
+  hour: string;
+  kwh: number;
+  vehicles: number;
+}
+
+export interface Alert {
+  id: string;
+  type: 'critical' | 'warning' | 'info';
+  title: string;
+  message: string;
+  vehicleId?: string;
+  timestamp: string;
+  isRead: boolean;
+}

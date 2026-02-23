@@ -1,0 +1,56 @@
+# VoltLink - Grid-Aware EV Charging Intelligence Platform
+
+## Overview
+VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a stunning dark/light dual-theme UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards.
+
+## Recent Changes
+- **Feb 2026**: Initial MVP build with full design system, dashboard, fleet management, stations, charging sessions, analytics, alerts, and settings pages.
+
+## Architecture
+
+### Frontend (client/src/)
+- **Framework**: React 18 + TypeScript + Vite
+- **Routing**: wouter
+- **Styling**: Tailwind CSS with custom design tokens, dual dark/light theme
+- **Animations**: GSAP for entrance/metric animations
+- **Charts**: Recharts (AreaChart, BarChart, PieChart)
+- **Components**: shadcn/ui base components
+- **State**: React Context (theme), TanStack Query ready
+- **Mock Data**: In-browser mock data from `client/src/shared/mock-data.ts`
+
+### Backend (server/)
+- **Framework**: Express.js
+- **API**: RESTful endpoints at `/api/v1/*`
+- **Data**: Mock data served from server routes (mirrors frontend mock data)
+
+### Key Pages
+- `/` - Fleet Dashboard (metrics, charts, vehicles, recommendations, alerts)
+- `/fleet` - Fleet Management (vehicle list, search/filter, detail view)
+- `/stations` - Charging Stations (station list, grid window filtering)
+- `/charging` - Active/Recent Charging Sessions
+- `/analytics` - Analytics & Insights (cost analysis, usage patterns, fleet status)
+- `/alerts` - Alert Management (filter, dismiss, mark read)
+- `/settings` - App Settings (theme, notifications, fleet config)
+
+### Design System
+- **Primary**: Electric Blue (#00d4ff / volt-cyan)
+- **Success**: #00ff88 (volt-success)
+- **Warning**: #f97316 (volt-warning) / #ff4444 (volt-warning-red)
+- **Fonts**: Inter (sans), JetBrains Mono (mono)
+- **Dark mode**: Default, with light mode toggle
+- **Glass effects**: `.glass-panel` CSS class with backdrop-blur
+
+### API Endpoints
+- `GET /api/v1/fleets/:fleetId/vehicles` - Fleet vehicles
+- `GET /api/v1/vehicles/:id` - Single vehicle
+- `GET /api/v1/vehicles/:id/recommendations` - Vehicle charging recommendations
+- `GET /api/v1/charging-stations` - All stations
+- `GET /api/v1/charging-stations/:id` - Single station
+- `GET /api/v1/fleets/:fleetId/analytics` - Fleet analytics
+- `GET /api/v1/fleets/:fleetId/sessions` - Charging sessions
+
+## User Preferences
+- Dark mode as default theme
+- Swedish minimalism design approach
+- WCAG 2.2 AA accessibility compliance
+- Keyboard navigation support
