@@ -425,16 +425,18 @@
     gap: 1.5rem;
   }
 
-  .fleet-marker {
-    cursor: pointer;
+  .fleet-marker-container {
+    background: transparent !important;
+    border: none !important;
   }
 
-  .vehicle-marker {
+  .fleet-vehicle-dot {
     width: 14px;
     height: 14px;
     border-radius: 50%;
     border: 2px solid white;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
   }
 
   .marker-critical {
@@ -469,31 +471,35 @@
     }
   }
 
-  .station-marker {
+  .fleet-station-dot {
     width: 22px;
     height: 22px;
     background: #00d4ff;
     border-radius: 6px;
     border: 2px solid white;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
   }
 
-  .mapboxgl-popup-content {
+  .leaflet-popup-content-wrapper {
     padding: 0 !important;
     border-radius: 12px !important;
     overflow: hidden;
-    min-width: 200px;
   }
-  .light .mapboxgl-popup-content {
+  .light .leaflet-popup-content-wrapper {
     background: white !important;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
   }
-  .dark .mapboxgl-popup-content {
+  .dark .leaflet-popup-content-wrapper {
     background: #242424 !important;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
   }
-  .mapboxgl-popup-tip {
-    display: none;
+  .leaflet-popup-content {
+    margin: 0 !important;
+    min-width: 200px !important;
+  }
+  .leaflet-popup-tip {
+    display: none !important;
   }
 
   .fleet-popup-content {
@@ -505,11 +511,22 @@
     align-items: center;
     margin-bottom: 0.75rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border);
+  }
+  .light .fleet-popup-header {
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+  .dark .fleet-popup-header {
+    border-bottom: 1px solid rgba(255,255,255,0.1);
   }
   .fleet-popup-header strong {
     font-weight: 700;
     font-size: 0.875rem;
+  }
+  .light .fleet-popup-header strong {
+    color: #1a1a1a;
+  }
+  .dark .fleet-popup-header strong {
+    color: rgba(255,255,255,0.95);
   }
   .fleet-popup-badge {
     padding: 0.25rem 0.5rem;
@@ -539,30 +556,44 @@
     justify-content: space-between;
     font-size: 0.75rem;
   }
-  .fleet-popup-row span:first-child {
-    color: var(--muted-foreground);
+  .light .fleet-popup-row span:first-child {
+    color: rgba(26,26,26,0.6);
   }
-  .fleet-popup-row span:last-child {
+  .dark .fleet-popup-row span:first-child {
+    color: rgba(255,255,255,0.5);
+  }
+  .light .fleet-popup-row span:last-child {
     font-weight: 600;
+    color: #1a1a1a;
+  }
+  .dark .fleet-popup-row span:last-child {
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
   }
 
-  .mapboxgl-ctrl-attrib {
-    display: none !important;
+  .leaflet-control-zoom {
+    border: none !important;
+    border-radius: 8px !important;
+    overflow: hidden;
   }
-  .light .mapboxgl-ctrl-group {
+  .light .leaflet-control-zoom a {
     background: white !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+    color: #1a1a1a !important;
+    border-bottom: 1px solid rgba(0,0,0,0.1) !important;
   }
-  .dark .mapboxgl-ctrl-group {
+  .dark .leaflet-control-zoom a {
     background: #242424 !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
-  }
-  .dark .mapboxgl-ctrl-group button {
-    background-color: #242424 !important;
     color: rgba(255,255,255,0.9) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
   }
-  .dark .mapboxgl-ctrl-group button:hover {
-    background-color: #2e2e2e !important;
+  .light .leaflet-control-zoom a:hover {
+    background: #f5f5f5 !important;
+  }
+  .dark .leaflet-control-zoom a:hover {
+    background: #2e2e2e !important;
+  }
+  .leaflet-control-attribution {
+    display: none !important;
   }
 }
 

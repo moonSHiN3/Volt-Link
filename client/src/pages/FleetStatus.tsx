@@ -23,11 +23,10 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowRight,
-  Navigation,
 } from "lucide-react";
 import gsap from "gsap";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import {
   mockVehicles,
   mockStations,
@@ -36,8 +35,6 @@ import {
 } from "@/shared/mock-data";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
-
-const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || "";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -80,10 +77,9 @@ function FleetMapSection() {
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "evs" | "stations">("all");
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
-  const markersRef = useRef<mapboxgl.Marker[]>([]);
-  const [mapLoaded, setMapLoaded] = useState(false);
-  const hasToken = !!MAPBOX_TOKEN;
+  const map = useRef<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
 
   const clearMarkers = useCallback(() => {
     markersRef.current.forEach((m) => m.remove());
@@ -91,59 +87,62 @@ function FleetMapSection() {
   }, []);
 
   useEffect(() => {
-    if (!mapContainer.current || map.current || !hasToken) return;
-    mapboxgl.accessToken = MAPBOX_TOKEN;
+    if (!mapContainer.current || map.current) return;
 
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: isDark
-        ? "mapbox://styles/mapbox/dark-v11"
-        : "mapbox://styles/mapbox/light-v11",
-      center: [77.5946, 12.9716],
-      zoom: 11.5,
+    map.current = L.map(mapContainer.current, {
+      center: [12.9716, 77.5946],
+      zoom: 12,
+      zoomControl: true,
       attributionControl: false,
     });
 
-    map.current.addControl(new mapboxgl.NavigationControl(), "top-right");
-    map.current.on("load", () => setMapLoaded(true));
+    tileLayerRef.current = L.tileLayer(
+      isDark
+        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      { maxZoom: 19 }
+    ).addTo(map.current);
 
     return () => {
       clearMarkers();
       map.current?.remove();
       map.current = null;
     };
-  }, [hasToken]);
+  }, []);
 
   useEffect(() => {
-    if (!map.current || !mapLoaded) return;
-    map.current.setStyle(
+    if (!map.current || !tileLayerRef.current) return;
+    tileLayerRef.current.remove();
+    tileLayerRef.current = L.tileLayer(
       isDark
-        ? "mapbox://styles/mapbox/dark-v11"
-        : "mapbox://styles/mapbox/light-v11"
-    );
-  }, [isDark, mapLoaded]);
+        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      { maxZoom: 19 }
+    ).addTo(map.current);
+  }, [isDark]);
 
   useEffect(() => {
-    if (!map.current || !mapLoaded) return;
+    if (!map.current) return;
     clearMarkers();
 
     if (mapFilter === "all" || mapFilter === "evs") {
       mockVehicles.forEach((vehicle) => {
         if (!vehicle.latitude || !vehicle.longitude) return;
-        const el = document.createElement("div");
-        el.className = "fleet-marker vehicle-marker";
-        el.setAttribute("data-testid", `marker-vehicle-${vehicle.id}`);
-        if (vehicle.currentSoc <= 20) el.classList.add("marker-critical");
-        else if (vehicle.status === "charging") el.classList.add("marker-charging");
-        else if (vehicle.currentSoc <= 50) el.classList.add("marker-warning");
-        else el.classList.add("marker-active");
+
+        let markerClass = "marker-active";
+        if (vehicle.currentSoc <= 20) markerClass = "marker-critical";
+        else if (vehicle.status === "charging") markerClass = "marker-charging";
+        else if (vehicle.currentSoc <= 50) markerClass = "marker-warning";
+
+        const icon = L.divIcon({
+          html: `<div class="fleet-vehicle-dot ${markerClass}" data-testid="marker-vehicle-${vehicle.id}"></div>`,
+          className: "fleet-marker-container",
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+        });
 
         const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 50 ? "warning" : "good";
-        const popup = new mapboxgl.Popup({
-          offset: 25,
-          closeButton: false,
-          className: "fleet-popup",
-        }).setHTML(`
+        const popupContent = `
           <div class="fleet-popup-content">
             <div class="fleet-popup-header">
               <strong>${vehicle.vehicleIdentifier}</strong>
@@ -154,11 +153,10 @@ function FleetMapSection() {
               <div class="fleet-popup-row"><span>Zone</span><span>${vehicle.zone || "Unknown"}</span></div>
             </div>
           </div>
-        `);
+        `;
 
-        const marker = new mapboxgl.Marker(el)
-          .setLngLat([vehicle.longitude, vehicle.latitude])
-          .setPopup(popup)
+        const marker = L.marker([vehicle.latitude, vehicle.longitude], { icon })
+          .bindPopup(popupContent, { className: "fleet-popup", closeButton: false, offset: [0, -8] })
           .addTo(map.current!);
         markersRef.current.push(marker);
       });
@@ -166,43 +164,32 @@ function FleetMapSection() {
 
     if (mapFilter === "all" || mapFilter === "stations") {
       mockStations.forEach((station) => {
-        const el = document.createElement("div");
-        el.className = "fleet-marker station-marker";
-        el.setAttribute("data-testid", `marker-station-${station.id}`);
+        const icon = L.divIcon({
+          html: `<div class="fleet-station-dot" data-testid="marker-station-${station.id}"></div>`,
+          className: "fleet-marker-container",
+          iconSize: [22, 22],
+          iconAnchor: [11, 11],
+        });
 
-        const popup = new mapboxgl.Popup({
-          offset: 25,
-          closeButton: false,
-          className: "fleet-popup",
-        }).setHTML(`
+        const popupContent = `
           <div class="fleet-popup-content">
             <div class="fleet-popup-header">
               <strong>${station.name}</strong>
             </div>
             <div class="fleet-popup-details">
               <div class="fleet-popup-row"><span>Available</span><span>${station.availableChargers}/${station.totalChargers}</span></div>
-              <div class="fleet-popup-row"><span>Price</span><span>₹${station.pricePerKwh}/kWh</span></div>
+              <div class="fleet-popup-row"><span>Price</span><span>${station.pricePerKwh}/kWh</span></div>
             </div>
           </div>
-        `);
+        `;
 
-        const marker = new mapboxgl.Marker(el)
-          .setLngLat([station.longitude, station.latitude])
-          .setPopup(popup)
+        const marker = L.marker([station.latitude, station.longitude], { icon })
+          .bindPopup(popupContent, { className: "fleet-popup", closeButton: false, offset: [0, -12] })
           .addTo(map.current!);
         markersRef.current.push(marker);
       });
     }
-  }, [mapFilter, mapLoaded, clearMarkers]);
-
-  const minLat = 12.910;
-  const maxLat = 12.990;
-  const minLng = 77.570;
-  const maxLng = 77.660;
-  const toX = (lng: number) => ((lng - minLng) / (maxLng - minLng)) * 100;
-  const toY = (lat: number) => (1 - (lat - minLat) / (maxLat - minLat)) * 100;
-  const filteredVehicles = mapFilter === "stations" ? [] : mockVehicles;
-  const filteredStations = mapFilter === "evs" ? [] : mockStations;
+  }, [mapFilter, clearMarkers]);
 
   return (
     <div className="space-y-4">
@@ -244,64 +231,8 @@ function FleetMapSection() {
       </div>
 
       <Card className="fleet-map-wrapper rounded-xl border overflow-hidden relative" data-testid="section-fleet-map">
-        {hasToken ? (
-          <div ref={mapContainer} className="w-full h-full" />
-        ) : (
-          <svg
-            viewBox="0 0 100 100"
-            className="w-full h-full"
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <defs>
-              <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor={isDark ? "rgba(0,212,255,0.06)" : "rgba(0,212,255,0.04)"} />
-                <stop offset="100%" stopColor="transparent" />
-              </radialGradient>
-            </defs>
-            <rect width="100" height="100" fill="url(#mapGlow)" />
-            {[20, 40, 60, 80].map((pos) => (
-              <g key={pos}>
-                <line x1={pos} y1="0" x2={pos} y2="100" stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)"} strokeWidth="0.2" />
-                <line x1="0" y1={pos} x2="100" y2={pos} stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)"} strokeWidth="0.2" />
-              </g>
-            ))}
-            <text x="5" y="8" fill={isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)"} fontSize="2.5" fontFamily="Inter, sans-serif" fontWeight="600">BANGALORE</text>
-            <text x="5" y="12" fill={isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)"} fontSize="1.8" fontFamily="Inter, sans-serif">12.97°N 77.59°E</text>
-            {filteredStations.map((station) => {
-              const x = toX(station.longitude);
-              const y = toY(station.latitude);
-              if (x < 0 || x > 100 || y < 0 || y > 100) return null;
-              return (
-                <g key={station.id}>
-                  <rect x={x - 1.5} y={y - 1.5} width="3" height="3" rx="0.5" fill="#00d4ff" opacity="0.8" stroke={isDark ? "#1a1a1a" : "#ffffff"} strokeWidth="0.4" />
-                  <text x={x} y={y + 4} textAnchor="middle" fill={isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)"} fontSize="1.5" fontFamily="Inter, sans-serif">{station.name.split(" ").slice(-1)[0]}</text>
-                </g>
-              );
-            })}
-            {filteredVehicles.map((vehicle) => {
-              if (!vehicle.latitude || !vehicle.longitude) return null;
-              const x = toX(vehicle.longitude);
-              const y = toY(vehicle.latitude);
-              if (x < 0 || x > 100 || y < 0 || y > 100) return null;
-              const isCritical = vehicle.currentSoc <= 20;
-              const isCharging = vehicle.status === "charging";
-              const isIdle = vehicle.status === "idle" || vehicle.status === "maintenance";
-              const color = isCritical ? "#ff4444" : isCharging ? "#00ff88" : isIdle ? "#666666" : "#00d4ff";
-              return (
-                <g key={vehicle.id}>
-                  {isCritical && (
-                    <circle cx={x} cy={y} r="2.5" fill={color} opacity="0.15">
-                      <animate attributeName="r" values="2.5;4;2.5" dur="2s" repeatCount="indefinite" />
-                      <animate attributeName="opacity" values="0.15;0;0.15" dur="2s" repeatCount="indefinite" />
-                    </circle>
-                  )}
-                  <circle cx={x} cy={y} r="1.2" fill={color} stroke={isDark ? "#1a1a1a" : "#ffffff"} strokeWidth="0.4" />
-                </g>
-              );
-            })}
-          </svg>
-        )}
-        <div className="absolute bottom-4 right-4 z-10">
+        <div ref={mapContainer} className="w-full h-full" />
+        <div className="absolute bottom-4 right-4 z-[1000]">
           <div className={cn(
             "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold",
             isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
@@ -310,7 +241,7 @@ function FleetMapSection() {
             <span data-testid="text-map-summary">{mockVehicles.length} vehicles</span>
             <span className="opacity-30">·</span>
             <MapPin className="w-3 h-3" />
-            <span>{mockStations.length} stations</span>
+            <span data-testid="text-station-count">{mockStations.length} stations</span>
           </div>
         </div>
       </Card>
