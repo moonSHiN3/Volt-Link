@@ -443,65 +443,66 @@
   }
 
   .fleet-vehicle-icon {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    border: 2px solid white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    background: #1a1a1a;
+    border: 2px solid rgba(255, 255, 255, 0.15);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: white;
   }
 
   .fleet-vehicle-icon.marker-critical {
-    background: #ff4444;
-    color: white;
-    animation: pulse-critical 2s ease-in-out infinite;
+    box-shadow: 0 0 12px 4px rgba(255, 68, 68, 0.5), 0 0 24px 8px rgba(255, 68, 68, 0.2);
+    border-color: rgba(255, 68, 68, 0.6);
+    animation: glow-critical 2s ease-in-out infinite;
   }
   .fleet-vehicle-icon.marker-warning {
-    background: #f97316;
-    color: white;
+    box-shadow: 0 0 12px 4px rgba(249, 115, 22, 0.4), 0 0 24px 8px rgba(249, 115, 22, 0.15);
+    border-color: rgba(249, 115, 22, 0.5);
   }
   .fleet-vehicle-icon.marker-charging {
-    background: #00ff88;
-    color: #0a3d1f;
-    animation: pulse-charging 2s ease-in-out infinite;
+    box-shadow: 0 0 12px 4px rgba(0, 255, 136, 0.4), 0 0 24px 8px rgba(0, 255, 136, 0.15);
+    border-color: rgba(0, 255, 136, 0.5);
+    animation: glow-charging 2s ease-in-out infinite;
   }
   .fleet-vehicle-icon.marker-active {
-    background: #00d4ff;
-    color: #0a2a3d;
+    box-shadow: 0 0 12px 4px rgba(0, 212, 255, 0.4), 0 0 24px 8px rgba(0, 212, 255, 0.15);
+    border-color: rgba(0, 212, 255, 0.5);
   }
 
-  @keyframes pulse-critical {
+  @keyframes glow-critical {
     0%, 100% {
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 0 rgba(255,68,68,0.7);
+      box-shadow: 0 0 12px 4px rgba(255, 68, 68, 0.5), 0 0 24px 8px rgba(255, 68, 68, 0.2);
     }
     50% {
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 8px rgba(255,68,68,0);
+      box-shadow: 0 0 20px 8px rgba(255, 68, 68, 0.7), 0 0 40px 16px rgba(255, 68, 68, 0.3);
     }
   }
-  @keyframes pulse-charging {
+  @keyframes glow-charging {
     0%, 100% {
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 0 rgba(0,255,136,0.5);
+      box-shadow: 0 0 12px 4px rgba(0, 255, 136, 0.4), 0 0 24px 8px rgba(0, 255, 136, 0.15);
     }
     50% {
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 6px rgba(0,255,136,0);
+      box-shadow: 0 0 20px 8px rgba(0, 255, 136, 0.6), 0 0 40px 16px rgba(0, 255, 136, 0.25);
     }
   }
 
   .fleet-station-icon {
-    width: 28px;
-    height: 28px;
-    background: #00d4ff;
-    border-radius: 8px;
-    border: 2px solid white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    width: 32px;
+    height: 32px;
+    background: #1a1a1a;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 212, 255, 0.5);
+    box-shadow: 0 0 12px 4px rgba(0, 212, 255, 0.4), 0 0 24px 8px rgba(0, 212, 255, 0.15);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #0a2a3d;
+    color: white;
   }
 
   .leaflet-popup-content-wrapper {
