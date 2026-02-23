@@ -4,6 +4,7 @@
 VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a stunning dark/light dual-theme UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards.
 
 ## Recent Changes
+- **Feb 2026**: Built Fleet Status page as primary dashboard with 4 status cards (Critical/Online/Maintenance/Efficiency), SVG fleet map visualization with vehicle/station markers and filter controls, embedded analytics charts, searchable vehicle grid with grid/list view toggle and pagination. Expanded mock data to 24 vehicles with zones and varied statuses.
 - **Feb 2026**: Initial MVP build with full design system, dashboard, fleet management, stations, charging sessions, analytics, alerts, and settings pages.
 
 ## Architecture
@@ -24,7 +25,7 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - **Data**: Mock data served from server routes (mirrors frontend mock data)
 
 ### Key Pages
-- `/` - Fleet Dashboard (metrics, charts, vehicles, recommendations, alerts)
+- `/` - Fleet Status (status cards, SVG map, charts, vehicle grid with search/pagination)
 - `/fleet` - Fleet Management (vehicle list, search/filter, detail view)
 - `/stations` - Charging Stations (station list, grid window filtering)
 - `/charging` - Active/Recent Charging Sessions
