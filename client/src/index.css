@@ -461,15 +461,12 @@
     animation: glow-critical 2s ease-in-out infinite;
   }
   .fleet-vehicle-icon.marker-warning {
-    box-shadow: 0 0 12px 4px rgba(249, 115, 22, 0.4), 0 0 24px 8px rgba(249, 115, 22, 0.15);
     border-color: rgba(249, 115, 22, 0.5);
   }
   .fleet-vehicle-icon.marker-charging {
-    box-shadow: 0 0 12px 4px rgba(0, 255, 136, 0.4), 0 0 24px 8px rgba(0, 255, 136, 0.15);
     border-color: rgba(0, 255, 136, 0.5);
   }
   .fleet-vehicle-icon.marker-active {
-    box-shadow: 0 0 12px 4px rgba(0, 212, 255, 0.4), 0 0 24px 8px rgba(0, 212, 255, 0.15);
     border-color: rgba(0, 212, 255, 0.5);
   }
 
@@ -488,7 +485,6 @@
     background: #1a1a1a;
     border-radius: 50%;
     border: 2px solid rgba(0, 212, 255, 0.5);
-    box-shadow: 0 0 12px 4px rgba(0, 212, 255, 0.4), 0 0 24px 8px rgba(0, 212, 255, 0.15);
     cursor: pointer;
     display: flex;
     align-items: center;
