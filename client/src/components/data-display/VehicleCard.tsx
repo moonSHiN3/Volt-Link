@@ -37,19 +37,19 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
     <Card
       ref={cardRef}
       className={cn(
-        "p-4 cursor-pointer transition-all duration-200",
-        isSelected && "ring-1 ring-volt-cyan-500/50"
+        "p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-xl",
+        isSelected && "ring-1 ring-volt-cyan-500/30"
       )}
       onClick={onClick}
       data-testid={`card-vehicle-${vehicle.id}`}
     >
-      <div className="flex items-start justify-between gap-1 mb-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-start justify-between gap-2 mb-4">
+        <div className="flex items-center gap-3">
           <div
             className={cn(
-              "w-8 h-8 rounded-md flex items-center justify-center",
+              "w-9 h-9 rounded-lg flex items-center justify-center",
               vehicle.status === "charging"
-                ? "bg-volt-cyan-500/15 dark:bg-volt-cyan-500/20"
+                ? "bg-volt-cyan-500/10"
                 : "bg-muted"
             )}
           >
@@ -62,7 +62,7 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
             <p className="text-sm font-semibold font-mono tracking-wide" data-testid={`text-vehicle-id-${vehicle.id}`}>
               {vehicle.vehicleIdentifier}
             </p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[10px] text-muted-foreground mt-0.5">
               {vehicle.batteryCapacityKwh} kWh
             </p>
           </div>
@@ -70,13 +70,13 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
         <StatusBadge status={vehicle.status} testId={`badge-status-${vehicle.id}`} />
       </div>
 
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-1">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Battery</span>
           <BatteryIndicator soc={vehicle.currentSoc} size="sm" />
         </div>
 
-        <div className="flex items-center justify-between gap-1">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Range</span>
           <span className="text-xs font-mono text-muted-foreground">
             ~{Math.round(vehicle.currentSoc / 100 * vehicle.batteryCapacityKwh * vehicle.efficiencyKmPerKwh)} km
@@ -84,7 +84,7 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
         </div>
 
         {vehicle.latitude && vehicle.longitude && (
-          <div className="flex items-center gap-1 pt-1">
+          <div className="flex items-center gap-1.5 pt-1 border-t border-border/30">
             <Navigation className="w-3 h-3 text-muted-foreground" />
             <span className="text-[10px] text-muted-foreground font-mono">
               {vehicle.latitude.toFixed(4)}, {vehicle.longitude.toFixed(4)}

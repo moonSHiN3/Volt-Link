@@ -13,17 +13,19 @@ interface MetricCardProps {
   glowClass?: string;
   animateValue?: boolean;
   testId?: string;
+  variant?: "default" | "warning";
 }
 
 export function MetricCard({
   title,
   value,
   icon: Icon,
-  iconColor = "text-volt-cyan-500",
+  iconColor = "text-muted-foreground",
   trend,
   glowClass,
   animateValue = false,
   testId,
+  variant = "default",
 }: MetricCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const valueRef = useRef<HTMLSpanElement>(null);
@@ -61,19 +63,30 @@ export function MetricCard({
   return (
     <Card
       ref={cardRef}
-      className={cn("p-5 relative group", glowClass)}
+      className={cn(
+        "p-6 relative group transition-all duration-300 hover-elevate",
+        glowClass
+      )}
       data-testid={testId}
     >
-      <div className="flex items-center justify-between gap-1 mb-3">
-        <span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+      <div className="flex items-center gap-2.5 mb-4">
+        <div className={cn(
+          "w-8 h-8 rounded-lg flex items-center justify-center",
+          variant === "warning" ? "bg-volt-warning-red/10" : "bg-muted"
+        )}>
+          <Icon className={cn("w-4 h-4", variant === "warning" ? "text-volt-warning-red" : iconColor)} />
+        </div>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
           {title}
         </span>
-        <Icon className={cn("w-4 h-4", iconColor)} />
       </div>
-      <div className="flex items-end justify-between gap-1">
+      <div className="space-y-1.5">
         <span
           ref={valueRef}
-          className="text-2xl font-bold tracking-tight"
+          className={cn(
+            "text-3xl font-extrabold tracking-tight block",
+            variant === "warning" && "text-volt-warning-red"
+          )}
           data-testid={testId ? `${testId}-value` : undefined}
         >
           {typeof value === "number" ? value.toLocaleString() : value}

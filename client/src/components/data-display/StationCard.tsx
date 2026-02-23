@@ -35,20 +35,20 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
   return (
     <Card
       ref={cardRef}
-      className="p-4 cursor-pointer transition-all duration-200"
+      className="p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-xl"
       onClick={onClick}
       data-testid={`card-station-${station.id}`}
     >
-      <div className="flex items-start justify-between gap-1 mb-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-start justify-between gap-2 mb-4">
+        <div className="flex items-center gap-3">
           <div
             className={cn(
-              "w-8 h-8 rounded-md flex items-center justify-center",
+              "w-9 h-9 rounded-lg flex items-center justify-center",
               availability > 0.5
-                ? "bg-volt-success/15 dark:bg-volt-success/20"
+                ? "bg-volt-success/10"
                 : availability > 0
-                ? "bg-volt-warning/15 dark:bg-volt-warning/20"
-                : "bg-volt-warning-red/15 dark:bg-volt-warning-red/20"
+                ? "bg-volt-warning/10"
+                : "bg-volt-warning-red/10"
             )}
           >
             <MapPin
@@ -66,14 +66,14 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
             <p className="text-sm font-semibold" data-testid={`text-station-name-${station.id}`}>
               {station.name}
             </p>
-            <p className="text-[10px] text-muted-foreground">{station.cpoName}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">{station.cpoName}</p>
           </div>
         </div>
         <StatusBadge status={station.gridWindow} />
       </div>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-1">
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Plug className="w-3 h-3 text-muted-foreground" />
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Chargers</span>
@@ -89,7 +89,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-1">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <IndianRupee className="w-3 h-3 text-muted-foreground" />
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Price</span>
@@ -99,7 +99,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
           </span>
         </div>
 
-        <div className="w-full h-1 bg-muted rounded-full mt-2">
+        <div className="w-full h-1 bg-muted rounded-full mt-3">
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",

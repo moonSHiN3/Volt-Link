@@ -1,0 +1,620 @@
+# VoltLink - Visual Language Refinement (Swedish Minimalism + Generous Spacing)
+
+## Context
+
+You have built an excellent foundation for VoltLink. Now we need to refine the visual language to achieve award-worthy Swedish minimalism with generous whitespace, softer aesthetics, and varied card layouts.
+
+**Current state:** Functional dark theme with glassmorphism
+**Goal:** Premium, airy, spacious aesthetic inspired by minimalist design principles
+
+---
+
+## Core Principles
+
+### 1. GENEROUS WHITESPACE
+- Content should "breathe" and "float" in space
+- Larger gaps between all elements
+- More padding inside cards
+- Nothing should feel cramped or crowded
+
+### 2. VARIED CARD SIZES
+- Mix large hero cards with smaller metric cards
+- Create visual hierarchy through size variation
+- Not all cards should be the same size
+
+### 3. RESTRAINED COLOR USAGE
+- 80% grayscale (dark backgrounds, white text, subtle grays)
+- Electric blue (#00d4ff) used SPARINGLY for key accents only
+- Red (#ff4444) ONLY for critical alerts
+- Neon green (#00ff88) ONLY for positive/success states
+
+### 4. SOFTER VISUAL ELEMENTS
+- Rounder corners (increase from 8px to 16px)
+- Softer shadows (more subtle, layered)
+- Gentle hover animations
+- Floating card effect
+
+### 5. CLEAR HIERARCHY
+- Large hero sections that dominate
+- Medium metric cards for key data
+- Small detail cards for supporting info
+
+---
+
+## Specific Changes Required
+
+### CHANGE 1: Increase Global Spacing
+
+**File:** `src/styles/globals.css`
+
+Update spacing throughout:
+```css
+/* Add these spacing improvements */
+@layer base {
+  .dashboard-container {
+    padding: 3rem !important;        /* Was: 1.5rem */
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  
+  .page-container {
+    padding: 3rem !important;        /* Was: 2rem */
+  }
+}
+
+@layer components {
+  /* Increase gaps in grid layouts */
+  .dashboard-grid {
+    gap: 2rem !important;            /* Was: 1rem */
+  }
+  
+  /* More padding inside cards */
+  .glass-card,
+  .glass-panel,
+  .metric-card {
+    padding: 2rem !important;        /* Was: 1.5rem */
+  }
+  
+  /* Larger padding for important cards */
+  .hero-card,
+  .alert-banner {
+    padding: 2.5rem !important;      /* Was: 1.5rem */
+  }
+}
+```
+
+---
+
+### CHANGE 2: Soften Border Radius
+
+**File:** `src/shared/design-tokens.ts`
+
+Update border radius values:
+```typescript
+export const borderRadius = {
+  none: '0',
+  sm: '8px',        // Was: 4px
+  DEFAULT: '12px',  // Was: 8px
+  md: '12px',       // Was: 8px
+  lg: '16px',       // Was: 12px
+  xl: '20px',       // Was: 16px
+  '2xl': '24px',    // Was: 24px (keep same)
+  full: '9999px',
+};
+```
+
+---
+
+### CHANGE 3: Update Glass Card Styling
+
+**File:** `src/styles/globals.css`
+
+Soften glassmorphism effects:
+```css
+@layer components {
+  .glass-container {
+    @apply backdrop-blur-glass border transition-all duration-300;
+    border-radius: 16px;  /* Softer corners */
+  }
+  
+  .dark .glass-container {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.08);  /* Subtler border */
+    box-shadow: 
+      0 4px 16px rgba(0, 0, 0, 0.2),
+      0 1px 4px rgba(0, 0, 0, 0.1);           /* Softer, layered shadow */
+  }
+  
+  .dark .glass-container:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      0 0 20px rgba(0, 212, 255, 0.15);       /* Subtle glow on hover */
+    transform: translateY(-4px);              /* Gentle lift */
+  }
+  
+  /* Light mode softer too */
+  .light .glass-container {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(17, 17, 17, 0.08);
+    box-shadow: 
+      0 2px 8px rgba(0, 0, 0, 0.04),
+      0 1px 2px rgba(0, 0, 0, 0.02);
+  }
+  
+  .light .glass-container:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(17, 17, 17, 0.12);
+    box-shadow: 
+      0 4px 16px rgba(0, 0, 0, 0.08),
+      0 2px 4px rgba(0, 0, 0, 0.04);
+    transform: translateY(-4px);
+  }
+}
+```
+
+---
+
+### CHANGE 4: Create Varied Card Grid System
+
+**File:** Update all dashboard pages (Fleet Dashboard, Analytics, etc.)
+
+Implement flexible grid with varied card sizes:
+```css
+/* Add to globals.css */
+@layer components {
+  .dashboard-layout {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2rem;
+    padding: 3rem;
+  }
+  
+  /* Card size variants */
+  .card-span-12 { grid-column: span 12; }  /* Full width hero */
+  .card-span-8 { grid-column: span 8; }    /* Large feature */
+  .card-span-6 { grid-column: span 6; }    /* Half width */
+  .card-span-4 { grid-column: span 4; }    /* Third width */
+  .card-span-3 { grid-column: span 3; }    /* Quarter width */
+  
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .card-span-8,
+    .card-span-6,
+    .card-span-4,
+    .card-span-3 {
+      grid-column: span 12;  /* Full width on mobile */
+    }
+  }
+  
+  @media (min-width: 1024px) and (max-width: 1280px) {
+    .card-span-8 { grid-column: span 12; }
+    .card-span-6 { grid-column: span 6; }
+    .card-span-4 { grid-column: span 6; }
+    .card-span-3 { grid-column: span 6; }
+  }
+}
+```
+
+---
+
+### CHANGE 5: Update Fleet Dashboard Layout
+
+**File:** `src/pages/FleetManager/Dashboard.tsx` (or wherever main dashboard is)
+
+Restructure with varied card sizes:
+```tsx
+// Update the dashboard grid layout
+<div className="dashboard-layout">
+  
+  {/* ALERTS - Full width, high priority */}
+  <div className="card-span-12">
+    {/* Alert banners */}
+  </div>
+  
+  {/* METRICS - Four columns, equal width */}
+  <div className="card-span-3">
+    <MetricCard 
+      label="TOTAL VEHICLES"
+      value="248"
+      change="+12% vs last month"
+      icon={<Car />}
+    />
+  </div>
+  
+  <div className="card-span-3">
+    <MetricCard 
+      label="CHARGING NOW"
+      value="18"
+      icon={<Zap />}
+    />
+  </div>
+  
+  <div className="card-span-3">
+    <MetricCard 
+      label="COST SAVINGS"
+      value="₹42.0K"
+      change="+23% this month"
+      icon={<TrendingUp />}
+    />
+  </div>
+  
+  <div className="card-span-3">
+    <MetricCard 
+      label="LOW BATTERY"
+      value="3"
+      variant="warning"
+      icon={<AlertTriangle />}
+    />
+  </div>
+  
+  {/* CHARTS - Varied sizes */}
+  <div className="card-span-8">
+    {/* Large chart - Charging Cost Analysis */}
+    <ChartCard title="Charging Cost Analysis" />
+  </div>
+  
+  <div className="card-span-4">
+    {/* Smaller chart - Energy Usage Pattern */}
+    <ChartCard title="Energy Usage Pattern" />
+  </div>
+  
+  {/* VEHICLES & RECOMMENDATIONS - Split */}
+  <div className="card-span-8">
+    {/* Vehicle grid */}
+    <VehicleListCard />
+  </div>
+  
+  <div className="card-span-4">
+    {/* Recommendations sidebar */}
+    <RecommendationsCard />
+  </div>
+  
+</div>
+```
+
+---
+
+### CHANGE 6: Enhance Alert Banners
+
+**File:** Update alert banner component
+
+Make alerts more prominent with better spacing:
+```tsx
+// Alert banner styling
+<div className="alert-banner critical">
+  <div className="alert-content">
+    <AlertCircle className="alert-icon" />
+    <div className="alert-text">
+      <h3 className="alert-title">Critical Battery Level</h3>
+      <p className="alert-message">Vehicle KA01AB1234 battery at 15% - immediate charging recommended</p>
+    </div>
+    <span className="alert-time">11:21:45</span>
+  </div>
+  <button className="alert-dismiss">×</button>
+</div>
+
+/* Styling */
+.alert-banner {
+  padding: 1.5rem 2rem;           /* Generous padding */
+  border-radius: 16px;            /* Softer corners */
+  margin-bottom: 1.5rem;          /* Space between alerts */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.alert-banner.critical {
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+  animation: pulse-border 2s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% { border-color: rgba(255, 68, 68, 0.3); }
+  50% { border-color: rgba(255, 68, 68, 0.6); }
+}
+
+.alert-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.alert-icon {
+  width: 24px;
+  height: 24px;
+  color: #ff4444;
+  flex-shrink: 0;
+}
+
+.alert-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  color: #ff4444;
+}
+
+.alert-message {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.alert-time {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: monospace;
+}
+```
+
+---
+
+### CHANGE 7: Improve Metric Card Design
+
+**File:** Update MetricCard component
+
+Make metrics more spacious and readable:
+```tsx
+export function MetricCard({ label, value, change, icon, variant = 'default' }) {
+  return (
+    <div className={`metric-card glass-container ${variant}`}>
+      <div className="metric-header">
+        {icon && <div className="metric-icon">{icon}</div>}
+        <span className="metric-label">{label}</span>
+      </div>
+      <div className="metric-value">{value}</div>
+      {change && <div className="metric-change">{change}</div>}
+    </div>
+  );
+}
+
+/* Styling */
+.metric-card {
+  padding: 2rem;              /* Generous internal padding */
+  border-radius: 16px;        /* Soft corners */
+  min-height: 180px;          /* Consistent card height */
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.metric-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent-color, #00d4ff);
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.metric-value {
+  font-size: 3rem;            /* Large, prominent */
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  margin: 0.5rem 0;
+}
+
+.metric-change {
+  font-size: 0.875rem;
+  color: #00ff88;             /* Green for positive */
+  font-weight: 600;
+}
+
+/* Warning variant */
+.metric-card.warning .metric-value {
+  color: #ff4444;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+```
+
+---
+
+### CHANGE 8: Restrain Color Usage
+
+**File:** Review ALL components
+
+Ensure colors are used sparingly:
+
+**RULES:**
+1. **Background:** Always dark (#0a0a0a) or glassmorphic
+2. **Text:** White or rgba(255,255,255,0.7) - NO colored text unless critical
+3. **Electric Blue (#00d4ff):** ONLY for:
+   - Primary action buttons
+   - Active nav items
+   - Key metric icons
+   - Links/interactive elements
+4. **Red (#ff4444):** ONLY for:
+   - Critical alerts
+   - Low battery warnings
+   - Error states
+5. **Green (#00ff88):** ONLY for:
+   - Positive changes (+23%)
+   - Success states
+   - "Charging" status
+6. **Everything else:** Grayscale (whites, grays, blacks)
+
+**Example - Remove excessive color:**
+```tsx
+/* BEFORE - Too colorful */
+<div className="bg-blue-500 text-yellow-300 border-green-400">
+
+/* AFTER - Restrained */
+<div className="glass-container text-white border-white/10">
+```
+
+---
+
+### CHANGE 9: Add Floating Card Animation
+
+**File:** `src/utils/animations/card.animations.ts`
+
+Create subtle floating effect:
+```typescript
+import gsap from 'gsap';
+
+export const cardHoverAnimation = (element: HTMLElement) => {
+  const tl = gsap.timeline({ paused: true });
+  
+  tl.to(element, {
+    y: -8,                                    // Lift up
+    scale: 1.01,                              // Slight scale
+    boxShadow: '0 16px 48px rgba(0, 0, 0, 0.3), 0 0 20px rgba(0, 212, 255, 0.15)',
+    duration: 0.3,
+    ease: 'power2.out'
+  });
+  
+  return tl;
+};
+
+export const cardFloatingEffect = (selector: string) => {
+  const cards = document.querySelectorAll(selector);
+  
+  cards.forEach(card => {
+    const animation = cardHoverAnimation(card as HTMLElement);
+    
+    card.addEventListener('mouseenter', () => animation.play());
+    card.addEventListener('mouseleave', () => animation.reverse());
+  });
+};
+
+// Apply to all cards on mount
+export const initializeCardAnimations = () => {
+  cardFloatingEffect('.glass-container');
+  cardFloatingEffect('.metric-card');
+  cardFloatingEffect('.vehicle-card');
+};
+```
+
+**Then call in main component:**
+```tsx
+useEffect(() => {
+  initializeCardAnimations();
+}, []);
+```
+
+---
+
+### CHANGE 10: Update Typography Scale
+
+**File:** Ensure consistent typography hierarchy
+```css
+@layer base {
+  /* Hero headings */
+  h1, .heading-hero {
+    font-size: 3rem;          /* 48px */
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  
+  /* Section headings */
+  h2, .heading-section {
+    font-size: 2rem;          /* 32px */
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+  
+  /* Card titles */
+  h3, .heading-card {
+    font-size: 1.25rem;       /* 20px */
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+  }
+  
+  /* Labels */
+  .label {
+    font-size: 0.75rem;       /* 12px */
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  
+  /* Body text */
+  p, .text-body {
+    font-size: 1rem;          /* 16px */
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  
+  /* Small text */
+  .text-small {
+    font-size: 0.875rem;      /* 14px */
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.6);
+  }
+}
+```
+
+---
+
+## CRITICAL INSTRUCTIONS
+
+### DO:
+1. ✅ **Increase ALL spacing** - padding, gaps, margins everywhere
+2. ✅ **Soften ALL corners** - 8px → 16px minimum
+3. ✅ **Vary card sizes** - use the grid system with span-3, span-4, span-6, span-8
+4. ✅ **Restrain colors** - mostly grayscale, color only for emphasis
+5. ✅ **Add floating hover** - gentle lift on all cards
+6. ✅ **Softer shadows** - layered, subtle shadows
+7. ✅ **Maintain glassmorphism** - but make it softer
+8. ✅ **Keep dark theme** - this is NOT a light mode request
+
+### DON'T:
+1. ❌ **Don't reduce spacing** - make it MORE spacious, not less
+2. ❌ **Don't use hard edges** - everything should be rounded (16px+)
+3. ❌ **Don't make all cards same size** - variety is key
+4. ❌ **Don't overuse color** - 80% should be grayscale
+5. ❌ **Don't add harsh shadows** - keep them soft and layered
+6. ❌ **Don't remove glassmorphism** - refine it, don't eliminate it
+7. ❌ **Don't change to light backgrounds** - stay dark
+
+---
+
+## SUCCESS CRITERIA
+
+After these changes, the design should feel:
+- ✅ **Spacious** - Content floats, never cramped
+- ✅ **Soft** - Rounded corners, gentle shadows, subtle effects
+- ✅ **Hierarchical** - Clear visual importance through size
+- ✅ **Restrained** - Mostly grayscale with selective color accents
+- ✅ **Premium** - Expensive, award-worthy aesthetic
+- ✅ **Professional** - B2B, not consumer
+- ✅ **Swedish minimalism** - Clean, uncluttered, purposeful
+
+---
+
+## TESTING
+
+After implementation:
+1. Check spacing feels generous (at least 2rem gaps)
+2. Verify all cards have 16px+ border radius
+3. Confirm color is used sparingly (80% grayscale rule)
+4. Test hover animations are smooth and subtle
+5. Ensure varied card sizes create visual hierarchy
+6. Dark theme should still be primary and polished
+
+---
+
+APPLY THESE CHANGES SYSTEMATICALLY ACROSS ALL PAGES.
+MAINTAIN CONSISTENCY IN SPACING, SIZING, AND COLOR USAGE.
+PRIORITIZE GENEROUS WHITESPACE AND VISUAL HIERARCHY.

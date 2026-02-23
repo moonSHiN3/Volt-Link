@@ -6,9 +6,11 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: ".5625rem",
-        md: ".375rem",
-        sm: ".1875rem",
+        lg: "1rem",
+        md: "0.75rem",
+        sm: "0.5rem",
+        xl: "1.25rem",
+        "2xl": "1.5rem",
       },
       colors: {
         background: "hsl(var(--background) / <alpha-value>)",
@@ -128,8 +130,16 @@ export default {
           "100%": { transform: "translateY(0)", opacity: "1" },
         },
         "pulse-glow": {
-          "0%, 100%": { opacity: "1", transform: "scale(1)" },
-          "50%": { opacity: "0.7", transform: "scale(1.05)" },
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.5" },
+        },
+        "pulse-border": {
+          "0%, 100%": { borderColor: "rgba(255, 68, 68, 0.2)" },
+          "50%": { borderColor: "rgba(255, 68, 68, 0.5)" },
+        },
+        "float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4px)" },
         },
         "glow-ring": {
           "0%, 100%": { boxShadow: "0 0 8px rgba(0, 212, 255, 0.3)" },
@@ -146,6 +156,8 @@ export default {
         "fade-in": "fade-in 0.5s ease-out forwards",
         "slide-up": "slide-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",
+        "pulse-border": "pulse-border 2s ease-in-out infinite",
+        "float": "float 6s ease-in-out infinite",
         "glow-ring": "glow-ring 2s ease-in-out infinite",
         "shimmer": "shimmer 2s linear infinite",
       },

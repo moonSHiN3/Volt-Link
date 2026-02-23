@@ -40,30 +40,30 @@ export default function Fleet() {
 
   return (
     <ScrollArea className="h-full">
-      <div className="p-6 space-y-6 max-w-[1400px] mx-auto">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight" data-testid="text-fleet-title">
+      <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-fleet-title">
             Fleet Management
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-2">
             Monitor and manage your entire EV fleet
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search vehicles..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
+              className="pl-9 rounded-xl"
               data-testid="input-search-vehicles"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[140px]" data-testid="select-status-filter">
-              <Filter className="w-3 h-3 mr-1" />
+            <SelectTrigger className="w-[160px] rounded-xl" data-testid="select-status-filter">
+              <Filter className="w-3 h-3 mr-1.5" />
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -76,18 +76,18 @@ export default function Fleet() {
           </Select>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
-            <div className="flex items-center justify-between gap-1 mb-4">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 mb-5">
+              <div className="flex items-center gap-2.5">
                 <Car className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-semibold">
+                <span className="text-base font-semibold">
                   {filteredVehicles.length} Vehicles
                 </span>
               </div>
             </div>
             {filteredVehicles.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {filteredVehicles.map((vehicle, i) => (
                   <VehicleCard
                     key={vehicle.id}
@@ -103,22 +103,22 @@ export default function Fleet() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-16">
-                <Car className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-30" />
+              <div className="text-center py-20">
+                <Car className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-20" />
                 <p className="text-sm text-muted-foreground">No vehicles found</p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1.5">
                   Try adjusting your search or filters
                 </p>
               </div>
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-6">
             {selectedVehicle ? (
               <>
-                <Card className="p-5" data-testid="card-vehicle-detail">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-md bg-volt-cyan-500/15 dark:bg-volt-cyan-500/20 flex items-center justify-center">
+                <Card className="p-6 rounded-xl" data-testid="card-vehicle-detail">
+                  <div className="flex items-center gap-3.5 mb-5">
+                    <div className="w-11 h-11 rounded-xl bg-volt-cyan-500/10 flex items-center justify-center">
                       <Car className="w-5 h-5 text-volt-cyan-500" />
                     </div>
                     <div>
@@ -129,27 +129,27 @@ export default function Fleet() {
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-1">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">Battery</span>
                       <BatteryIndicator soc={selectedVehicle.currentSoc} size="md" />
                     </div>
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">Capacity</span>
                       <span className="text-xs font-mono">{selectedVehicle.batteryCapacityKwh} kWh</span>
                     </div>
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">Efficiency</span>
                       <span className="text-xs font-mono">{selectedVehicle.efficiencyKmPerKwh} km/kWh</span>
                     </div>
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">Est. Range</span>
                       <span className="text-xs font-mono font-semibold">
                         ~{Math.round(selectedVehicle.currentSoc / 100 * selectedVehicle.batteryCapacityKwh * selectedVehicle.efficiencyKmPerKwh)} km
                       </span>
                     </div>
                     {selectedVehicle.latitude && selectedVehicle.longitude && (
-                      <div className="flex items-center gap-1.5 pt-1">
+                      <div className="flex items-center gap-1.5 pt-2 border-t border-border/30">
                         <Navigation className="w-3 h-3 text-muted-foreground" />
                         <span className="text-[10px] text-muted-foreground font-mono">
                           {selectedVehicle.latitude.toFixed(4)}, {selectedVehicle.longitude.toFixed(4)}
@@ -160,10 +160,10 @@ export default function Fleet() {
                 </Card>
 
                 {vehicleRecs.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2.5">
                       <Zap className="w-4 h-4 text-volt-cyan-500" />
-                      <h3 className="text-sm font-semibold">Charging Recommendations</h3>
+                      <h3 className="text-base font-semibold">Charging Recommendations</h3>
                     </div>
                     {vehicleRecs.map((rec) => (
                       <RecommendationCard key={rec.id} recommendation={rec} />
@@ -172,10 +172,10 @@ export default function Fleet() {
                 )}
               </>
             ) : (
-              <div className="text-center py-16">
-                <MapPin className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
+              <div className="text-center py-20">
+                <MapPin className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-20" />
                 <p className="text-sm text-muted-foreground">Select a vehicle</p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1.5">
                   Click on a vehicle card to see details and recommendations
                 </p>
               </div>

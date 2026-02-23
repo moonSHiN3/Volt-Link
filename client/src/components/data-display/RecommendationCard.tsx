@@ -21,18 +21,18 @@ export function RecommendationCard({
   return (
     <Card
       className={cn(
-        "p-4 transition-all duration-200",
-        isChargeNow && "ring-1 ring-volt-cyan-500/20"
+        "p-5 transition-all duration-300 hover-elevate rounded-xl",
+        isChargeNow && "ring-1 ring-volt-cyan-500/15"
       )}
       data-testid={`card-recommendation-${recommendation.id}`}
     >
-      <div className="flex items-start justify-between gap-1 mb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2.5">
           <div
             className={cn(
-              "w-7 h-7 rounded-md flex items-center justify-center",
+              "w-8 h-8 rounded-lg flex items-center justify-center",
               isChargeNow
-                ? "bg-volt-cyan-500/15 dark:bg-volt-cyan-500/20"
+                ? "bg-volt-cyan-500/10"
                 : "bg-muted"
             )}
           >
@@ -47,9 +47,9 @@ export function RecommendationCard({
             <Badge
               variant="outline"
               className={cn(
-                "text-[9px] mt-0.5 border-transparent",
+                "text-[9px] mt-1 border-transparent",
                 isChargeNow
-                  ? "bg-volt-cyan-500/15 text-volt-cyan-600 dark:text-volt-cyan-300"
+                  ? "bg-volt-cyan-500/10 text-volt-cyan-600 dark:text-volt-cyan-300"
                   : "bg-muted text-muted-foreground"
               )}
             >
@@ -59,19 +59,19 @@ export function RecommendationCard({
         </div>
       </div>
 
-      <p className="text-[11px] text-muted-foreground mb-3">
+      <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">
         {recommendation.reasonSummary}
       </p>
 
-      <div className="flex items-center justify-between gap-1 mb-3">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-1.5">
           <IndianRupee className="w-3 h-3 text-muted-foreground" />
           <span className="text-sm font-bold font-mono">
             Rs.{recommendation.predictedCost}
           </span>
         </div>
         {recommendation.predictedWaitTime > 0 && (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <Clock className="w-3 h-3 text-muted-foreground" />
             <span className="text-[11px] text-muted-foreground">
               {recommendation.predictedWaitTime} min wait
@@ -84,6 +84,7 @@ export function RecommendationCard({
         <div className="flex items-center gap-2">
           <Button
             size="sm"
+            className="rounded-lg"
             onClick={() => onAccept?.(recommendation.id)}
             data-testid={`button-accept-${recommendation.id}`}
           >
@@ -93,6 +94,7 @@ export function RecommendationCard({
           <Button
             size="sm"
             variant="outline"
+            className="rounded-lg"
             onClick={() => onReject?.(recommendation.id)}
             data-testid={`button-reject-${recommendation.id}`}
           >

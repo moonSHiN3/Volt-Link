@@ -3,17 +3,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
-import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { MetricCard } from "@/components/data-display/MetricCard";
 import {
   BatteryCharging,
   Zap,
   Clock,
   Activity,
-  Car,
   MapPin,
 } from "lucide-react";
-import { mockVehicles, mockStations } from "@/shared/mock-data";
+import { mockVehicles } from "@/shared/mock-data";
 import { cn } from "@/lib/utils";
 
 const mockSessions = [
@@ -61,26 +59,24 @@ const mockSessions = [
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
   const activeSessions = mockSessions.filter((s) => s.status === "active");
-  const chargingVehicles = mockVehicles.filter((v) => v.status === "charging");
 
   return (
     <ScrollArea className="h-full">
-      <div className="p-6 space-y-6 max-w-[1400px] mx-auto">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight" data-testid="text-charging-title">
+      <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-charging-title">
             Charging Sessions
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-2">
             Monitor active and recent charging sessions
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <MetricCard
             title="Active Sessions"
             value={activeSessions.length}
             icon={BatteryCharging}
-            iconColor="text-volt-cyan-500"
             animateValue
             testId="metric-active-sessions"
           />
@@ -95,27 +91,26 @@ export default function Charging() {
             title="Avg Session Time"
             value="1h 24m"
             icon={Clock}
-            iconColor="text-muted-foreground"
             testId="metric-avg-session"
           />
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-volt-cyan-500" />
-            <h2 className="text-sm font-semibold">Sessions</h2>
+        <div className="space-y-5">
+          <div className="flex items-center gap-2.5">
+            <Activity className="w-4 h-4 text-muted-foreground" />
+            <h2 className="text-base font-semibold">Sessions</h2>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {mockSessions.map((session) => (
-              <Card key={session.id} className="p-4" data-testid={`card-session-${session.id}`}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
+              <Card key={session.id} className="p-6 rounded-xl transition-all duration-300 hover-elevate" data-testid={`card-session-${session.id}`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="flex items-center gap-4">
                     <div
                       className={cn(
-                        "w-10 h-10 rounded-md flex items-center justify-center",
+                        "w-11 h-11 rounded-xl flex items-center justify-center",
                         session.status === "active"
-                          ? "bg-volt-cyan-500/15 dark:bg-volt-cyan-500/20"
+                          ? "bg-volt-cyan-500/10"
                           : "bg-muted"
                       )}
                     >
@@ -127,7 +122,7 @@ export default function Charging() {
                       />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <span className="text-sm font-semibold font-mono">
                           {session.vehicleIdentifier}
                         </span>
@@ -136,14 +131,14 @@ export default function Charging() {
                           className={cn(
                             "text-[9px] border-transparent",
                             session.status === "active"
-                              ? "bg-volt-cyan-500/15 text-volt-cyan-600 dark:text-volt-cyan-300"
-                              : "bg-volt-success/15 text-volt-success dark:text-volt-success-light"
+                              ? "bg-volt-cyan-500/10 text-volt-cyan-600 dark:text-volt-cyan-300"
+                              : "bg-volt-success/10 text-volt-success dark:text-volt-success-light"
                           )}
                         >
                           {session.status === "active" ? "Charging" : "Completed"}
                         </Badge>
                       </div>
-                      <div className="flex items-center gap-1 mt-0.5">
+                      <div className="flex items-center gap-1.5 mt-1">
                         <MapPin className="w-3 h-3 text-muted-foreground" />
                         <span className="text-[11px] text-muted-foreground">
                           {session.stationName}
@@ -152,23 +147,23 @@ export default function Charging() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-8">
                     <div className="text-center">
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                         SoC
                       </p>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] text-muted-foreground font-mono">
                           {session.startSoc}%
                         </span>
-                        <span className="text-[10px] text-muted-foreground">to</span>
+                        <span className="text-[10px] text-muted-foreground">→</span>
                         <BatteryIndicator soc={session.currentSoc} size="sm" />
                       </div>
                     </div>
 
                     {session.chargingRateKw > 0 && (
                       <div className="text-center">
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                           Rate
                         </p>
                         <span className="text-xs font-mono font-semibold">
@@ -178,7 +173,7 @@ export default function Charging() {
                     )}
 
                     <div className="text-center">
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                         ETA
                       </p>
                       <span className="text-xs font-mono font-semibold">
@@ -187,7 +182,7 @@ export default function Charging() {
                     </div>
 
                     <div className="text-center">
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                         Cost
                       </p>
                       <span className="text-xs font-mono font-semibold">
@@ -198,7 +193,7 @@ export default function Charging() {
                 </div>
 
                 {session.status === "active" && (
-                  <div className="mt-3 pt-3 border-t border-border/50">
+                  <div className="mt-4 pt-4 border-t border-border/30">
                     <div className="w-full h-1.5 bg-muted rounded-full">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-volt-cyan-600 to-volt-cyan-400 transition-all duration-1000"

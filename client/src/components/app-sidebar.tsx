@@ -43,16 +43,16 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-4">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex items-center justify-center w-8 h-8 rounded-md bg-volt-cyan-500">
+      <SidebarHeader className="p-5">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-volt-cyan-500">
             <Zap className="w-4 h-4 text-white" />
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-bold tracking-wider uppercase" data-testid="text-brand-name">
               VoltLink
             </span>
-            <span className="text-[10px] text-muted-foreground tracking-widest uppercase">
+            <span className="text-[10px] text-muted-foreground tracking-[0.2em] uppercase">
               Intelligence
             </span>
           </div>
@@ -123,14 +123,14 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center">
             <span className="text-xs font-semibold text-muted-foreground">FM</span>
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-medium">Fleet Manager</span>
-            <span className="text-[10px] text-muted-foreground">FLEET001</span>
+            <span className="text-[10px] text-muted-foreground font-mono">FLEET001</span>
           </div>
         </div>
       </SidebarFooter>

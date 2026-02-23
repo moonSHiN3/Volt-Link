@@ -9,6 +9,7 @@ import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card } from "@/components/ui/card";
 import {
   Battery,
   Zap,
@@ -55,149 +56,160 @@ export default function Dashboard() {
 
   return (
     <ScrollArea className="h-full">
-      <div className="p-6 space-y-6 max-w-[1400px] mx-auto">
-        <div ref={headerRef} className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight" data-testid="text-dashboard-title">
+      <div className="p-8 max-w-[1600px] mx-auto">
+        <div ref={headerRef} className="mb-8">
+          <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-dashboard-title">
             Fleet Dashboard
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-2">
             Real-time fleet intelligence and charging optimization
           </p>
         </div>
 
-        {activeAlerts.length > 0 && (
-          <div className="space-y-2" data-testid="section-alerts">
-            {activeAlerts.map((alert) => (
-              <AlertBanner
-                key={alert.id}
-                alert={alert}
-                onDismiss={dismissAlert}
-              />
-            ))}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <MetricCard
-            title="Total Vehicles"
-            value={mockAnalytics.totalVehicles}
-            icon={Car}
-            iconColor="text-volt-cyan-500"
-            trend={{ value: 12, label: "vs last month" }}
-            animateValue
-            testId="metric-total-vehicles"
-          />
-          <MetricCard
-            title="Charging Now"
-            value={mockAnalytics.chargingVehicles}
-            icon={Zap}
-            iconColor="text-volt-success"
-            animateValue
-            testId="metric-charging"
-          />
-          <MetricCard
-            title="Cost Savings"
-            value={`Rs.${(mockAnalytics.costSavingsVsPeak / 1000).toFixed(1)}K`}
-            icon={TrendingDown}
-            iconColor="text-volt-cyan-400"
-            trend={{ value: 23, label: "this month" }}
-            testId="metric-savings"
-          />
-          <MetricCard
-            title="Low Battery"
-            value={mockAnalytics.lowBatteryVehicles}
-            icon={AlertTriangle}
-            iconColor="text-volt-warning-red"
-            glowClass={mockAnalytics.lowBatteryVehicles > 0 ? "ring-1 ring-volt-warning-red/20" : ""}
-            animateValue
-            testId="metric-low-battery"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <CostChart data={mockCostData} />
-          <UsageChart data={mockUsageData} />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center justify-between gap-1">
-              <div className="flex items-center gap-2">
-                <Car className="w-4 h-4 text-muted-foreground" />
-                <h2 className="text-sm font-semibold">Fleet Vehicles</h2>
-                <span className="text-[10px] text-muted-foreground font-mono">
-                  ({mockVehicles.length})
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {mockVehicles.map((vehicle, i) => (
-                <VehicleCard
-                  key={vehicle.id}
-                  vehicle={vehicle}
-                  index={i}
-                  isSelected={selectedVehicle === vehicle.id}
-                  onClick={() =>
-                    setSelectedVehicle(
-                      selectedVehicle === vehicle.id ? null : vehicle.id
-                    )
-                  }
+        <div className="dashboard-grid">
+          {activeAlerts.length > 0 && (
+            <div className="card-span-12 space-y-3">
+              {activeAlerts.map((alert) => (
+                <AlertBanner
+                  key={alert.id}
+                  alert={alert}
+                  onDismiss={dismissAlert}
                 />
               ))}
             </div>
+          )}
+
+          <div className="card-span-3" data-testid="section-metrics">
+            <MetricCard
+              title="Total Vehicles"
+              value={mockAnalytics.totalVehicles}
+              icon={Car}
+              trend={{ value: 12, label: "vs last month" }}
+              animateValue
+              testId="metric-total-vehicles"
+            />
+          </div>
+          <div className="card-span-3">
+            <MetricCard
+              title="Charging Now"
+              value={mockAnalytics.chargingVehicles}
+              icon={Zap}
+              iconColor="text-volt-success"
+              animateValue
+              testId="metric-charging"
+            />
+          </div>
+          <div className="card-span-3">
+            <MetricCard
+              title="Cost Savings"
+              value={`Rs.${(mockAnalytics.costSavingsVsPeak / 1000).toFixed(1)}K`}
+              icon={TrendingDown}
+              trend={{ value: 23, label: "this month" }}
+              testId="metric-savings"
+            />
+          </div>
+          <div className="card-span-3">
+            <MetricCard
+              title="Low Battery"
+              value={mockAnalytics.lowBatteryVehicles}
+              icon={AlertTriangle}
+              variant={mockAnalytics.lowBatteryVehicles > 0 ? "warning" : "default"}
+              animateValue
+              testId="metric-low-battery"
+            />
           </div>
 
-          <div className="space-y-4">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
+          <div className="card-span-8">
+            <CostChart data={mockCostData} />
+          </div>
+          <div className="card-span-4">
+            <UsageChart data={mockUsageData} />
+          </div>
+
+          <div className="card-span-8">
+            <Card className="p-6 rounded-xl">
+              <div className="flex items-center justify-between gap-2 mb-5">
+                <div className="flex items-center gap-2.5">
+                  <Car className="w-4 h-4 text-muted-foreground" />
+                  <h2 className="text-base font-semibold">Fleet Vehicles</h2>
+                  <span className="text-[10px] text-muted-foreground font-mono">
+                    ({mockVehicles.length})
+                  </span>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {mockVehicles.map((vehicle, i) => (
+                  <VehicleCard
+                    key={vehicle.id}
+                    vehicle={vehicle}
+                    index={i}
+                    isSelected={selectedVehicle === vehicle.id}
+                    onClick={() =>
+                      setSelectedVehicle(
+                        selectedVehicle === vehicle.id ? null : vehicle.id
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          <div className="card-span-4 space-y-6">
+            <Card className="p-6 rounded-xl">
+              <div className="flex items-center gap-2.5 mb-5">
                 <Zap className="w-4 h-4 text-volt-cyan-500" />
-                <h2 className="text-sm font-semibold">Recommendations</h2>
+                <h2 className="text-base font-semibold">Recommendations</h2>
               </div>
               {vehicleRecs.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {vehicleRecs.map((rec) => (
                     <RecommendationCard key={rec.id} recommendation={rec} />
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  <Zap className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                <div className="text-center py-10 text-muted-foreground">
+                  <Zap className="w-8 h-8 mx-auto mb-3 opacity-20" />
                   <p className="text-xs">No recommendations for selected vehicle</p>
                 </div>
               )}
-            </div>
+            </Card>
 
             {lowBatteryVehicles.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
+              <Card className="p-6 rounded-xl">
+                <div className="flex items-center gap-2.5 mb-5">
                   <Battery className="w-4 h-4 text-volt-warning-red" />
-                  <h2 className="text-sm font-semibold">Low Battery Alerts</h2>
+                  <h2 className="text-base font-semibold">Low Battery</h2>
                 </div>
-                {lowBatteryVehicles.map((v) => (
-                  <div
-                    key={v.id}
-                    className="flex items-center justify-between gap-1 p-3 rounded-md bg-volt-warning-red/5 dark:bg-volt-warning-red/10 border border-volt-warning-red/10"
-                    data-testid={`low-battery-${v.id}`}
-                  >
-                    <div>
-                      <p className="text-xs font-semibold font-mono">{v.vehicleIdentifier}</p>
-                      <p className="text-[10px] text-muted-foreground">Needs immediate charging</p>
+                <div className="space-y-3">
+                  {lowBatteryVehicles.map((v) => (
+                    <div
+                      key={v.id}
+                      className="flex items-center justify-between gap-2 p-4 rounded-xl bg-volt-warning-red/5 border border-volt-warning-red/10"
+                      data-testid={`low-battery-${v.id}`}
+                    >
+                      <div>
+                        <p className="text-xs font-semibold font-mono">{v.vehicleIdentifier}</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">Needs immediate charging</p>
+                      </div>
+                      <BatteryIndicator soc={v.currentSoc} size="sm" />
                     </div>
-                    <BatteryIndicator soc={v.currentSoc} size="sm" />
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </Card>
             )}
 
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-volt-success" />
-                <h2 className="text-sm font-semibold">Nearby Stations</h2>
+            <Card className="p-6 rounded-xl">
+              <div className="flex items-center gap-2.5 mb-5">
+                <MapPin className="w-4 h-4 text-muted-foreground" />
+                <h2 className="text-base font-semibold">Nearby Stations</h2>
               </div>
-              {mockStations.slice(0, 3).map((station, i) => (
-                <StationCard key={station.id} station={station} index={i} />
-              ))}
-            </div>
+              <div className="space-y-4">
+                {mockStations.slice(0, 3).map((station, i) => (
+                  <StationCard key={station.id} station={station} index={i} />
+                ))}
+              </div>
+            </Card>
           </div>
         </div>
       </div>

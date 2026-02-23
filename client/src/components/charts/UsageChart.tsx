@@ -31,26 +31,24 @@ export function UsageChart({ data }: UsageChartProps) {
   }, []);
 
   const isDark = actualTheme === "dark";
-  const gridColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
-  const textColor = isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.5)";
+  const gridColor = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)";
+  const textColor = isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)";
 
   return (
-    <Card ref={chartRef} className="p-5" data-testid="chart-usage">
-      <div className="flex items-center justify-between gap-1 mb-4">
-        <div>
-          <h3 className="text-sm font-semibold">Energy Usage Pattern</h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            Today's charging energy consumption by hour
-          </p>
-        </div>
+    <Card ref={chartRef} className="p-6 rounded-xl" data-testid="chart-usage">
+      <div className="mb-6">
+        <h3 className="text-base font-semibold">Energy Usage Pattern</h3>
+        <p className="text-xs text-muted-foreground mt-1">
+          Today's charging energy consumption by hour
+        </p>
       </div>
-      <div className="h-[220px]">
+      <div className="h-[240px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#00d4ff" stopOpacity={0.9} />
-                <stop offset="100%" stopColor="#00d4ff" stopOpacity={0.3} />
+                <stop offset="0%" stopColor="#00d4ff" stopOpacity={0.7} />
+                <stop offset="100%" stopColor="#00d4ff" stopOpacity={0.15} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -69,10 +67,11 @@ export function UsageChart({ data }: UsageChartProps) {
             <Tooltip
               contentStyle={{
                 backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
-                border: `1px solid ${isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)"}`,
-                borderRadius: "6px",
+                border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)"}`,
+                borderRadius: "12px",
                 fontSize: "12px",
                 color: isDark ? "#fff" : "#111",
+                padding: "12px 16px",
               }}
               formatter={(value: number, name: string) => [
                 name === "kwh" ? `${value} kWh` : `${value} vehicles`,
@@ -82,7 +81,7 @@ export function UsageChart({ data }: UsageChartProps) {
             <Bar
               dataKey="kwh"
               fill="url(#barGradient)"
-              radius={[4, 4, 0, 0]}
+              radius={[6, 6, 0, 0]}
               animationDuration={1200}
             />
           </BarChart>

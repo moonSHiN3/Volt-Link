@@ -15,6 +15,7 @@ import Charging from "@/pages/Charging";
 import Analytics from "@/pages/Analytics";
 import Alerts from "@/pages/Alerts";
 import Settings from "@/pages/Settings";
+import { Button } from "@/components/ui/button";
 import { Bell, Zap } from "lucide-react";
 
 function Router() {
@@ -46,21 +47,21 @@ function App() {
             <div className="flex h-screen w-full">
               <AppSidebar />
               <div className="flex flex-col flex-1 min-w-0">
-                <header className="flex items-center justify-between gap-1 px-4 py-2 border-b">
-                  <div className="flex items-center gap-2">
+                <header className="flex items-center justify-between gap-2 px-6 py-3 border-b border-border/50">
+                  <div className="flex items-center gap-3">
                     <SidebarTrigger data-testid="button-sidebar-toggle" />
-                    <div className="hidden sm:flex items-center gap-1.5 text-muted-foreground">
+                    <div className="hidden sm:flex items-center gap-2 text-muted-foreground">
                       <Zap className="w-3 h-3 text-volt-cyan-500" />
-                      <span className="text-[10px] font-medium uppercase tracking-widest">
+                      <span className="text-[10px] font-medium uppercase tracking-[0.2em]">
                         Grid-Aware Intelligence
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="relative" data-testid="button-notifications">
+                  <div className="flex items-center gap-3">
+                    <Button variant="ghost" size="icon" className="relative rounded-xl" data-testid="button-notifications">
                       <Bell className="w-4 h-4 text-muted-foreground" />
-                      <span className="absolute -top-1 -right-1 w-2 h-2 bg-volt-warning-red rounded-full" />
-                    </div>
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-volt-warning-red rounded-full" />
+                    </Button>
                     <ThemeToggle />
                   </div>
                 </header>
