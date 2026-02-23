@@ -1,23 +1,59 @@
 export const colorTokens = {
   dark: {
-    bg: { primary: '#0a0a0a', secondary: '#111111', tertiary: '#1a1a1a', overlay: 'rgba(0, 0, 0, 0.8)' },
-    text: { primary: '#ffffff', secondary: 'rgba(255, 255, 255, 0.7)', muted: 'rgba(255, 255, 255, 0.4)', disabled: 'rgba(255, 255, 255, 0.2)' },
-    border: { default: 'rgba(255, 255, 255, 0.06)', hover: 'rgba(255, 255, 255, 0.12)', focus: 'rgba(0, 212, 255, 0.5)' },
-    glass: { light: 'rgba(255, 255, 255, 0.04)', medium: 'rgba(255, 255, 255, 0.06)', strong: 'rgba(255, 255, 255, 0.1)' },
+    bg: {
+      primary: '#1a1a1a',
+      secondary: '#242424',
+      tertiary: '#2e2e2e',
+      overlay: 'rgba(0, 0, 0, 0.8)',
+    },
+    text: {
+      primary: 'rgba(255, 255, 255, 0.95)',
+      secondary: 'rgba(255, 255, 255, 0.65)',
+      muted: 'rgba(255, 255, 255, 0.40)',
+      disabled: 'rgba(255, 255, 255, 0.20)',
+    },
+    border: {
+      default: 'rgba(255, 255, 255, 0.15)',
+      hover: 'rgba(255, 255, 255, 0.25)',
+      focus: 'rgba(0, 212, 255, 0.5)',
+    },
+    glass: {
+      light: 'rgba(255, 255, 255, 0.06)',
+      medium: 'rgba(255, 255, 255, 0.08)',
+      strong: 'rgba(255, 255, 255, 0.12)',
+    },
   },
   light: {
-    bg: { primary: '#ffffff', secondary: '#f8f9fa', tertiary: '#f1f3f5', overlay: 'rgba(255, 255, 255, 0.9)' },
-    text: { primary: '#111111', secondary: 'rgba(17, 17, 17, 0.7)', muted: 'rgba(17, 17, 17, 0.5)', disabled: 'rgba(17, 17, 17, 0.3)' },
-    border: { default: 'rgba(17, 17, 17, 0.06)', hover: 'rgba(17, 17, 17, 0.1)', focus: 'rgba(0, 212, 255, 0.5)' },
-    glass: { light: 'rgba(255, 255, 255, 0.6)', medium: 'rgba(255, 255, 255, 0.75)', strong: 'rgba(255, 255, 255, 0.9)' },
+    bg: {
+      primary: '#f5f5f5',
+      secondary: '#ffffff',
+      tertiary: '#fafafa',
+      overlay: 'rgba(255, 255, 255, 0.95)',
+    },
+    text: {
+      primary: '#1a1a1a',
+      secondary: 'rgba(26, 26, 26, 0.7)',
+      muted: 'rgba(26, 26, 26, 0.5)',
+      disabled: 'rgba(26, 26, 26, 0.3)',
+    },
+    border: {
+      default: 'rgba(0, 0, 0, 0.08)',
+      hover: 'rgba(0, 0, 0, 0.12)',
+      focus: 'rgba(0, 212, 255, 0.5)',
+    },
+    glass: {
+      light: 'rgba(255, 255, 255, 0.6)',
+      medium: 'rgba(255, 255, 255, 0.8)',
+      strong: 'rgba(255, 255, 255, 0.95)',
+    },
   },
   brand: {
     primary: { 50: '#e0f7ff', 100: '#b3ecff', 200: '#80e3ff', 300: '#4dd9ff', 400: '#1ad0ff', 500: '#00d4ff', 600: '#00a8cc', 700: '#007d99', 800: '#005366', 900: '#003d52', 950: '#002433' },
     accent: { 50: '#e0f2fe', 100: '#b3e4fc', 200: '#80d6fa', 300: '#4dc8f7', 400: '#1ab9f5', 500: '#0ea5e9', 600: '#0b84ba', 700: '#08638c', 800: '#06425d', 900: '#04314a', 950: '#022137' },
   },
   semantic: {
-    success: { DEFAULT: '#00ff88', light: '#33ffaa', dark: '#00cc6a', glow: 'rgba(0, 255, 136, 0.2)' },
-    warning: { orange: '#f97316', red: '#ff4444', orangeGlow: 'rgba(249, 115, 22, 0.2)', redGlow: 'rgba(255, 68, 68, 0.25)' },
+    success: { DEFAULT: '#00ff88', light: '#33ffaa', dark: '#00cc6a', glow: 'rgba(0, 255, 136, 0.3)' },
+    warning: { orange: '#f97316', red: '#ff4444', orangeGlow: 'rgba(249, 115, 22, 0.3)', redGlow: 'rgba(255, 68, 68, 0.4)' },
     info: '#3b82f6',
     error: '#ef4444',
   },

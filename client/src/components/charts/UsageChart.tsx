@@ -31,8 +31,8 @@ export function UsageChart({ data }: UsageChartProps) {
   }, []);
 
   const isDark = actualTheme === "dark";
-  const gridColor = isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)";
-  const textColor = isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)";
+  const gridColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const textColor = isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)";
 
   return (
     <Card ref={chartRef} className="p-6 rounded-xl" data-testid="chart-usage">
@@ -67,7 +67,7 @@ export function UsageChart({ data }: UsageChartProps) {
             <Tooltip
               contentStyle={{
                 backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
-                border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)"}`,
+                border: `1px solid ${isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.08)"}`,
                 borderRadius: "12px",
                 fontSize: "12px",
                 color: isDark ? "#fff" : "#111",

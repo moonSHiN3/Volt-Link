@@ -1,0 +1,414 @@
+# VoltLink - Dual Theme Refinement (Light Mode Polish + Dark Mode Contrast)
+
+## Context
+
+We need to refine both light and dark themes:
+- **Light mode:** Elegant, warm gray background + white cards (inspired by minimal travel apps)
+- **Dark mode:** Softer dark background + higher contrast glass cards
+- **Brand colors:** Keep current placeholders (#00d4ff blue, #00ff88 green, #ff4444 red) - will be replaced later with client brand colors
+
+---
+
+## Light Mode Updates
+
+### Background & Surfaces
+
+**File:** `src/styles/globals.css`
+
+Update light mode colors to match sophisticated gray aesthetic:
+```css
+@layer base {
+  :root {
+    /* Light theme - warm gray palette */
+    --background: 0 0% 96%;           /* #f5f5f5 - Light warm gray */
+    --foreground: 0 0% 10%;           /* #1a1a1a - Dark text */
+    
+    --card: 0 0% 100%;                /* #ffffff - Pure white cards */
+    --card-foreground: 0 0% 10%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+    
+    --muted: 0 0% 92%;                /* #ebebeb - Subtle backgrounds */
+    --muted-foreground: 0 0% 40%;     /* #666666 - Muted text */
+    
+    --border: 0 0% 88%;               /* #e0e0e0 - Subtle borders */
+    --input: 0 0% 88%;
+    
+    /* Keep brand colors as-is (placeholders) */
+    --primary: 194 100% 50%;          /* #00d4ff - will replace later */
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 10%;
+    
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 10%;
+  }
+}
+```
+
+### Light Mode Card Styling
+```css
+@layer components {
+  .light .glass-container {
+    background: rgba(255, 255, 255, 0.95);  /* White with slight transparency */
+    border: 1px solid rgba(0, 0, 0, 0.06);  /* Very subtle border */
+    box-shadow: 
+      0 1px 3px rgba(0, 0, 0, 0.06),        /* Soft layered shadow */
+      0 4px 12px rgba(0, 0, 0, 0.04);
+    backdrop-filter: blur(10px);             /* Subtle blur */
+  }
+  
+  .light .glass-container:hover {
+    background: rgba(255, 255, 255, 1);      /* Pure white on hover */
+    border-color: rgba(0, 0, 0, 0.1);
+    box-shadow: 
+      0 4px 8px rgba(0, 0, 0, 0.08),
+      0 8px 20px rgba(0, 0, 0, 0.06);
+    transform: translateY(-4px);             /* Gentle lift */
+  }
+}
+```
+
+### Light Mode Alert Styling
+```css
+@layer components {
+  /* Critical alerts in light mode */
+  .light .alert-banner.critical {
+    background: rgba(255, 68, 68, 0.08);    /* Very subtle red tint */
+    border: 1px solid rgba(255, 68, 68, 0.2);
+  }
+  
+  .light .alert-banner.warning {
+    background: rgba(249, 115, 22, 0.08);   /* Subtle orange tint */
+    border: 1px solid rgba(249, 115, 22, 0.2);
+  }
+  
+  .light .alert-banner.info {
+    background: rgba(0, 212, 255, 0.08);    /* Subtle blue tint */
+    border: 1px solid rgba(0, 212, 255, 0.2);
+  }
+}
+```
+
+---
+
+## Dark Mode Updates (Higher Contrast)
+
+### Background & Surfaces
+
+**File:** `src/styles/globals.css`
+
+Make dark mode softer but with better contrast:
+```css
+@layer base {
+  .dark {
+    /* Softer dark background (not pure black) */
+    --background: 0 0% 10%;          /* #1a1a1a - Soft dark gray */
+    --foreground: 0 0% 98%;          /* #fafafa - Soft white */
+    
+    --card: 0 0% 14%;                /* #242424 - Lighter than bg */
+    --card-foreground: 0 0% 98%;
+    
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 98%;
+    
+    --muted: 0 0% 18%;               /* #2e2e2e - Muted surfaces */
+    --muted-foreground: 0 0% 65%;    /* #a6a6a6 - Muted text */
+    
+    --border: 0 0% 20%;              /* #333333 - Visible borders */
+    --input: 0 0% 20%;
+    
+    /* Keep brand colors as-is (placeholders) */
+    --primary: 194 100% 50%;         /* #00d4ff - will replace later */
+    --primary-foreground: 0 0% 10%;
+    
+    --secondary: 0 0% 18%;
+    --secondary-foreground: 0 0% 98%;
+    
+    --accent: 0 0% 18%;
+    --accent-foreground: 0 0% 98%;
+  }
+}
+```
+
+### Dark Mode Glass (Higher Contrast)
+```css
+@layer components {
+  .dark .glass-container {
+    background: rgba(255, 255, 255, 0.08);   /* More visible glass */
+    border: 1px solid rgba(255, 255, 255, 0.15);  /* Clear borders */
+    box-shadow: 
+      0 4px 16px rgba(0, 0, 0, 0.3),         /* Deeper shadow */
+      0 1px 4px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(20px);
+  }
+  
+  .dark .glass-container:hover {
+    background: rgba(255, 255, 255, 0.12);   /* Brighter on hover */
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      0 0 20px rgba(0, 212, 255, 0.15);      /* Subtle blue glow */
+    transform: translateY(-4px);
+  }
+}
+```
+
+### Dark Mode Text (Better Readability)
+```css
+@layer base {
+  .dark {
+    /* Softer text colors - easier on eyes */
+    --text-primary: rgba(255, 255, 255, 0.95);
+    --text-secondary: rgba(255, 255, 255, 0.65);
+    --text-muted: rgba(255, 255, 255, 0.40);
+  }
+  
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark .metric-value {
+    color: var(--text-primary);       /* Soft white, not pure */
+  }
+  
+  .dark p,
+  .dark .metric-label {
+    color: var(--text-secondary);     /* Readable gray */
+  }
+}
+```
+
+---
+
+## Update Design Tokens
+
+**File:** `src/shared/design-tokens.ts`
+
+Update color tokens while keeping brand colors as placeholders:
+```typescript
+export const colorTokens = {
+  dark: {
+    bg: { 
+      primary: '#1a1a1a',      // Softer dark (not pure black)
+      secondary: '#242424',    // Slightly lighter
+      tertiary: '#2e2e2e',     // Elevated surfaces
+      overlay: 'rgba(0, 0, 0, 0.8)',
+    },
+    
+    text: { 
+      primary: 'rgba(255, 255, 255, 0.95)',    // Softer white
+      secondary: 'rgba(255, 255, 255, 0.65)',  // Readable
+      muted: 'rgba(255, 255, 255, 0.40)',      // Subtle
+      disabled: 'rgba(255, 255, 255, 0.20)',
+    },
+    
+    border: { 
+      default: 'rgba(255, 255, 255, 0.15)',    // Visible
+      hover: 'rgba(255, 255, 255, 0.25)',      // Clear
+      focus: 'rgba(0, 212, 255, 0.5)',
+    },
+    
+    glass: { 
+      light: 'rgba(255, 255, 255, 0.06)',
+      medium: 'rgba(255, 255, 255, 0.08)',     // More visible
+      strong: 'rgba(255, 255, 255, 0.12)',
+    },
+  },
+  
+  light: {
+    bg: { 
+      primary: '#f5f5f5',      // Warm light gray
+      secondary: '#ffffff',    // Pure white
+      tertiary: '#fafafa',     // Off-white
+      overlay: 'rgba(255, 255, 255, 0.95)',
+    },
+    
+    text: { 
+      primary: '#1a1a1a',                   // Dark gray
+      secondary: 'rgba(26, 26, 26, 0.7)',   // Muted
+      muted: 'rgba(26, 26, 26, 0.5)',       // Very muted
+      disabled: 'rgba(26, 26, 26, 0.3)',
+    },
+    
+    border: { 
+      default: 'rgba(0, 0, 0, 0.08)',       // Subtle
+      hover: 'rgba(0, 0, 0, 0.12)',
+      focus: 'rgba(0, 212, 255, 0.5)',
+    },
+    
+    glass: { 
+      light: 'rgba(255, 255, 255, 0.6)',
+      medium: 'rgba(255, 255, 255, 0.8)',
+      strong: 'rgba(255, 255, 255, 0.95)',
+    },
+  },
+  
+  // KEEP THESE AS-IS - Brand color placeholders (will replace with client colors later)
+  brand: {
+    primary: { 
+      50: '#e0f7ff', 100: '#b3ecff', 200: '#80e3ff', 300: '#4dd9ff', 
+      400: '#1ad0ff', 500: '#00d4ff', 600: '#00a8cc', 700: '#007d99', 
+      800: '#005366', 900: '#003d52', 950: '#002433' 
+    },
+    accent: { 
+      50: '#e0f2fe', 100: '#b3e4fc', 200: '#80d6fa', 300: '#4dc8f7', 
+      400: '#1ab9f5', 500: '#0ea5e9', 600: '#0b84ba', 700: '#08638c', 
+      800: '#06425d', 900: '#04314a', 950: '#022137' 
+    },
+  },
+  
+  // KEEP THESE AS-IS - Semantic color placeholders
+  semantic: {
+    success: { DEFAULT: '#00ff88', light: '#33ffaa', dark: '#00cc6a', glow: 'rgba(0, 255, 136, 0.3)' },
+    warning: { orange: '#f97316', red: '#ff4444', orangeGlow: 'rgba(249, 115, 22, 0.3)', redGlow: 'rgba(255, 68, 68, 0.4)' },
+    info: '#3b82f6',
+    error: '#ef4444',
+  },
+};
+```
+
+---
+
+## Theme-Specific Shadows
+
+**File:** `src/styles/globals.css`
+
+Add theme-aware shadow utilities:
+```css
+@layer utilities {
+  /* Light mode shadows - soft, subtle */
+  .light .shadow-card {
+    box-shadow: 
+      0 1px 3px rgba(0, 0, 0, 0.06),
+      0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+  
+  .light .shadow-card-hover {
+    box-shadow: 
+      0 4px 8px rgba(0, 0, 0, 0.08),
+      0 8px 20px rgba(0, 0, 0, 0.06);
+  }
+  
+  /* Dark mode shadows - deeper, more dramatic */
+  .dark .shadow-card {
+    box-shadow: 
+      0 4px 16px rgba(0, 0, 0, 0.3),
+      0 1px 4px rgba(0, 0, 0, 0.2);
+  }
+  
+  .dark .shadow-card-hover {
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      0 0 20px rgba(0, 212, 255, 0.15);
+  }
+}
+```
+
+---
+
+## Alert Component Updates
+
+**File:** Update alert components to work well in both themes
+```tsx
+// Alert should adapt to theme automatically
+<div className={`alert-banner ${severity} glass-container`}>
+  <div className="alert-content">
+    <AlertIcon className="alert-icon" />
+    <div className="alert-text">
+      <h3 className="alert-title">{title}</h3>
+      <p className="alert-message">{message}</p>
+    </div>
+    <span className="alert-time">{time}</span>
+  </div>
+  <button className="alert-dismiss">×</button>
+</div>
+
+/* Styling works in both themes */
+.alert-banner {
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Dark mode */
+.dark .alert-banner.critical {
+  background: rgba(255, 68, 68, 0.12);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+}
+
+/* Light mode */
+.light .alert-banner.critical {
+  background: rgba(255, 68, 68, 0.08);
+  border: 1px solid rgba(255, 68, 68, 0.2);
+}
+```
+
+---
+
+## CRITICAL INSTRUCTIONS
+
+### DO:
+1. ✅ **Light mode:** Use warm gray background (#f5f5f5) + white cards (#ffffff)
+2. ✅ **Dark mode:** Use soft dark background (#1a1a1a) + visible glass (0.08 opacity)
+3. ✅ **Both themes:** Ensure good readability and contrast
+4. ✅ **Keep brand colors unchanged:** Don't touch blues/greens/reds - they're placeholders
+5. ✅ **Soft shadows in light mode:** Subtle, layered shadows
+6. ✅ **Deeper shadows in dark mode:** More dramatic, with optional glow
+7. ✅ **Test both themes:** Make sure all components look good in light AND dark
+
+### DON'T:
+1. ❌ **Don't use pure black** (#000000) in dark mode - use #1a1a1a
+2. ❌ **Don't use pure white text** in dark mode - use rgba(255,255,255,0.95)
+3. ❌ **Don't change brand colors** - keep #00d4ff, #00ff88, #ff4444 as-is
+4. ❌ **Don't make light mode too bright** - warm gray, not pure white background
+5. ❌ **Don't break glassmorphism** - both themes should have subtle blur effects
+6. ❌ **Don't reduce spacing** - maintain generous whitespace in both themes
+
+---
+
+## Success Criteria
+
+### Light Mode Should:
+- ✅ Have warm gray background (#f5f5f5)
+- ✅ Use pure white cards (#ffffff)
+- ✅ Have soft, subtle shadows
+- ✅ Feel elegant and sophisticated
+- ✅ Look like Santorini reference (but VoltLink branded)
+
+### Dark Mode Should:
+- ✅ Have soft dark background (#1a1a1a, not pure black)
+- ✅ Show clear glass card structure (higher opacity/contrast)
+- ✅ Have softer white text (not harsh pure white)
+- ✅ Include deeper shadows
+- ✅ Feel professional and premium
+
+### Both Modes Should:
+- ✅ Maintain generous spacing
+- ✅ Have 16px rounded corners
+- ✅ Use brand colors sparingly (placeholders for now)
+- ✅ Support smooth theme switching
+- ✅ Be equally polished and professional
+
+---
+
+## Testing
+
+After implementation, verify:
+1. ✅ Theme toggle switches smoothly between light and dark
+2. ✅ Light mode has warm gray bg + white cards
+3. ✅ Dark mode has soft dark bg + visible glass cards
+4. ✅ All text is readable in both themes
+5. ✅ Shadows are appropriate for each theme
+6. ✅ Brand colors (#00d4ff, #00ff88, #ff4444) unchanged
+7. ✅ Alerts look good in both themes
+
+---
+
+APPLY THESE THEME REFINEMENTS SYSTEMATICALLY.
+KEEP BRAND COLORS AS PLACEHOLDERS - DO NOT MODIFY.
+ENSURE BOTH THEMES ARE EQUALLY POLISHED.

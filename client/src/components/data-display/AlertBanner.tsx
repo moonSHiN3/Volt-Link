@@ -9,19 +9,19 @@ interface AlertBannerProps {
 
 const alertStyles = {
   critical: {
-    container: "bg-volt-warning-red/5 border-volt-warning-red/20 dark:bg-volt-warning-red/8 dark:border-volt-warning-red/15 animate-pulse-border",
+    container: "alert-critical animate-pulse-border",
     icon: "text-volt-warning-red",
     titleColor: "text-volt-warning-red",
     IconComponent: XCircle,
   },
   warning: {
-    container: "bg-volt-warning/5 border-volt-warning/20 dark:bg-volt-warning/8 dark:border-volt-warning/15",
+    container: "alert-warning",
     icon: "text-volt-warning",
     titleColor: "text-volt-warning",
     IconComponent: AlertTriangle,
   },
   info: {
-    container: "bg-muted/50 border-border",
+    container: "alert-info",
     icon: "text-muted-foreground",
     titleColor: "text-foreground",
     IconComponent: Info,

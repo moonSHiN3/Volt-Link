@@ -130,7 +130,7 @@ export default function Analytics() {
                       <Tooltip
                         contentStyle={{
                           backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
-                          border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)"}`,
+                          border: `1px solid ${isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.08)"}`,
                           borderRadius: "12px",
                           fontSize: "12px",
                           color: isDark ? "#fff" : "#111",
