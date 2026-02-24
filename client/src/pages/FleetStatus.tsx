@@ -18,7 +18,8 @@ import {
   List,
   Car,
   MapPin,
-  Clock,
+  Navigation,
+  BatteryCharging,
   ChevronLeft,
   ChevronRight,
   ArrowRight,
@@ -461,11 +462,11 @@ export default function FleetStatus() {
 
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3 flex-shrink-0" />
+                        <Navigation className="w-3 h-3 flex-shrink-0" />
                         <span>Zone: {vehicle.zone || "Unknown"}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="w-3 h-3 flex-shrink-0" />
+                        <BatteryCharging className="w-3 h-3 flex-shrink-0" />
                         <span>Last charged: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
