@@ -147,6 +147,9 @@ export default {
           offline: "rgb(156 163 175)",
         },
       },
+      fontSize: {
+        xs: ["0.8125rem", { lineHeight: "1.125rem" }],
+      },
       fontFamily: {
         heading: ["Address Sans Pro", "Montserrat", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         sans: ["Montserrat", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],

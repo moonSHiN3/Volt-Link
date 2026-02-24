@@ -42,6 +42,7 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - **Brand Gradient**: linear-gradient(-136.286deg, #04eaaa, #10a6de)
 - **Warning**: #f97316 (volt-warning) / #ef4444 (destructive red)
 - **Fonts**: Montserrat (body), Address Sans Pro (headings, pending client font), JetBrains Mono (mono)
+- **Small text (text-xs)**: 13px / 0.8125rem (updated from 12px) — used for sentence-case metadata, labels, and card details
 - **Dark mode**: Default, with light mode toggle
 - **Glass effects**: `.glass-panel` CSS class with backdrop-blur
 - **WCAG 2.2 AA**: Dark uses #04eaaa/#10a6de for text; Light uses #028c66/#0a6486 for accessible contrast

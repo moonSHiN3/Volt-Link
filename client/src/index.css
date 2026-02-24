@@ -724,7 +724,7 @@
   }
 
   .status-meta {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .status-action {
@@ -1341,7 +1341,7 @@
   .fleet-popup-badge {
     padding: 0.25rem 0.5rem;
     border-radius: 6px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   .fleet-popup-badge.critical {
@@ -1364,7 +1364,7 @@
   .fleet-popup-row {
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .light .fleet-popup-row span:first-child {
     color: rgba(26,26,26,0.6);
