@@ -32,22 +32,15 @@ function getBatteryColor(percentage: number): string {
 }
 
 function getStatusBadge(vehicle: ExtendedVehicle) {
-  if (vehicle.battery.status === "critical") return { label: "Critical", variant: "critical" as const };
-  if (vehicle.status === "maintenance") return { label: "Maintenance", variant: "warning" as const };
-  if (vehicle.battery.status === "low") return { label: "Active", variant: "good" as const };
-  return { label: "Active", variant: "good" as const };
+  if (vehicle.battery.percentage <= 20) return { label: "Critical", variant: "critical" as const };
+  if (vehicle.battery.percentage <= 40) return { label: "Low", variant: "low" as const };
+  return { label: "Healthy", variant: "healthy" as const };
 }
 
 const badgeStyles = {
   critical: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20",
-  warning: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
-  good: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
-};
-
-const statusConfig = {
-  critical: { label: "CRITICAL", class: "badge-critical", color: "#ef4444" },
-  low: { label: "LOW", class: "badge-warning", color: "#f97316" },
-  healthy: { label: "GOOD", class: "badge-success", color: "#04eaaa" },
+  low: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
+  healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };
 
 function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {

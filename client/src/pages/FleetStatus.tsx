@@ -57,18 +57,14 @@ function getBatteryColor(soc: number): string {
 
 function getStatusBadge(vehicle: Vehicle) {
   if (vehicle.currentSoc <= 20) return { label: "Critical", variant: "critical" as const };
-  if (vehicle.status === "charging") return { label: "Charging", variant: "charging" as const };
-  if (vehicle.status === "maintenance") return { label: "Maintenance", variant: "warning" as const };
-  if (vehicle.status === "idle") return { label: "Idle", variant: "idle" as const };
-  return { label: "Active", variant: "good" as const };
+  if (vehicle.currentSoc <= 40) return { label: "Low", variant: "low" as const };
+  return { label: "Healthy", variant: "healthy" as const };
 }
 
 const badgeStyles = {
   critical: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20",
-  warning: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
-  charging: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
-  good: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
-  idle: "bg-muted text-muted-foreground border-border",
+  low: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
+  healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };
 
 function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
