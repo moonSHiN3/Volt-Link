@@ -1,3 +1,9 @@
+// @title VoltLink API
+// @version 1.0
+// @description This is the API server for the VoltLink platform.
+// @host localhost:3001
+// @BasePath /api/v1
+
 package main
 
 import (
@@ -8,6 +14,8 @@ import (
 	"voltlink-backend/database"
 	"voltlink-backend/routes"
 	"voltlink-backend/seed"
+
+	_ "voltlink-backend/docs"
 )
 
 func main() {

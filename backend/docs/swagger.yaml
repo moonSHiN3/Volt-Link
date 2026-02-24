@@ -1,0 +1,1321 @@
+basePath: /api/v1
+definitions:
+  handlers.StationResponse:
+    properties:
+      available_chargers:
+        type: integer
+      city:
+        type: string
+      country:
+        type: string
+      created_at:
+        type: string
+      grid_window:
+        type: string
+      id:
+        type: integer
+      latitude:
+        type: number
+      longitude:
+        type: number
+      name:
+        type: string
+      operator_id:
+        type: string
+      price_per_kwh:
+        type: number
+      total_chargers:
+        type: integer
+    type: object
+  models.AIRecommendation:
+    properties:
+      created_at:
+        type: string
+      evse:
+        $ref: '#/definitions/models.EVSE'
+      evse_id:
+        type: string
+      id:
+        type: string
+      predicted_cost:
+        type: number
+      predicted_revenue_loss:
+        type: number
+      predicted_wait_time:
+        type: number
+      reason_summary:
+        type: string
+      status:
+        type: string
+      type:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+      vehicle:
+        $ref: '#/definitions/models.Vehicle'
+      vehicle_id:
+        type: string
+    type: object
+  models.Booking:
+    properties:
+      booking_time:
+        type: string
+      connector:
+        $ref: '#/definitions/models.Connector'
+      connector_id:
+        type: string
+      id:
+        type: string
+      session:
+        $ref: '#/definitions/models.Session'
+      status:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+      vehicle:
+        $ref: '#/definitions/models.Vehicle'
+      vehicle_id:
+        type: string
+    type: object
+  models.CPOConsumption:
+    properties:
+      ac_consumption:
+        type: number
+      consumption_rate:
+        type: number
+      cpo_location:
+        $ref: '#/definitions/models.CPOLocation'
+      cpo_location_id:
+        type: integer
+      date:
+        type: string
+      dc_consumption:
+        type: number
+      id:
+        type: integer
+      net_consumption:
+        type: number
+    type: object
+  models.CPOLocation:
+    properties:
+      city:
+        type: string
+      country:
+        type: string
+      cpo_consumption:
+        items:
+          $ref: '#/definitions/models.CPOConsumption'
+        type: array
+      cpo_manager_user_id:
+        type: integer
+      cpo_tariffs:
+        items:
+          $ref: '#/definitions/models.CPOTariff'
+        type: array
+      created_at:
+        type: string
+      evses:
+        items:
+          $ref: '#/definitions/models.EVSE'
+        type: array
+      grid_location:
+        $ref: '#/definitions/models.GridLocation'
+      grid_location_id:
+        type: string
+      id:
+        type: integer
+      latitude:
+        type: number
+      longitude:
+        type: number
+      manager:
+        $ref: '#/definitions/models.User'
+      name:
+        type: string
+      operator_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.CPOTariff:
+    properties:
+      base_price_per_kwh:
+        type: number
+      created_at:
+        type: string
+      created_by:
+        type: integer
+      currency:
+        type: string
+      end_date:
+        type: string
+      energy_source:
+        $ref: '#/definitions/models.EnergySource'
+      energy_source_id:
+        type: string
+      id:
+        type: string
+      location_id:
+        type: string
+      start_date:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.Connector:
+    properties:
+      connector_type:
+        type: string
+      evse:
+        $ref: '#/definitions/models.EVSE'
+      evse_id:
+        type: string
+      id:
+        type: string
+      power_kw:
+        type: number
+      status:
+        type: string
+      tariff:
+        $ref: '#/definitions/models.CPOTariff'
+      tariff_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.DriverComplianceLog:
+    properties:
+      compliance_status:
+        type: string
+      cost_difference:
+        type: number
+      created_at:
+        type: string
+      id:
+        type: integer
+      reason:
+        type: string
+      recommendation:
+        $ref: '#/definitions/models.AIRecommendation'
+      recommendation_id:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+      vehicle:
+        $ref: '#/definitions/models.Vehicle'
+      vehicle_id:
+        type: string
+    type: object
+  models.EVSE:
+    properties:
+      connectors:
+        items:
+          $ref: '#/definitions/models.Connector'
+        type: array
+      energy_source:
+        $ref: '#/definitions/models.EnergySource'
+      energy_source_id:
+        type: string
+      id:
+        type: string
+      location_id:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.EnergyCreditAccount:
+    properties:
+      current_balance:
+        type: number
+      id:
+        type: string
+      transactions:
+        items:
+          $ref: '#/definitions/models.EnergyCreditTransaction'
+        type: array
+      updated_at:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.EnergyCreditTransaction:
+    properties:
+      account:
+        $ref: '#/definitions/models.EnergyCreditAccount'
+      account_id:
+        type: string
+      counterparty_account_id:
+        type: string
+      created_at:
+        type: string
+      credit_amount:
+        type: number
+      id:
+        type: integer
+      reference_session:
+        $ref: '#/definitions/models.Session'
+      reference_session_id:
+        type: string
+      transaction_type:
+        type: string
+    type: object
+  models.EnergySource:
+    properties:
+      carbon_intensity:
+        type: number
+      category:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      name:
+        type: string
+    type: object
+  models.Fleet:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      fleet_manager_id:
+        type: integer
+      id:
+        type: string
+      manager:
+        $ref: '#/definitions/models.User'
+      name:
+        type: string
+      updated_at:
+        type: string
+      vehicles:
+        items:
+          $ref: '#/definitions/models.Vehicle'
+        type: array
+    type: object
+  models.GridLocation:
+    properties:
+      city:
+        type: string
+      country:
+        type: string
+      cpo_locations:
+        items:
+          $ref: '#/definitions/models.CPOLocation'
+        type: array
+      created_at:
+        type: string
+      discom_manager_user_id:
+        type: integer
+      grid_tariffs:
+        items:
+          $ref: '#/definitions/models.GridTariff'
+        type: array
+      id:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      manager:
+        $ref: '#/definitions/models.User'
+      name:
+        type: string
+      operator_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.GridPricingChangeLog:
+    properties:
+      change_type:
+        type: string
+      changed_at:
+        type: string
+      changed_by:
+        $ref: '#/definitions/models.User'
+      changed_by_user_id:
+        type: integer
+      id:
+        type: integer
+      new_energy_source_id:
+        type: string
+      new_price:
+        type: number
+      new_time_category:
+        type: string
+      old_energy_source_id:
+        type: string
+      old_price:
+        type: number
+      old_time_category:
+        type: string
+      reason:
+        type: string
+      tariff:
+        $ref: '#/definitions/models.GridTariff'
+      tariff_id:
+        type: string
+    type: object
+  models.GridTariff:
+    properties:
+      base_price_per_kwh:
+        type: number
+      created_at:
+        type: string
+      created_by:
+        type: integer
+      currency:
+        type: string
+      end_date:
+        type: string
+      energy_source:
+        $ref: '#/definitions/models.EnergySource'
+      energy_source_id:
+        type: string
+      grid_pricing_change_logs:
+        items:
+          $ref: '#/definitions/models.GridPricingChangeLog'
+        type: array
+      id:
+        type: string
+      location:
+        $ref: '#/definitions/models.GridLocation'
+      location_id:
+        type: string
+      start_date:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.Session:
+    properties:
+      booking:
+        $ref: '#/definitions/models.Booking'
+      booking_id:
+        type: string
+      connector:
+        $ref: '#/definitions/models.Connector'
+      connector_id:
+        type: string
+      end_time:
+        type: string
+      fleet_id:
+        type: string
+      id:
+        type: string
+      kwh:
+        type: number
+      session_type:
+        type: string
+      start_time:
+        type: string
+      status:
+        type: string
+      total_cost:
+        type: number
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.User:
+    properties:
+      ai_recommendations:
+        items:
+          $ref: '#/definitions/models.AIRecommendation'
+        type: array
+      bookings:
+        items:
+          $ref: '#/definitions/models.Booking'
+        type: array
+      cpo_locations:
+        items:
+          $ref: '#/definitions/models.CPOLocation'
+        type: array
+      created_at:
+        type: string
+      driver_compliance_logs:
+        items:
+          $ref: '#/definitions/models.DriverComplianceLog'
+        type: array
+      email:
+        type: string
+      energy_credit_accounts:
+        items:
+          $ref: '#/definitions/models.EnergyCreditAccount'
+        type: array
+      fleets:
+        items:
+          $ref: '#/definitions/models.Fleet'
+        type: array
+      grid_locations:
+        items:
+          $ref: '#/definitions/models.GridLocation'
+        type: array
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      name:
+        type: string
+      role:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.Vehicle:
+    properties:
+      battery_capacity_kwh:
+        type: number
+      bookings:
+        items:
+          $ref: '#/definitions/models.Booking'
+        type: array
+      created_at:
+        type: string
+      current_soc:
+        type: number
+      efficiency_km_per_kwh:
+        type: number
+      fleet:
+        $ref: '#/definitions/models.Fleet'
+      fleet_id:
+        type: string
+      id:
+        type: string
+      is_available:
+        type: boolean
+      last_service_date:
+        type: string
+      next_service_due:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+      vehicle_identifier:
+        type: string
+    type: object
+host: localhost:3001
+info:
+  contact: {}
+  description: This is the API server for the VoltLink platform.
+  title: VoltLink API
+  version: "1.0"
+paths:
+  /charging-stations:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of charging stations with availability info
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.StationResponse'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List charging stations
+      tags:
+      - charging-stations
+    post:
+      consumes:
+      - application/json
+      description: Create a new charging station
+      parameters:
+      - description: Station object
+        in: body
+        name: station
+        required: true
+        schema:
+          $ref: '#/definitions/models.CPOLocation'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.CPOLocation'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a charging station
+      tags:
+      - charging-stations
+  /charging-stations/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a charging station by ID
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a charging station
+      tags:
+      - charging-stations
+    get:
+      consumes:
+      - application/json
+      description: Get a single charging station by ID
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.CPOLocation'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a charging station
+      tags:
+      - charging-stations
+    put:
+      consumes:
+      - application/json
+      description: Update an existing charging station by ID
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated station object
+        in: body
+        name: station
+        required: true
+        schema:
+          $ref: '#/definitions/models.CPOLocation'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.CPOLocation'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a charging station
+      tags:
+      - charging-stations
+  /fleets:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all fleets
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Fleet'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List fleets
+      tags:
+      - fleets
+    post:
+      consumes:
+      - application/json
+      description: Create a new fleet
+      parameters:
+      - description: Fleet object
+        in: body
+        name: fleet
+        required: true
+        schema:
+          $ref: '#/definitions/models.Fleet'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Fleet'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a fleet
+      tags:
+      - fleets
+  /fleets/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a fleet by ID
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a fleet
+      tags:
+      - fleets
+    get:
+      consumes:
+      - application/json
+      description: Get a single fleet by ID
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Fleet'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a fleet
+      tags:
+      - fleets
+    put:
+      consumes:
+      - application/json
+      description: Update an existing fleet by ID
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated fleet object
+        in: body
+        name: fleet
+        required: true
+        schema:
+          $ref: '#/definitions/models.Fleet'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Fleet'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a fleet
+      tags:
+      - fleets
+  /fleets/{id}/analytics:
+    get:
+      consumes:
+      - application/json
+      description: Get analytics data for a fleet
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get fleet analytics
+      tags:
+      - fleets
+  /fleets/{id}/sessions:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of charging sessions for a fleet
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Session'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List fleet sessions
+      tags:
+      - fleets
+  /fleets/{id}/vehicles:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of vehicles in a fleet
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Vehicle'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List fleet vehicles
+      tags:
+      - fleets
+  /users:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of users, optionally filtered by role
+      parameters:
+      - description: Filter by role (e.g., DRIVER, ADMIN)
+        in: query
+        name: role
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.User'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List users
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: Create a new user
+      parameters:
+      - description: User object
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/models.User'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a user
+      tags:
+      - users
+  /users/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a user by ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a user
+      tags:
+      - users
+    get:
+      consumes:
+      - application/json
+      description: Get a single user by ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a user
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: Update an existing user by ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated user object
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/models.User'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a user
+      tags:
+      - users
+  /vehicles:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of vehicles, optionally filtered by status or fleet_id
+      parameters:
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
+      - description: Filter by fleet ID
+        in: query
+        name: fleet_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Vehicle'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List vehicles
+      tags:
+      - vehicles
+    post:
+      consumes:
+      - application/json
+      description: Create a new vehicle
+      parameters:
+      - description: Vehicle object
+        in: body
+        name: vehicle
+        required: true
+        schema:
+          $ref: '#/definitions/models.Vehicle'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Vehicle'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a vehicle
+      tags:
+      - vehicles
+  /vehicles/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a vehicle by ID
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a vehicle
+      tags:
+      - vehicles
+    get:
+      consumes:
+      - application/json
+      description: Get a single vehicle by ID
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Vehicle'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a vehicle
+      tags:
+      - vehicles
+    put:
+      consumes:
+      - application/json
+      description: Update an existing vehicle by ID
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated vehicle object
+        in: body
+        name: vehicle
+        required: true
+        schema:
+          $ref: '#/definitions/models.Vehicle'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Vehicle'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a vehicle
+      tags:
+      - vehicles
+  /vehicles/{id}/recommendations:
+    get:
+      consumes:
+      - application/json
+      description: Get AI recommendations for a vehicle
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get vehicle recommendations
+      tags:
+      - vehicles
+swagger: "2.0"

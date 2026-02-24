@@ -10,6 +10,17 @@ import (
 	"voltlink-backend/models"
 )
 
+// GetVehicles godoc
+// @Summary List vehicles
+// @Description Get a list of vehicles, optionally filtered by status or fleet_id
+// @Tags vehicles
+// @Accept json
+// @Produce json
+// @Param status query string false "Filter by status"
+// @Param fleet_id query string false "Filter by fleet ID"
+// @Success 200 {array} models.Vehicle
+// @Failure 500 {object} map[string]string
+// @Router /vehicles [get]
 func GetVehicles(c *gin.Context) {
 	var vehicles []models.Vehicle
 	query := database.DB
@@ -28,6 +39,17 @@ func GetVehicles(c *gin.Context) {
 	c.JSON(http.StatusOK, vehicles)
 }
 
+// GetVehicle godoc
+// @Summary Get a vehicle
+// @Description Get a single vehicle by ID
+// @Tags vehicles
+// @Accept json
+// @Produce json
+// @Param id path string true "Vehicle ID"
+// @Success 200 {object} models.Vehicle
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /vehicles/{id} [get]
 func GetVehicle(c *gin.Context) {
 	id := c.Param("id")
 
@@ -43,6 +65,17 @@ func GetVehicle(c *gin.Context) {
 	c.JSON(http.StatusOK, vehicle)
 }
 
+// CreateVehicle godoc
+// @Summary Create a vehicle
+// @Description Create a new vehicle
+// @Tags vehicles
+// @Accept json
+// @Produce json
+// @Param vehicle body models.Vehicle true "Vehicle object"
+// @Success 201 {object} models.Vehicle
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /vehicles [post]
 func CreateVehicle(c *gin.Context) {
 	var vehicle models.Vehicle
 	if err := c.ShouldBindJSON(&vehicle); err != nil {
@@ -57,6 +90,19 @@ func CreateVehicle(c *gin.Context) {
 	c.JSON(http.StatusCreated, vehicle)
 }
 
+// UpdateVehicle godoc
+// @Summary Update a vehicle
+// @Description Update an existing vehicle by ID
+// @Tags vehicles
+// @Accept json
+// @Produce json
+// @Param id path string true "Vehicle ID"
+// @Param vehicle body models.Vehicle true "Updated vehicle object"
+// @Success 200 {object} models.Vehicle
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /vehicles/{id} [put]
 func UpdateVehicle(c *gin.Context) {
 	id := c.Param("id")
 
@@ -80,6 +126,16 @@ func UpdateVehicle(c *gin.Context) {
 	c.JSON(http.StatusOK, vehicle)
 }
 
+// DeleteVehicle godoc
+// @Summary Delete a vehicle
+// @Description Delete a vehicle by ID
+// @Tags vehicles
+// @Accept json
+// @Produce json
+// @Param id path string true "Vehicle ID"
+// @Success 200 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /vehicles/{id} [delete]
 func DeleteVehicle(c *gin.Context) {
 	id := c.Param("id")
 	if err := database.DB.Delete(&models.Vehicle{}, "id = ?", id).Error; err != nil {
@@ -89,6 +145,16 @@ func DeleteVehicle(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Vehicle deleted"})
 }
 
+// GetVehicleRecommendations godoc
+// @Summary Get vehicle recommendations
+// @Description Get AI recommendations for a vehicle
+// @Tags vehicles
+// @Accept json
+// @Produce json
+// @Param id path string true "Vehicle ID"
+// @Success 200 {array} map[string]interface{}
+// @Failure 500 {object} map[string]string
+// @Router /vehicles/{id}/recommendations [get]
 func GetVehicleRecommendations(c *gin.Context) {
 	vehicleId := c.Param("id")
 

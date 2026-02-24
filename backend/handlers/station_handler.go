@@ -26,6 +26,15 @@ type StationResponse struct {
 	CreatedAt         string  `json:"created_at"`
 }
 
+// GetChargingStations godoc
+// @Summary List charging stations
+// @Description Get a list of charging stations with availability info
+// @Tags charging-stations
+// @Accept json
+// @Produce json
+// @Success 200 {array} StationResponse
+// @Failure 500 {object} map[string]string
+// @Router /charging-stations [get]
 func GetChargingStations(c *gin.Context) {
 	var locations []models.CPOLocation
 	if err := database.DB.Preload("EVSEs.Connectors").Preload("CPOTariffs").Find(&locations).Error; err != nil {
@@ -73,6 +82,18 @@ func GetChargingStations(c *gin.Context) {
 	c.JSON(http.StatusOK, stations)
 }
 
+// GetChargingStation godoc
+// @Summary Get a charging station
+// @Description Get a single charging station by ID
+// @Tags charging-stations
+// @Accept json
+// @Produce json
+// @Param id path int true "Station ID"
+// @Success 200 {object} models.CPOLocation
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /charging-stations/{id} [get]
 func GetChargingStation(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -92,6 +113,17 @@ func GetChargingStation(c *gin.Context) {
 	c.JSON(http.StatusOK, loc)
 }
 
+// CreateStation godoc
+// @Summary Create a charging station
+// @Description Create a new charging station
+// @Tags charging-stations
+// @Accept json
+// @Produce json
+// @Param station body models.CPOLocation true "Station object"
+// @Success 201 {object} models.CPOLocation
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /charging-stations [post]
 func CreateStation(c *gin.Context) {
 	var location models.CPOLocation
 	if err := c.ShouldBindJSON(&location); err != nil {
@@ -106,6 +138,19 @@ func CreateStation(c *gin.Context) {
 	c.JSON(http.StatusCreated, location)
 }
 
+// UpdateStation godoc
+// @Summary Update a charging station
+// @Description Update an existing charging station by ID
+// @Tags charging-stations
+// @Accept json
+// @Produce json
+// @Param id path int true "Station ID"
+// @Param station body models.CPOLocation true "Updated station object"
+// @Success 200 {object} models.CPOLocation
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /charging-stations/{id} [put]
 func UpdateStation(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -133,6 +178,17 @@ func UpdateStation(c *gin.Context) {
 	c.JSON(http.StatusOK, location)
 }
 
+// DeleteStation godoc
+// @Summary Delete a charging station
+// @Description Delete a charging station by ID
+// @Tags charging-stations
+// @Accept json
+// @Produce json
+// @Param id path int true "Station ID"
+// @Success 200 {object} map[string]string
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /charging-stations/{id} [delete]
 func DeleteStation(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
