@@ -607,9 +607,8 @@
 
   .shadcn-card {
     --_ca: rgba(0, 0, 0, 0.15);
-    --_cl: 14px;
+    --_cl: 24px;
     --_ct: 1px;
-    --_cr: 12px;
   }
 
   .dark .shadcn-card {
@@ -620,6 +619,7 @@
     content: '';
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     pointer-events: none;
     z-index: 2;
     background:
@@ -641,14 +641,14 @@
       var(--_cl) var(--_ct),
       var(--_ct) var(--_cl);
     background-position:
-      left var(--_cr) top 0,
-      left 0 top var(--_cr),
-      right var(--_cr) top 0,
-      right 0 top var(--_cr),
-      left var(--_cr) bottom 0,
-      left 0 bottom var(--_cr),
-      right var(--_cr) bottom 0,
-      right 0 bottom var(--_cr);
+      left 0 top 0,
+      left 0 top 0,
+      right 0 top 0,
+      right 0 top 0,
+      left 0 bottom 0,
+      left 0 bottom 0,
+      right 0 bottom 0,
+      right 0 bottom 0;
     background-repeat: no-repeat;
   }
 
