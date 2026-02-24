@@ -74,6 +74,91 @@ export const mockUsageData: UsageDataPoint[] = [
   { hour: '10PM', kwh: 55, vehicles: 3 },
 ];
 
+export type ExtendedVehicle = {
+  id: string;
+  type: 'standard' | 'long-range' | 'compact';
+  battery: {
+    percentage: number;
+    status: 'critical' | 'low' | 'healthy';
+    lastCharged: string;
+  };
+  range: {
+    estimated: number;
+    unit: 'km' | 'mi';
+  };
+  location: {
+    zone: string;
+    coordinates: {
+      lat: number;
+      lng: number;
+    };
+  };
+  driver?: {
+    name: string;
+  };
+  status: 'in-service' | 'maintenance' | 'offline';
+  lastUpdate: string;
+};
+
+export const mockVehiclesExtended: ExtendedVehicle[] = [
+  { id: 'VEH-B159', type: 'standard', battery: { percentage: 12, status: 'critical', lastCharged: '2h ago' }, range: { estimated: 24, unit: 'km' }, location: { zone: 'Zone A-12', coordinates: { lat: 12.9716, lng: 77.5946 } }, driver: { name: 'Amit K.' }, status: 'in-service', lastUpdate: '2h ago' },
+  { id: 'VEH-D523', type: 'compact', battery: { percentage: 15, status: 'critical', lastCharged: '4h ago' }, range: { estimated: 19, unit: 'km' }, location: { zone: 'Zone B-04', coordinates: { lat: 12.9352, lng: 77.6245 } }, driver: { name: 'Rahul S.' }, status: 'in-service', lastUpdate: '1h ago' },
+  { id: 'VEH-C992', type: 'standard', battery: { percentage: 18, status: 'critical', lastCharged: '3h ago' }, range: { estimated: 29, unit: 'km' }, location: { zone: 'Zone C-18', coordinates: { lat: 12.9141, lng: 77.6411 } }, driver: { name: 'Priya M.' }, status: 'in-service', lastUpdate: '45m ago' },
+  { id: 'VEH-F789', type: 'long-range', battery: { percentage: 32, status: 'low', lastCharged: '2.5h ago' }, range: { estimated: 64, unit: 'km' }, location: { zone: 'Zone D-05', coordinates: { lat: 12.9520, lng: 77.6100 } }, driver: { name: 'Sita R.' }, status: 'in-service', lastUpdate: '3h ago' },
+  { id: 'VEH-E334', type: 'standard', battery: { percentage: 38, status: 'low', lastCharged: '1h ago' }, range: { estimated: 62, unit: 'km' }, location: { zone: 'Zone E-22', coordinates: { lat: 12.9600, lng: 77.6350 } }, status: 'in-service', lastUpdate: '1h ago' },
+  { id: 'VEH-A821', type: 'compact', battery: { percentage: 28, status: 'low', lastCharged: '5h ago' }, range: { estimated: 35, unit: 'km' }, location: { zone: 'Zone A-08', coordinates: { lat: 12.9450, lng: 77.5850 } }, driver: { name: 'Manoj J.' }, status: 'in-service', lastUpdate: '4h ago' },
+  { id: 'VEH-H234', type: 'standard', battery: { percentage: 35, status: 'low', lastCharged: '3h ago' }, range: { estimated: 57, unit: 'km' }, location: { zone: 'Zone F-11', coordinates: { lat: 12.9800, lng: 77.5700 } }, status: 'in-service', lastUpdate: '2h ago' },
+  { id: 'VEH-K567', type: 'long-range', battery: { percentage: 40, status: 'low', lastCharged: '1.5h ago' }, range: { estimated: 82, unit: 'km' }, location: { zone: 'Zone B-15', coordinates: { lat: 12.9250, lng: 77.6500 } }, driver: { name: 'Neha S.' }, status: 'in-service', lastUpdate: '1h ago' },
+  { id: 'VEH-G456', type: 'long-range', battery: { percentage: 82, status: 'healthy', lastCharged: '45m ago' }, range: { estimated: 168, unit: 'km' }, location: { zone: 'Zone G-09', coordinates: { lat: 12.9650, lng: 77.5950 } }, driver: { name: 'Raj P.' }, status: 'in-service', lastUpdate: '45m ago' },
+  { id: 'VEH-H123', type: 'standard', battery: { percentage: 91, status: 'healthy', lastCharged: '20m ago' }, range: { estimated: 149, unit: 'km' }, location: { zone: 'Zone H-15', coordinates: { lat: 12.9400, lng: 77.6200 } }, driver: { name: 'Neha S.' }, status: 'in-service', lastUpdate: '20m ago' },
+  { id: 'VEH-J567', type: 'compact', battery: { percentage: 65, status: 'healthy', lastCharged: '1h ago' }, range: { estimated: 81, unit: 'km' }, location: { zone: 'Zone E-15', coordinates: { lat: 12.9550, lng: 77.6300 } }, status: 'in-service', lastUpdate: '1h ago' },
+  { id: 'VEH-K890', type: 'long-range', battery: { percentage: 78, status: 'healthy', lastCharged: '2h ago' }, range: { estimated: 160, unit: 'km' }, location: { zone: 'Zone B-22', coordinates: { lat: 12.9700, lng: 77.6050 } }, status: 'in-service', lastUpdate: '2h ago' },
+  { id: 'VEH-L234', type: 'standard', battery: { percentage: 56, status: 'healthy', lastCharged: '3h ago' }, range: { estimated: 92, unit: 'km' }, location: { zone: 'Zone C-07', coordinates: { lat: 12.9300, lng: 77.6150 } }, driver: { name: 'Vikram T.' }, status: 'in-service', lastUpdate: '1.5h ago' },
+  { id: 'VEH-M678', type: 'compact', battery: { percentage: 72, status: 'healthy', lastCharged: '1.5h ago' }, range: { estimated: 90, unit: 'km' }, location: { zone: 'Zone D-19', coordinates: { lat: 12.9850, lng: 77.5800 } }, status: 'in-service', lastUpdate: '45m ago' },
+  { id: 'VEH-N901', type: 'long-range', battery: { percentage: 88, status: 'healthy', lastCharged: '30m ago' }, range: { estimated: 180, unit: 'km' }, location: { zone: 'Zone F-03', coordinates: { lat: 12.9500, lng: 77.5900 } }, driver: { name: 'Arjun M.' }, status: 'in-service', lastUpdate: '30m ago' },
+  { id: 'VEH-P345', type: 'standard', battery: { percentage: 62, status: 'healthy', lastCharged: '2h ago' }, range: { estimated: 101, unit: 'km' }, location: { zone: 'Zone A-25', coordinates: { lat: 12.9200, lng: 77.6350 } }, status: 'in-service', lastUpdate: '1h ago' },
+  { id: 'VEH-Q789', type: 'compact', battery: { percentage: 48, status: 'healthy', lastCharged: '4h ago' }, range: { estimated: 60, unit: 'km' }, location: { zone: 'Zone G-14', coordinates: { lat: 12.9750, lng: 77.6450 } }, driver: { name: 'Divya K.' }, status: 'in-service', lastUpdate: '2h ago' },
+  { id: 'VEH-R123', type: 'long-range', battery: { percentage: 95, status: 'healthy', lastCharged: '15m ago' }, range: { estimated: 194, unit: 'km' }, location: { zone: 'Zone H-08', coordinates: { lat: 12.9150, lng: 77.5750 } }, status: 'in-service', lastUpdate: '15m ago' },
+  { id: 'VEH-S456', type: 'standard', battery: { percentage: 74, status: 'healthy', lastCharged: '1h ago' }, range: { estimated: 121, unit: 'km' }, location: { zone: 'Zone C-21', coordinates: { lat: 12.9400, lng: 77.6000 } }, driver: { name: 'Suresh R.' }, status: 'in-service', lastUpdate: '45m ago' },
+  { id: 'VEH-T890', type: 'compact', battery: { percentage: 58, status: 'healthy', lastCharged: '2.5h ago' }, range: { estimated: 72, unit: 'km' }, location: { zone: 'Zone E-10', coordinates: { lat: 12.9600, lng: 77.5800 } }, status: 'in-service', lastUpdate: '1.5h ago' },
+  { id: 'VEH-U234', type: 'long-range', battery: { percentage: 86, status: 'healthy', lastCharged: '1h ago' }, range: { estimated: 176, unit: 'km' }, location: { zone: 'Zone F-18', coordinates: { lat: 12.9350, lng: 77.6100 } }, driver: { name: 'Kavita P.' }, status: 'in-service', lastUpdate: '30m ago' },
+  { id: 'VEH-V678', type: 'standard', battery: { percentage: 69, status: 'healthy', lastCharged: '2h ago' }, range: { estimated: 113, unit: 'km' }, location: { zone: 'Zone B-06', coordinates: { lat: 12.9700, lng: 77.6300 } }, status: 'in-service', lastUpdate: '1h ago' },
+  { id: 'VEH-W901', type: 'compact', battery: { percentage: 52, status: 'healthy', lastCharged: '3h ago' }, range: { estimated: 65, unit: 'km' }, location: { zone: 'Zone D-12', coordinates: { lat: 12.9550, lng: 77.6200 } }, driver: { name: 'Anand L.' }, status: 'in-service', lastUpdate: '2h ago' },
+  { id: 'VEH-X345', type: 'long-range', battery: { percentage: 77, status: 'healthy', lastCharged: '1.5h ago' }, range: { estimated: 158, unit: 'km' }, location: { zone: 'Zone A-17', coordinates: { lat: 12.9800, lng: 77.5900 } }, status: 'in-service', lastUpdate: '1h ago' },
+];
+
+export function filterVehiclesExtended(
+  vehicles: ExtendedVehicle[],
+  filter: 'all' | 'critical' | 'low' | 'healthy',
+  searchQuery: string = ''
+): ExtendedVehicle[] {
+  let filtered = vehicles;
+
+  if (filter !== 'all') {
+    filtered = filtered.filter(v => v.battery.status === filter);
+  }
+
+  if (searchQuery.trim()) {
+    const query = searchQuery.toLowerCase();
+    filtered = filtered.filter(v =>
+      v.id.toLowerCase().includes(query) ||
+      v.location.zone.toLowerCase().includes(query) ||
+      v.driver?.name.toLowerCase().includes(query)
+    );
+  }
+
+  return filtered;
+}
+
+export function getExtendedFilterCounts(vehicles: ExtendedVehicle[]) {
+  return {
+    all: vehicles.length,
+    critical: vehicles.filter(v => v.battery.status === 'critical').length,
+    low: vehicles.filter(v => v.battery.status === 'low').length,
+    healthy: vehicles.filter(v => v.battery.status === 'healthy').length,
+  };
+}
+
 export const mockAlerts: Alert[] = [
   { id: 'ALT001', type: 'critical', title: 'Critical Battery Level', message: 'Vehicle VEH-B159 battery at 12% - immediate charging recommended', vehicleId: 'VH001', timestamp: new Date().toISOString(), isRead: false },
   { id: 'ALT002', type: 'critical', title: 'Critical Battery Level', message: 'Vehicle VEH-D523 battery at 15% - immediate charging required', vehicleId: 'VH002', timestamp: new Date().toISOString(), isRead: false },

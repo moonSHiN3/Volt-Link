@@ -1,196 +1,337 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { VehicleCard } from "@/components/data-display/VehicleCard";
-import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
-import { StatusBadge } from "@/components/data-display/StatusBadge";
-import { RecommendationCard } from "@/components/data-display/RecommendationCard";
+import { FilterDropdown } from "@/components/ui/FilterDropdown";
+import { VehiclePagination } from "@/components/ui/VehiclePagination";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Search, Car, Filter, Zap, MapPin, Navigation, Loader2 } from "lucide-react";
-import { useVehicles, useRecommendations } from "@/hooks/useApi";
-import type { Vehicle } from "@/shared/types";
+  Search,
+  Car,
+  MapPin,
+  Clock,
+  Zap,
+  Navigation,
+  Upload,
+  Plus,
+  LayoutGrid,
+  List,
+} from "lucide-react";
+import {
+  mockVehiclesExtended,
+  filterVehiclesExtended,
+  getExtendedFilterCounts,
+} from "@/shared/mock-data";
+import type { ExtendedVehicle } from "@/shared/mock-data";
 
-export default function Fleet() {
-  useDocumentTitle("Fleet Management");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+const ITEMS_PER_PAGE = 8;
 
-  const { data: vehicles = [], isLoading } = useVehicles();
-  const { data: recommendations = [] } = useRecommendations();
+const statusConfig = {
+  critical: { label: "CRITICAL", class: "badge-critical", color: "#ef4444" },
+  low: { label: "LOW", class: "badge-warning", color: "#f97316" },
+  healthy: { label: "GOOD", class: "badge-success", color: "#04eaaa" },
+};
 
-  const filteredVehicles = vehicles.filter((v) => {
-    const matchesSearch = v.vehicleIdentifier
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
-    const matchesStatus =
-      statusFilter === "all" || v.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const vehicleRecs = selectedVehicle
-    ? recommendations.filter((r) => r.vehicleId === selectedVehicle.id)
-    : [];
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
+function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
+  const { battery, range, location, driver, status, lastUpdate } = vehicle;
+  const config = statusConfig[battery.status];
 
   return (
-    <div>
-      <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-fleet-title">
-            Fleet Management
-          </h1>
-          <p className="text-sm text-muted-foreground mt-2">
-            Monitor and manage your entire EV fleet
-          </p>
+    <div
+      className="card-with-corners cursor-pointer transition-all duration-300 hover:shadow-card-hover"
+      onClick={onClick}
+      data-testid={`card-vehicle-${vehicle.id}`}
+    >
+      <div className="corner-accents" />
+
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <Car className="w-5 h-5 text-muted-foreground" />
+          <span className="font-bold text-lg" data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
+        </div>
+        <span className={config.class} data-testid={`badge-status-${vehicle.id}`}>
+          {config.label}
+        </span>
+      </div>
+
+      <div className="mb-6">
+        <div className="text-xs text-muted-foreground mb-1">Battery</div>
+        <div
+          className="text-5xl font-black"
+          style={{ color: config.color }}
+          data-testid={`text-battery-${vehicle.id}`}
+        >
+          {battery.percentage}%
+        </div>
+      </div>
+
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2 text-sm">
+          <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground">{location.zone}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
+        <div className="flex items-center gap-2 text-sm">
+          <Zap className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground">
+            Range: ~{range.estimated} {range.unit}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm">
+          <Navigation className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground font-mono text-xs">
+            {location.coordinates.lat.toFixed(4)}, {location.coordinates.lng.toFixed(4)}
+          </span>
+        </div>
+
+        {driver && (
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Driver: {driver.name}</span>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 text-sm">
+          <Clock className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground">Last update: {lastUpdate}</span>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm pt-2">
+          <div
+            className={`w-2 h-2 rounded-full ${
+              status === "in-service"
+                ? "bg-green-500"
+                : status === "maintenance"
+                ? "bg-orange-500"
+                : "bg-gray-500"
+            }`}
+          />
+          <span
+            className={
+              status === "in-service"
+                ? "text-green-500"
+                : status === "maintenance"
+                ? "text-orange-500"
+                : "text-gray-500"
+            }
+          >
+            {status === "in-service"
+              ? "In Service"
+              : status === "maintenance"
+              ? "Maintenance"
+              : "Offline"}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
+  const { battery, range, location, driver, status, lastUpdate } = vehicle;
+  const config = statusConfig[battery.status];
+
+  return (
+    <tr
+      className="border-b border-border/30 hover:bg-muted/30 transition-colors cursor-pointer"
+      onClick={onClick}
+      data-testid={`row-vehicle-${vehicle.id}`}
+    >
+      <td className="p-4 font-semibold font-mono text-sm">
+        <div className="flex items-center gap-2">
+          <Car className="w-4 h-4 text-muted-foreground" />
+          {vehicle.id}
+        </div>
+      </td>
+      <td className="p-4">
+        <span className={config.class}>{config.label}</span>
+      </td>
+      <td className="p-4">
+        <span className="font-bold" style={{ color: config.color }}>
+          {battery.percentage}%
+        </span>
+      </td>
+      <td className="p-4 text-muted-foreground text-xs">
+        ~{range.estimated} {range.unit}
+      </td>
+      <td className="p-4 text-muted-foreground text-xs">{location.zone}</td>
+      <td className="p-4 text-muted-foreground text-xs">{driver?.name || "—"}</td>
+      <td className="p-4">
+        <div className="flex items-center gap-2 text-xs">
+          <div
+            className={`w-1.5 h-1.5 rounded-full ${
+              status === "in-service" ? "bg-green-500" : status === "maintenance" ? "bg-orange-500" : "bg-gray-500"
+            }`}
+          />
+          <span className="text-muted-foreground">
+            {status === "in-service" ? "In Service" : status === "maintenance" ? "Maintenance" : "Offline"}
+          </span>
+        </div>
+      </td>
+      <td className="p-4 text-muted-foreground text-xs font-mono">{lastUpdate}</td>
+    </tr>
+  );
+}
+
+export default function Fleet() {
+  useDocumentTitle("Vehicle Management");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const filteredVehicles = useMemo(() => {
+    return filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
+  }, [activeFilter, searchQuery]);
+
+  const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), []);
+
+  const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
+  const paginatedVehicles = filteredVehicles.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeFilter, searchQuery]);
+
+  const handleVehicleClick = (vehicleId: string) => {
+    console.log("Vehicle clicked:", vehicleId);
+  };
+
+  return (
+    <div className="page-container">
+      <header className="mb-8">
+        <h1 className="text-4xl font-black mb-2" data-testid="text-fleet-title">
+          Vehicle Management
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Manage fleet vehicles, assignments, and maintenance
+        </p>
+      </header>
+
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+        <div className="flex items-center gap-3">
+          <div className="relative w-96 max-w-full">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
             <input
+              type="search"
               placeholder="Search vehicles..."
+              className="search-input w-full"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
               data-testid="input-search-vehicles"
             />
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[160px] rounded-xl" data-testid="select-status-filter">
-              <Filter className="w-3 h-3 mr-1.5" />
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="charging">Charging</SelectItem>
-              <SelectItem value="idle">Idle</SelectItem>
-              <SelectItem value="maintenance">Maintenance</SelectItem>
-            </SelectContent>
-          </Select>
+
+          <FilterDropdown
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+            counts={filterCounts}
+          />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <div className="flex items-center justify-between gap-2 mb-5">
-              <div className="flex items-center gap-2.5">
-                <Car className="w-4 h-4 text-muted-foreground" />
-                <span className="text-base font-semibold">
-                  {filteredVehicles.length} Vehicles
-                </span>
-              </div>
-            </div>
-            {filteredVehicles.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {filteredVehicles.map((vehicle, i) => (
-                  <VehicleCard
-                    key={vehicle.id}
-                    vehicle={vehicle}
-                    index={i}
-                    isSelected={selectedVehicle?.id === vehicle.id}
-                    onClick={() =>
-                      setSelectedVehicle(
-                        selectedVehicle?.id === vehicle.id ? null : vehicle
-                      )
-                    }
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-20">
-                <Car className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-20" />
-                <p className="text-sm text-muted-foreground">No vehicles found</p>
-                <p className="text-xs text-muted-foreground mt-1.5">
-                  Try adjusting your search or filters
-                </p>
-              </div>
-            )}
+        <div className="flex items-center gap-3">
+          <div className="tab-group">
+            <button
+              className={cn("tab-button icon-only", viewMode === "grid" && "active")}
+              onClick={() => setViewMode("grid")}
+              aria-label="Grid view"
+              data-testid="button-view-grid"
+            >
+              <LayoutGrid className="w-[18px] h-[18px]" />
+            </button>
+            <button
+              className={cn("tab-button icon-only", viewMode === "list" && "active")}
+              onClick={() => setViewMode("list")}
+              aria-label="List view"
+              data-testid="button-view-list"
+            >
+              <List className="w-[18px] h-[18px]" />
+            </button>
           </div>
 
-          <div className="space-y-6">
-            {selectedVehicle ? (
-              <>
-                <Card className="p-6 rounded-xl" data-testid="card-vehicle-detail">
-                  <div className="flex items-center gap-3.5 mb-5">
-                    <div className="w-11 h-11 rounded-xl bg-eco-green-500/10 flex items-center justify-center">
-                      <Car className="w-5 h-5 text-eco-green-500" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold font-mono tracking-wide">
-                        {selectedVehicle.vehicleIdentifier}
-                      </p>
-                      <StatusBadge status={selectedVehicle.status} />
-                    </div>
-                  </div>
+          <button className="btn-secondary" data-testid="button-import">
+            <Upload className="w-4 h-4" />
+            Import
+          </button>
 
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">Battery</span>
-                      <BatteryIndicator soc={selectedVehicle.currentSoc} size="md" />
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">Capacity</span>
-                      <span className="text-xs font-mono">{selectedVehicle.batteryCapacityKwh} kWh</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">Efficiency</span>
-                      <span className="text-xs font-mono">{selectedVehicle.efficiencyKmPerKwh} km/kWh</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">Est. Range</span>
-                      <span className="text-xs font-mono font-semibold">
-                        ~{Math.round(selectedVehicle.currentSoc / 100 * selectedVehicle.batteryCapacityKwh * selectedVehicle.efficiencyKmPerKwh)} km
-                      </span>
-                    </div>
-                    {selectedVehicle.latitude && selectedVehicle.longitude && (
-                      <div className="flex items-center gap-1.5 pt-2 border-t border-border/30">
-                        <Navigation className="w-3 h-3 text-muted-foreground" />
-                        <span className="text-[10px] text-muted-foreground font-mono">
-                          {selectedVehicle.latitude.toFixed(4)}, {selectedVehicle.longitude.toFixed(4)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </Card>
-
-                {vehicleRecs.length > 0 && (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2.5">
-                      <Zap className="w-4 h-4 text-eco-green-500" />
-                      <h3 className="text-base font-semibold">Charging Recommendations</h3>
-                    </div>
-                    {vehicleRecs.map((rec) => (
-                      <RecommendationCard key={rec.id} recommendation={rec} />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="text-center py-20">
-                <MapPin className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-20" />
-                <p className="text-sm text-muted-foreground">Select a vehicle</p>
-                <p className="text-xs text-muted-foreground mt-1.5">
-                  Click on a vehicle card to see details and recommendations
-                </p>
-              </div>
-            )}
-          </div>
+          <button className="btn-primary" data-testid="button-add-vehicle">
+            <Plus className="w-4 h-4" />
+            Add Vehicle
+          </button>
         </div>
       </div>
+
+      <div className="flex items-center gap-2 mb-6">
+        <Car className="w-5 h-5 text-muted-foreground" />
+        <span className="text-lg font-bold" data-testid="text-vehicle-count">
+          {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? "s" : ""}
+        </span>
+        {activeFilter !== "all" && (
+          <span className="text-sm text-muted-foreground">({activeFilter})</span>
+        )}
+      </div>
+
+      {viewMode === "grid" ? (
+        <div className="vehicles-grid mb-8">
+          {paginatedVehicles.map((vehicle) => (
+            <VehicleCardItem
+              key={vehicle.id}
+              vehicle={vehicle}
+              onClick={() => handleVehicleClick(vehicle.id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <Card className="rounded-xl overflow-hidden mb-8">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border/50">
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vehicle</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Battery</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Range</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Driver</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedVehicles.map((vehicle) => (
+                  <VehicleListRow
+                    key={vehicle.id}
+                    vehicle={vehicle}
+                    onClick={() => handleVehicleClick(vehicle.id)}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {filteredVehicles.length === 0 && (
+        <div className="text-center py-12">
+          <Car className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
+          <h3 className="text-xl font-bold mb-2">No vehicles found</h3>
+          <p className="text-muted-foreground">
+            {searchQuery
+              ? `No vehicles match "${searchQuery}"`
+              : "No vehicles in this status"}
+          </p>
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <VehiclePagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 }
