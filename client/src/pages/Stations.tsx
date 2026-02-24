@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { StationCard } from "@/components/data-display/StationCard";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import {
   Select,
@@ -29,7 +28,7 @@ export default function Stations() {
   });
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-stations-title">
@@ -157,6 +156,6 @@ export default function Stations() {
           </div>
         </div>
       </div>
-    </ScrollArea>
+    </div>
   );
 }

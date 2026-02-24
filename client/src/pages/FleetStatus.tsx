@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -302,7 +301,7 @@ export default function FleetStatus() {
   }, [searchQuery]);
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 max-w-[1600px] mx-auto space-y-8">
         <div ref={headerRef} className="flex items-start justify-between gap-4 flex-wrap">
           <div>
@@ -570,6 +569,6 @@ export default function FleetStatus() {
           )}
         </div>
       </div>
-    </ScrollArea>
+    </div>
   );
 }

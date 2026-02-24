@@ -1,5 +1,4 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
@@ -61,7 +60,7 @@ export default function Charging() {
   const activeSessions = mockSessions.filter((s) => s.status === "active");
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-charging-title">
@@ -209,6 +208,6 @@ export default function Charging() {
           </div>
         </div>
       </div>
-    </ScrollArea>
+    </div>
   );
 }

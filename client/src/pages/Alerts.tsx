@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { AlertBanner } from "@/components/data-display/AlertBanner";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Bell, CheckCheck } from "lucide-react";
@@ -31,7 +30,7 @@ export default function Alerts() {
   };
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 space-y-8 max-w-[1000px] mx-auto">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -96,6 +95,6 @@ export default function Alerts() {
           </div>
         )}
       </div>
-    </ScrollArea>
+    </div>
   );
 }

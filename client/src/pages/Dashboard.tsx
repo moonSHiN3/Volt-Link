@@ -8,7 +8,6 @@ import { RecommendationCard } from "@/components/data-display/RecommendationCard
 import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import {
   Battery,
@@ -55,7 +54,7 @@ export default function Dashboard() {
     : mockRecommendations;
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 max-w-[1600px] mx-auto">
         <div ref={headerRef} className="mb-8">
           <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-dashboard-title">
@@ -213,6 +212,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-    </ScrollArea>
+    </div>
   );
 }

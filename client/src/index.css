@@ -346,11 +346,13 @@
     border-radius: 12px;
     font-size: 0.9375rem;
     font-weight: 700;
-    border: none;
+    border: none !important;
     cursor: pointer;
     overflow: hidden;
     transition: all 0.3s ease;
-    background: linear-gradient(135deg, #04eaaa 0%, #10a6de 100%) !important;
+    background: none !important;
+    background-color: transparent !important;
+    background-image: linear-gradient(135deg, #04eaaa 0%, #10a6de 100%) !important;
     color: #0a0a0a !important;
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.1),
@@ -592,6 +594,25 @@
     );
     pointer-events: none;
     z-index: 1;
+  }
+
+  /* ============================================
+     Z-INDEX HIERARCHY
+     ============================================ */
+
+  .leaflet-container {
+    z-index: 1 !important;
+    isolation: isolate;
+  }
+
+  .fleet-map-wrapper {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+  }
+
+  [data-radix-popper-content-wrapper] {
+    z-index: 9999 !important;
   }
 
   .status-cards-grid {

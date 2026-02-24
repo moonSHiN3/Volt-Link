@@ -4,7 +4,6 @@ import { VehicleCard } from "@/components/data-display/VehicleCard";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { RecommendationCard } from "@/components/data-display/RecommendationCard";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import {
   Select,
@@ -37,7 +36,7 @@ export default function Fleet() {
     : [];
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-fleet-title">
@@ -181,6 +180,6 @@ export default function Fleet() {
           </div>
         </div>
       </div>
-    </ScrollArea>
+    </div>
   );
 }

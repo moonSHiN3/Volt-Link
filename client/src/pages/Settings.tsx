@@ -1,5 +1,4 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,7 @@ export default function Settings() {
   const { actualTheme } = useTheme();
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 space-y-8 max-w-[900px] mx-auto">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-settings-title">
@@ -153,6 +152,6 @@ export default function Settings() {
           </div>
         </Card>
       </div>
-    </ScrollArea>
+    </div>
   );
 }

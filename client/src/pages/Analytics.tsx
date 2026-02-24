@@ -2,7 +2,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { MetricCard } from "@/components/data-display/MetricCard";
 import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import {
   Battery,
@@ -47,7 +46,7 @@ export default function Analytics() {
   const totalWeeklySavings = mockCostData.reduce((acc, d) => acc + d.savings, 0);
 
   return (
-    <ScrollArea className="h-full">
+    <div>
       <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-analytics-title">
@@ -191,6 +190,6 @@ export default function Analytics() {
           </div>
         </div>
       </div>
-    </ScrollArea>
+    </div>
   );
 }
