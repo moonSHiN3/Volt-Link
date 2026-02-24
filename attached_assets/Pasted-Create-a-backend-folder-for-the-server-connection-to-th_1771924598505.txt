@@ -1,0 +1,291 @@
+Create a backend folder for the server connection to the database in Golang. Use postgress for DB with the golang gorm package for migration based on go models. Gin package for http router create the basic CRUD apis required based on the schema. Create a docker image file for deployment with makefile for local development. Create separate readme files for frontend and backend for future deployment. Below is the ER diagram -
+
+erDiagram
+
+%% =========================
+%% USERS (Shared Core - Grey)
+%% =========================
+   USERS {
+       bigint id PK
+       text name
+       text email
+       text role "DISCOM_MGR|CPO_MGR|FLEET_MGR|DRIVER"
+       boolean is_active
+       timestamp created_at
+       timestamp updated_at
+   }
+
+%% =========================
+%% FLEET DOMAIN (Blue)
+%% =========================
+   FLEETS {
+       text id PK
+       bigint fleet_manager_id FK
+       text name
+       text description
+       timestamp created_at
+       timestamp updated_at
+   }
+
+   VEHICLES {
+       text id PK
+       text fleet_id FK
+       text vehicle_identifier
+       numeric battery_capacity_kwh
+       numeric efficiency_km_per_kwh
+       numeric current_soc
+       text status
+       boolean is_available
+       timestamp last_service_date
+       timestamp next_service_due
+       timestamp created_at
+       timestamp updated_at
+   }
+
+   DRIVER_COMPLIANCE_LOGS {
+       bigint id PK
+       bigint user_id FK
+       text vehicle_id FK
+       text recommendation_id FK
+       numeric cost_difference
+       text compliance_status
+       text reason
+       timestamp created_at
+   }
+
+%% =========================
+%% DRIVER DOMAIN (Grey)
+%% =========================
+   BOOKINGS {
+       text id PK
+       bigint user_id FK
+       text vehicle_id FK
+       text connector_id FK
+       timestamp booking_time
+       text status
+   }
+
+%% =========================
+%% CPO DOMAIN (Purple)
+%% =========================
+   CPO_LOCATIONS {
+       bigint id PK
+       bigint cpo_manager_user_id FK
+       text grid_location_id FK
+       text operator_id
+       text name
+       text city
+       text country
+       numeric latitude
+       numeric longitude
+       timestamp created_at
+       timestamp updated_at
+   }
+
+   CPO_CONSUMPTION{
+       bigint id PK
+       bigint cpo_location_id FK
+       timestamp date
+       numeric consumption_rate
+       numeric net_consumption 
+       numeric ac_consumption
+       numeric dc_consumption
+   }
+
+   CPO_TARIFFS {
+       text id PK
+       text location_id FK
+       text energy_source_id FK
+       numeric base_price_per_kwh
+       text currency
+       timestamp start_date
+       timestamp end_date
+       bigint created_by FK
+       timestamp created_at
+       timestamp updated_at
+   }
+
+   EVSES {
+       text id PK
+       text location_id FK
+       text energy_source_id FK
+       text status
+       timestamp updated_at
+   }
+
+   CONNECTORS {
+       text id PK
+       text evse_id FK
+       text connector_type
+       numeric power_kw
+       text status
+       text tariff_id FK
+       timestamp updated_at
+   }
+
+   ENERGY_SOURCES {
+       text id PK
+       text name
+       text category
+       numeric carbon_intensity
+       boolean is_active
+       timestamp created_at
+   }
+
+%% =========================
+%% GRID DOMAIN (Orange)
+%% =========================
+    GRID_LOCATIONS {
+       text id PK
+       bigint discom_manager_user_id FK
+       text operator_id
+       text name
+       text city
+       text country
+       numeric latitude
+       numeric longitude
+       timestamp created_at
+       timestamp updated_at
+   }
+
+   GRID_TARIFFS {
+       text id PK
+       text location_id FK
+       text energy_source_id FK
+       numeric base_price_per_kwh
+       text currency
+       timestamp start_date
+       timestamp end_date
+       bigint created_by FK
+       timestamp created_at
+       timestamp updated_at
+   }
+
+   GRID_PRICING_CHANGE_LOGS {
+       bigint id PK
+       text tariff_id FK
+       bigint changed_by_user_id FK
+       text change_type
+       numeric old_price
+       numeric new_price
+       text old_energy_source_id
+       text new_energy_source_id
+       text old_time_category
+       text new_time_category
+       text reason
+       timestamp changed_at
+   }
+
+%% =========================
+%% AI ENGINE (shared grey)
+%% =========================
+   AI_RECOMMENDATIONS {
+       text id PK
+       bigint user_id FK
+       text vehicle_id FK
+       text evse_id FK
+       text reason_summary
+       timestamp created_at
+       text type "CHARGE NOW| CHARGE LATER"
+       text status "ACCEPTED|REJECTED|WAITING"
+       numeric predicted_cost
+       numeric predicted_wait_time
+       numeric predicted_revenue_loss
+   }
+
+%% =========================
+%% SHARED CORE (Grey)
+%% =========================
+   SESSIONS {
+       text id PK
+       text booking_id FK
+       text connector_id FK
+       bigint user_id FK
+       text fleet_id FK
+       timestamp start_time
+       timestamp end_time
+       numeric kwh
+       numeric total_cost
+       text session_type "CHARGING|DISCHARGING"
+       text status
+   }
+
+   ENERGY_CREDIT_ACCOUNTS {
+       text id PK
+       bigint user_id FK
+       numeric current_balance
+       timestamp updated_at
+   }
+
+   ENERGY_CREDIT_TRANSACTIONS {
+       bigint id PK
+       text account_id FK
+       text reference_session_id FK
+       numeric credit_amount
+       text transaction_type
+       text counterparty_account_id
+       timestamp created_at
+   }
+
+%% =========================
+%% RELATIONSHIPS
+%% =========================
+   USERS ||--o{ FLEETS : manages
+   FLEETS ||--o{ VEHICLES : owns
+   VEHICLES ||--o{ BOOKINGS : booked_for
+   USERS ||--o{ BOOKINGS : creates
+
+   USERS ||--o{ AI_RECOMMENDATIONS : receives
+
+   BOOKINGS ||--|| SESSIONS : generates
+   CONNECTORS ||--o{ SESSIONS : used_in
+   AI_RECOMMENDATIONS ||--o{ DRIVER_COMPLIANCE_LOGS : evaluated_in
+
+   USERS ||--o{ ENERGY_CREDIT_ACCOUNTS : owns
+   ENERGY_CREDIT_ACCOUNTS ||--o{ ENERGY_CREDIT_TRANSACTIONS : ledger
+
+   USERS ||--o{ CPO_LOCATIONS : manages
+   CPO_LOCATIONS ||--o{ EVSES : contains
+   EVSES ||--o{ CONNECTORS : has
+   ENERGY_SOURCES ||--o{ EVSES : powers
+
+   CPO_LOCATIONS ||--o{ CPO_TARIFFS : priced_by
+   ENERGY_SOURCES ||--o{ CPO_TARIFFS : applies_to
+   CPO_TARIFFS ||--o{ CONNECTORS : applied_to
+   CPO_CONSUMPTION ||--o{ CPO_LOCATIONS : consumes
+
+   USERS ||--o{ GRID_LOCATIONS : manages
+   GRID_LOCATIONS ||--o{ GRID_TARIFFS : priced_by
+   GRID_LOCATIONS ||--o{ CPO_LOCATIONS : supplies
+   USERS ||--o{ GRID_TARIFFS : creates
+   USERS ||--o{ GRID_PRICING_CHANGE_LOGS : modifies
+   GRID_TARIFFS ||--o{ GRID_PRICING_CHANGE_LOGS : audited
+
+%% =========================
+%% COLOR DEFINITIONS
+%% =========================
+   classDef fleet fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+   classDef cpo fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+   classDef grid fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+   classDef shared fill:#eceff1,stroke:#455a64,stroke-width:2px
+
+   class FLEETS fleet
+   class VEHICLES fleet
+   class DRIVER_COMPLIANCE_LOGS fleet
+   class BOOKINGS shared
+   class CPO_LOCATIONS cpo
+   class GRID_LOCATIONS grid
+   class LOCATION_ENERGY_MIX cpo
+   class EVSES cpo
+   class CONNECTORS cpo
+   class GRID_PRICING_STRATEGY grid
+   class GRID_TARIFFS grid
+   class CPO_TARIFFS cpo
+   class GRID_PRICING_CHANGE_LOGS grid
+   class AI_RECOMMENDATIONS shared
+   class RECOMMENDATION_OPTIONS ai
+   class SESSIONS shared
+   class ENERGY_CREDIT_ACCOUNTS shared
+   class ENERGY_CREDIT_TRANSACTIONS shared
+   class USERS shared
+   class ENERGY_SOURCES cpo
