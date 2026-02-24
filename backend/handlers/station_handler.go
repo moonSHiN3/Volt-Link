@@ -1,0 +1,148 @@
+package handlers
+
+import (
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+
+	"voltlink-backend/database"
+	"voltlink-backend/models"
+)
+
+type StationResponse struct {
+	ID                int64   `json:"id"`
+	Name              string  `json:"name"`
+	OperatorID        string  `json:"operator_id"`
+	City              string  `json:"city"`
+	Country           string  `json:"country"`
+	Latitude          float64 `json:"latitude"`
+	Longitude         float64 `json:"longitude"`
+	AvailableChargers int     `json:"available_chargers"`
+	TotalChargers     int     `json:"total_chargers"`
+	PricePerKwh       float64 `json:"price_per_kwh"`
+	GridWindow        string  `json:"grid_window"`
+	CreatedAt         string  `json:"created_at"`
+}
+
+func GetChargingStations(c *gin.Context) {
+	var locations []models.CPOLocation
+	if err := database.DB.Preload("EVSEs.Connectors").Preload("CPOTariffs").Find(&locations).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	var stations []StationResponse
+	for _, loc := range locations {
+		totalConnectors := 0
+		availableConnectors := 0
+		for _, evse := range loc.EVSEs {
+			for _, conn := range evse.Connectors {
+				totalConnectors++
+				if conn.Status == "available" {
+					availableConnectors++
+				}
+			}
+		}
+
+		var pricePerKwh float64
+		gridWindow := "off-peak"
+		if len(loc.CPOTariffs) > 0 {
+			pricePerKwh = loc.CPOTariffs[0].BasePricePerKwh
+			if pricePerKwh > 10 {
+				gridWindow = "peak"
+			}
+		}
+
+		stations = append(stations, StationResponse{
+			ID:                loc.ID,
+			Name:              loc.Name,
+			OperatorID:        loc.OperatorID,
+			City:              loc.City,
+			Country:           loc.Country,
+			Latitude:          loc.Latitude,
+			Longitude:         loc.Longitude,
+			AvailableChargers: availableConnectors,
+			TotalChargers:     totalConnectors,
+			PricePerKwh:       pricePerKwh,
+			GridWindow:        gridWindow,
+			CreatedAt:         loc.CreatedAt.Format("2006-01-02"),
+		})
+	}
+	c.JSON(http.StatusOK, stations)
+}
+
+func GetChargingStation(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid station ID"})
+		return
+	}
+
+	var loc models.CPOLocation
+	if err := database.DB.Preload("EVSEs.Connectors").Preload("CPOTariffs").Preload("Manager").First(&loc, id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Station not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, loc)
+}
+
+func CreateStation(c *gin.Context) {
+	var location models.CPOLocation
+	if err := c.ShouldBindJSON(&location); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if err := database.DB.Create(&location).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusCreated, location)
+}
+
+func UpdateStation(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid station ID"})
+		return
+	}
+
+	var location models.CPOLocation
+	if err := database.DB.First(&location, id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Station not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	var input models.CPOLocation
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	database.DB.Model(&location).Updates(input)
+	c.JSON(http.StatusOK, location)
+}
+
+func DeleteStation(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid station ID"})
+		return
+	}
+
+	if err := database.DB.Delete(&models.CPOLocation{}, id).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Station deleted"})
+}

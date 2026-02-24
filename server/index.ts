@@ -2,6 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { spawn } from "child_process";
+import path from "path";
 
 const app = express();
 const httpServer = createServer(app);
@@ -33,9 +35,65 @@ export function log(message: string, source = "express") {
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
+function startGoBackend() {
+  const backendDir = path.resolve(import.meta.dirname, "..", "backend");
+
+  log("Building Go backend...", "go-backend");
+
+  const build = spawn("go", ["build", "-o", "/tmp/voltlink-api", "."], {
+    cwd: backendDir,
+    env: { ...process.env, CGO_ENABLED: "0" },
+    stdio: "pipe",
+  });
+
+  build.stdout.on("data", (data: Buffer) => {
+    log(data.toString().trim(), "go-build");
+  });
+  build.stderr.on("data", (data: Buffer) => {
+    log(data.toString().trim(), "go-build");
+  });
+
+  build.on("close", (code: number | null) => {
+    if (code !== 0) {
+      log(`Go build failed with code ${code}`, "go-backend");
+      return;
+    }
+
+    log("Go backend built successfully, starting...", "go-backend");
+
+    const goProcess = spawn("/tmp/voltlink-api", [], {
+      cwd: backendDir,
+      env: process.env,
+      stdio: "pipe",
+    });
+
+    goProcess.stdout.on("data", (data: Buffer) => {
+      const lines = data.toString().trim().split("\n");
+      lines.forEach((line: string) => {
+        if (line.trim()) log(line.trim(), "go-api");
+      });
+    });
+
+    goProcess.stderr.on("data", (data: Buffer) => {
+      const lines = data.toString().trim().split("\n");
+      lines.forEach((line: string) => {
+        if (line.trim()) log(line.trim(), "go-api");
+      });
+    });
+
+    goProcess.on("close", (code: number | null) => {
+      log(`Go backend exited with code ${code}`, "go-backend");
+    });
+
+    process.on("exit", () => {
+      goProcess.kill();
+    });
+  });
+}
+
 app.use((req, res, next) => {
   const start = Date.now();
-  const path = req.path;
+  const reqPath = req.path;
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
   const originalResJson = res.json;
@@ -46,8 +104,8 @@ app.use((req, res, next) => {
 
   res.on("finish", () => {
     const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+    if (reqPath.startsWith("/api")) {
+      let logLine = `${req.method} ${reqPath} ${res.statusCode} in ${duration}ms`;
       if (capturedJsonResponse) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
@@ -60,6 +118,8 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  startGoBackend();
+
   await registerRoutes(httpServer, app);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
@@ -75,9 +135,6 @@ app.use((req, res, next) => {
     return res.status(status).json({ message });
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
   if (process.env.NODE_ENV === "production") {
     serveStatic(app);
   } else {
@@ -85,10 +142,6 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || "5000", 10);
   httpServer.listen(
     {
