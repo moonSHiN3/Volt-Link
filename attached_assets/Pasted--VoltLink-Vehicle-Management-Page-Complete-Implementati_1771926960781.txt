@@ -1,0 +1,1296 @@
+# VoltLink - Vehicle Management Page (Complete Implementation)
+
+## Context
+
+Create a comprehensive Vehicle Management page that allows fleet managers to view, search, and filter all vehicles. This page must use the EXACT same vehicle card design as the Fleet Status page, maintaining complete visual consistency with the established design system.
+
+**CRITICAL:** Follow all existing design guidelines - corner accents, subtle borders, refined styling, pill buttons, etc.
+
+---
+
+## Page Layout & Structure
+
+**File:** `src/pages/FleetManager/VehicleManagement.tsx`
+
+### Page Header:
+```tsx
+<div className="page-container">
+  {/* Page Header */}
+  <header className="mb-8">
+    <h1 className="text-4xl font-black mb-2">Vehicle Management</h1>
+    <p className="text-sm text-muted-foreground">
+      Manage fleet vehicles, assignments, and maintenance
+    </p>
+  </header>
+
+  {/* Action Bar */}
+  <div className="flex items-center justify-between mb-6">
+    {/* Left: Search & Filter */}
+    <div className="flex items-center gap-3">
+      {/* Search */}
+      <div className="relative w-96">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+        <input 
+          type="search"
+          placeholder="Search vehicles..."
+          className="search-input w-full"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+      
+      {/* Filter Dropdown */}
+      <FilterDropdown 
+        activeFilter={activeFilter}
+        onFilterChange={setActiveFilter}
+        counts={{
+          all: 24,
+          critical: 3,
+          low: 5,
+          healthy: 16
+        }}
+      />
+    </div>
+    
+    {/* Right: View Toggle & Actions */}
+    <div className="flex items-center gap-3">
+      {/* Grid/List Toggle */}
+      <div className="view-toggle-group">
+        <button 
+          className={`view-toggle-button ${viewMode === 'grid' ? 'active' : ''}`}
+          onClick={() => setViewMode('grid')}
+          aria-label="Grid view"
+        >
+          <Grid className="w-[18px] h-[18px]" />
+        </button>
+        <button 
+          className={`view-toggle-button ${viewMode === 'list' ? 'active' : ''}`}
+          onClick={() => setViewMode('list')}
+          aria-label="List view"
+        >
+          <List className="w-[18px] h-[18px]" />
+        </button>
+      </div>
+      
+      {/* Action Buttons */}
+      <button className="btn-secondary">
+        <Upload className="w-4 h-4" />
+        Import
+      </button>
+      
+      <button className="btn-primary">
+        <Plus className="w-4 h-4" />
+        Add Vehicle
+      </button>
+    </div>
+  </div>
+
+  {/* Vehicles Grid */}
+  <VehicleGrid 
+    vehicles={filteredVehicles}
+    viewMode={viewMode}
+    onVehicleClick={handleVehicleClick}
+  />
+
+  {/* Pagination */}
+  <Pagination 
+    currentPage={currentPage}
+    totalPages={totalPages}
+    onPageChange={setCurrentPage}
+  />
+</div>
+```
+
+---
+
+## Filter Dropdown Component
+
+**File:** `src/components/ui/FilterDropdown.tsx`
+```tsx
+import { useState, useRef, useEffect } from 'react';
+import { Filter } from 'lucide-react';
+
+interface FilterDropdownProps {
+  activeFilter: 'all' | 'critical' | 'low' | 'healthy';
+  onFilterChange: (filter: 'all' | 'critical' | 'low' | 'healthy') => void;
+  counts: {
+    all: number;
+    critical: number;
+    low: number;
+    healthy: number;
+  };
+}
+
+export function FilterDropdown({ activeFilter, onFilterChange, counts }: FilterDropdownProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const filters = [
+    { id: 'all', label: 'All', count: counts.all, color: null },
+    { id: 'critical', label: 'Critical', count: counts.critical, color: '#ef4444' },
+    { id: 'low', label: 'Low', count: counts.low, color: '#f97316' },
+    { id: 'healthy', label: 'Healthy', count: counts.healthy, color: '#04eaaa' },
+  ] as const;
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      {/* Filter Button */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="btn-secondary flex items-center gap-2"
+      >
+        <Filter className="w-4 h-4" />
+        Filter
+        {activeFilter !== 'all' && (
+          <span className="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-white/10">
+            1
+          </span>
+        )}
+      </button>
+
+      {/* Dropdown Menu */}
+      {isOpen && (
+        <div className="absolute top-full mt-2 right-0 w-64 rounded-xl overflow-hidden z-[1000]">
+          <div className="card-with-corners p-4">
+            <div className="corner-accents" />
+            
+            <h4 className="text-sm font-bold mb-3">Filter by Battery Status</h4>
+            
+            <div className="space-y-2">
+              {filters.map((filter) => (
+                <button
+                  key={filter.id}
+                  onClick={() => {
+                    onFilterChange(filter.id);
+                    setIsOpen(false);
+                  }}
+                  className={`
+                    w-full flex items-center justify-between px-3 py-2.5 rounded-lg
+                    transition-all duration-200
+                    ${activeFilter === filter.id 
+                      ? 'bg-white/10' 
+                      : 'hover:bg-white/5'
+                    }
+                  `}
+                >
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      checked={activeFilter === filter.id}
+                      onChange={() => {}}
+                      className="w-4 h-4"
+                      style={{ accentColor: filter.color || '#04eaaa' }}
+                    />
+                    <span className="font-medium text-sm">{filter.label}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      {filter.count}
+                    </span>
+                    {filter.color && (
+                      <div 
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: filter.color }}
+                      />
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## Vehicle Card Component (MUST MATCH Fleet Status)
+
+**File:** `src/components/vehicles/VehicleCard.tsx`
+```tsx
+import { Car, MapPin, Clock, Zap, Navigation } from 'lucide-react';
+
+interface VehicleCardProps {
+  vehicle: {
+    id: string;
+    type: 'standard' | 'long-range' | 'compact';
+    battery: {
+      percentage: number;
+      status: 'critical' | 'low' | 'healthy';
+      lastCharged: string;
+    };
+    range: {
+      estimated: number;
+      unit: 'km' | 'mi';
+    };
+    location: {
+      zone: string;
+      coordinates: {
+        lat: number;
+        lng: number;
+      };
+    };
+    driver?: {
+      name: string;
+    };
+    status: 'in-service' | 'maintenance' | 'offline';
+    lastUpdate: string;
+  };
+  onClick?: () => void;
+}
+
+export function VehicleCard({ vehicle, onClick }: VehicleCardProps) {
+  const { battery, range, location, driver, status, lastUpdate } = vehicle;
+
+  // Status badge config
+  const statusConfig = {
+    critical: {
+      label: 'CRITICAL',
+      class: 'badge-critical',
+      color: '#ef4444',
+    },
+    low: {
+      label: 'LOW',
+      class: 'badge-warning',
+      color: '#f97316',
+    },
+    healthy: {
+      label: 'GOOD',
+      class: 'badge-success',
+      color: '#04eaaa',
+    },
+  };
+
+  const config = statusConfig[battery.status];
+
+  return (
+    <div 
+      className="card-with-corners cursor-pointer transition-all duration-300 hover:transform hover:-translate-y-1"
+      onClick={onClick}
+    >
+      <div className="corner-accents" />
+      
+      {/* Header: Vehicle ID + Status Badge */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <Car className="w-5 h-5 text-muted-foreground" />
+          <span className="font-bold text-lg">{vehicle.id}</span>
+        </div>
+        <span className={config.class}>
+          {config.label}
+        </span>
+      </div>
+
+      {/* Battery Percentage - Large Display */}
+      <div className="mb-6">
+        <div className="text-xs text-muted-foreground mb-1">Battery</div>
+        <div 
+          className="text-5xl font-black"
+          style={{ color: config.color }}
+        >
+          {battery.percentage}%
+        </div>
+      </div>
+
+      {/* Metadata */}
+      <div className="space-y-2.5">
+        {/* Zone */}
+        <div className="flex items-center gap-2 text-sm">
+          <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground">{location.zone}</span>
+        </div>
+
+        {/* Range */}
+        <div className="flex items-center gap-2 text-sm">
+          <Zap className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground">
+            Range: ~{range.estimated} {range.unit}
+          </span>
+        </div>
+
+        {/* Coordinates */}
+        <div className="flex items-center gap-2 text-sm">
+          <Navigation className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground font-mono text-xs">
+            {location.coordinates.lat.toFixed(4)}, {location.coordinates.lng.toFixed(4)}
+          </span>
+        </div>
+
+        {/* Driver (if assigned) */}
+        {driver && (
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Driver: {driver.name}</span>
+          </div>
+        )}
+
+        {/* Last Update */}
+        <div className="flex items-center gap-2 text-sm">
+          <Clock className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <span className="text-muted-foreground">Last update: {lastUpdate}</span>
+        </div>
+
+        {/* Service Status */}
+        <div className="flex items-center gap-2 text-sm pt-2">
+          <div className={`w-2 h-2 rounded-full ${
+            status === 'in-service' ? 'bg-green-500' :
+            status === 'maintenance' ? 'bg-orange-500' :
+            'bg-gray-500'
+          }`} />
+          <span className={
+            status === 'in-service' ? 'text-green-500' :
+            status === 'maintenance' ? 'text-orange-500' :
+            'text-gray-500'
+          }>
+            {status === 'in-service' ? 'In Service' :
+             status === 'maintenance' ? 'Maintenance' :
+             'Offline'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+## Mock Data with Range Calculation
+
+**File:** `src/shared/mock-data.ts`
+
+Add this to the existing mock data:
+```typescript
+// Vehicle type configurations
+const VEHICLE_TYPES = {
+  'standard': { 
+    batteryCapacity: 60,  // kWh
+    efficiency: 5.5       // kWh per 100km
+  },
+  'long-range': { 
+    batteryCapacity: 82, 
+    efficiency: 6.0 
+  },
+  'compact': { 
+    batteryCapacity: 40, 
+    efficiency: 4.8 
+  },
+};
+
+// Calculate estimated range based on battery % and vehicle type
+function calculateRange(batteryPercent: number, vehicleType: keyof typeof VEHICLE_TYPES): number {
+  const { batteryCapacity, efficiency } = VEHICLE_TYPES[vehicleType];
+  const remainingEnergy = (batteryPercent / 100) * batteryCapacity;
+  const range = (remainingEnergy / efficiency) * 100; // km
+  return Math.round(range);
+}
+
+// Determine battery status
+function getBatteryStatus(percentage: number): 'critical' | 'low' | 'healthy' {
+  if (percentage <= 20) return 'critical';
+  if (percentage <= 40) return 'low';
+  return 'healthy';
+}
+
+// Generate random coordinates around Bangalore
+function generateCoordinates(baseLatitude = 12.9716, baseLongitude = 77.5946) {
+  const latOffset = (Math.random() - 0.5) * 0.2; // ±0.1 degrees
+  const lngOffset = (Math.random() - 0.5) * 0.2;
+  return {
+    lat: baseLatitude + latOffset,
+    lng: baseLongitude + lngOffset,
+  };
+}
+
+// Extended mock vehicles data (24 vehicles)
+export const mockVehicles = [
+  // Critical (3 vehicles - 0-20%)
+  {
+    id: 'VEH-B159',
+    type: 'standard' as const,
+    battery: {
+      percentage: 12,
+      status: 'critical' as const,
+      lastCharged: '2h ago',
+    },
+    range: {
+      estimated: 24,  // calculated
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone A-12',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Amit K.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '2h ago',
+  },
+  {
+    id: 'VEH-D523',
+    type: 'compact' as const,
+    battery: {
+      percentage: 15,
+      status: 'critical' as const,
+      lastCharged: '4h ago',
+    },
+    range: {
+      estimated: 19,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone B-04',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Rahul S.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1h ago',
+  },
+  {
+    id: 'VEH-C992',
+    type: 'standard' as const,
+    battery: {
+      percentage: 18,
+      status: 'critical' as const,
+      lastCharged: '3h ago',
+    },
+    range: {
+      estimated: 29,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone C-18',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Priya M.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '45m ago',
+  },
+
+  // Low (5 vehicles - 21-40%)
+  {
+    id: 'VEH-F789',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 32,
+      status: 'low' as const,
+      lastCharged: '2.5h ago',
+    },
+    range: {
+      estimated: 64,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone D-05',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Sita R.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '3h ago',
+  },
+  {
+    id: 'VEH-E334',
+    type: 'standard' as const,
+    battery: {
+      percentage: 38,
+      status: 'low' as const,
+      lastCharged: '1h ago',
+    },
+    range: {
+      estimated: 62,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone E-22',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1h ago',
+  },
+  {
+    id: 'VEH-A821',
+    type: 'compact' as const,
+    battery: {
+      percentage: 28,
+      status: 'low' as const,
+      lastCharged: '5h ago',
+    },
+    range: {
+      estimated: 35,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone A-08',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Manoj J.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '4h ago',
+  },
+  {
+    id: 'VEH-H234',
+    type: 'standard' as const,
+    battery: {
+      percentage: 35,
+      status: 'low' as const,
+      lastCharged: '3h ago',
+    },
+    range: {
+      estimated: 57,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone F-11',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '2h ago',
+  },
+  {
+    id: 'VEH-K567',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 40,
+      status: 'low' as const,
+      lastCharged: '1.5h ago',
+    },
+    range: {
+      estimated: 82,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone B-15',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Neha S.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1h ago',
+  },
+
+  // Healthy (16 vehicles - 41-100%)
+  {
+    id: 'VEH-G456',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 82,
+      status: 'healthy' as const,
+      lastCharged: '45m ago',
+    },
+    range: {
+      estimated: 168,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone G-09',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Raj P.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '45m ago',
+  },
+  {
+    id: 'VEH-H123',
+    type: 'standard' as const,
+    battery: {
+      percentage: 91,
+      status: 'healthy' as const,
+      lastCharged: '20m ago',
+    },
+    range: {
+      estimated: 149,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone H-15',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Neha S.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '20m ago',
+  },
+  {
+    id: 'VEH-J567',
+    type: 'compact' as const,
+    battery: {
+      percentage: 65,
+      status: 'healthy' as const,
+      lastCharged: '1h ago',
+    },
+    range: {
+      estimated: 81,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone E-15',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1h ago',
+  },
+  {
+    id: 'VEH-K890',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 78,
+      status: 'healthy' as const,
+      lastCharged: '2h ago',
+    },
+    range: {
+      estimated: 160,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone B-22',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '2h ago',
+  },
+  {
+    id: 'VEH-L234',
+    type: 'standard' as const,
+    battery: {
+      percentage: 56,
+      status: 'healthy' as const,
+      lastCharged: '3h ago',
+    },
+    range: {
+      estimated: 92,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone C-07',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Vikram T.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1.5h ago',
+  },
+  {
+    id: 'VEH-M678',
+    type: 'compact' as const,
+    battery: {
+      percentage: 72,
+      status: 'healthy' as const,
+      lastCharged: '1.5h ago',
+    },
+    range: {
+      estimated: 90,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone D-19',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '45m ago',
+  },
+  {
+    id: 'VEH-N901',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 88,
+      status: 'healthy' as const,
+      lastCharged: '30m ago',
+    },
+    range: {
+      estimated: 180,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone F-03',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Arjun M.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '30m ago',
+  },
+  {
+    id: 'VEH-P345',
+    type: 'standard' as const,
+    battery: {
+      percentage: 62,
+      status: 'healthy' as const,
+      lastCharged: '2h ago',
+    },
+    range: {
+      estimated: 101,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone A-25',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1h ago',
+  },
+  {
+    id: 'VEH-Q789',
+    type: 'compact' as const,
+    battery: {
+      percentage: 48,
+      status: 'healthy' as const,
+      lastCharged: '4h ago',
+    },
+    range: {
+      estimated: 60,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone G-14',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Divya K.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '2h ago',
+  },
+  {
+    id: 'VEH-R123',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 95,
+      status: 'healthy' as const,
+      lastCharged: '15m ago',
+    },
+    range: {
+      estimated: 194,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone H-08',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '15m ago',
+  },
+  {
+    id: 'VEH-S456',
+    type: 'standard' as const,
+    battery: {
+      percentage: 74,
+      status: 'healthy' as const,
+      lastCharged: '1h ago',
+    },
+    range: {
+      estimated: 121,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone C-21',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Suresh R.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '45m ago',
+  },
+  {
+    id: 'VEH-T890',
+    type: 'compact' as const,
+    battery: {
+      percentage: 58,
+      status: 'healthy' as const,
+      lastCharged: '2.5h ago',
+    },
+    range: {
+      estimated: 72,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone E-10',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1.5h ago',
+  },
+  {
+    id: 'VEH-U234',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 86,
+      status: 'healthy' as const,
+      lastCharged: '1h ago',
+    },
+    range: {
+      estimated: 176,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone F-18',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Kavita P.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '30m ago',
+  },
+  {
+    id: 'VEH-V678',
+    type: 'standard' as const,
+    battery: {
+      percentage: 69,
+      status: 'healthy' as const,
+      lastCharged: '2h ago',
+    },
+    range: {
+      estimated: 113,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone B-06',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1h ago',
+  },
+  {
+    id: 'VEH-W901',
+    type: 'compact' as const,
+    battery: {
+      percentage: 52,
+      status: 'healthy' as const,
+      lastCharged: '3h ago',
+    },
+    range: {
+      estimated: 65,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone D-12',
+      coordinates: generateCoordinates(),
+    },
+    driver: {
+      name: 'Anand L.',
+    },
+    status: 'in-service' as const,
+    lastUpdate: '2h ago',
+  },
+  {
+    id: 'VEH-X345',
+    type: 'long-range' as const,
+    battery: {
+      percentage: 77,
+      status: 'healthy' as const,
+      lastCharged: '1.5h ago',
+    },
+    range: {
+      estimated: 158,
+      unit: 'km' as const,
+    },
+    location: {
+      zone: 'Zone A-17',
+      coordinates: generateCoordinates(),
+    },
+    status: 'in-service' as const,
+    lastUpdate: '1h ago',
+  },
+];
+
+// Helper function to filter vehicles
+export function filterVehicles(
+  vehicles: typeof mockVehicles,
+  filter: 'all' | 'critical' | 'low' | 'healthy',
+  searchQuery: string = ''
+): typeof mockVehicles {
+  let filtered = vehicles;
+
+  // Apply status filter
+  if (filter !== 'all') {
+    filtered = filtered.filter(v => v.battery.status === filter);
+  }
+
+  // Apply search filter
+  if (searchQuery.trim()) {
+    const query = searchQuery.toLowerCase();
+    filtered = filtered.filter(v => 
+      v.id.toLowerCase().includes(query) ||
+      v.location.zone.toLowerCase().includes(query) ||
+      v.driver?.name.toLowerCase().includes(query)
+    );
+  }
+
+  return filtered;
+}
+
+// Get filter counts
+export function getFilterCounts(vehicles: typeof mockVehicles) {
+  return {
+    all: vehicles.length,
+    critical: vehicles.filter(v => v.battery.status === 'critical').length,
+    low: vehicles.filter(v => v.battery.status === 'low').length,
+    healthy: vehicles.filter(v => v.battery.status === 'healthy').length,
+  };
+}
+```
+
+---
+
+## Pagination Component
+
+**File:** `src/components/ui/Pagination.tsx`
+```tsx
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+interface PaginationProps {
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+}
+
+export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  
+  return (
+    <div className="flex items-center justify-center gap-2 mt-8">
+      {/* Previous Button */}
+      <button
+        onClick={() => onPageChange(currentPage - 1)}
+        disabled={currentPage === 1}
+        className="btn-secondary px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        aria-label="Previous page"
+      >
+        <ChevronLeft className="w-4 h-4" />
+        Previous
+      </button>
+
+      {/* Page Numbers */}
+      <div className="flex items-center gap-1">
+        {pages.map(page => (
+          <button
+            key={page}
+            onClick={() => onPageChange(page)}
+            className={`
+              px-4 py-2 rounded-lg font-semibold transition-all
+              ${page === currentPage
+                ? 'bg-gradient-primary text-black'
+                : 'hover:bg-white/10'
+              }
+            `}
+          >
+            {page}
+          </button>
+        ))}
+      </div>
+
+      {/* Next Button */}
+      <button
+        onClick={() => onPageChange(currentPage + 1)}
+        disabled={currentPage === totalPages}
+        className="btn-secondary px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        aria-label="Next page"
+      >
+        Next
+        <ChevronRight className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+## Main Page Component Logic
+
+**File:** `src/pages/FleetManager/VehicleManagement.tsx`
+```tsx
+import { useState, useMemo } from 'react';
+import { mockVehicles, filterVehicles, getFilterCounts } from '@/shared/mock-data';
+import { VehicleCard } from '@/components/vehicles/VehicleCard';
+import { FilterDropdown } from '@/components/ui/FilterDropdown';
+import { Pagination } from '@/components/ui/Pagination';
+import { Search, Grid, List, Upload, Plus } from 'lucide-react';
+
+export function VehicleManagement() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'critical' | 'low' | 'healthy'>('all');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [currentPage, setCurrentPage] = useState(1);
+  
+  const ITEMS_PER_PAGE = 8;
+
+  // Filter vehicles based on search and filter
+  const filteredVehicles = useMemo(() => {
+    return filterVehicles(mockVehicles, activeFilter, searchQuery);
+  }, [activeFilter, searchQuery]);
+
+  // Get filter counts
+  const filterCounts = useMemo(() => getFilterCounts(mockVehicles), []);
+
+  // Pagination
+  const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
+  const paginatedVehicles = filteredVehicles.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  // Reset to page 1 when filter/search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeFilter, searchQuery]);
+
+  const handleVehicleClick = (vehicleId: string) => {
+    // TODO: Navigate to vehicle detail page or open modal
+    console.log('Vehicle clicked:', vehicleId);
+  };
+
+  return (
+    <div className="page-container">
+      {/* Page Header */}
+      <header className="mb-8">
+        <h1 className="text-4xl font-black mb-2">Vehicle Management</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage fleet vehicles, assignments, and maintenance
+        </p>
+      </header>
+
+      {/* Action Bar */}
+      <div className="flex items-center justify-between mb-6">
+        {/* Left: Search & Filter */}
+        <div className="flex items-center gap-3">
+          <div className="relative w-96">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <input 
+              type="search"
+              placeholder="Search vehicles..."
+              className="search-input w-full"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          
+          <FilterDropdown 
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+            counts={filterCounts}
+          />
+        </div>
+        
+        {/* Right: View Toggle & Actions */}
+        <div className="flex items-center gap-3">
+          <div className="view-toggle-group">
+            <button 
+              className={`view-toggle-button ${viewMode === 'grid' ? 'active' : ''}`}
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+            >
+              <Grid className="w-[18px] h-[18px]" />
+            </button>
+            <button 
+              className={`view-toggle-button ${viewMode === 'list' ? 'active' : ''}`}
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+            >
+              <List className="w-[18px] h-[18px]" />
+            </button>
+          </div>
+          
+          <button className="btn-secondary">
+            <Upload className="w-4 h-4" />
+            Import
+          </button>
+          
+          <button className="btn-primary">
+            <Plus className="w-4 h-4" />
+            Add Vehicle
+          </button>
+        </div>
+      </div>
+
+      {/* Vehicles Count */}
+      <div className="flex items-center gap-2 mb-6">
+        <Car className="w-5 h-5 text-muted-foreground" />
+        <span className="text-lg font-bold">
+          {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? 's' : ''}
+        </span>
+        {activeFilter !== 'all' && (
+          <span className="text-sm text-muted-foreground">
+            ({activeFilter})
+          </span>
+        )}
+      </div>
+
+      {/* Vehicles Grid */}
+      <div className={`
+        grid gap-6 mb-8
+        ${viewMode === 'grid' 
+          ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
+          : 'grid-cols-1'
+        }
+      `}>
+        {paginatedVehicles.map(vehicle => (
+          <VehicleCard 
+            key={vehicle.id}
+            vehicle={vehicle}
+            onClick={() => handleVehicleClick(vehicle.id)}
+          />
+        ))}
+      </div>
+
+      {/* Empty State */}
+      {filteredVehicles.length === 0 && (
+        <div className="text-center py-12">
+          <Car className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
+          <h3 className="text-xl font-bold mb-2">No vehicles found</h3>
+          <p className="text-muted-foreground">
+            {searchQuery 
+              ? `No vehicles match "${searchQuery}"`
+              : 'No vehicles in this status'
+            }
+          </p>
+        </div>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <Pagination 
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## CSS Styling (Add to globals.css)
+```css
+/* Ensure these classes are already defined from previous prompts */
+
+/* If not present, add: */
+
+.view-toggle-group {
+  /* Already defined in previous prompt */
+}
+
+.view-toggle-button {
+  /* Already defined in previous prompt */
+}
+
+.btn-primary,
+.btn-secondary {
+  /* Already defined in previous prompt */
+}
+
+.search-input {
+  /* Already defined in previous prompt */
+}
+
+.card-with-corners {
+  /* Already defined in previous prompt */
+}
+
+.corner-accents {
+  /* Already defined in previous prompt - SVG corner overlays */
+}
+
+.badge-critical,
+.badge-warning,
+.badge-success {
+  /* Already defined for status cards */
+}
+
+/* Additional utility for grid spacing */
+.page-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 2rem 3rem;
+}
+```
+
+---
+
+## Update Routing
+
+**File:** `src/App.tsx` or routing configuration
+```tsx
+import { VehicleManagement } from '@/pages/FleetManager/VehicleManagement';
+
+// Add route:
+<Route path="/fleet/vehicles" element={<VehicleManagement />} />
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Visual Consistency:
+- ✅ Vehicle cards IDENTICAL to Fleet Status page
+- ✅ Corner accents on all cards
+- ✅ Subtle borders matching established style
+- ✅ Pill buttons for view toggle
+- ✅ Gradient primary button
+- ✅ Outlined secondary buttons
+
+### Functionality:
+- ✅ Search filters by vehicle ID, zone, or driver name
+- ✅ Filter dropdown with All/Critical/Low/Healthy options
+- ✅ Filter counts displayed (e.g., "Critical (3)")
+- ✅ Grid/List view toggle (grid by default)
+- ✅ Pagination (8 vehicles per page)
+- ✅ Click on vehicle card (console log for now)
+
+### Data:
+- ✅ 24 mock vehicles (3 critical, 5 low, 16 healthy)
+- ✅ RANGE calculated based on battery % and vehicle type
+- ✅ Coordinates displayed (Bangalore area with random offsets)
+- ✅ All vehicle metadata present (zone, driver, last update, status)
+- ✅ Battery status colors: red <20%, orange 21-40%, green >40%
+
+### Design System:
+- ✅ Matches all established visual guidelines
+- ✅ Works in both dark and light modes
+- ✅ Responsive grid layout
+- ✅ Professional B2B aesthetic
+- ✅ Accessible (WCAG 2.2 AA compliant)
+
+---
+
+IMPLEMENT VEHICLE MANAGEMENT PAGE.
+USE EXACT SAME CARD DESIGN AS FLEET STATUS.
+ADD RANGE AND COORDINATES TO CARDS.
+FILTER BY: ALL / CRITICAL / LOW / HEALTHY.
+MAINTAIN COMPLETE VISUAL CONSISTENCY.
+FOLLOW ALL ESTABLISHED DESIGN GUIDELINES.
