@@ -16,15 +16,17 @@ import {
   Search,
   LayoutGrid,
   List,
-  Car,
   MapPin,
-  Navigation,
-  BatteryCharging,
   ChevronLeft,
   ChevronRight,
   ArrowRight,
   Loader2,
 } from "lucide-react";
+import {
+  Car as PhCar,
+  MapTrifold,
+  Lightning,
+} from "@phosphor-icons/react";
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -227,7 +229,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
             "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold",
             isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
           )}>
-            <Car className="w-3 h-3" />
+            <PhCar className="w-3 h-3" weight="duotone" />
             <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
             <span className="opacity-30">·</span>
             <MapPin className="w-3 h-3" />
@@ -439,7 +441,7 @@ export default function FleetStatus() {
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2 font-semibold text-sm">
-                        <Car className="w-4 h-4 text-muted-foreground" />
+                        <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
                         {vehicle.vehicleIdentifier}
                       </div>
                       <span className={cn(
@@ -460,20 +462,26 @@ export default function FleetStatus() {
                       </span>
                     </div>
 
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Navigation className="w-3 h-3 flex-shrink-0" />
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                          <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
+                        </span>
                         <span>Zone: {vehicle.zone || "Unknown"}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <BatteryCharging className="w-3 h-3 flex-shrink-0" />
+                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                          <Lightning className="w-3.5 h-3.5" weight="duotone" />
+                        </span>
                         <span>Last charged: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span
-                          className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#04eaaa" }}
-                        />
+                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                          <span
+                            className="w-2 h-2 rounded-full"
+                            style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#04eaaa" }}
+                          />
+                        </span>
                         <span>
                           {vehicle.status === "maintenance" ? "In Maintenance" : "In Service"}
                         </span>
@@ -507,7 +515,7 @@ export default function FleetStatus() {
                         >
                           <td className="p-4 font-semibold font-mono text-sm">
                             <div className="flex items-center gap-2">
-                              <Car className="w-4 h-4 text-muted-foreground" />
+                              <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
                               {vehicle.vehicleIdentifier}
                             </div>
                           </td>

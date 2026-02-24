@@ -6,15 +6,17 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
   Search,
-  Car,
-  Navigation,
-  BatteryCharging,
   Upload,
   Plus,
   LayoutGrid,
   List,
-  UserCircle,
 } from "lucide-react";
+import {
+  Car as PhCar,
+  MapTrifold,
+  Lightning,
+  UserCircle as PhUserCircle,
+} from "@phosphor-icons/react";
 import {
   mockVehiclesExtended,
   filterVehiclesExtended,
@@ -54,7 +56,7 @@ function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onCli
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2 font-semibold text-sm">
-          <Car className="w-4 h-4 text-muted-foreground" />
+          <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
           <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
         </div>
         <span
@@ -79,24 +81,32 @@ function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onCli
         </span>
       </div>
 
-      <div className="space-y-2">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Navigation className="w-3 h-3 flex-shrink-0" />
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+            <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
+          </span>
           <span>Zone: {location.zone}</span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <BatteryCharging className="w-3 h-3 flex-shrink-0" />
+        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+            <Lightning className="w-3.5 h-3.5" weight="duotone" />
+          </span>
           <span>Last charged: {battery.lastCharged}</span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <UserCircle className="w-3 h-3 flex-shrink-0" />
+        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+            <PhUserCircle className="w-3.5 h-3.5" weight="duotone" />
+          </span>
           <span>Driver: {driver?.name || "Unassigned"}</span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span
-            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-            style={{ backgroundColor: status === "maintenance" ? "#f97316" : "#04eaaa" }}
-          />
+        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: status === "maintenance" ? "#f97316" : "#04eaaa" }}
+            />
+          </span>
           <span>
             {status === "in-service"
               ? "In Service"
@@ -122,7 +132,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
     >
       <td className="p-4 font-semibold text-sm">
         <div className="flex items-center gap-2">
-          <Car className="w-4 h-4 text-muted-foreground" />
+          <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
           {vehicle.id}
         </div>
       </td>
@@ -252,7 +262,7 @@ export default function Fleet() {
       </div>
 
       <div className="flex items-center gap-2 mb-6">
-        <Car className="w-5 h-5 text-muted-foreground" />
+        <PhCar className="w-5 h-5 text-muted-foreground" weight="duotone" />
         <span className="text-lg font-bold" data-testid="text-vehicle-count">
           {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? "s" : ""}
         </span>
@@ -303,7 +313,7 @@ export default function Fleet() {
 
       {filteredVehicles.length === 0 && (
         <div className="text-center py-12">
-          <Car className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
+          <PhCar className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" weight="duotone" />
           <h3 className="text-xl font-bold mb-2">No vehicles found</h3>
           <p className="text-muted-foreground">
             {searchQuery
