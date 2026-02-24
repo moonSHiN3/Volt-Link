@@ -1,0 +1,666 @@
+# VoltLink - Complete Design System Implementation (Platform-Wide)
+
+## CRITICAL INSTRUCTIONS
+
+This design system must be applied **CONSISTENTLY ACROSS THE ENTIRE PLATFORM** - current pages AND all future pages. No exceptions, no variations.
+
+### Enforcement Rules:
+1. ✅ ALL buttons MUST use these exact class names
+2. ✅ ALL tabs MUST use these exact class names
+3. ✅ ALL headers MUST use these exact class names
+4. ✅ NO hardcoded colors in JSX/TSX files
+5. ✅ NO inline styles for theming
+6. ✅ NO component-specific color overrides
+7. ✅ REPLACE any existing inconsistent styling
+
+---
+
+## 1. Global Design System - Base Tokens
+
+**File:** `src/styles/globals.css`
+
+**IMPORTANT:** These styles have **high specificity** and will override Tailwind utilities.
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  
+  /* ============================================
+     BUTTON SYSTEM (PLATFORM-WIDE)
+     ============================================ */
+  
+  /* PRIMARY BUTTONS - Brand Gradient */
+  .btn-primary,
+  button.primary,
+  .button-primary,
+  [data-variant="primary"] {
+    position: relative;
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    
+    /* ALWAYS use brand gradient */
+    background: linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%) !important;
+    color: #0a0a0a !important;
+    
+    box-shadow: 0 4px 12px rgba(4, 234, 170, 0.25);
+  }
+  
+  .btn-primary:hover,
+  button.primary:hover,
+  .button-primary:hover,
+  [data-variant="primary"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(4, 234, 170, 0.35);
+  }
+  
+  /* SECONDARY BUTTONS - Outlined */
+  .btn-secondary,
+  button.secondary,
+  .button-secondary,
+  [data-variant="secondary"] {
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: transparent !important;
+  }
+  
+  .dark .btn-secondary,
+  .dark button.secondary,
+  .dark .button-secondary,
+  .dark [data-variant="secondary"] {
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+  
+  .dark .btn-secondary:hover,
+  .dark button.secondary:hover,
+  .dark .button-secondary:hover,
+  .dark [data-variant="secondary"]:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+  }
+  
+  .light .btn-secondary,
+  .light button.secondary,
+  .light .button-secondary,
+  .light [data-variant="secondary"] {
+    border: 1px solid rgba(10, 10, 10, 0.15) !important;
+    color: rgba(10, 10, 10, 0.9) !important;
+  }
+  
+  .light .btn-secondary:hover,
+  .light button.secondary:hover,
+  .light .button-secondary:hover,
+  .light [data-variant="secondary"]:hover {
+    background: rgba(10, 10, 10, 0.05) !important;
+    border-color: rgba(10, 10, 10, 0.25) !important;
+  }
+  
+  /* ICON BUTTONS */
+  .icon-button,
+  .btn-icon,
+  button[aria-label],
+  [data-variant="icon"] {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+  }
+  
+  .dark .icon-button,
+  .dark .btn-icon,
+  .dark button[aria-label],
+  .dark [data-variant="icon"] {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+  
+  .dark .icon-button:hover,
+  .dark .btn-icon:hover,
+  .dark button[aria-label]:hover,
+  .dark [data-variant="icon"]:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: rgba(255, 255, 255, 1) !important;
+  }
+  
+  .dark .icon-button.active,
+  .dark .btn-icon.active,
+  .dark button[aria-label].active,
+  .dark [data-variant="icon"].active {
+    background: linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%) !important;
+    color: #0a0a0a !important;
+    border: none !important;
+  }
+  
+  .light .icon-button,
+  .light .btn-icon,
+  .light button[aria-label],
+  .light [data-variant="icon"] {
+    background: rgba(10, 10, 10, 0.05) !important;
+    border: 1px solid rgba(10, 10, 10, 0.1) !important;
+    color: rgba(10, 10, 10, 0.7) !important;
+  }
+  
+  .light .icon-button:hover,
+  .light .btn-icon:hover,
+  .light button[aria-label]:hover,
+  .light [data-variant="icon"]:hover {
+    background: rgba(10, 10, 10, 0.08) !important;
+    color: rgba(10, 10, 10, 1) !important;
+  }
+  
+  .light .icon-button.active,
+  .light .btn-icon.active,
+  .light button[aria-label].active,
+  .light [data-variant="icon"].active {
+    background: linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%) !important;
+    color: #0a0a0a !important;
+    border: none !important;
+  }
+  
+  /* ============================================
+     TAB SYSTEM (PLATFORM-WIDE)
+     ============================================ */
+  
+  .tab-group,
+  .tabs,
+  [role="tablist"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 9999px;
+    transition: all 0.3s ease;
+  }
+  
+  .dark .tab-group,
+  .dark .tabs,
+  .dark [role="tablist"] {
+    background: rgba(255, 255, 255, 0.05) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  
+  .light .tab-group,
+  .light .tabs,
+  .light [role="tablist"] {
+    background: rgba(0, 0, 0, 0.04) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  }
+  
+  .tab-button,
+  .tab,
+  [role="tab"] {
+    padding: 0.625rem 1.5rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    background: transparent !important;
+  }
+  
+  /* DARK MODE TABS - Inactive */
+  .dark .tab-button,
+  .dark .tab,
+  .dark [role="tab"] {
+    color: rgba(255, 255, 255, 0.6) !important;
+    background: transparent !important;
+  }
+  
+  .dark .tab-button:hover,
+  .dark .tab:hover,
+  .dark [role="tab"]:hover {
+    color: rgba(255, 255, 255, 0.9) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+  }
+  
+  /* DARK MODE TABS - Active (WHITE background, NOT green) */
+  .dark .tab-button.active,
+  .dark .tab.active,
+  .dark [role="tab"][aria-selected="true"],
+  .dark [role="tab"].active {
+    color: #0a0a0a !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  }
+  
+  /* LIGHT MODE TABS - Inactive */
+  .light .tab-button,
+  .light .tab,
+  .light [role="tab"] {
+    color: rgba(10, 10, 10, 0.6) !important;
+    background: transparent !important;
+  }
+  
+  .light .tab-button:hover,
+  .light .tab:hover,
+  .light [role="tab"]:hover {
+    color: rgba(10, 10, 10, 0.9) !important;
+    background: rgba(10, 10, 10, 0.05) !important;
+  }
+  
+  /* LIGHT MODE TABS - Active (DARK background, NOT green) */
+  .light .tab-button.active,
+  .light .tab.active,
+  .light [role="tab"][aria-selected="true"],
+  .light [role="tab"].active {
+    color: #ffffff !important;
+    background: rgba(10, 10, 10, 0.9) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  /* ============================================
+     PAGE HEADER SYSTEM (PLATFORM-WIDE)
+     ============================================ */
+  
+  .page-header,
+  header[class*="header"],
+  [data-component="header"] {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 1.5rem 3rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+  }
+  
+  .dark .page-header,
+  .dark header[class*="header"],
+  .dark [data-component="header"] {
+    background: rgba(10, 10, 10, 0.8) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  
+  .light .page-header,
+  .light header[class*="header"],
+  .light [data-component="header"] {
+    background: rgba(255, 255, 255, 0.8) !important;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.08) !important;
+  }
+  
+  /* ============================================
+     SEARCH INPUT SYSTEM (PLATFORM-WIDE)
+     ============================================ */
+  
+  .search-input,
+  input[type="search"],
+  input[placeholder*="Search"],
+  input[placeholder*="search"] {
+    width: 100%;
+    padding: 0.875rem 1rem 0.875rem 3rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    outline: none;
+    transition: all 0.3s ease;
+  }
+  
+  .dark .search-input,
+  .dark input[type="search"],
+  .dark input[placeholder*="Search"],
+  .dark input[placeholder*="search"] {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  
+  .dark .search-input::placeholder,
+  .dark input[type="search"]::placeholder,
+  .dark input[placeholder*="Search"]::placeholder,
+  .dark input[placeholder*="search"]::placeholder {
+    color: rgba(255, 255, 255, 0.4) !important;
+  }
+  
+  .dark .search-input:focus,
+  .dark input[type="search"]:focus,
+  .dark input[placeholder*="Search"]:focus,
+  .dark input[placeholder*="search"]:focus {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(4, 234, 170, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.1) !important;
+  }
+  
+  .light .search-input,
+  .light input[type="search"],
+  .light input[placeholder*="Search"],
+  .light input[placeholder*="search"] {
+    background: rgba(10, 10, 10, 0.04) !important;
+    color: rgba(10, 10, 10, 0.9) !important;
+    border: 1px solid rgba(10, 10, 10, 0.1) !important;
+  }
+  
+  .light .search-input::placeholder,
+  .light input[type="search"]::placeholder,
+  .light input[placeholder*="Search"]::placeholder,
+  .light input[placeholder*="search"]::placeholder {
+    color: rgba(10, 10, 10, 0.4) !important;
+  }
+  
+  .light .search-input:focus,
+  .light input[type="search"]:focus,
+  .light input[placeholder*="Search"]:focus,
+  .light input[placeholder*="search"]:focus {
+    background: rgba(10, 10, 10, 0.06) !important;
+    border-color: rgba(2, 140, 102, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(2, 140, 102, 0.1) !important;
+  }
+  
+  /* ============================================
+     SHIMMER EFFECT (PLATFORM-WIDE)
+     ============================================ */
+  
+  .shimmer-overlay {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.4) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  .btn-primary > *,
+  button.primary > *,
+  .button-primary > * {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+/* ============================================
+   TAILWIND OVERRIDES (HIGH PRIORITY)
+   ============================================ */
+
+@layer utilities {
+  /* Prevent Tailwind from overriding button colors */
+  .btn-primary {
+    @apply !bg-gradient-to-br !from-ecoGreen-500 !to-ecoBlue-500;
+  }
+  
+  /* Prevent green backgrounds on tabs */
+  .tab-button.active {
+    @apply dark:!bg-white dark:!text-black light:!bg-black light:!text-white;
+  }
+}
+```
+
+---
+
+## 2. TypeScript Component Standards
+
+**File:** `src/components/ui/Button.tsx`
+
+Create a reusable Button component that ENFORCES the design system:
+```tsx
+import { ButtonHTMLAttributes, forwardRef } from 'react';
+import { cn } from '@/lib/utils';
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'icon';
+  size?: 'sm' | 'md' | 'lg';
+  children: React.ReactNode;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant = 'primary', size = 'md', className, children, ...props }, ref) => {
+    const baseClasses = 'transition-all duration-300 ease-in-out';
+    
+    const variantClasses = {
+      primary: 'btn-primary',
+      secondary: 'btn-secondary',
+      icon: 'icon-button',
+    };
+    
+    const sizeClasses = {
+      sm: 'text-sm px-4 py-2',
+      md: 'text-base px-6 py-3',
+      lg: 'text-lg px-8 py-4',
+    };
+    
+    return (
+      <button
+        ref={ref}
+        className={cn(
+          baseClasses,
+          variantClasses[variant],
+          size !== 'md' && sizeClasses[size],
+          className
+        )}
+        data-variant={variant}
+        {...props}
+      >
+        {children}
+      </button>
+    );
+  }
+);
+
+Button.displayName = 'Button';
+```
+
+---
+
+## 3. Component Usage Examples (Platform-Wide Standard)
+
+### ✅ CORRECT Usage:
+```tsx
+import { Button } from '@/components/ui/Button';
+
+// Primary action button
+<Button variant="primary">
+  <Plus className="w-4 h-4" />
+  Add Vehicle
+</Button>
+
+// Secondary button
+<Button variant="secondary">
+  <Upload className="w-4 h-4" />
+  Import Data
+</Button>
+
+// Icon button
+<Button variant="icon" aria-label="Grid view">
+  <Grid className="w-5 h-5" />
+</Button>
+
+// Tabs
+<div className="tab-group">
+  <button className="tab-button active">All</button>
+  <button className="tab-button">EVs</button>
+  <button className="tab-button">Stations</button>
+</div>
+```
+
+### ❌ INCORRECT Usage (Will Be Overridden):
+```tsx
+// DON'T DO THIS - Tailwind classes will be overridden
+<button className="bg-red-500 text-white">Add Vehicle</button>
+
+// DON'T DO THIS - Inline styles will be overridden
+<button style={{ background: 'green' }}>Add Vehicle</button>
+
+// DON'T DO THIS - Custom colors
+<button className="bg-green-500">All</button>
+```
+
+---
+
+## 4. Refactoring Existing Code
+
+**CRITICAL:** Find and replace ALL existing buttons/tabs/headers with standardized versions.
+
+### Search & Replace Instructions:
+
+**Find all buttons with hardcoded colors:**
+```bash
+# Search for:
+className="bg-(red|green|blue|yellow)-\d+"
+
+# Replace with:
+className="btn-primary"  # or btn-secondary
+```
+
+**Find all active tabs with green:**
+```bash
+# Search for:
+className=".*bg-green.*active.*"
+
+# Replace with:
+className="tab-button active"
+```
+
+**Find all inline styles:**
+```bash
+# Search for:
+style=\{\{.*background.*\}\}
+
+# Remove and replace with proper classes
+```
+
+---
+
+## 5. Future Page Standards
+
+**When creating NEW pages, ALWAYS:**
+
+1. ✅ Use `<Button variant="primary">` for primary actions
+2. ✅ Use `<Button variant="secondary">` for secondary actions
+3. ✅ Use `className="tab-group"` and `className="tab-button"` for tabs
+4. ✅ Use `className="page-header"` for page headers
+5. ✅ Use `className="search-input"` for search bars
+6. ✅ Import from `@/components/ui/Button` - DO NOT create custom button components
+7. ✅ NO hardcoded colors in JSX
+8. ✅ NO inline style= for theming
+9. ✅ NO custom gradient backgrounds except via design tokens
+
+---
+
+## 6. GSAP Animations Setup
+
+**File:** `src/utils/animations/button.animations.ts`
+```typescript
+import gsap from 'gsap';
+
+export const initButtonAnimations = () => {
+  // Shimmer effect on primary buttons
+  const primaryButtons = document.querySelectorAll('.btn-primary, button.primary, [data-variant="primary"]');
+  
+  primaryButtons.forEach(button => {
+    const shimmer = document.createElement('div');
+    shimmer.className = 'shimmer-overlay';
+    button.appendChild(shimmer);
+    
+    const shimmerTimeline = gsap.timeline({ paused: true });
+    shimmerTimeline.fromTo(
+      shimmer,
+      { x: '-100%', opacity: 0 },
+      { x: '100%', opacity: 1, duration: 0.6, ease: 'power2.out' }
+    );
+    
+    button.addEventListener('mouseenter', () => shimmerTimeline.restart());
+  });
+  
+  // Scale animation on ALL buttons
+  const allButtons = document.querySelectorAll('button, [role="button"]');
+  allButtons.forEach(button => {
+    button.addEventListener('mouseenter', () => {
+      gsap.to(button, { scale: 1.02, duration: 0.2, ease: 'power2.out' });
+    });
+    
+    button.addEventListener('mouseleave', () => {
+      gsap.to(button, { scale: 1, duration: 0.2, ease: 'power2.out' });
+    });
+  });
+};
+
+// Auto-initialize on page load
+if (typeof window !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', initButtonAnimations);
+}
+```
+
+**File:** `src/app/layout.tsx` or main entry point
+```tsx
+'use client';
+
+import { useEffect } from 'react';
+import { initButtonAnimations } from '@/utils/animations/button.animations';
+
+export default function RootLayout({ children }) {
+  useEffect(() => {
+    initButtonAnimations();
+    
+    // Re-initialize on route changes
+    const observer = new MutationObserver(initButtonAnimations);
+    observer.observe(document.body, { childList: true, subtree: true });
+    
+    return () => observer.disconnect();
+  }, []);
+  
+  return (
+    <html>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+---
+
+## SUCCESS CRITERIA
+
+### Platform-Wide Consistency:
+- ✅ ALL pages use the same button styles
+- ✅ ALL tabs use white/dark active state (never brand green)
+- ✅ ALL primary actions use brand gradient
+- ✅ ALL headers have glassmorphism
+- ✅ ALL search inputs have consistent styling
+- ✅ GSAP animations work on ALL buttons automatically
+
+### Future-Proofing:
+- ✅ New pages automatically inherit design system
+- ✅ Reusable Button component enforces standards
+- ✅ High-specificity CSS overrides any custom styling
+- ✅ !important flags prevent Tailwind conflicts
+- ✅ Multiple class name variations covered
+- ✅ Animations auto-initialize on new content
+
+### No Exceptions:
+- ✅ NO red buttons anywhere
+- ✅ NO green active tabs anywhere
+- ✅ NO hardcoded colors in JSX
+- ✅ NO inline styles for theming
+- ✅ NO component-specific overrides
+
+---
+
+APPLY THIS DESIGN SYSTEM ACROSS THE ENTIRE PLATFORM.
+REFACTOR ALL EXISTING INCONSISTENT CODE.
+ENSURE ALL FUTURE PAGES USE STANDARDIZED COMPONENTS.
+NO EXCEPTIONS. NO VARIATIONS. COMPLETE CONSISTENCY.

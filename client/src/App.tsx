@@ -47,7 +47,7 @@ function App() {
             <div className="flex h-screen w-full">
               <AppSidebar />
               <div className="flex flex-col flex-1 min-w-0">
-                <header className="flex items-center justify-between gap-2 px-6 py-3 border-b border-border/50">
+                <header className="page-header flex items-center justify-between gap-2 px-6 py-3">
                   <div className="flex items-center gap-3">
                     <SidebarTrigger data-testid="button-sidebar-toggle" />
                     <div className="hidden sm:flex items-center gap-2 text-muted-foreground">

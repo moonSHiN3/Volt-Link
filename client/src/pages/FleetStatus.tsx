@@ -5,7 +5,7 @@ import { UsageChart } from "@/components/charts/UsageChart";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { cn } from "@/lib/utils";
 import {
   AlertCircle,
@@ -211,21 +211,16 @@ function FleetMapSection() {
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 border border-border/50">
+        <div className="tab-group">
           {(["all", "evs", "stations"] as const).map((f) => (
-            <Button
+            <button
               key={f}
-              variant={mapFilter === f ? "default" : "ghost"}
-              size="sm"
-              className={cn(
-                "rounded-lg text-xs",
-                mapFilter === f && "bg-primary text-primary-foreground"
-              )}
+              className={cn("tab-button", mapFilter === f && "active")}
               onClick={() => setMapFilter(f)}
               data-testid={`button-map-filter-${f}`}
             >
               {f === "all" ? "All" : f === "evs" ? "EVs" : "Stations"}
-            </Button>
+            </button>
           ))}
         </div>
       </div>
@@ -263,6 +258,18 @@ export default function FleetStatus() {
       { y: -30, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }
     );
+
+    const shimmer = headerRef.current.querySelector(".shimmer-overlay");
+    if (shimmer) {
+      gsap.to(shimmer, {
+        left: "100%",
+        duration: 1.5,
+        ease: "power2.inOut",
+        repeat: -1,
+        repeatDelay: 3,
+        delay: 1,
+      });
+    }
   }, []);
 
   const lowBatteryCount = mockVehicles.filter((v) => v.currentSoc <= 20).length;
@@ -307,14 +314,15 @@ export default function FleetStatus() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="rounded-xl gap-2" data-testid="button-import-data">
+            <button className="btn-secondary" data-testid="button-import-data">
               <Upload className="w-4 h-4" />
-              Import Data
-            </Button>
-            <Button className="rounded-xl gap-2 bg-volt-warning-red text-white" data-testid="button-add-vehicle">
+              <span>Import Data</span>
+            </button>
+            <button className="btn-primary" data-testid="button-add-vehicle">
+              <span className="shimmer-overlay" />
               <Plus className="w-4 h-4" />
-              Add Vehicle
-            </Button>
+              <span>Add Vehicle</span>
+            </button>
           </div>
         </div>
 
@@ -380,35 +388,31 @@ export default function FleetStatus() {
             </h2>
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <input
                   type="search"
                   placeholder="Search vehicles..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 w-[220px] rounded-xl h-9 text-sm"
+                  className="search-input w-[260px]"
                   data-testid="input-search-vehicles"
                 />
               </div>
-              <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/50 border border-border/50">
-                <Button
-                  variant={viewMode === "grid" ? "default" : "ghost"}
-                  size="icon"
-                  className="rounded-md"
+              <div className="flex items-center gap-1">
+                <button
+                  className={cn("icon-button", viewMode === "grid" && "active")}
                   onClick={() => setViewMode("grid")}
                   data-testid="button-view-grid"
                 >
                   <LayoutGrid className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant={viewMode === "list" ? "default" : "ghost"}
-                  size="icon"
-                  className="rounded-md"
+                </button>
+                <button
+                  className={cn("icon-button", viewMode === "list" && "active")}
                   onClick={() => setViewMode("list")}
                   data-testid="button-view-list"
                 >
                   <List className="w-4 h-4" />
-                </Button>
+                </button>
               </div>
             </div>
           </div>

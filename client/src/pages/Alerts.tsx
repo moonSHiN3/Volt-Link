@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { AlertBanner } from "@/components/data-display/AlertBanner";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { Bell, CheckCheck } from "lucide-react";
 import { mockAlerts } from "@/shared/mock-data";
 import type { Alert } from "@/shared/types";
@@ -50,31 +50,27 @@ export default function Alerts() {
             </p>
           </div>
           {unreadCount > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-xl"
+            <button
+              className="btn-secondary"
               onClick={markAllRead}
               data-testid="button-mark-all-read"
             >
-              <CheckCheck className="w-3 h-3 mr-1.5" />
-              Mark all read
-            </Button>
+              <CheckCheck className="w-4 h-4" />
+              <span>Mark all read</span>
+            </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="tab-group">
           {["all", "unread", "critical", "warning"].map((f) => (
-            <Button
+            <button
               key={f}
-              variant={filter === f ? "default" : "outline"}
-              size="sm"
-              className="rounded-xl"
+              className={cn("tab-button", filter === f && "active")}
               onClick={() => setFilter(f)}
               data-testid={`button-filter-${f}`}
             >
               {f === "all" ? "All" : f === "unread" ? "Unread" : f === "critical" ? "Critical" : "Warnings"}
-            </Button>
+            </button>
           ))}
         </div>
 
