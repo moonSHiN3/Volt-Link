@@ -10,8 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, MapPin, Filter, Plug, IndianRupee, Navigation } from "lucide-react";
-import { mockStations } from "@/shared/mock-data";
+import { Search, MapPin, Filter, Plug, IndianRupee, Navigation, Loader2 } from "lucide-react";
+import { useChargingStations } from "@/hooks/useApi";
 import type { ChargingStation } from "@/shared/types";
 
 export default function Stations() {
@@ -20,12 +20,22 @@ export default function Stations() {
   const [gridFilter, setGridFilter] = useState<string>("all");
   const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
 
-  const filteredStations = mockStations.filter((s) => {
+  const { data: stations = [], isLoading } = useChargingStations();
+
+  const filteredStations = stations.filter((s) => {
     const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.cpoName.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesGrid = gridFilter === "all" || s.gridWindow === gridFilter;
     return matchesSearch && matchesGrid;
   });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div>

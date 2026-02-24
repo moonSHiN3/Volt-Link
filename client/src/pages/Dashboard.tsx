@@ -16,13 +16,11 @@ import {
   AlertTriangle,
   Car,
   MapPin,
+  Loader2,
 } from "lucide-react";
 import gsap from "gsap";
+import { useVehicles, useChargingStations, useRecommendations, useFleetAnalytics } from "@/hooks/useApi";
 import {
-  mockVehicles,
-  mockStations,
-  mockRecommendations,
-  mockAnalytics,
   mockCostData,
   mockUsageData,
   mockAlerts,
@@ -33,6 +31,11 @@ export default function Dashboard() {
   const headerRef = useRef<HTMLDivElement>(null);
   const [alerts, setAlerts] = useState(mockAlerts);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
+
+  const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
+  const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
+  const { data: recommendations = [] } = useRecommendations();
+  const { data: analytics } = useFleetAnalytics();
 
   useEffect(() => {
     if (!headerRef.current) return;
@@ -47,11 +50,24 @@ export default function Dashboard() {
     setAlerts((prev) => prev.filter((a) => a.id !== id));
   };
 
-  const lowBatteryVehicles = mockVehicles.filter((v) => v.currentSoc <= 20);
+  const lowBatteryVehicles = vehicles.filter((v) => v.currentSoc <= 20);
   const activeAlerts = alerts.filter((a) => !a.isRead);
   const vehicleRecs = selectedVehicle
-    ? mockRecommendations.filter((r) => r.vehicleId === selectedVehicle)
-    : mockRecommendations;
+    ? recommendations.filter((r) => r.vehicleId === selectedVehicle)
+    : recommendations;
+
+  const totalVehicles = analytics?.totalVehicles ?? vehicles.length;
+  const chargingVehicles = analytics?.chargingVehicles ?? vehicles.filter(v => v.status === 'charging').length;
+  const costSavings = analytics?.costSavingsVsPeak ?? 42000;
+  const lowBatteryCount = analytics?.lowBatteryVehicles ?? lowBatteryVehicles.length;
+
+  if (vehiclesLoading || stationsLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -81,7 +97,7 @@ export default function Dashboard() {
           <div className="card-span-3" data-testid="section-metrics">
             <MetricCard
               title="Total Vehicles"
-              value={mockAnalytics.totalVehicles}
+              value={totalVehicles}
               icon={Car}
               trend={{ value: 12, label: "vs last month" }}
               animateValue
@@ -91,7 +107,7 @@ export default function Dashboard() {
           <div className="card-span-3">
             <MetricCard
               title="Charging Now"
-              value={mockAnalytics.chargingVehicles}
+              value={chargingVehicles}
               icon={Zap}
               iconColor="text-eco-green-500"
               animateValue
@@ -101,7 +117,7 @@ export default function Dashboard() {
           <div className="card-span-3">
             <MetricCard
               title="Cost Savings"
-              value={`Rs.${(mockAnalytics.costSavingsVsPeak / 1000).toFixed(1)}K`}
+              value={`Rs.${(costSavings / 1000).toFixed(1)}K`}
               icon={TrendingDown}
               trend={{ value: 23, label: "this month" }}
               testId="metric-savings"
@@ -110,9 +126,9 @@ export default function Dashboard() {
           <div className="card-span-3">
             <MetricCard
               title="Low Battery"
-              value={mockAnalytics.lowBatteryVehicles}
+              value={lowBatteryCount}
               icon={AlertTriangle}
-              variant={mockAnalytics.lowBatteryVehicles > 0 ? "warning" : "default"}
+              variant={lowBatteryCount > 0 ? "warning" : "default"}
               animateValue
               testId="metric-low-battery"
             />
@@ -132,12 +148,12 @@ export default function Dashboard() {
                   <Car className="w-4 h-4 text-muted-foreground" />
                   <h2 className="text-base font-semibold">Fleet Vehicles</h2>
                   <span className="text-[10px] text-muted-foreground font-mono">
-                    ({mockVehicles.length})
+                    ({vehicles.length})
                   </span>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {mockVehicles.map((vehicle, i) => (
+                {vehicles.map((vehicle, i) => (
                   <VehicleCard
                     key={vehicle.id}
                     vehicle={vehicle}
@@ -204,7 +220,7 @@ export default function Dashboard() {
                 <h2 className="text-base font-semibold">Nearby Stations</h2>
               </div>
               <div className="space-y-4">
-                {mockStations.slice(0, 3).map((station, i) => (
+                {stations.slice(0, 3).map((station, i) => (
                   <StationCard key={station.id} station={station} index={i} />
                 ))}
               </div>

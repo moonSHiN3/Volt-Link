@@ -22,13 +22,13 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowRight,
+  Loader2,
 } from "lucide-react";
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useVehicles, useChargingStations } from "@/hooks/useApi";
 import {
-  mockVehicles,
-  mockStations,
   mockCostData,
   mockUsageData,
 } from "@/shared/mock-data";
@@ -71,7 +71,7 @@ const badgeStyles = {
   idle: "bg-muted text-muted-foreground border-border",
 };
 
-function FleetMapSection() {
+function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "evs" | "stations">("all");
@@ -125,7 +125,7 @@ function FleetMapSection() {
     clearMarkers();
 
     if (mapFilter === "all" || mapFilter === "evs") {
-      mockVehicles.forEach((vehicle) => {
+      vehicles.forEach((vehicle) => {
         if (!vehicle.latitude || !vehicle.longitude) return;
 
         let markerClass = "marker-active";
@@ -162,7 +162,7 @@ function FleetMapSection() {
     }
 
     if (mapFilter === "all" || mapFilter === "stations") {
-      mockStations.forEach((station) => {
+      stations.forEach((station) => {
         const icon = L.divIcon({
           html: `<div class="fleet-station-icon" data-testid="marker-station-${station.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>`,
           className: "fleet-marker-container",
@@ -188,7 +188,7 @@ function FleetMapSection() {
         markersRef.current.push(marker);
       });
     }
-  }, [mapFilter, clearMarkers]);
+  }, [mapFilter, clearMarkers, vehicles, stations]);
 
   return (
     <div className="space-y-4">
@@ -232,10 +232,10 @@ function FleetMapSection() {
             isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
           )}>
             <Car className="w-3 h-3" />
-            <span data-testid="text-map-summary">{mockVehicles.length} vehicles</span>
+            <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
             <span className="opacity-30">·</span>
             <MapPin className="w-3 h-3" />
-            <span data-testid="text-station-count">{mockStations.length} stations</span>
+            <span data-testid="text-station-count">{stations.length} stations</span>
           </div>
         </div>
       </Card>
@@ -249,6 +249,9 @@ export default function FleetStatus() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
+  const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
 
   useEffect(() => {
     if (!headerRef.current) return;
@@ -271,24 +274,26 @@ export default function FleetStatus() {
     }
   }, []);
 
-  const lowBatteryCount = mockVehicles.filter((v) => v.currentSoc <= 20).length;
-  const activeVehicles = mockVehicles.filter((v) => v.status === "active" || v.status === "charging").length;
-  const maintenanceCount = mockVehicles.filter((v) => v.status === "maintenance").length;
-  const avgEfficiency = (
-    mockVehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / mockVehicles.length
-  ).toFixed(1);
-  const availabilityPercent = Math.round((activeVehicles / mockVehicles.length) * 100);
+  const lowBatteryCount = vehicles.filter((v) => v.currentSoc <= 20).length;
+  const activeVehicles = vehicles.filter((v) => v.status === "active" || v.status === "charging").length;
+  const maintenanceCount = vehicles.filter((v) => v.status === "maintenance").length;
+  const avgEfficiency = vehicles.length > 0
+    ? (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1)
+    : "0.0";
+  const availabilityPercent = vehicles.length > 0
+    ? Math.round((activeVehicles / vehicles.length) * 100)
+    : 0;
 
   const filteredVehicles = useMemo(() => {
-    if (!searchQuery.trim()) return mockVehicles;
+    if (!searchQuery.trim()) return vehicles;
     const q = searchQuery.toLowerCase();
-    return mockVehicles.filter(
+    return vehicles.filter(
       (v) =>
         v.vehicleIdentifier.toLowerCase().includes(q) ||
         v.zone?.toLowerCase().includes(q) ||
         v.status.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [searchQuery, vehicles]);
 
   const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
   const paginatedVehicles = filteredVehicles.slice(
@@ -299,6 +304,14 @@ export default function FleetStatus() {
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery]);
+
+  if (vehiclesLoading || stationsLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -342,7 +355,7 @@ export default function FleetStatus() {
             <div className="status-icon-minimal">
               <CheckCircle className="w-5 h-5" />
             </div>
-            <div className="status-value" data-testid="text-online-count">{activeVehicles}/{mockVehicles.length}</div>
+            <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
             <div className="status-label">Online Vehicles</div>
             <div className="status-meta" data-testid="text-availability">{availabilityPercent}% availability</div>
           </div>
@@ -366,7 +379,7 @@ export default function FleetStatus() {
           </div>
         </div>
 
-        <FleetMapSection />
+        <FleetMapSection vehicles={vehicles} stations={stations} />
 
         <div className="dashboard-grid">
           <div className="card-span-8">

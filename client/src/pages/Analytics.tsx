@@ -10,13 +10,13 @@ import {
   IndianRupee,
   BarChart3,
   Activity,
+  Loader2,
 } from "lucide-react";
 import {
-  mockAnalytics,
   mockCostData,
   mockUsageData,
-  mockVehicles,
 } from "@/shared/mock-data";
+import { useVehicles, useFleetAnalytics } from "@/hooks/useApi";
 import {
   PieChart,
   Pie,
@@ -31,19 +31,33 @@ export default function Analytics() {
   const { actualTheme } = useTheme();
   const isDark = actualTheme === "dark";
 
+  const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
+  const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics();
+
   const statusData = [
-    { name: "Active", value: mockVehicles.filter((v) => v.status === "active").length, color: isDark ? "#04eaaa" : "#028c66" },
-    { name: "Charging", value: mockVehicles.filter((v) => v.status === "charging").length, color: isDark ? "#10a6de" : "#0a6486" },
-    { name: "Idle", value: mockVehicles.filter((v) => v.status === "idle").length, color: "#4b5563" },
-    { name: "Maintenance", value: mockVehicles.filter((v) => v.status === "maintenance").length, color: "#6b7280" },
+    { name: "Active", value: vehicles.filter((v) => v.status === "active").length, color: isDark ? "#04eaaa" : "#028c66" },
+    { name: "Charging", value: vehicles.filter((v) => v.status === "charging").length, color: isDark ? "#10a6de" : "#0a6486" },
+    { name: "Idle", value: vehicles.filter((v) => v.status === "idle").length, color: "#4b5563" },
+    { name: "Maintenance", value: vehicles.filter((v) => v.status === "maintenance").length, color: "#6b7280" },
   ].filter((d) => d.value > 0);
 
-  const avgSoc = Math.round(
-    mockVehicles.reduce((acc, v) => acc + v.currentSoc, 0) / mockVehicles.length
-  );
+  const avgSoc = vehicles.length > 0
+    ? Math.round(vehicles.reduce((acc, v) => acc + v.currentSoc, 0) / vehicles.length)
+    : 0;
 
   const totalWeeklyCost = mockCostData.reduce((acc, d) => acc + d.actual, 0);
   const totalWeeklySavings = mockCostData.reduce((acc, d) => acc + d.savings, 0);
+
+  const activeVehicleCount = analytics?.activeVehicles ?? vehicles.filter(v => v.status === 'active').length;
+  const totalVehicleCount = analytics?.totalVehicles ?? vehicles.length;
+
+  if (vehiclesLoading || analyticsLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -87,7 +101,7 @@ export default function Analytics() {
           <div className="card-span-3">
             <MetricCard
               title="Active Vehicles"
-              value={mockAnalytics.activeVehicles}
+              value={activeVehicleCount}
               icon={Car}
               trend={{ value: 5, label: "today" }}
               animateValue
@@ -181,8 +195,8 @@ export default function Analytics() {
                 <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
                   <p className="text-xs font-semibold">Fleet Utilization</p>
                   <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                    Average fleet utilization at {Math.round((mockAnalytics.activeVehicles / mockAnalytics.totalVehicles) * 100)}%.
-                    {mockVehicles.filter(v => v.status === 'maintenance').length} vehicle(s) in maintenance.
+                    Average fleet utilization at {totalVehicleCount > 0 ? Math.round((activeVehicleCount / totalVehicleCount) * 100) : 0}%.
+                    {vehicles.filter(v => v.status === 'maintenance').length} vehicle(s) in maintenance.
                   </p>
                 </div>
               </div>

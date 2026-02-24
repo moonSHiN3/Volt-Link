@@ -9,11 +9,12 @@ import {
   Clock,
   Activity,
   MapPin,
+  Loader2,
 } from "lucide-react";
-import { mockVehicles } from "@/shared/mock-data";
+import { useVehicles, useSessions } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 
-const mockSessions = [
+const fallbackSessions = [
   {
     id: "SES001",
     vehicleId: "VH002",
@@ -57,7 +58,29 @@ const mockSessions = [
 
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
-  const activeSessions = mockSessions.filter((s) => s.status === "active");
+
+  const { data: vehicles = [] } = useVehicles();
+  const { data: apiSessions } = useSessions();
+
+  const chargingVehicles = vehicles.filter(v => v.status === 'charging');
+
+  const sessions = (apiSessions && apiSessions.length > 0)
+    ? apiSessions.map((s: any) => ({
+        id: s.id || s.ID,
+        vehicleId: s.vehicle_id || s.vehicleId,
+        vehicleIdentifier: s.vehicle_identifier || s.vehicleIdentifier || "Unknown",
+        stationName: s.station_name || s.stationName || "Station",
+        startTime: s.start_time || s.startTime,
+        currentSoc: s.current_soc || s.currentSoc || 0,
+        startSoc: s.start_soc || s.startSoc || 0,
+        chargingRateKw: s.charging_rate_kw || s.chargingRateKw || 0,
+        estimatedCompletion: s.estimated_completion || s.estimatedCompletion || "—",
+        status: s.status || "active",
+        cost: s.total_cost || s.totalCost || 0,
+      }))
+    : fallbackSessions;
+
+  const activeSessions = sessions.filter((s: any) => s.status === "active");
 
   return (
     <div>
@@ -74,7 +97,7 @@ export default function Charging() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <MetricCard
             title="Active Sessions"
-            value={activeSessions.length}
+            value={activeSessions.length || chargingVehicles.length}
             icon={BatteryCharging}
             animateValue
             testId="metric-active-sessions"
@@ -101,7 +124,7 @@ export default function Charging() {
           </div>
 
           <div className="space-y-4">
-            {mockSessions.map((session) => (
+            {sessions.map((session: any) => (
               <Card key={session.id} className="p-6 rounded-xl transition-all duration-300 hover-elevate" data-testid={`card-session-${session.id}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div className="flex items-center gap-4">

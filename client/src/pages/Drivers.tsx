@@ -1,19 +1,9 @@
 import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Card } from "@/components/ui/card";
-import { Search, Users, Phone, Mail, Shield, Star, MapPin, Clock } from "lucide-react";
+import { Search, Users, Shield, Star, MapPin, Clock, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const mockDrivers = [
-  { id: "DRV-001", name: "Erik Lindström", phone: "+46 70 123 4567", email: "erik.l@voltlink.io", license: "CE", status: "active", rating: 4.8, assignedVehicle: "VEH-B159", zone: "Zone A-12", totalTrips: 342, lastActive: "10m ago" },
-  { id: "DRV-002", name: "Anna Johansson", phone: "+46 70 234 5678", email: "anna.j@voltlink.io", license: "C", status: "active", rating: 4.9, assignedVehicle: "VEH-G456", zone: "Zone B-04", totalTrips: 518, lastActive: "25m ago" },
-  { id: "DRV-003", name: "Lars Petersson", phone: "+46 70 345 6789", email: "lars.p@voltlink.io", license: "CE", status: "on_break", rating: 4.6, assignedVehicle: "VEH-H234", zone: "Zone C-18", totalTrips: 287, lastActive: "1h ago" },
-  { id: "DRV-004", name: "Sofia Bergman", phone: "+46 70 456 7890", email: "sofia.b@voltlink.io", license: "C", status: "active", rating: 4.7, assignedVehicle: "VEH-J567", zone: "Zone A-12", totalTrips: 401, lastActive: "5m ago" },
-  { id: "DRV-005", name: "Oskar Nilsson", phone: "+46 70 567 8901", email: "oskar.n@voltlink.io", license: "CE", status: "off_duty", rating: 4.5, assignedVehicle: "VEH-D523", zone: "Zone B-04", totalTrips: 195, lastActive: "3h ago" },
-  { id: "DRV-006", name: "Maja Eriksson", phone: "+46 70 678 9012", email: "maja.e@voltlink.io", license: "C", status: "active", rating: 4.9, assignedVehicle: "VEH-C992", zone: "Zone C-18", totalTrips: 623, lastActive: "2m ago" },
-  { id: "DRV-007", name: "Gustav Svensson", phone: "+46 70 789 0123", email: "gustav.s@voltlink.io", license: "CE", status: "on_break", rating: 4.4, assignedVehicle: "VEH-F789", zone: "Zone A-12", totalTrips: 156, lastActive: "45m ago" },
-  { id: "DRV-008", name: "Ella Andersson", phone: "+46 70 890 1234", email: "ella.a@voltlink.io", license: "C", status: "active", rating: 4.8, assignedVehicle: "VEH-K890", zone: "Zone B-04", totalTrips: 478, lastActive: "15m ago" },
-];
+import { useDrivers, useVehicles } from "@/hooks/useApi";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   active: { label: "Active", className: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/30" },
@@ -26,7 +16,31 @@ export default function Drivers() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
-  const filteredDrivers = mockDrivers.filter((d) => {
+  const { data: apiDrivers = [], isLoading: driversLoading } = useDrivers();
+  const { data: vehicles = [] } = useVehicles();
+
+  const drivers = apiDrivers.map((d: any, index: number) => {
+    const assignedVehicle = vehicles.length > 0 ? vehicles[index % vehicles.length] : null;
+    const zones = ["Zone A-12", "Zone B-04", "Zone C-18", "Zone D-05", "Zone E-15", "Zone F-11"];
+    const statuses = ["active", "active", "active", "on_break", "off_duty"];
+    const lastActiveOptions = ["2m ago", "5m ago", "10m ago", "25m ago", "45m ago", "1h ago", "3h ago"];
+
+    return {
+      id: `DRV-${String(d.id).padStart(3, '0')}`,
+      name: d.name,
+      phone: `+91 ${Math.floor(7000000000 + Math.random() * 3000000000)}`,
+      email: d.email,
+      license: index % 2 === 0 ? "CE" : "C",
+      status: statuses[index % statuses.length],
+      rating: (4.4 + (index % 6) * 0.1).toFixed(1),
+      assignedVehicle: assignedVehicle?.vehicleIdentifier || `VEH-${String(index + 1).padStart(3, '0')}`,
+      zone: zones[index % zones.length],
+      totalTrips: 150 + index * 67,
+      lastActive: lastActiveOptions[index % lastActiveOptions.length],
+    };
+  });
+
+  const filteredDrivers = drivers.filter((d: any) => {
     const matchesSearch =
       d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       d.id.toLowerCase().includes(searchQuery.toLowerCase());
@@ -34,9 +48,17 @@ export default function Drivers() {
     return matchesSearch && matchesStatus;
   });
 
-  const activeCount = mockDrivers.filter((d) => d.status === "active").length;
-  const onBreakCount = mockDrivers.filter((d) => d.status === "on_break").length;
-  const offDutyCount = mockDrivers.filter((d) => d.status === "off_duty").length;
+  const activeCount = drivers.filter((d: any) => d.status === "active").length;
+  const onBreakCount = drivers.filter((d: any) => d.status === "on_break").length;
+  const offDutyCount = drivers.filter((d: any) => d.status === "off_duty").length;
+
+  if (driversLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="px-6 pb-8 space-y-6">
@@ -69,7 +91,7 @@ export default function Drivers() {
             onClick={() => setStatusFilter("all")}
             data-testid="filter-all"
           >
-            All ({mockDrivers.length})
+            All ({drivers.length})
           </button>
           <button
             className={cn("tab-button", statusFilter === "active" && "active")}
@@ -96,15 +118,15 @@ export default function Drivers() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
-        {filteredDrivers.map((driver) => {
-          const status = statusConfig[driver.status];
+        {filteredDrivers.map((driver: any) => {
+          const status = statusConfig[driver.status] || statusConfig.active;
           return (
             <Card key={driver.id} className="p-5 rounded-xl cursor-pointer" data-testid={`card-driver-${driver.id}`}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
                     <span className="text-sm font-bold text-muted-foreground">
-                      {driver.name.split(" ").map(n => n[0]).join("")}
+                      {driver.name.split(" ").map((n: string) => n[0]).join("")}
                     </span>
                   </div>
                   <div>

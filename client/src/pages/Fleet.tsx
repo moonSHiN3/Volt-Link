@@ -12,8 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Car, Filter, Zap, MapPin, Navigation } from "lucide-react";
-import { mockVehicles, mockRecommendations } from "@/shared/mock-data";
+import { Search, Car, Filter, Zap, MapPin, Navigation, Loader2 } from "lucide-react";
+import { useVehicles, useRecommendations } from "@/hooks/useApi";
 import type { Vehicle } from "@/shared/types";
 
 export default function Fleet() {
@@ -22,7 +22,10 @@ export default function Fleet() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
-  const filteredVehicles = mockVehicles.filter((v) => {
+  const { data: vehicles = [], isLoading } = useVehicles();
+  const { data: recommendations = [] } = useRecommendations();
+
+  const filteredVehicles = vehicles.filter((v) => {
     const matchesSearch = v.vehicleIdentifier
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
@@ -32,8 +35,16 @@ export default function Fleet() {
   });
 
   const vehicleRecs = selectedVehicle
-    ? mockRecommendations.filter((r) => r.vehicleId === selectedVehicle.id)
+    ? recommendations.filter((r) => r.vehicleId === selectedVehicle.id)
     : [];
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div>
