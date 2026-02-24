@@ -606,14 +606,14 @@
   }
 
   .shadcn-card {
-    --corner-accent: rgba(0, 0, 0, 0.18);
-    --corner-len: 28px;
-    --corner-thick: 2px;
-    --corner-inset: 4px;
+    --_ca: rgba(0, 0, 0, 0.15);
+    --_cl: 14px;
+    --_ct: 1px;
+    --_cr: 12px;
   }
 
   .dark .shadcn-card {
-    --corner-accent: rgba(255, 255, 255, 0.55);
+    --_ca: rgba(255, 255, 255, 0.4);
   }
 
   .shadcn-card::after {
@@ -623,32 +623,32 @@
     pointer-events: none;
     z-index: 2;
     background:
-      linear-gradient(to right, var(--corner-accent), var(--corner-accent)),
-      linear-gradient(to bottom, var(--corner-accent), var(--corner-accent)),
-      linear-gradient(to left, var(--corner-accent), var(--corner-accent)),
-      linear-gradient(to bottom, var(--corner-accent), var(--corner-accent)),
-      linear-gradient(to right, var(--corner-accent), var(--corner-accent)),
-      linear-gradient(to top, var(--corner-accent), var(--corner-accent)),
-      linear-gradient(to left, var(--corner-accent), var(--corner-accent)),
-      linear-gradient(to top, var(--corner-accent), var(--corner-accent));
+      linear-gradient(var(--_ca), var(--_ca)),
+      linear-gradient(var(--_ca), var(--_ca)),
+      linear-gradient(var(--_ca), var(--_ca)),
+      linear-gradient(var(--_ca), var(--_ca)),
+      linear-gradient(var(--_ca), var(--_ca)),
+      linear-gradient(var(--_ca), var(--_ca)),
+      linear-gradient(var(--_ca), var(--_ca)),
+      linear-gradient(var(--_ca), var(--_ca));
     background-size:
-      var(--corner-len) var(--corner-thick),
-      var(--corner-thick) var(--corner-len),
-      var(--corner-len) var(--corner-thick),
-      var(--corner-thick) var(--corner-len),
-      var(--corner-len) var(--corner-thick),
-      var(--corner-thick) var(--corner-len),
-      var(--corner-len) var(--corner-thick),
-      var(--corner-thick) var(--corner-len);
+      var(--_cl) var(--_ct),
+      var(--_ct) var(--_cl),
+      var(--_cl) var(--_ct),
+      var(--_ct) var(--_cl),
+      var(--_cl) var(--_ct),
+      var(--_ct) var(--_cl),
+      var(--_cl) var(--_ct),
+      var(--_ct) var(--_cl);
     background-position:
-      var(--corner-inset) var(--corner-inset),
-      var(--corner-inset) var(--corner-inset),
-      calc(100% - var(--corner-inset)) var(--corner-inset),
-      calc(100% - var(--corner-inset)) var(--corner-inset),
-      var(--corner-inset) calc(100% - var(--corner-inset)),
-      var(--corner-inset) calc(100% - var(--corner-inset)),
-      calc(100% - var(--corner-inset)) calc(100% - var(--corner-inset)),
-      calc(100% - var(--corner-inset)) calc(100% - var(--corner-inset));
+      left var(--_cr) top 0,
+      left 0 top var(--_cr),
+      right var(--_cr) top 0,
+      right 0 top var(--_cr),
+      left var(--_cr) bottom 0,
+      left 0 bottom var(--_cr),
+      right var(--_cr) bottom 0,
+      right 0 bottom var(--_cr);
     background-repeat: no-repeat;
   }
 
