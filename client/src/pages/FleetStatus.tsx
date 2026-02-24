@@ -319,44 +319,44 @@ export default function FleetStatus() {
         </div>
 
         <div className="status-cards-grid" data-testid="section-status-cards">
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-critical">
-            <div className="card-icon-box card-icon-critical mb-4">
+          <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
+            <div className="status-icon-minimal mb-3">
               <AlertCircle className="w-5 h-5" />
             </div>
-            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-critical-count">{lowBatteryCount}</span>
-            <span className="text-sm font-medium text-muted-foreground mb-1">Vehicles need charging</span>
-            <a href="#vehicles" className="flex items-center gap-1.5 text-sm font-semibold text-eco-green-700 dark:text-eco-green-500 mt-auto pt-3" data-testid="link-view-recommendations">
+            <span className="status-value mb-2" data-testid="text-critical-count">{lowBatteryCount}</span>
+            <span className="status-label mb-1">Vehicles need charging</span>
+            <a href="#vehicles" className="status-action" data-testid="link-view-recommendations">
               View Recommendations
               <ArrowRight className="w-4 h-4" />
             </a>
-          </Card>
+          </div>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-online">
-            <div className="card-icon-box card-icon-success mb-4">
+          <div className="status-card-gradient variant-success" data-testid="card-status-online">
+            <div className="status-icon-minimal mb-3">
               <CheckCircle className="w-5 h-5" />
             </div>
-            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-online-count">{activeVehicles}/{mockVehicles.length}</span>
-            <span className="text-sm font-medium text-muted-foreground mb-1">Online Vehicles</span>
-            <span className="text-xs text-muted-foreground/70" data-testid="text-availability">{availabilityPercent}% availability</span>
-          </Card>
+            <span className="status-value mb-2" data-testid="text-online-count">{activeVehicles}/{mockVehicles.length}</span>
+            <span className="status-label mb-1">Online Vehicles</span>
+            <span className="status-meta" data-testid="text-availability">{availabilityPercent}% availability</span>
+          </div>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-maintenance">
-            <div className="card-icon-box card-icon-warning mb-4">
+          <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
+            <div className="status-icon-minimal mb-3">
               <Wrench className="w-5 h-5" />
             </div>
-            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-maintenance-count">{maintenanceCount}</span>
-            <span className="text-sm font-medium text-muted-foreground mb-1">Maintenance Due</span>
-            <span className="text-xs text-muted-foreground/70">Next 7 days</span>
-          </Card>
+            <span className="status-value mb-2" data-testid="text-maintenance-count">{maintenanceCount}</span>
+            <span className="status-label mb-1">Maintenance Due</span>
+            <span className="status-meta">Next 7 days</span>
+          </div>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-efficiency">
-            <div className="card-icon-box card-icon-neutral mb-4">
+          <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
+            <div className="status-icon-minimal mb-3">
               <Activity className="w-5 h-5" />
             </div>
-            <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-efficiency-value">{avgEfficiency}</span>
-            <span className="text-sm font-medium text-muted-foreground mb-1">Avg. Fuel Efficiency</span>
-            <span className="text-xs text-muted-foreground/70">kWh per 100km</span>
-          </Card>
+            <span className="status-value mb-2" data-testid="text-efficiency-value">{avgEfficiency}</span>
+            <span className="status-label mb-1">Avg. Fuel Efficiency</span>
+            <span className="status-meta">kWh per 100km</span>
+          </div>
         </div>
 
         <FleetMapSection />
