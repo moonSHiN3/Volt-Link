@@ -94,7 +94,7 @@ export default function Dashboard() {
               title="Charging Now"
               value={mockAnalytics.chargingVehicles}
               icon={Zap}
-              iconColor="text-volt-success"
+              iconColor="text-eco-green-500"
               animateValue
               testId="metric-charging"
             />
@@ -158,7 +158,7 @@ export default function Dashboard() {
           <div className="card-span-4 space-y-6">
             <Card className="p-6 rounded-xl">
               <div className="flex items-center gap-2.5 mb-5">
-                <Zap className="w-4 h-4 text-volt-cyan-500" />
+                <Zap className="w-4 h-4 text-eco-green-500" />
                 <h2 className="text-base font-semibold">Recommendations</h2>
               </div>
               {vehicleRecs.length > 0 ? (

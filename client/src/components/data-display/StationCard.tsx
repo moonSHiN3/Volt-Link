@@ -45,7 +45,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
             className={cn(
               "w-9 h-9 rounded-lg flex items-center justify-center",
               availability > 0.5
-                ? "bg-volt-success/10"
+                ? "bg-eco-green-500/10"
                 : availability > 0
                 ? "bg-volt-warning/10"
                 : "bg-volt-warning-red/10"
@@ -55,7 +55,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
               className={cn(
                 "w-4 h-4",
                 availability > 0.5
-                  ? "text-volt-success"
+                  ? "text-eco-green-500"
                   : availability > 0
                   ? "text-volt-warning"
                   : "text-volt-warning-red"
@@ -81,7 +81,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
           <span className="text-xs font-mono">
             <span className={cn(
               "font-semibold",
-              station.availableChargers > 0 ? "text-volt-success" : "text-volt-warning-red"
+              station.availableChargers > 0 ? "text-eco-green-500" : "text-volt-warning-red"
             )}>
               {station.availableChargers}
             </span>
@@ -103,7 +103,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              availability > 0.5 ? "bg-volt-success" : availability > 0 ? "bg-volt-warning" : "bg-volt-warning-red"
+              availability > 0.5 ? "bg-eco-green-500" : availability > 0 ? "bg-volt-warning" : "bg-volt-warning-red"
             )}
             style={{ width: `${availability * 100}%` }}
           />

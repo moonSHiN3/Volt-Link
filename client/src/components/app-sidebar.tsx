@@ -45,7 +45,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="p-5">
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-volt-cyan-500">
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-eco-green-500">
             <Zap className="w-4 h-4 text-white" />
           </div>
           <div className="flex flex-col">

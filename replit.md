@@ -34,12 +34,15 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - `/settings` - App Settings (theme, notifications, fleet config)
 
 ### Design System
-- **Primary**: Electric Blue (#00d4ff / volt-cyan)
-- **Success**: #00ff88 (volt-success)
-- **Warning**: #f97316 (volt-warning) / #ff4444 (volt-warning-red)
-- **Fonts**: Inter (sans), JetBrains Mono (mono)
+- **Primary**: EcoGreen (#04eaaa / eco-green-500)
+- **Secondary**: EcoBlue (#10a6de / eco-blue-500)
+- **Accent**: EcoTeal (#207071 / eco-teal-500)
+- **Brand Gradient**: linear-gradient(-136.286deg, #04eaaa, #10a6de)
+- **Warning**: #f97316 (volt-warning) / #ef4444 (destructive red)
+- **Fonts**: Montserrat (body), Address Sans Pro (headings, pending client font), JetBrains Mono (mono)
 - **Dark mode**: Default, with light mode toggle
 - **Glass effects**: `.glass-panel` CSS class with backdrop-blur
+- **WCAG 2.2 AA**: Dark uses #04eaaa/#10a6de for text; Light uses #028c66/#0a6486 for accessible contrast
 
 ### API Endpoints
 - `GET /api/v1/fleets/:fleetId/vehicles` - Fleet vehicles

@@ -18,18 +18,18 @@
   --sidebar: 0 0% 97%;
   --sidebar-foreground: 0 0% 10%;
   --sidebar-border: 0 0% 90%;
-  --sidebar-primary: 194 100% 50%;
-  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-primary: 165 97% 46%;
+  --sidebar-primary-foreground: 0 0% 4%;
   --sidebar-accent: 0 0% 93%;
   --sidebar-accent-foreground: 0 0% 10%;
-  --sidebar-ring: 194 100% 50%;
+  --sidebar-ring: 165 97% 46%;
   --popover: 0 0% 100%;
   --popover-foreground: 0 0% 10%;
   --popover-border: 0 0% 90%;
-  --primary: 194 100% 50%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 96%;
-  --secondary-foreground: 0 0% 10%;
+  --primary: 165 97% 46%;
+  --primary-foreground: 0 0% 4%;
+  --secondary: 197 88% 47%;
+  --secondary-foreground: 0 0% 4%;
   --muted: 0 0% 92%;
   --muted-foreground: 0 0% 40%;
   --accent: 0 0% 96%;
@@ -37,13 +37,13 @@
   --destructive: 0 84% 45%;
   --destructive-foreground: 0 0% 98%;
   --input: 0 0% 88%;
-  --ring: 194 100% 50%;
-  --chart-1: 194 100% 45%;
-  --chart-2: 194 85% 50%;
-  --chart-3: 194 70% 55%;
-  --chart-4: 194 55% 58%;
-  --chart-5: 194 45% 62%;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --ring: 165 97% 46%;
+  --chart-1: 165 97% 46%;
+  --chart-2: 197 88% 47%;
+  --chart-3: 178 55% 28%;
+  --chart-4: 165 70% 55%;
+  --chart-5: 197 70% 55%;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
   --radius: .75rem;
@@ -103,18 +103,18 @@
   --sidebar: 0 0% 12%;
   --sidebar-foreground: 0 0% 92%;
   --sidebar-border: 0 0% 18%;
-  --sidebar-primary: 194 100% 50%;
-  --sidebar-primary-foreground: 0 0% 10%;
+  --sidebar-primary: 165 97% 46%;
+  --sidebar-primary-foreground: 0 0% 4%;
   --sidebar-accent: 0 0% 18%;
   --sidebar-accent-foreground: 0 0% 92%;
-  --sidebar-ring: 194 100% 50%;
+  --sidebar-ring: 165 97% 46%;
   --popover: 0 0% 12%;
   --popover-foreground: 0 0% 94%;
   --popover-border: 0 0% 20%;
-  --primary: 194 100% 50%;
-  --primary-foreground: 0 0% 10%;
-  --secondary: 0 0% 18%;
-  --secondary-foreground: 0 0% 94%;
+  --primary: 165 97% 46%;
+  --primary-foreground: 0 0% 4%;
+  --secondary: 197 88% 47%;
+  --secondary-foreground: 0 0% 4%;
   --muted: 0 0% 18%;
   --muted-foreground: 0 0% 65%;
   --accent: 0 0% 18%;
@@ -122,12 +122,12 @@
   --destructive: 0 84% 35%;
   --destructive-foreground: 0 0% 98%;
   --input: 0 0% 20%;
-  --ring: 194 100% 50%;
-  --chart-1: 194 100% 65%;
-  --chart-2: 194 85% 70%;
-  --chart-3: 194 70% 75%;
-  --chart-4: 194 55% 78%;
-  --chart-5: 194 45% 82%;
+  --ring: 165 97% 46%;
+  --chart-1: 165 97% 60%;
+  --chart-2: 197 88% 60%;
+  --chart-3: 178 55% 45%;
+  --chart-4: 165 70% 65%;
+  --chart-5: 197 70% 65%;
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.00);
   --shadow-sm: 0px 2px 0px 0px hsl(0 0% 100% / 0.00), 0px 1px 2px -1px hsl(0 0% 100% / 0.00);
@@ -247,7 +247,7 @@
     border-color: rgba(255, 255, 255, 0.25);
     box-shadow:
       0 8px 32px rgba(0, 0, 0, 0.4),
-      0 0 20px rgba(0, 212, 255, 0.15);
+      0 0 20px rgba(4, 234, 170, 0.12);
   }
 
   .dashboard-grid {
@@ -279,11 +279,11 @@
   }
 
   .glow-primary {
-    box-shadow: 0 0 20px rgba(0, 212, 255, 0.25);
+    box-shadow: 0 0 20px rgba(4, 234, 170, 0.25);
   }
 
   .glow-success {
-    box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+    box-shadow: 0 0 20px rgba(4, 234, 170, 0.2);
   }
 
   .glow-warning {
@@ -291,7 +291,7 @@
   }
 
   .text-gradient-primary {
-    background: linear-gradient(135deg, #00d4ff, #0ea5e9);
+    background: linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -317,8 +317,8 @@
 
   :root .alert-info,
   .light .alert-info {
-    background: rgba(0, 212, 255, 0.08);
-    border-color: rgba(0, 212, 255, 0.2);
+    background: rgba(16, 166, 222, 0.08);
+    border-color: rgba(16, 166, 222, 0.2);
   }
 
   .dark .alert-critical {
@@ -332,8 +332,8 @@
   }
 
   .dark .alert-info {
-    background: rgba(0, 212, 255, 0.1);
-    border-color: rgba(0, 212, 255, 0.25);
+    background: rgba(16, 166, 222, 0.1);
+    border-color: rgba(16, 166, 222, 0.25);
   }
 
   .status-cards-grid {
@@ -376,12 +376,12 @@
 
   :root .card-icon-success,
   .light .card-icon-success {
-    background: rgba(0, 255, 136, 0.1);
-    color: #00cc6a;
+    background: rgba(4, 234, 170, 0.1);
+    color: #028c66;
   }
   .dark .card-icon-success {
-    background: rgba(0, 255, 136, 0.15);
-    color: #00ff88;
+    background: rgba(4, 234, 170, 0.15);
+    color: #04eaaa;
   }
 
   :root .card-icon-warning,
@@ -396,12 +396,12 @@
 
   :root .card-icon-neutral,
   .light .card-icon-neutral {
-    background: rgba(0, 212, 255, 0.1);
-    color: #00a8cc;
+    background: rgba(16, 166, 222, 0.1);
+    color: #0a6486;
   }
   .dark .card-icon-neutral {
-    background: rgba(0, 212, 255, 0.15);
-    color: #33ddff;
+    background: rgba(16, 166, 222, 0.15);
+    color: #10a6de;
   }
 
   .fleet-map-wrapper {
@@ -464,10 +464,10 @@
     border-color: rgba(249, 115, 22, 0.5);
   }
   .fleet-vehicle-icon.marker-charging {
-    border-color: rgba(0, 255, 136, 0.5);
+    border-color: rgba(4, 234, 170, 0.5);
   }
   .fleet-vehicle-icon.marker-active {
-    border-color: rgba(0, 212, 255, 0.5);
+    border-color: rgba(16, 166, 222, 0.5);
   }
 
   @keyframes glow-critical {
@@ -484,7 +484,7 @@
     height: 32px;
     background: #1a1a1a;
     border-radius: 50%;
-    border: 2px solid rgba(0, 212, 255, 0.5);
+    border: 2px solid rgba(16, 166, 222, 0.5);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -554,8 +554,8 @@
     color: #f97316;
   }
   .fleet-popup-badge.good {
-    background: rgba(0,255,136,0.15);
-    color: #00ff88;
+    background: rgba(4,234,170,0.15);
+    color: #04eaaa;
   }
   .fleet-popup-details {
     display: flex;
@@ -632,7 +632,7 @@
   .dark .shadow-card-hover {
     box-shadow:
       0 8px 32px rgba(0, 0, 0, 0.4),
-      0 0 20px rgba(0, 212, 255, 0.15);
+      0 0 20px rgba(4, 234, 170, 0.12);
   }
 }
 

@@ -47,8 +47,8 @@ export function UsageChart({ data }: UsageChartProps) {
           <BarChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#00d4ff" stopOpacity={0.7} />
-                <stop offset="100%" stopColor="#00d4ff" stopOpacity={0.15} />
+                <stop offset="0%" stopColor="#04eaaa" stopOpacity={0.7} />
+                <stop offset="100%" stopColor="#04eaaa" stopOpacity={0.15} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />

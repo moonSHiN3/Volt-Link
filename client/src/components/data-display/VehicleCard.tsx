@@ -38,7 +38,7 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
       ref={cardRef}
       className={cn(
         "p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-xl",
-        isSelected && "ring-1 ring-volt-cyan-500/30"
+        isSelected && "ring-1 ring-eco-green-500/30"
       )}
       onClick={onClick}
       data-testid={`card-vehicle-${vehicle.id}`}
@@ -49,13 +49,13 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
             className={cn(
               "w-9 h-9 rounded-lg flex items-center justify-center",
               vehicle.status === "charging"
-                ? "bg-volt-cyan-500/10"
+                ? "bg-eco-green-500/10"
                 : "bg-muted"
             )}
           >
             <Car className={cn(
               "w-4 h-4",
-              vehicle.status === "charging" ? "text-volt-cyan-500" : "text-muted-foreground"
+              vehicle.status === "charging" ? "text-eco-green-500" : "text-muted-foreground"
             )} />
           </div>
           <div>

@@ -118,8 +118,8 @@ export default function Fleet() {
               <>
                 <Card className="p-6 rounded-xl" data-testid="card-vehicle-detail">
                   <div className="flex items-center gap-3.5 mb-5">
-                    <div className="w-11 h-11 rounded-xl bg-volt-cyan-500/10 flex items-center justify-center">
-                      <Car className="w-5 h-5 text-volt-cyan-500" />
+                    <div className="w-11 h-11 rounded-xl bg-eco-green-500/10 flex items-center justify-center">
+                      <Car className="w-5 h-5 text-eco-green-500" />
                     </div>
                     <div>
                       <p className="text-sm font-bold font-mono tracking-wide">
@@ -162,7 +162,7 @@ export default function Fleet() {
                 {vehicleRecs.length > 0 && (
                   <div className="space-y-4">
                     <div className="flex items-center gap-2.5">
-                      <Zap className="w-4 h-4 text-volt-cyan-500" />
+                      <Zap className="w-4 h-4 text-eco-green-500" />
                       <h3 className="text-base font-semibold">Charging Recommendations</h3>
                     </div>
                     {vehicleRecs.map((rec) => (

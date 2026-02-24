@@ -95,7 +95,7 @@ export function MetricCard({
           <span
             className={cn(
               "text-xs font-medium",
-              trend.value >= 0 ? "text-volt-success" : "text-volt-warning-red"
+              trend.value >= 0 ? "text-eco-green-500" : "text-volt-warning-red"
             )}
           >
             {trend.value >= 0 ? "+" : ""}

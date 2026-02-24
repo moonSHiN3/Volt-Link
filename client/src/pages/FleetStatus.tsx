@@ -53,7 +53,7 @@ function getBatteryColor(soc: number): string {
   if (soc <= 20) return "#ff4444";
   if (soc <= 40) return "#f97316";
   if (soc <= 60) return "#eab308";
-  return "#00ff88";
+  return "#04eaaa";
 }
 
 function getStatusBadge(vehicle: Vehicle) {
@@ -67,8 +67,8 @@ function getStatusBadge(vehicle: Vehicle) {
 const badgeStyles = {
   critical: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20",
   warning: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
-  charging: "bg-volt-cyan-500/15 text-volt-cyan-500 border-volt-cyan-500/20",
-  good: "bg-volt-success/15 text-volt-success border-volt-success/20",
+  charging: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
+  good: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
   idle: "bg-muted text-muted-foreground border-border",
 };
 
@@ -198,10 +198,10 @@ function FleetMapSection() {
           <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
           <div className="flex items-center gap-4 mt-2">
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-success inline-block" /> Charging
+              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Charging
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-cyan-500 inline-block" /> Active
+              <span className="w-2.5 h-2.5 rounded-full bg-eco-blue-500 inline-block" /> Active
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block" /> Critical
@@ -325,7 +325,7 @@ export default function FleetStatus() {
             </div>
             <span className="text-[2.5rem] font-black leading-none mb-2" data-testid="text-critical-count">{lowBatteryCount}</span>
             <span className="text-sm font-medium text-muted-foreground mb-1">Vehicles need charging</span>
-            <a href="#vehicles" className="flex items-center gap-1.5 text-sm font-semibold text-volt-cyan-500 mt-auto pt-3" data-testid="link-view-recommendations">
+            <a href="#vehicles" className="flex items-center gap-1.5 text-sm font-semibold text-eco-green-700 dark:text-eco-green-500 mt-auto pt-3" data-testid="link-view-recommendations">
               View Recommendations
               <ArrowRight className="w-4 h-4" />
             </a>
@@ -458,7 +458,7 @@ export default function FleetStatus() {
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span
                           className="w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#00ff88" }}
+                          style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#04eaaa" }}
                         />
                         <span>
                           {vehicle.status === "maintenance" ? "In Maintenance" : "In Service"}

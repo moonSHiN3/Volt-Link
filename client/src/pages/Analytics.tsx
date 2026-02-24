@@ -33,8 +33,8 @@ export default function Analytics() {
   const isDark = actualTheme === "dark";
 
   const statusData = [
-    { name: "Active", value: mockVehicles.filter((v) => v.status === "active").length, color: "#00ff88" },
-    { name: "Charging", value: mockVehicles.filter((v) => v.status === "charging").length, color: "#00d4ff" },
+    { name: "Active", value: mockVehicles.filter((v) => v.status === "active").length, color: "#04eaaa" },
+    { name: "Charging", value: mockVehicles.filter((v) => v.status === "charging").length, color: "#10a6de" },
     { name: "Idle", value: mockVehicles.filter((v) => v.status === "idle").length, color: "#4b5563" },
     { name: "Maintenance", value: mockVehicles.filter((v) => v.status === "maintenance").length, color: "#6b7280" },
   ].filter((d) => d.value > 0);
@@ -72,7 +72,7 @@ export default function Analytics() {
               title="Weekly Savings"
               value={`Rs.${(totalWeeklySavings / 1000).toFixed(1)}K`}
               icon={TrendingDown}
-              iconColor="text-volt-success"
+              iconColor="text-eco-green-500"
               trend={{ value: 18, label: "vs peak" }}
               testId="metric-weekly-savings"
             />
@@ -165,8 +165,8 @@ export default function Analytics() {
                 <h3 className="text-base font-semibold">Key Insights</h3>
               </div>
               <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-volt-success/5 border border-volt-success/10">
-                  <p className="text-xs font-semibold text-volt-success">Cost Optimization</p>
+                <div className="p-4 rounded-xl bg-eco-green-500/5 border border-eco-green-500/10">
+                  <p className="text-xs font-semibold text-eco-green-700 dark:text-eco-green-500">Cost Optimization</p>
                   <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
                     Off-peak charging strategy saved Rs.{totalWeeklySavings.toLocaleString()} this week.
                     Projected monthly savings: Rs.{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}

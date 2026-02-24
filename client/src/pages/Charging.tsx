@@ -84,7 +84,7 @@ export default function Charging() {
             title="Total Energy Today"
             value="342 kWh"
             icon={Zap}
-            iconColor="text-volt-success"
+            iconColor="text-eco-green-500"
             testId="metric-energy-today"
           />
           <MetricCard
@@ -110,14 +110,14 @@ export default function Charging() {
                       className={cn(
                         "w-11 h-11 rounded-xl flex items-center justify-center",
                         session.status === "active"
-                          ? "bg-volt-cyan-500/10"
+                          ? "bg-eco-green-500/10"
                           : "bg-muted"
                       )}
                     >
                       <BatteryCharging
                         className={cn(
                           "w-5 h-5",
-                          session.status === "active" ? "text-volt-cyan-500" : "text-muted-foreground"
+                          session.status === "active" ? "text-eco-green-500" : "text-muted-foreground"
                         )}
                       />
                     </div>
@@ -131,8 +131,8 @@ export default function Charging() {
                           className={cn(
                             "text-[9px] border-transparent",
                             session.status === "active"
-                              ? "bg-volt-cyan-500/10 text-volt-cyan-600 dark:text-volt-cyan-300"
-                              : "bg-volt-success/10 text-volt-success dark:text-volt-success-light"
+                              ? "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
+                              : "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
                           )}
                         >
                           {session.status === "active" ? "Charging" : "Completed"}
@@ -196,7 +196,7 @@ export default function Charging() {
                   <div className="mt-4 pt-4 border-t border-border/30">
                     <div className="w-full h-1.5 bg-muted rounded-full">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-volt-cyan-600 to-volt-cyan-400 transition-all duration-1000"
+                        className="h-full rounded-full bg-gradient-to-r from-eco-green-600 to-eco-green-400 transition-all duration-1000"
                         style={{
                           width: `${((session.currentSoc - session.startSoc) / (100 - session.startSoc)) * 100}%`,
                         }}

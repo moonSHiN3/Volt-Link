@@ -22,7 +22,7 @@ export function RecommendationCard({
     <Card
       className={cn(
         "p-5 transition-all duration-300 hover-elevate rounded-xl",
-        isChargeNow && "ring-1 ring-volt-cyan-500/15"
+        isChargeNow && "ring-1 ring-eco-green-500/15"
       )}
       data-testid={`card-recommendation-${recommendation.id}`}
     >
@@ -32,12 +32,12 @@ export function RecommendationCard({
             className={cn(
               "w-8 h-8 rounded-lg flex items-center justify-center",
               isChargeNow
-                ? "bg-volt-cyan-500/10"
+                ? "bg-eco-green-500/10"
                 : "bg-muted"
             )}
           >
             {isChargeNow ? (
-              <Zap className="w-3.5 h-3.5 text-volt-cyan-500" />
+              <Zap className="w-3.5 h-3.5 text-eco-green-500" />
             ) : (
               <Clock className="w-3.5 h-3.5 text-muted-foreground" />
             )}
@@ -49,7 +49,7 @@ export function RecommendationCard({
               className={cn(
                 "text-[9px] mt-1 border-transparent",
                 isChargeNow
-                  ? "bg-volt-cyan-500/10 text-volt-cyan-600 dark:text-volt-cyan-300"
+                  ? "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
                   : "bg-muted text-muted-foreground"
               )}
             >

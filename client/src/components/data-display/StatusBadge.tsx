@@ -6,11 +6,11 @@ type StatusType = "active" | "charging" | "idle" | "maintenance" | "peak" | "off
 const statusConfig: Record<StatusType, { label: string; className: string }> = {
   active: {
     label: "Active",
-    className: "bg-volt-success/15 text-volt-success dark:bg-volt-success/20 dark:text-volt-success-light border-transparent",
+    className: "bg-eco-green-500/15 text-eco-green-500 dark:bg-eco-green-500/20 dark:text-eco-green-300 border-transparent",
   },
   charging: {
     label: "Charging",
-    className: "bg-volt-cyan-500/15 text-volt-cyan-600 dark:bg-volt-cyan-500/20 dark:text-volt-cyan-300 border-transparent",
+    className: "bg-eco-green-500/15 text-eco-green-600 dark:bg-eco-green-500/20 dark:text-eco-green-300 border-transparent",
   },
   idle: {
     label: "Idle",
@@ -26,7 +26,7 @@ const statusConfig: Record<StatusType, { label: string; className: string }> = {
   },
   "off-peak": {
     label: "Off-Peak",
-    className: "bg-volt-success/15 text-volt-success dark:bg-volt-success/20 dark:text-volt-success-light border-transparent",
+    className: "bg-eco-green-500/15 text-eco-green-500 dark:bg-eco-green-500/20 dark:text-eco-green-300 border-transparent",
   },
 };
 
@@ -47,12 +47,12 @@ export function StatusBadge({ status, className, testId }: StatusBadgeProps) {
       <span
         className={cn(
           "w-1.5 h-1.5 rounded-full mr-1.5",
-          status === "active" && "bg-volt-success",
-          status === "charging" && "bg-volt-cyan-500 animate-pulse-glow",
+          status === "active" && "bg-eco-green-500",
+          status === "charging" && "bg-eco-green-500 animate-pulse-glow",
           status === "idle" && "bg-muted-foreground",
           status === "maintenance" && "bg-volt-warning",
           status === "peak" && "bg-volt-warning-red",
-          status === "off-peak" && "bg-volt-success"
+          status === "off-peak" && "bg-eco-green-500"
         )}
       />
       {config.label}

@@ -16,8 +16,8 @@ export function BatteryIndicator({
   const getColor = () => {
     if (soc <= 20) return "bg-volt-warning-red";
     if (soc <= 40) return "bg-volt-warning";
-    if (soc <= 70) return "bg-volt-cyan-500";
-    return "bg-volt-success";
+    if (soc <= 70) return "bg-eco-green-500";
+    return "bg-eco-green-500";
   };
 
   const getGlow = () => {

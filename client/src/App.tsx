@@ -51,7 +51,7 @@ function App() {
                   <div className="flex items-center gap-3">
                     <SidebarTrigger data-testid="button-sidebar-toggle" />
                     <div className="hidden sm:flex items-center gap-2 text-muted-foreground">
-                      <Zap className="w-3 h-3 text-volt-cyan-500" />
+                      <Zap className="w-3 h-3 text-eco-green-500" />
                       <span className="text-[10px] font-medium uppercase tracking-[0.2em]">
                         Grid-Aware Intelligence
                       </span>

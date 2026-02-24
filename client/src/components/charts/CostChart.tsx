@@ -48,8 +48,8 @@ export function CostChart({ data }: CostChartProps) {
           <AreaChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="actualGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#00d4ff" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="#00d4ff" stopOpacity={0} />
+                <stop offset="5%" stopColor="#04eaaa" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="#04eaaa" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="predictedGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#6b7280" stopOpacity={0.1} />
@@ -99,7 +99,7 @@ export function CostChart({ data }: CostChartProps) {
             <Area
               type="monotone"
               dataKey="actual"
-              stroke="#00d4ff"
+              stroke="#04eaaa"
               strokeWidth={2}
               fill="url(#actualGradient)"
               animationDuration={1200}
