@@ -607,49 +607,37 @@
 
   .shadcn-card {
     --_ca: rgba(0, 0, 0, 0.15);
-    --_cl: 24px;
-    --_ct: 1px;
+    --_cs: 20px;
   }
 
   .dark .shadcn-card {
-    --_ca: rgba(255, 255, 255, 0.4);
+    --_ca: rgba(255, 255, 255, 0.35);
   }
 
   .shadcn-card::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: -1px;
     border-radius: inherit;
+    border: 1px solid var(--_ca);
     pointer-events: none;
     z-index: 2;
-    background:
-      linear-gradient(var(--_ca), var(--_ca)),
-      linear-gradient(var(--_ca), var(--_ca)),
-      linear-gradient(var(--_ca), var(--_ca)),
-      linear-gradient(var(--_ca), var(--_ca)),
-      linear-gradient(var(--_ca), var(--_ca)),
-      linear-gradient(var(--_ca), var(--_ca)),
-      linear-gradient(var(--_ca), var(--_ca)),
-      linear-gradient(var(--_ca), var(--_ca));
-    background-size:
-      var(--_cl) var(--_ct),
-      var(--_ct) var(--_cl),
-      var(--_cl) var(--_ct),
-      var(--_ct) var(--_cl),
-      var(--_cl) var(--_ct),
-      var(--_ct) var(--_cl),
-      var(--_cl) var(--_ct),
-      var(--_ct) var(--_cl);
-    background-position:
-      left 0 top 0,
-      left 0 top 0,
-      right 0 top 0,
-      right 0 top 0,
-      left 0 bottom 0,
-      left 0 bottom 0,
-      right 0 bottom 0,
-      right 0 bottom 0;
-    background-repeat: no-repeat;
+    -webkit-mask-image:
+      linear-gradient(#000, #000),
+      linear-gradient(#000, #000),
+      linear-gradient(#000, #000),
+      linear-gradient(#000, #000);
+    -webkit-mask-size: var(--_cs) var(--_cs);
+    -webkit-mask-position: 0 0, 100% 0, 0 100%, 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-image:
+      linear-gradient(#000, #000),
+      linear-gradient(#000, #000),
+      linear-gradient(#000, #000),
+      linear-gradient(#000, #000);
+    mask-size: var(--_cs) var(--_cs);
+    mask-position: 0 0, 100% 0, 0 100%, 100% 100%;
+    mask-repeat: no-repeat;
   }
 
   /* ============================================
