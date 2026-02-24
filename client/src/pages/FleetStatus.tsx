@@ -126,10 +126,9 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       vehicles.forEach((vehicle) => {
         if (!vehicle.latitude || !vehicle.longitude) return;
 
-        let markerClass = "marker-active";
+        let markerClass = "marker-healthy";
         if (vehicle.currentSoc <= 20) markerClass = "marker-critical";
-        else if (vehicle.status === "charging") markerClass = "marker-charging";
-        else if (vehicle.currentSoc <= 50) markerClass = "marker-warning";
+        else if (vehicle.currentSoc <= 40) markerClass = "marker-low";
 
         const icon = L.divIcon({
           html: `<div class="fleet-vehicle-icon ${markerClass}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg></div>`,
@@ -138,7 +137,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
           iconAnchor: [16, 16],
         });
 
-        const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 50 ? "warning" : "good";
+        const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 40 ? "warning" : "good";
         const popupContent = `
           <div class="fleet-popup-content">
             <div class="fleet-popup-header">
@@ -195,16 +194,13 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
           <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
           <div className="flex items-center gap-4 mt-2">
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Charging
+              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-eco-blue-500 inline-block" /> Active
+              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block" /> Critical
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-muted-foreground/40 inline-block" /> Idle
+              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
             </span>
           </div>
         </div>
