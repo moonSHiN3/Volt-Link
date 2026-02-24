@@ -33,8 +33,8 @@ export default function Analytics() {
   const isDark = actualTheme === "dark";
 
   const statusData = [
-    { name: "Active", value: mockVehicles.filter((v) => v.status === "active").length, color: "#04eaaa" },
-    { name: "Charging", value: mockVehicles.filter((v) => v.status === "charging").length, color: "#10a6de" },
+    { name: "Active", value: mockVehicles.filter((v) => v.status === "active").length, color: isDark ? "#04eaaa" : "#028c66" },
+    { name: "Charging", value: mockVehicles.filter((v) => v.status === "charging").length, color: isDark ? "#10a6de" : "#0a6486" },
     { name: "Idle", value: mockVehicles.filter((v) => v.status === "idle").length, color: "#4b5563" },
     { name: "Maintenance", value: mockVehicles.filter((v) => v.status === "maintenance").length, color: "#6b7280" },
   ].filter((d) => d.value > 0);
