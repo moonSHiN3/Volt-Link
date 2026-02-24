@@ -81,22 +81,22 @@ function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onCli
 
       <div className="space-y-2">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <MapPin className="w-3 h-3" />
-          <span>{location.zone}</span>
+          <MapPin className="w-3 h-3 flex-shrink-0" />
+          <span>Zone: {location.zone}</span>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Clock className="w-3 h-3" />
-          <span>Last update: {lastUpdate}</span>
+          <Clock className="w-3 h-3 flex-shrink-0" />
+          <span>Last charged: {battery.lastCharged}</span>
         </div>
         {driver && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <User className="w-3 h-3" />
-            <span>{driver.name}</span>
+            <User className="w-3 h-3 flex-shrink-0" />
+            <span>Driver: {driver.name}</span>
           </div>
         )}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span
-            className="w-1.5 h-1.5 rounded-full"
+            className="w-1.5 h-1.5 rounded-full flex-shrink-0"
             style={{ backgroundColor: status === "maintenance" ? "#f97316" : "#04eaaa" }}
           />
           <span>

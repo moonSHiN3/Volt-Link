@@ -461,16 +461,16 @@ export default function FleetStatus() {
 
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3" />
-                        <span>{vehicle.zone || "Unknown"}</span>
+                        <MapPin className="w-3 h-3 flex-shrink-0" />
+                        <span>Zone: {vehicle.zone || "Unknown"}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="w-3 h-3" />
-                        <span>Last update: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
+                        <Clock className="w-3 h-3 flex-shrink-0" />
+                        <span>Last charged: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span
-                          className="w-1.5 h-1.5 rounded-full"
+                          className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                           style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#04eaaa" }}
                         />
                         <span>
