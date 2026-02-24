@@ -9,12 +9,11 @@ import {
   Car,
   MapPin,
   Clock,
-  Zap,
-  Navigation,
   Upload,
   Plus,
   LayoutGrid,
   List,
+  User,
 } from "lucide-react";
 import {
   mockVehiclesExtended,
@@ -25,6 +24,26 @@ import type { ExtendedVehicle } from "@/shared/mock-data";
 
 const ITEMS_PER_PAGE = 8;
 
+function getBatteryColor(percentage: number): string {
+  if (percentage <= 20) return "#ff4444";
+  if (percentage <= 40) return "#f97316";
+  if (percentage <= 60) return "#eab308";
+  return "#04eaaa";
+}
+
+function getStatusBadge(vehicle: ExtendedVehicle) {
+  if (vehicle.battery.status === "critical") return { label: "Critical", variant: "critical" as const };
+  if (vehicle.status === "maintenance") return { label: "Maintenance", variant: "warning" as const };
+  if (vehicle.battery.status === "low") return { label: "Active", variant: "good" as const };
+  return { label: "Active", variant: "good" as const };
+}
+
+const badgeStyles = {
+  critical: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20",
+  warning: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
+  good: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
+};
+
 const statusConfig = {
   critical: { label: "CRITICAL", class: "badge-critical", color: "#ef4444" },
   low: { label: "LOW", class: "badge-warning", color: "#f97316" },
@@ -32,88 +51,63 @@ const statusConfig = {
 };
 
 function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
-  const { battery, range, location, driver, status, lastUpdate } = vehicle;
-  const config = statusConfig[battery.status];
+  const { battery, location, driver, status, lastUpdate } = vehicle;
+  const badge = getStatusBadge(vehicle);
 
   return (
-    <div
-      className="card-with-corners cursor-pointer transition-all duration-300 hover:shadow-card-hover"
+    <Card
+      className="p-5 rounded-xl cursor-pointer"
       onClick={onClick}
       data-testid={`card-vehicle-${vehicle.id}`}
     >
-      <div className="corner-accents" />
-
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Car className="w-5 h-5 text-muted-foreground" />
-          <span className="font-bold text-lg" data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
+        <div className="flex items-center gap-2 font-semibold text-sm">
+          <Car className="w-4 h-4 text-muted-foreground" />
+          <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
         </div>
-        <span className={config.class} data-testid={`badge-status-${vehicle.id}`}>
-          {config.label}
+        <span
+          className={cn(
+            "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
+            badgeStyles[badge.variant]
+          )}
+          data-testid={`badge-status-${vehicle.id}`}
+        >
+          {badge.label}
         </span>
       </div>
 
-      <div className="mb-6">
-        <div className="text-xs text-muted-foreground mb-1">Battery</div>
-        <div
-          className="text-5xl font-black"
-          style={{ color: config.color }}
+      <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
+        <span className="text-xs text-muted-foreground">Battery</span>
+        <span
+          className="text-2xl font-black"
+          style={{ color: getBatteryColor(battery.percentage) }}
           data-testid={`text-battery-${vehicle.id}`}
         >
           {battery.percentage}%
-        </div>
+        </span>
       </div>
 
-      <div className="space-y-2.5">
-        <div className="flex items-center gap-2 text-sm">
-          <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-muted-foreground">{location.zone}</span>
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <MapPin className="w-3 h-3" />
+          <span>{location.zone}</span>
         </div>
-
-        <div className="flex items-center gap-2 text-sm">
-          <Zap className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-muted-foreground">
-            Range: ~{range.estimated} {range.unit}
-          </span>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Clock className="w-3 h-3" />
+          <span>Last update: {lastUpdate}</span>
         </div>
-
-        <div className="flex items-center gap-2 text-sm">
-          <Navigation className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-muted-foreground font-mono text-xs">
-            {location.coordinates.lat.toFixed(4)}, {location.coordinates.lng.toFixed(4)}
-          </span>
-        </div>
-
         {driver && (
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Driver: {driver.name}</span>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <User className="w-3 h-3" />
+            <span>{driver.name}</span>
           </div>
         )}
-
-        <div className="flex items-center gap-2 text-sm">
-          <Clock className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-muted-foreground">Last update: {lastUpdate}</span>
-        </div>
-
-        <div className="flex items-center gap-2 text-sm pt-2">
-          <div
-            className={`w-2 h-2 rounded-full ${
-              status === "in-service"
-                ? "bg-green-500"
-                : status === "maintenance"
-                ? "bg-orange-500"
-                : "bg-gray-500"
-            }`}
-          />
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span
-            className={
-              status === "in-service"
-                ? "text-green-500"
-                : status === "maintenance"
-                ? "text-orange-500"
-                : "text-gray-500"
-            }
-          >
+            className="w-1.5 h-1.5 rounded-full"
+            style={{ backgroundColor: status === "maintenance" ? "#f97316" : "#04eaaa" }}
+          />
+          <span>
             {status === "in-service"
               ? "In Service"
               : status === "maintenance"
@@ -122,13 +116,13 @@ function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onCli
           </span>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 
 function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
   const { battery, range, location, driver, status, lastUpdate } = vehicle;
-  const config = statusConfig[battery.status];
+  const badge = getStatusBadge(vehicle);
 
   return (
     <tr
@@ -136,17 +130,22 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
       onClick={onClick}
       data-testid={`row-vehicle-${vehicle.id}`}
     >
-      <td className="p-4 font-semibold font-mono text-sm">
+      <td className="p-4 font-semibold text-sm">
         <div className="flex items-center gap-2">
           <Car className="w-4 h-4 text-muted-foreground" />
           {vehicle.id}
         </div>
       </td>
       <td className="p-4">
-        <span className={config.class}>{config.label}</span>
+        <span className={cn(
+          "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
+          badgeStyles[badge.variant]
+        )}>
+          {badge.label}
+        </span>
       </td>
       <td className="p-4">
-        <span className="font-bold" style={{ color: config.color }}>
+        <span className="font-bold" style={{ color: getBatteryColor(battery.percentage) }}>
           {battery.percentage}%
         </span>
       </td>
@@ -157,17 +156,16 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
       <td className="p-4 text-muted-foreground text-xs">{driver?.name || "—"}</td>
       <td className="p-4">
         <div className="flex items-center gap-2 text-xs">
-          <div
-            className={`w-1.5 h-1.5 rounded-full ${
-              status === "in-service" ? "bg-green-500" : status === "maintenance" ? "bg-orange-500" : "bg-gray-500"
-            }`}
+          <span
+            className="w-1.5 h-1.5 rounded-full"
+            style={{ backgroundColor: status === "maintenance" ? "#f97316" : "#04eaaa" }}
           />
           <span className="text-muted-foreground">
             {status === "in-service" ? "In Service" : status === "maintenance" ? "Maintenance" : "Offline"}
           </span>
         </div>
       </td>
-      <td className="p-4 text-muted-foreground text-xs font-mono">{lastUpdate}</td>
+      <td className="p-4 text-muted-foreground text-xs">{lastUpdate}</td>
     </tr>
   );
 }
