@@ -127,11 +127,17 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
         if (!vehicle.latitude || !vehicle.longitude) return;
 
         let markerClass = "marker-healthy";
-        if (vehicle.currentSoc <= 20) markerClass = "marker-critical";
-        else if (vehicle.currentSoc <= 40) markerClass = "marker-low";
+        let borderColor = "rgba(4,234,170,0.5)";
+        if (vehicle.currentSoc <= 20) {
+          markerClass = "marker-critical";
+          borderColor = "rgba(239,68,68,0.9)";
+        } else if (vehicle.currentSoc <= 40) {
+          markerClass = "marker-low";
+          borderColor = "rgba(249,115,22,0.7)";
+        }
 
         const icon = L.divIcon({
-          html: `<div class="fleet-vehicle-icon ${markerClass}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg></div>`,
+          html: `<div class="fleet-vehicle-icon ${markerClass}" style="border-color:${borderColor}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg></div>`,
           className: "fleet-marker-container",
           iconSize: [32, 32],
           iconAnchor: [16, 16],
