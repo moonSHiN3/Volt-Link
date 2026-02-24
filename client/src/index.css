@@ -1263,11 +1263,9 @@
 
   @keyframes glow-critical {
     0%, 100% {
-      border-color: rgba(239, 68, 68, 0.9) !important;
       box-shadow: 0 0 12px 4px rgba(239, 68, 68, 0.5), 0 0 24px 8px rgba(239, 68, 68, 0.2);
     }
     50% {
-      border-color: rgba(239, 68, 68, 1) !important;
       box-shadow: 0 0 20px 8px rgba(239, 68, 68, 0.7), 0 0 40px 16px rgba(239, 68, 68, 0.3);
     }
   }
