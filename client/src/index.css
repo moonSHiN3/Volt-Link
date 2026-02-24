@@ -355,27 +355,40 @@
     }
   }
 
+  /* ============================================
+     BASE CARD STRUCTURE
+     ============================================ */
   .status-card-gradient {
     position: relative;
-    padding: 1.5rem;
+    padding: 2rem;
     border-radius: 1rem;
-    min-height: 160px;
+    min-height: 180px;
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
     transition: all 0.3s ease;
     overflow: hidden;
   }
 
+  /* ============================================
+     ICON WITH COLORED BACKGROUND (CIRCULAR)
+     ============================================ */
   .status-icon-minimal {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .status-card-gradient:hover .status-icon-minimal {
+    transform: scale(1.1);
   }
 
   .status-value {
-    font-size: 2.5rem;
+    font-size: 3rem;
     font-weight: 900;
     line-height: 1;
     font-family: var(--font-mono);
@@ -402,12 +415,14 @@
     transition: all 0.2s;
   }
 
-  /* ---- LIGHT MODE (base/default) ---- */
+  /* ============================================
+     LIGHT MODE STYLING (base/default)
+     ============================================ */
   .status-card-gradient {
     background: radial-gradient(
       circle at top left,
-      rgba(4, 234, 170, 0.03),
-      rgba(16, 166, 222, 0.02),
+      rgba(4, 234, 170, 0.02),
+      rgba(16, 166, 222, 0.015),
       transparent 70%
     );
     background-color: rgba(255, 255, 255, 0.6);
@@ -420,21 +435,25 @@
     inset: 0;
     border-radius: 1rem;
     padding: 1.5px;
-    background: linear-gradient(135deg, #0a6486 0%, #028c66 100%);
+    background: linear-gradient(
+      135deg,
+      rgba(10, 100, 134, 0.3) 0%,
+      rgba(2, 140, 102, 0.3) 100%
+    );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    filter: drop-shadow(0 2px 8px rgba(10, 100, 134, 0.15));
+    filter: drop-shadow(0 2px 6px rgba(10, 100, 134, 0.1));
     pointer-events: none;
   }
 
   .status-card-gradient:hover {
     background: radial-gradient(
       circle at top left,
-      rgba(4, 234, 170, 0.05),
-      rgba(16, 166, 222, 0.035),
+      rgba(4, 234, 170, 0.04),
+      rgba(16, 166, 222, 0.025),
       transparent 70%
     );
     background-color: rgba(255, 255, 255, 0.8);
@@ -442,62 +461,78 @@
   }
 
   .status-card-gradient:hover::before {
-    filter: drop-shadow(0 4px 16px rgba(10, 100, 134, 0.25));
+    filter: drop-shadow(0 4px 12px rgba(10, 100, 134, 0.18));
   }
 
   .status-value { color: rgba(10, 10, 10, 0.95); }
   .status-label { color: rgba(10, 10, 10, 0.6); }
   .status-meta { color: rgba(10, 10, 10, 0.5); }
-  .status-icon-minimal { opacity: 0.7; }
 
   .status-action { color: #0a6486; }
   .status-action:hover { color: #028c66; }
   .variant-critical .status-action { color: #b91c1c; }
   .variant-critical .status-action:hover { color: #c2410c; }
 
-  .variant-critical .status-icon-minimal { color: #b91c1c; }
-  .variant-success .status-icon-minimal { color: #028c66; }
-  .variant-warning .status-icon-minimal { color: #c2410c; }
-  .variant-neutral .status-icon-minimal { color: #0a6486; }
+  /* Light mode icon backgrounds */
+  .variant-critical .status-icon-minimal {
+    background: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+  }
+  .variant-success .status-icon-minimal {
+    background: rgba(4, 234, 170, 0.12);
+    color: #028c66;
+  }
+  .variant-warning .status-icon-minimal {
+    background: rgba(249, 115, 22, 0.12);
+    color: #c2410c;
+  }
+  .variant-neutral .status-icon-minimal {
+    background: rgba(16, 166, 222, 0.12);
+    color: #0a6486;
+  }
 
+  /* Light mode variant borders */
   .status-card-gradient.variant-critical::before {
-    background: linear-gradient(135deg, #b91c1c 0%, #c2410c 100%);
-    filter: drop-shadow(0 2px 8px rgba(185, 28, 28, 0.2));
+    background: linear-gradient(
+      135deg,
+      rgba(185, 28, 28, 0.3) 0%,
+      rgba(194, 65, 12, 0.3) 100%
+    );
+    filter: drop-shadow(0 2px 6px rgba(185, 28, 28, 0.1));
   }
   .status-card-gradient.variant-critical:hover::before {
-    filter: drop-shadow(0 4px 16px rgba(185, 28, 28, 0.3));
-  }
-  .status-card-gradient.variant-critical {
-    background: radial-gradient(circle at top left, rgba(239, 68, 68, 0.04), rgba(249, 115, 22, 0.02), transparent 70%);
-    background-color: rgba(255, 255, 255, 0.6);
+    filter: drop-shadow(0 4px 12px rgba(185, 28, 28, 0.18));
   }
 
   .status-card-gradient.variant-warning::before {
-    background: linear-gradient(135deg, #c2410c 0%, #a16207 100%);
-    filter: drop-shadow(0 2px 8px rgba(194, 65, 12, 0.2));
+    background: linear-gradient(
+      135deg,
+      rgba(194, 65, 12, 0.3) 0%,
+      rgba(161, 98, 7, 0.3) 100%
+    );
+    filter: drop-shadow(0 2px 6px rgba(194, 65, 12, 0.1));
   }
   .status-card-gradient.variant-warning:hover::before {
-    filter: drop-shadow(0 4px 16px rgba(194, 65, 12, 0.3));
-  }
-  .status-card-gradient.variant-warning {
-    background: radial-gradient(circle at top left, rgba(249, 115, 22, 0.04), rgba(234, 179, 8, 0.02), transparent 70%);
-    background-color: rgba(255, 255, 255, 0.6);
+    filter: drop-shadow(0 4px 12px rgba(194, 65, 12, 0.18));
   }
 
   .status-card-gradient.variant-neutral::before {
-    background: linear-gradient(135deg, rgba(10, 10, 10, 0.15) 0%, rgba(10, 10, 10, 0.1) 100%);
-    filter: drop-shadow(0 2px 8px rgba(10, 10, 10, 0.1));
-  }
-  .status-card-gradient.variant-neutral:hover::before {
-    filter: drop-shadow(0 4px 16px rgba(10, 10, 10, 0.15));
+    background: linear-gradient(
+      135deg,
+      rgba(10, 10, 10, 0.15) 0%,
+      rgba(10, 10, 10, 0.1) 100%
+    );
+    filter: drop-shadow(0 2px 6px rgba(10, 10, 10, 0.1));
   }
 
-  /* ---- DARK MODE (overrides) ---- */
+  /* ============================================
+     DARK MODE STYLING (overrides)
+     ============================================ */
   .dark .status-card-gradient {
     background: radial-gradient(
       circle at top left,
-      rgba(4, 234, 170, 0.04),
-      rgba(16, 166, 222, 0.03),
+      rgba(4, 234, 170, 0.03),
+      rgba(16, 166, 222, 0.02),
       transparent 70%
     );
     background-color: rgba(10, 10, 10, 0.5);
@@ -506,77 +541,120 @@
 
   .dark .status-card-gradient::before {
     padding: 1px;
-    background: linear-gradient(135deg, #10a6de 0%, #04eaaa 100%);
-    filter: drop-shadow(0 0 10px rgba(4, 234, 170, 0.25));
+    background: linear-gradient(
+      135deg,
+      rgba(16, 166, 222, 0.3) 0%,
+      rgba(4, 234, 170, 0.3) 100%
+    );
+    filter: drop-shadow(0 0 8px rgba(4, 234, 170, 0.12));
   }
 
   .dark .status-card-gradient:hover {
     background: radial-gradient(
       circle at top left,
-      rgba(4, 234, 170, 0.06),
-      rgba(16, 166, 222, 0.04),
+      rgba(4, 234, 170, 0.05),
+      rgba(16, 166, 222, 0.03),
       transparent 70%
     );
     background-color: rgba(10, 10, 10, 0.6);
   }
 
   .dark .status-card-gradient:hover::before {
-    filter: drop-shadow(0 0 20px rgba(4, 234, 170, 0.4));
+    filter: drop-shadow(0 0 16px rgba(4, 234, 170, 0.2));
   }
 
   .dark .status-value { color: rgba(255, 255, 255, 0.95); }
   .dark .status-label { color: rgba(255, 255, 255, 0.5); }
   .dark .status-meta { color: rgba(255, 255, 255, 0.4); }
-  .dark .status-icon-minimal { opacity: 0.6; }
 
   .dark .status-action { color: #10a6de; }
   .dark .status-action:hover { color: #04eaaa; }
   .dark .variant-critical .status-action { color: #ef4444; }
   .dark .variant-critical .status-action:hover { color: #f97316; }
 
-  .dark .variant-critical .status-icon-minimal { color: #ef4444; }
-  .dark .variant-success .status-icon-minimal { color: #04eaaa; }
-  .dark .variant-warning .status-icon-minimal { color: #f97316; }
-  .dark .variant-neutral .status-icon-minimal { color: #10a6de; }
+  /* Dark mode icon backgrounds */
+  .dark .variant-critical .status-icon-minimal {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+  }
+  .dark .variant-success .status-icon-minimal {
+    background: rgba(4, 234, 170, 0.15);
+    color: #04eaaa;
+  }
+  .dark .variant-warning .status-icon-minimal {
+    background: rgba(249, 115, 22, 0.15);
+    color: #f97316;
+  }
+  .dark .variant-neutral .status-icon-minimal {
+    background: rgba(16, 166, 222, 0.15);
+    color: #10a6de;
+  }
 
+  /* Dark mode variant borders */
   .dark .status-card-gradient.variant-critical::before {
-    background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
-    filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.3));
+    background: linear-gradient(
+      135deg,
+      rgba(239, 68, 68, 0.3) 0%,
+      rgba(249, 115, 22, 0.3) 100%
+    );
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.12));
   }
   .dark .status-card-gradient.variant-critical:hover::before {
-    filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.5));
+    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.2));
   }
   .dark .status-card-gradient.variant-critical {
-    background: radial-gradient(circle at top left, rgba(239, 68, 68, 0.04), rgba(249, 115, 22, 0.03), transparent 70%);
+    background: radial-gradient(
+      circle at top left,
+      rgba(239, 68, 68, 0.02),
+      rgba(249, 115, 22, 0.015),
+      transparent 70%
+    );
     background-color: rgba(10, 10, 10, 0.5);
   }
 
   .dark .status-card-gradient.variant-success::before {
-    background: linear-gradient(135deg, #04eaaa 0%, #10a6de 100%);
-    filter: drop-shadow(0 0 10px rgba(4, 234, 170, 0.3));
+    background: linear-gradient(
+      135deg,
+      rgba(4, 234, 170, 0.3) 0%,
+      rgba(16, 166, 222, 0.3) 100%
+    );
+    filter: drop-shadow(0 0 8px rgba(4, 234, 170, 0.12));
   }
   .dark .status-card-gradient.variant-success:hover::before {
-    filter: drop-shadow(0 0 20px rgba(4, 234, 170, 0.5));
+    filter: drop-shadow(0 0 16px rgba(4, 234, 170, 0.2));
   }
 
   .dark .status-card-gradient.variant-warning::before {
-    background: linear-gradient(135deg, #f97316 0%, #eab308 100%);
-    filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.3));
+    background: linear-gradient(
+      135deg,
+      rgba(249, 115, 22, 0.3) 0%,
+      rgba(234, 179, 8, 0.3) 100%
+    );
+    filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.12));
   }
   .dark .status-card-gradient.variant-warning:hover::before {
-    filter: drop-shadow(0 0 20px rgba(249, 115, 22, 0.5));
+    filter: drop-shadow(0 0 16px rgba(249, 115, 22, 0.2));
   }
   .dark .status-card-gradient.variant-warning {
-    background: radial-gradient(circle at top left, rgba(249, 115, 22, 0.04), rgba(234, 179, 8, 0.03), transparent 70%);
+    background: radial-gradient(
+      circle at top left,
+      rgba(249, 115, 22, 0.02),
+      rgba(234, 179, 8, 0.015),
+      transparent 70%
+    );
     background-color: rgba(10, 10, 10, 0.5);
   }
 
   .dark .status-card-gradient.variant-neutral::before {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
-    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.1));
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.1));
   }
   .dark .status-card-gradient.variant-neutral:hover::before {
-    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.15));
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.15));
   }
 
   .gradient-border-card {
