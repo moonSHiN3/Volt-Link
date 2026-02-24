@@ -602,47 +602,54 @@
 
   .shadcn-card {
     position: relative;
+    overflow: visible;
   }
 
-  .shadcn-card::before {
+  .shadcn-card {
+    --corner-accent: rgba(0, 0, 0, 0.18);
+    --corner-len: 28px;
+    --corner-thick: 2px;
+    --corner-inset: 4px;
+  }
+
+  .dark .shadcn-card {
+    --corner-accent: rgba(255, 255, 255, 0.55);
+  }
+
+  .shadcn-card::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
     pointer-events: none;
-    z-index: 1;
-    background-image:
-      linear-gradient(90deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
-      linear-gradient(180deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
-      linear-gradient(270deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
-      linear-gradient(180deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
-      linear-gradient(90deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
-      linear-gradient(0deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
-      linear-gradient(270deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
-      linear-gradient(0deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%);
+    z-index: 2;
+    background:
+      linear-gradient(to right, var(--corner-accent), var(--corner-accent)),
+      linear-gradient(to bottom, var(--corner-accent), var(--corner-accent)),
+      linear-gradient(to left, var(--corner-accent), var(--corner-accent)),
+      linear-gradient(to bottom, var(--corner-accent), var(--corner-accent)),
+      linear-gradient(to right, var(--corner-accent), var(--corner-accent)),
+      linear-gradient(to top, var(--corner-accent), var(--corner-accent)),
+      linear-gradient(to left, var(--corner-accent), var(--corner-accent)),
+      linear-gradient(to top, var(--corner-accent), var(--corner-accent));
     background-size:
-      16px 1.5px, 1.5px 16px,
-      16px 1.5px, 1.5px 16px,
-      16px 1.5px, 1.5px 16px,
-      16px 1.5px, 1.5px 16px;
+      var(--corner-len) var(--corner-thick),
+      var(--corner-thick) var(--corner-len),
+      var(--corner-len) var(--corner-thick),
+      var(--corner-thick) var(--corner-len),
+      var(--corner-len) var(--corner-thick),
+      var(--corner-thick) var(--corner-len),
+      var(--corner-len) var(--corner-thick),
+      var(--corner-thick) var(--corner-len);
     background-position:
-      0 0, 0 0,
-      100% 0, 100% 0,
-      0 100%, 0 100%,
-      100% 100%, 100% 100%;
+      var(--corner-inset) var(--corner-inset),
+      var(--corner-inset) var(--corner-inset),
+      calc(100% - var(--corner-inset)) var(--corner-inset),
+      calc(100% - var(--corner-inset)) var(--corner-inset),
+      var(--corner-inset) calc(100% - var(--corner-inset)),
+      var(--corner-inset) calc(100% - var(--corner-inset)),
+      calc(100% - var(--corner-inset)) calc(100% - var(--corner-inset)),
+      calc(100% - var(--corner-inset)) calc(100% - var(--corner-inset));
     background-repeat: no-repeat;
-  }
-
-  .dark .shadcn-card::before {
-    background-image:
-      linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
-      linear-gradient(270deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
-      linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
-      linear-gradient(270deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
-      linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%);
   }
 
   /* ============================================
