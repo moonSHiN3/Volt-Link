@@ -27,7 +27,6 @@ const ITEMS_PER_PAGE = 8;
 function getBatteryColor(percentage: number): string {
   if (percentage <= 20) return "#ff4444";
   if (percentage <= 40) return "#f97316";
-  if (percentage <= 60) return "#eab308";
   return "#04eaaa";
 }
 

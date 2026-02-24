@@ -51,7 +51,6 @@ function getRelativeTime(dateStr?: string): string {
 function getBatteryColor(soc: number): string {
   if (soc <= 20) return "#ff4444";
   if (soc <= 40) return "#f97316";
-  if (soc <= 60) return "#eab308";
   return "#04eaaa";
 }
 
