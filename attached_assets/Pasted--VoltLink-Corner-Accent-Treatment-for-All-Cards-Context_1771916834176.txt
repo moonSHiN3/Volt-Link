@@ -1,0 +1,523 @@
+# VoltLink - Corner Accent Treatment for All Cards
+
+## Context
+
+Apply sophisticated corner accent treatment to all card components (except the special 4 metric cards at the top). Each card should have:
+1. Very thin border matching the card background color
+2. Small white/light corner accents (L-shaped highlights) at all 4 corners
+3. Creates a subtle "lifted panel" effect
+
+**Reference:** Similar to Tesla/high-end automotive UI design
+
+---
+
+## Complete Card Styling with Corner Accents
+
+**File:** `src/styles/globals.css`
+```css
+@layer components {
+  
+  /* ============================================
+     UNIVERSAL CARD WITH CORNER ACCENTS
+     ============================================ */
+  
+  .card-corners,
+  .chart-card,
+  .vehicle-card,
+  .section-card,
+  [data-card-style="corners"] {
+    position: relative;
+    padding: 2rem;
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    
+    /* Very subtle border - almost same as background */
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  
+  /* Dark mode card background */
+  .dark .card-corners,
+  .dark .chart-card,
+  .dark .vehicle-card,
+  .dark .section-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.04);
+  }
+  
+  /* Light mode card background */
+  .light .card-corners,
+  .light .chart-card,
+  .light .vehicle-card,
+  .light .section-card {
+    background: rgba(10, 10, 10, 0.02);
+    border-color: rgba(10, 10, 10, 0.04);
+  }
+  
+  /* ============================================
+     CORNER ACCENTS - ALL 4 CORNERS
+     ============================================ */
+  
+  /* TOP-LEFT CORNER */
+  .card-corners::before,
+  .chart-card::before,
+  .vehicle-card::before,
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 1.5px;
+    border-radius: 16px 0 0 0;
+  }
+  
+  .card-corners::after,
+  .chart-card::after,
+  .vehicle-card::after,
+  .section-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5px;
+    height: 12px;
+    border-radius: 16px 0 0 0;
+  }
+  
+  /* Dark mode - white accents */
+  .dark .card-corners::before,
+  .dark .card-corners::after,
+  .dark .chart-card::before,
+  .dark .chart-card::after,
+  .dark .vehicle-card::before,
+  .dark .vehicle-card::after,
+  .dark .section-card::before,
+  .dark .section-card::after {
+    background: rgba(255, 255, 255, 0.3);
+  }
+  
+  /* Light mode - dark accents */
+  .light .card-corners::before,
+  .light .card-corners::after,
+  .light .chart-card::before,
+  .light .chart-card::after,
+  .light .vehicle-card::before,
+  .light .vehicle-card::after,
+  .light .section-card::before,
+  .light .section-card::after {
+    background: rgba(10, 10, 10, 0.15);
+  }
+  
+  /* TOP-RIGHT CORNER */
+  .card-corners,
+  .chart-card,
+  .vehicle-card,
+  .section-card {
+    /* Using box-shadow for additional pseudo-elements */
+    box-shadow: 
+      /* Top-right horizontal */
+      calc(100% - 12px) 0 0 0 rgba(255, 255, 255, 0.3) inset,
+      /* Top-right vertical */
+      100% 0 0 0 rgba(255, 255, 255, 0.3) inset;
+  }
+}
+
+/* ============================================
+   ALTERNATIVE: Using Clip-Path for Corners
+   ============================================ */
+
+@layer components {
+  
+  /* More precise corner accent implementation */
+  .card-with-corners {
+    position: relative;
+    padding: 2rem;
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+  }
+  
+  /* Dark mode */
+  .dark .card-with-corners {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  
+  /* Light mode */
+  .light .card-with-corners {
+    background: rgba(10, 10, 10, 0.02);
+    border: 1px solid rgba(10, 10, 10, 0.04);
+  }
+  
+  /* Corner accents using multiple pseudo-elements approach */
+  
+  /* Top-left corner - horizontal line */
+  .card-with-corners::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 2px;
+    background: linear-gradient(90deg, 
+      rgba(255, 255, 255, 0.4) 0%, 
+      transparent 100%
+    );
+    border-radius: 16px 0 0 0;
+  }
+  
+  /* Top-left corner - vertical line */
+  .card-with-corners::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 16px;
+    background: linear-gradient(180deg, 
+      rgba(255, 255, 255, 0.4) 0%, 
+      transparent 100%
+    );
+    border-radius: 16px 0 0 0;
+  }
+  
+  /* Container for additional corners (using child elements) */
+  .card-with-corners > .corner-accents {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  
+  /* Top-right corner */
+  .corner-accents::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 16px;
+    height: 2px;
+    background: linear-gradient(270deg, 
+      rgba(255, 255, 255, 0.4) 0%, 
+      transparent 100%
+    );
+  }
+  
+  .corner-accents::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2px;
+    height: 16px;
+    background: linear-gradient(180deg, 
+      rgba(255, 255, 255, 0.4) 0%, 
+      transparent 100%
+    );
+  }
+  
+  /* Bottom corners via additional wrapper or SVG */
+}
+```
+
+---
+
+## Better Implementation: SVG Corner Overlays
+
+**This gives perfect control over all 4 corners:**
+```css
+@layer components {
+  
+  /* ============================================
+     CARD WITH SVG CORNER ACCENTS
+     ============================================ */
+  
+  .card-refined {
+    position: relative;
+    padding: 2rem;
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    overflow: visible;
+  }
+  
+  /* Dark mode */
+  .dark .card-refined {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  
+  /* Light mode */
+  .light .card-refined {
+    background: rgba(10, 10, 10, 0.02);
+    border: 1px solid rgba(10, 10, 10, 0.04);
+  }
+  
+  /* SVG corner overlay */
+  .card-refined::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 16px;
+    pointer-events: none;
+    
+    /* Corner accents as background image (SVG) */
+    background-image: 
+      /* Top-left */
+      linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px),
+      
+      /* Top-right */
+      linear-gradient(270deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px),
+      
+      /* Bottom-left */
+      linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px),
+      
+      /* Bottom-right */
+      linear-gradient(270deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.3) 16px, transparent 16px);
+    
+    background-size: 
+      16px 2px, 2px 16px,  /* Top-left */
+      16px 2px, 2px 16px,  /* Top-right */
+      16px 2px, 2px 16px,  /* Bottom-left */
+      16px 2px, 2px 16px;  /* Bottom-right */
+    
+    background-position: 
+      0 0, 0 0,                    /* Top-left */
+      100% 0, 100% 0,              /* Top-right */
+      0 100%, 0 100%,              /* Bottom-left */
+      100% 100%, 100% 100%;        /* Bottom-right */
+    
+    background-repeat: no-repeat;
+  }
+}
+```
+
+---
+
+## Simplest Implementation: React Component
+
+**File:** `src/components/ui/CardWithCorners.tsx`
+```tsx
+import { ReactNode } from 'react';
+
+interface CardWithCornersProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export function CardWithCorners({ children, className = '' }: CardWithCornersProps) {
+  return (
+    <div className={`relative ${className}`}>
+      {/* Main card */}
+      <div className="card-refined">
+        {children}
+      </div>
+      
+      {/* Corner accents overlay */}
+      <svg 
+        className="absolute inset-0 pointer-events-none" 
+        style={{ width: '100%', height: '100%' }}
+      >
+        {/* Top-left corner */}
+        <line 
+          x1="0" y1="0" 
+          x2="16" y2="0" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+        <line 
+          x1="0" y1="0" 
+          x2="0" y2="16" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+        
+        {/* Top-right corner */}
+        <line 
+          x1="100%" y1="0" 
+          x2="calc(100% - 16px)" y2="0" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+        <line 
+          x1="100%" y1="0" 
+          x2="100%" y2="16" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+        
+        {/* Bottom-left corner */}
+        <line 
+          x1="0" y1="100%" 
+          x2="16" y2="100%" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+        <line 
+          x1="0" y1="100%" 
+          x2="0" y2="calc(100% - 16px)" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+        
+        {/* Bottom-right corner */}
+        <line 
+          x1="100%" y1="100%" 
+          x2="calc(100% - 16px)" y2="100%" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+        <line 
+          x1="100%" y1="100%" 
+          x2="100%" y2="calc(100% - 16px)" 
+          stroke="rgba(255, 255, 255, 0.3)" 
+          strokeWidth="2"
+        />
+      </svg>
+    </div>
+  );
+}
+```
+
+**Usage:**
+```tsx
+<CardWithCorners>
+  <h3>Charging Cost Analysis</h3>
+  <p>Weekly actual vs predicted cost comparison</p>
+  {/* Chart component */}
+</CardWithCorners>
+```
+
+---
+
+## Apply to Existing Components
+
+### Chart Cards:
+```tsx
+<div className="card-with-corners">
+  <div className="corner-accents" />
+  <h3 className="text-lg font-bold mb-4">Charging Cost Analysis</h3>
+  <p className="text-sm text-muted-foreground mb-6">
+    Weekly actual vs predicted cost comparison
+  </p>
+  {/* Chart */}
+</div>
+```
+
+### Vehicle Cards:
+```tsx
+<div className="card-with-corners">
+  <div className="corner-accents" />
+  <div className="flex items-center justify-between mb-3">
+    <span className="font-bold">VEH-B159</span>
+    <span className="badge-critical">CRITICAL</span>
+  </div>
+  <div className="text-3xl font-black mb-2">12%</div>
+  <div className="text-sm text-muted-foreground">Battery</div>
+</div>
+```
+
+### Map Container:
+```tsx
+<div className="card-with-corners p-0 overflow-hidden">
+  <div className="corner-accents" />
+  <div className="p-6">
+    <h2 className="text-xl font-black mb-1">Live Operations</h2>
+    <p className="text-xs uppercase tracking-wide text-muted-foreground mb-4">
+      Active Routes & Current Positions
+    </p>
+  </div>
+  <div className="h-[600px]">
+    {/* Map component */}
+  </div>
+</div>
+```
+
+---
+
+## Exclude Special Metric Cards
+
+**The 4 metric cards at the top should KEEP their current gradient border styling:**
+```tsx
+{/* These cards keep gradient borders - DON'T apply corner accents */}
+<div className="status-card-gradient variant-critical">
+  {/* Metric card content */}
+</div>
+```
+
+**All OTHER cards get corner accent treatment:**
+- ✅ Chart cards (Charging Cost Analysis, Energy Usage)
+- ✅ Vehicle cards
+- ✅ Map container
+- ✅ Section containers
+- ✅ List containers
+- ✅ Any other card-like components
+
+**Exception:**
+- ❌ Top 4 status metric cards (keep gradient borders)
+- ❌ Modals/dialogs (different treatment)
+- ❌ Buttons (not cards)
+
+---
+
+## Visual Specification
+
+### Corner Accent Dimensions:
+```
+Length: 12-16px (horizontal and vertical)
+Thickness: 1.5-2px
+Opacity: 0.3-0.4 (white in dark mode)
+Opacity: 0.12-0.18 (dark in light mode)
+Position: Flush with card edge
+Fade: Optional gradient fade from corner
+```
+
+### Card Border:
+```
+Thickness: 1px
+Color (dark): rgba(255, 255, 255, 0.04)
+Color (light): rgba(10, 10, 10, 0.04)
+Purpose: Very subtle container definition
+```
+
+### Card Background:
+```
+Dark mode: rgba(255, 255, 255, 0.03)
+Light mode: rgba(10, 10, 10, 0.02)
+Backdrop blur: 12px
+Border radius: 16px
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Visual Polish:
+- ✅ All cards have subtle corner L-accents
+- ✅ Corner accents are white/light (visible but not dominant)
+- ✅ Card borders are extremely subtle (barely visible)
+- ✅ Creates sophisticated "lifted panel" effect
+
+### Consistency:
+- ✅ All chart cards have corner accents
+- ✅ All vehicle cards have corner accents
+- ✅ Map container has corner accents
+- ✅ Section containers have corner accents
+- ✅ Top 4 metric cards KEEP gradient borders (exception)
+
+### Refinement:
+- ✅ Matches the reference image aesthetic
+- ✅ Feels premium and automotive-inspired
+- ✅ Works perfectly in both dark and light modes
+- ✅ No visual clutter, just subtle elegance
+
+---
+
+APPLY CORNER ACCENT TREATMENT TO ALL CARDS.
+USE SVG OR REACT COMPONENT FOR PRECISION.
+EXCLUDE TOP 4 METRIC CARDS (KEEP GRADIENT BORDERS).
+CREATE SUBTLE, REFINED, LIFTED PANEL EFFECT.

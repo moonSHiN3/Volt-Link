@@ -597,6 +597,55 @@
   }
 
   /* ============================================
+     CARD CORNER ACCENTS
+     ============================================ */
+
+  .shadcn-card {
+    position: relative;
+  }
+
+  .shadcn-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+      linear-gradient(90deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
+      linear-gradient(180deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
+      linear-gradient(270deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
+      linear-gradient(180deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
+      linear-gradient(90deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
+      linear-gradient(0deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
+      linear-gradient(270deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%),
+      linear-gradient(0deg, rgba(10, 10, 10, 0.15) 0%, transparent 100%);
+    background-size:
+      16px 1.5px, 1.5px 16px,
+      16px 1.5px, 1.5px 16px,
+      16px 1.5px, 1.5px 16px,
+      16px 1.5px, 1.5px 16px;
+    background-position:
+      0 0, 0 0,
+      100% 0, 100% 0,
+      0 100%, 0 100%,
+      100% 100%, 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .dark .shadcn-card::before {
+    background-image:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+      linear-gradient(270deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+      linear-gradient(270deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%);
+  }
+
+  /* ============================================
      Z-INDEX HIERARCHY
      ============================================ */
 
