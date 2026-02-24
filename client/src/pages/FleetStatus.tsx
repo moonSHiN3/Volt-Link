@@ -398,20 +398,22 @@ export default function FleetStatus() {
                   data-testid="input-search-vehicles"
                 />
               </div>
-              <div className="flex items-center gap-1">
+              <div className="tab-group">
                 <button
-                  className={cn("icon-button", viewMode === "grid" && "active")}
+                  className={cn("tab-button icon-only", viewMode === "grid" && "active")}
                   onClick={() => setViewMode("grid")}
                   data-testid="button-view-grid"
+                  aria-label="Grid view"
                 >
-                  <LayoutGrid className="w-4 h-4" />
+                  <LayoutGrid className="w-[18px] h-[18px]" />
                 </button>
                 <button
-                  className={cn("icon-button", viewMode === "list" && "active")}
+                  className={cn("tab-button icon-only", viewMode === "list" && "active")}
                   onClick={() => setViewMode("list")}
                   data-testid="button-view-list"
+                  aria-label="List view"
                 >
-                  <List className="w-4 h-4" />
+                  <List className="w-[18px] h-[18px]" />
                 </button>
               </div>
             </div>

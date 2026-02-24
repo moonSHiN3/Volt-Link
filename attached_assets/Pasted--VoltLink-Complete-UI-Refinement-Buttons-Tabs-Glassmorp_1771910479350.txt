@@ -1,0 +1,530 @@
+# VoltLink - Complete UI Refinement (Buttons, Tabs, Glassmorphism)
+
+## Context
+
+Apply comprehensive UI refinements across the platform:
+1. Fix primary button gradient (subtle, not solid cyan)
+2. Make Grid/List toggle match tab pill button style
+3. Add proper glassmorphism to page header
+4. Ensure all components are visually consistent
+
+---
+
+## 1. Primary Buttons (Gradient)
+
+**File:** `src/styles/globals.css`
+```css
+@layer components {
+  
+  /* ============================================
+     PRIMARY BUTTON - REFINED GRADIENT
+     ============================================ */
+  
+  .btn-primary,
+  button.primary,
+  .button-primary,
+  [data-variant="primary"] {
+    position: relative;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.9375rem;  /* 15px */
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    
+    /* SUBTLE gradient - green to blue */
+    background: linear-gradient(135deg, #04eaaa 0%, #10a6de 100%) !important;
+    color: #0a0a0a !important;
+    
+    box-shadow: 
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 4px 12px rgba(4, 234, 170, 0.2);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 
+      0 2px 4px rgba(0, 0, 0, 0.12),
+      0 6px 16px rgba(4, 234, 170, 0.3);
+  }
+  
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+  
+  .btn-primary svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  /* ============================================
+     SECONDARY BUTTON - OUTLINED
+     ============================================ */
+  
+  .btn-secondary,
+  button.secondary,
+  .button-secondary,
+  [data-variant="secondary"] {
+    position: relative;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent !important;
+  }
+  
+  .dark .btn-secondary {
+    border: 1.5px solid rgba(255, 255, 255, 0.15) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+  
+  .dark .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-1px);
+  }
+  
+  .light .btn-secondary {
+    border: 1.5px solid rgba(10, 10, 10, 0.15) !important;
+    color: rgba(10, 10, 10, 0.9) !important;
+  }
+  
+  .light .btn-secondary:hover {
+    background: rgba(10, 10, 10, 0.04) !important;
+    border-color: rgba(10, 10, 10, 0.25) !important;
+    transform: translateY(-1px);
+  }
+}
+```
+
+---
+
+## 2. Unified Pill Button System (Tabs + View Toggle)
+```css
+@layer components {
+  
+  /* ============================================
+     PILL BUTTON GROUPS (TABS & VIEW TOGGLE)
+     ============================================ */
+  
+  .tab-group,
+  .tabs,
+  .pill-group,
+  .view-toggle-group,
+  [role="tablist"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border-radius: 9999px;
+    transition: all 0.3s ease;
+  }
+  
+  .dark .tab-group,
+  .dark .tabs,
+  .dark .pill-group,
+  .dark .view-toggle-group,
+  .dark [role="tablist"] {
+    background: rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  
+  .light .tab-group,
+  .light .tabs,
+  .light .pill-group,
+  .light .view-toggle-group,
+  .light [role="tablist"] {
+    background: rgba(0, 0, 0, 0.04) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  }
+  
+  /* Individual Pill Buttons */
+  .tab-button,
+  .tab,
+  .pill-button,
+  .view-toggle-button,
+  [role="tab"] {
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;  /* 13px */
+    font-weight: 600;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: none;
+    background: transparent !important;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+  }
+  
+  /* Icon-only buttons (Grid/List) use square padding */
+  .pill-button.icon-only,
+  .view-toggle-button {
+    padding: 0.5rem;
+  }
+  
+  /* DARK MODE - Inactive */
+  .dark .tab-button,
+  .dark .pill-button,
+  .dark .view-toggle-button {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+  
+  .dark .tab-button:hover,
+  .dark .pill-button:hover,
+  .dark .view-toggle-button:hover {
+    color: rgba(255, 255, 255, 0.8) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+  
+  /* DARK MODE - Active (WHITE background) */
+  .dark .tab-button.active,
+  .dark .pill-button.active,
+  .dark .view-toggle-button.active,
+  .dark [role="tab"][aria-selected="true"] {
+    color: #0a0a0a !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 2px 4px rgba(0, 0, 0, 0.08) !important;
+  }
+  
+  /* LIGHT MODE - Inactive */
+  .light .tab-button,
+  .light .pill-button,
+  .light .view-toggle-button {
+    color: rgba(10, 10, 10, 0.5) !important;
+  }
+  
+  .light .tab-button:hover,
+  .light .pill-button:hover,
+  .light .view-toggle-button:hover {
+    color: rgba(10, 10, 10, 0.8) !important;
+    background: rgba(10, 10, 10, 0.04) !important;
+  }
+  
+  /* LIGHT MODE - Active (DARK background) */
+  .light .tab-button.active,
+  .light .pill-button.active,
+  .light .view-toggle-button.active,
+  .light [role="tab"][aria-selected="true"] {
+    color: #ffffff !important;
+    background: rgba(10, 10, 10, 0.9) !important;
+    box-shadow: 
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 2px 4px rgba(0, 0, 0, 0.06) !important;
+  }
+  
+  /* Icon sizing */
+  .pill-button svg,
+  .view-toggle-button svg,
+  .tab-button svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+```
+
+---
+
+## 3. Page Header with Strong Glassmorphism
+```css
+@layer components {
+  
+  /* ============================================
+     PAGE HEADER - GLASSMORPHISM
+     ============================================ */
+  
+  .page-header,
+  header,
+  [data-component="header"] {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 1.25rem 2rem;
+    transition: all 0.3s ease;
+    
+    /* STRONG glassmorphism effect */
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  }
+  
+  /* Dark mode header - semi-transparent to show blur */
+  .dark .page-header,
+  .dark header,
+  .dark [data-component="header"] {
+    background: rgba(10, 10, 10, 0.75) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  
+  /* Light mode header - semi-transparent to show blur */
+  .light .page-header,
+  .light header,
+  .light [data-component="header"] {
+    background: rgba(255, 255, 255, 0.75) !important;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.08) !important;
+  }
+  
+  /* Header scrolled state - increase opacity */
+  .page-header.scrolled,
+  header.scrolled {
+    backdrop-filter: blur(30px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+  }
+  
+  .dark .page-header.scrolled,
+  .dark header.scrolled {
+    background: rgba(10, 10, 10, 0.85) !important;
+  }
+  
+  .light .page-header.scrolled,
+  .light header.scrolled {
+    background: rgba(255, 255, 255, 0.85) !important;
+  }
+  
+  /* ============================================
+     SEARCH INPUT
+     ============================================ */
+  
+  .search-input,
+  input[type="search"],
+  input[placeholder*="Search"],
+  input[placeholder*="search"] {
+    width: 100%;
+    max-width: 450px;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+  
+  /* Dark mode search */
+  .dark .search-input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  
+  .dark .search-input::placeholder {
+    color: rgba(255, 255, 255, 0.4) !important;
+  }
+  
+  .dark .search-input:focus {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(4, 234, 170, 0.4) !important;
+    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08) !important;
+  }
+  
+  /* Light mode search */
+  .light .search-input {
+    background: rgba(10, 10, 10, 0.04) !important;
+    color: rgba(10, 10, 10, 0.9) !important;
+    border: 1px solid rgba(10, 10, 10, 0.1) !important;
+  }
+  
+  .light .search-input::placeholder {
+    color: rgba(10, 10, 10, 0.4) !important;
+  }
+  
+  .light .search-input:focus {
+    background: rgba(10, 10, 10, 0.06) !important;
+    border-color: rgba(2, 140, 102, 0.4) !important;
+    box-shadow: 0 0 0 3px rgba(2, 140, 102, 0.08) !important;
+  }
+}
+
+/* ============================================
+   BROWSER SUPPORT FOR GLASSMORPHISM
+   ============================================ */
+
+@supports (backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px)) {
+  .page-header,
+  header {
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+}
+
+/* Fallback for browsers without backdrop-filter support */
+@supports not (backdrop-filter: blur(24px)) and not (-webkit-backdrop-filter: blur(24px)) {
+  .dark .page-header,
+  .dark header {
+    background: rgba(10, 10, 10, 0.95) !important;
+  }
+  
+  .light .page-header,
+  .light header {
+    background: rgba(255, 255, 255, 0.95) !important;
+  }
+}
+```
+
+---
+
+## 4. Optional: Scroll-based Glassmorphism Enhancement
+
+**File:** Create or update JavaScript file to add scroll detection
+```typescript
+// src/utils/header-scroll.ts
+
+export const initHeaderScroll = () => {
+  const header = document.querySelector('.page-header, header');
+  if (!header) return;
+  
+  let lastScroll = 0;
+  
+  const handleScroll = () => {
+    const currentScroll = window.pageYOffset;
+    
+    if (currentScroll > 20) {
+      header.classList.add('scrolled');
+    } else {
+      header.classList.remove('scrolled');
+    }
+    
+    lastScroll = currentScroll;
+  };
+  
+  window.addEventListener('scroll', handleScroll, { passive: true });
+  
+  return () => window.removeEventListener('scroll', handleScroll);
+};
+
+// Auto-initialize
+if (typeof window !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', initHeaderScroll);
+}
+```
+
+---
+
+## 5. Component Examples
+
+### Complete Header with All Elements:
+```tsx
+<header className="page-header">
+  <div className="flex items-center justify-between w-full max-w-7xl mx-auto gap-6">
+    
+    {/* Left: Title */}
+    <div className="flex-shrink-0">
+      <h1 className="text-2xl font-black">Fleet Status</h1>
+      <p className="text-sm text-muted-foreground">
+        Manage vehicles and charging schedules
+      </p>
+    </div>
+    
+    {/* Center: Search */}
+    <div className="relative flex-1 max-w-md">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+      <input 
+        type="search"
+        placeholder="Search vehicles..."
+        className="search-input w-full"
+      />
+    </div>
+    
+    {/* Right: Controls + Actions */}
+    <div className="flex items-center gap-3 flex-shrink-0">
+      
+      {/* Filter tabs */}
+      <div className="tab-group">
+        <button className="tab-button active">All</button>
+        <button className="tab-button">EVs</button>
+        <button className="tab-button">Stations</button>
+      </div>
+      
+      {/* View toggle - SAME style as tabs */}
+      <div className="view-toggle-group">
+        <button 
+          className={`view-toggle-button ${viewMode === 'grid' ? 'active' : ''}`}
+          aria-label="Grid view"
+        >
+          <Grid className="w-[18px] h-[18px]" />
+        </button>
+        
+        <button 
+          className={`view-toggle-button ${viewMode === 'list' ? 'active' : ''}`}
+          aria-label="List view"
+        >
+          <List className="w-[18px] h-[18px]" />
+        </button>
+      </div>
+      
+    </div>
+  </div>
+</header>
+
+{/* Action buttons below header */}
+<div className="flex items-center justify-end gap-3 px-8 pb-6">
+  <button className="btn-secondary">
+    <Upload className="w-4 h-4" />
+    Import Data
+  </button>
+  
+  <button className="btn-primary">
+    <Plus className="w-4 h-4" />
+    Add Vehicle
+  </button>
+</div>
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After applying this prompt:
+
+### Buttons:
+- ✅ "Add Vehicle" has subtle green→blue gradient (NOT solid cyan)
+- ✅ "Import Data" has outlined style
+- ✅ Proper sizing and spacing
+- ✅ Icons are 18px
+
+### Tabs:
+- ✅ Compact pill buttons (13px font, 0.5rem padding)
+- ✅ Active tab is white (dark mode) or dark (light mode)
+- ✅ NOT using brand green color
+
+### View Toggle:
+- ✅ Uses SAME pill button style as tabs
+- ✅ Icon-only with square padding
+- ✅ Active state matches tab active state
+- ✅ Grouped in pill container like tabs
+
+### Page Header:
+- ✅ Strong glassmorphism blur effect visible
+- ✅ Semi-transparent background (0.75 opacity)
+- ✅ Content behind header is blurred
+- ✅ Works in both dark and light modes
+- ✅ Optional: Increases blur on scroll
+
+### Overall Consistency:
+- ✅ All pill groups use same styling
+- ✅ All primary actions use gradient
+- ✅ All secondary actions use outline
+- ✅ Visual hierarchy is clear
+- ✅ Design system is coherent
+
+---
+
+APPLY ALL THESE CHANGES TOGETHER.
+FIX PRIMARY BUTTON GRADIENT.
+MAKE VIEW TOGGLE MATCH TAB STYLE.
+ADD STRONG GLASSMORPHISM TO PAGE HEADER.
+ENSURE COMPLETE VISUAL CONSISTENCY.

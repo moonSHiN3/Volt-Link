@@ -342,25 +342,33 @@
 
   .btn-primary {
     position: relative;
-    padding: 0.75rem 1.75rem;
-    border-radius: 9999px;
-    font-size: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.9375rem;
     font-weight: 700;
     border: none;
     cursor: pointer;
     overflow: hidden;
     transition: all 0.3s ease;
-    background: linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%) !important;
+    background: linear-gradient(135deg, #04eaaa 0%, #10a6de 100%) !important;
     color: #0a0a0a !important;
-    box-shadow: 0 4px 12px rgba(4, 234, 170, 0.25);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 4px 12px rgba(4, 234, 170, 0.2);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
   }
 
   .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(4, 234, 170, 0.35);
+    transform: translateY(-1px);
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.12),
+      0 6px 16px rgba(4, 234, 170, 0.3);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
   }
 
   .btn-primary > * {
@@ -368,10 +376,16 @@
     z-index: 2;
   }
 
+  .btn-primary svg {
+    width: 18px;
+    height: 18px;
+  }
+
   .btn-secondary {
-    padding: 0.75rem 1.75rem;
-    border-radius: 9999px;
-    font-size: 1rem;
+    position: relative;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -379,67 +393,33 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    border: 1px solid rgba(10, 10, 10, 0.15) !important;
+    border: 1.5px solid rgba(10, 10, 10, 0.15) !important;
     color: rgba(10, 10, 10, 0.9) !important;
   }
 
   .btn-secondary:hover {
-    background: rgba(10, 10, 10, 0.05) !important;
+    background: rgba(10, 10, 10, 0.04) !important;
     border-color: rgba(10, 10, 10, 0.25) !important;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary svg {
+    width: 18px;
+    height: 18px;
   }
 
   .dark .btn-secondary {
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.15) !important;
     color: rgba(255, 255, 255, 0.9) !important;
   }
 
   .dark .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
     border-color: rgba(255, 255, 255, 0.25) !important;
-  }
-
-  .icon-button {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    padding: 0;
-    border: none;
-    background: rgba(10, 10, 10, 0.05) !important;
-    border: 1px solid rgba(10, 10, 10, 0.1) !important;
-    color: rgba(10, 10, 10, 0.7) !important;
-  }
-
-  .icon-button:hover {
-    background: rgba(10, 10, 10, 0.08) !important;
-    color: rgba(10, 10, 10, 1) !important;
-  }
-
-  .icon-button.active {
-    background: linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%) !important;
-    color: #0a0a0a !important;
-    border: none !important;
-  }
-
-  .dark .icon-button {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    color: rgba(255, 255, 255, 0.7) !important;
-  }
-
-  .dark .icon-button:hover {
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: rgba(255, 255, 255, 1) !important;
-  }
-
-  .dark .icon-button.active {
-    background: linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%) !important;
-    color: #0a0a0a !important;
-    border: none !important;
   }
 
   /* ============================================
@@ -449,8 +429,8 @@
   .tab-group {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: 0.25rem;
+    padding: 0.375rem;
     border-radius: 9999px;
     transition: all 0.3s ease;
     background: rgba(0, 0, 0, 0.04) !important;
@@ -459,47 +439,66 @@
   }
 
   .dark .tab-group {
-    background: rgba(255, 255, 255, 0.05) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
 
   .tab-button {
-    padding: 0.625rem 1.5rem;
+    padding: 0.5rem 1rem;
     border-radius: 9999px;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     cursor: pointer;
     border: none;
     background: transparent !important;
-    color: rgba(10, 10, 10, 0.6) !important;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    color: rgba(10, 10, 10, 0.5) !important;
   }
 
   .tab-button:hover {
-    color: rgba(10, 10, 10, 0.9) !important;
-    background: rgba(10, 10, 10, 0.05) !important;
+    color: rgba(10, 10, 10, 0.8) !important;
+    background: rgba(10, 10, 10, 0.04) !important;
   }
 
   .tab-button.active {
     color: #ffffff !important;
     background: rgba(10, 10, 10, 0.9) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 2px 4px rgba(0, 0, 0, 0.06) !important;
+  }
+
+  .tab-button.icon-only {
+    padding: 0.5rem;
+  }
+
+  .tab-button svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
   }
 
   .dark .tab-button {
-    color: rgba(255, 255, 255, 0.6) !important;
+    color: rgba(255, 255, 255, 0.5) !important;
     background: transparent !important;
   }
 
   .dark .tab-button:hover {
-    color: rgba(255, 255, 255, 0.9) !important;
-    background: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
   }
 
   .dark .tab-button.active {
     color: #0a0a0a !important;
     background: rgba(255, 255, 255, 0.95) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 2px 4px rgba(0, 0, 0, 0.08) !important;
   }
 
   /* ============================================
@@ -509,17 +508,27 @@
   .page-header {
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 100;
     transition: all 0.3s ease;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
-    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    background: rgba(255, 255, 255, 0.75) !important;
     border-bottom: 1px solid rgba(10, 10, 10, 0.08) !important;
   }
 
   .dark .page-header {
-    background: rgba(10, 10, 10, 0.8) !important;
+    background: rgba(10, 10, 10, 0.75) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .page-header.scrolled {
+    backdrop-filter: blur(30px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  .dark .page-header.scrolled {
+    background: rgba(10, 10, 10, 0.85) !important;
   }
 
   /* ============================================
@@ -528,11 +537,12 @@
 
   .search-input {
     width: 100%;
-    padding: 0.875rem 1rem 0.875rem 2.5rem;
-    border-radius: 9999px;
+    max-width: 450px;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    border-radius: 10px;
     font-size: 0.875rem;
     outline: none;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     background: rgba(10, 10, 10, 0.04) !important;
     color: rgba(10, 10, 10, 0.9) !important;
     border: 1px solid rgba(10, 10, 10, 0.1) !important;
@@ -544,8 +554,8 @@
 
   .search-input:focus {
     background: rgba(10, 10, 10, 0.06) !important;
-    border-color: rgba(2, 140, 102, 0.5) !important;
-    box-shadow: 0 0 0 3px rgba(2, 140, 102, 0.1) !important;
+    border-color: rgba(2, 140, 102, 0.4) !important;
+    box-shadow: 0 0 0 3px rgba(2, 140, 102, 0.08) !important;
   }
 
   .dark .search-input {
@@ -560,8 +570,8 @@
 
   .dark .search-input:focus {
     background: rgba(255, 255, 255, 0.12) !important;
-    border-color: rgba(4, 234, 170, 0.5) !important;
-    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.1) !important;
+    border-color: rgba(4, 234, 170, 0.4) !important;
+    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08) !important;
   }
 
   /* ============================================
