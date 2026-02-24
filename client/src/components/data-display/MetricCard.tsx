@@ -64,7 +64,7 @@ export function MetricCard({
     <Card
       ref={cardRef}
       className={cn(
-        "p-6 relative group transition-all duration-300 hover-elevate",
+        "p-6 relative group transition-all duration-300 hover-elevate gradient-border-card",
         glowClass
       )}
       data-testid={testId}

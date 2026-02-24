@@ -404,6 +404,60 @@
     color: #10a6de;
   }
 
+  .gradient-border-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .gradient-border-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(-136.286deg, #04eaaa, #10a6de);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.45;
+    transition: opacity 0.3s ease;
+  }
+
+  .gradient-border-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(-136.286deg, rgba(4, 234, 170, 0.03), rgba(16, 166, 222, 0.03));
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .gradient-border-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .dark .gradient-border-card::before {
+    opacity: 0.45;
+  }
+
+  .dark .gradient-border-card::after {
+    background: linear-gradient(-136.286deg, rgba(4, 234, 170, 0.04), rgba(16, 166, 222, 0.04));
+  }
+
+  .dark .gradient-border-card {
+    box-shadow: 0 0 24px -6px rgba(4, 234, 170, 0.06), 0 0 32px -8px rgba(16, 166, 222, 0.04);
+  }
+
+  :root .gradient-border-card,
+  .light .gradient-border-card {
+    box-shadow: 0 0 16px -4px rgba(2, 140, 102, 0.04), 0 0 24px -6px rgba(10, 100, 134, 0.03);
+  }
+
   .fleet-map-wrapper {
     width: 100%;
     height: 500px;

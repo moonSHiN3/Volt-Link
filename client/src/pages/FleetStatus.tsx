@@ -319,7 +319,7 @@ export default function FleetStatus() {
         </div>
 
         <div className="status-cards-grid" data-testid="section-status-cards">
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-critical">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-critical">
             <div className="card-icon-box card-icon-critical mb-4">
               <AlertCircle className="w-5 h-5" />
             </div>
@@ -331,7 +331,7 @@ export default function FleetStatus() {
             </a>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-online">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-online">
             <div className="card-icon-box card-icon-success mb-4">
               <CheckCircle className="w-5 h-5" />
             </div>
@@ -340,7 +340,7 @@ export default function FleetStatus() {
             <span className="text-xs text-muted-foreground/70" data-testid="text-availability">{availabilityPercent}% availability</span>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-maintenance">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-maintenance">
             <div className="card-icon-box card-icon-warning mb-4">
               <Wrench className="w-5 h-5" />
             </div>
@@ -349,7 +349,7 @@ export default function FleetStatus() {
             <span className="text-xs text-muted-foreground/70">Next 7 days</span>
           </Card>
 
-          <Card className="p-6 rounded-xl flex flex-col min-h-[160px]" data-testid="card-status-efficiency">
+          <Card className="p-6 rounded-xl flex flex-col min-h-[160px] gradient-border-card" data-testid="card-status-efficiency">
             <div className="card-icon-box card-icon-neutral mb-4">
               <Activity className="w-5 h-5" />
             </div>
