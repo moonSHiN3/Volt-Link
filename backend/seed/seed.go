@@ -89,6 +89,14 @@ func Run(db *gorm.DB) {
 		seedDiscomHourlyLoad(db)
 	}
 
+	// B2C features seeding
+	seedB2CFamilyMembers(db)
+	seedB2CStationRatings(db)
+	seedB2CSustainabilityScores(db)
+	seedB2CV2GSessions(db)
+	seedB2CStationIssueReports(db)
+	seedB2CCancelledBookings(db)
+
 	fmt.Println("Database check/seeding completed!")
 }
 
@@ -104,6 +112,10 @@ func seedUsers(db *gorm.DB) {
 		{ID: 8, Name: "Kiran Joshi", Email: "kiran@voltlink.io", Role: "DRIVER", IsActive: true},
 		{ID: 9, Name: "Meera Gupta", Email: "meera@voltlink.io", Role: "CPO_MGR", IsActive: true},
 		{ID: 10, Name: "Arjun Menon", Email: "arjun@voltlink.io", Role: "FLEET_MGR", IsActive: true},
+		// B2C Customers
+		{ID: 11, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+		{ID: 12, Name: "Sneha Iyer", Email: "sneha@gmail.com", Phone: "+91-9876543211", Role: "B2C_CUSTOMER", V2GEnabled: false, IsActive: true},
+		{ID: 13, Name: "Arun Krishnan", Email: "arun@gmail.com", Phone: "+91-9876543212", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
 	}
 	if err := db.Create(&users).Error; err != nil {
 		log.Printf("Error seeding users: %v", err)
@@ -468,4 +480,195 @@ func seedDiscomHourlyLoad(db *gorm.DB) {
 	if err := db.Create(&loads).Error; err != nil {
 		log.Printf("Error seeding hourly load: %v", err)
 	}
+}
+
+// ========== B2C Feature Seed Functions ==========
+
+func seedB2CFamilyMembers(db *gorm.DB) {
+	var count int64
+	db.Model(&models.FamilyMember{}).Count(&count)
+	if count > 0 {
+		return
+	}
+
+	members := []models.FamilyMember{
+		{UserID: 11, Name: "Kavita Mehta", Email: "kavita@gmail.com", Phone: "+91-9876543220", Relation: "spouse"},
+		{UserID: 11, Name: "Aarav Mehta", Email: "aarav@gmail.com", Phone: "+91-9876543221", Relation: "child"},
+		{UserID: 12, Name: "Ravi Iyer", Email: "ravi@gmail.com", Phone: "+91-9876543230", Relation: "spouse"},
+		{UserID: 13, Name: "Preethi Krishnan", Email: "preethi@gmail.com", Phone: "+91-9876543240", Relation: "spouse"},
+		{UserID: 13, Name: "Nandini Krishnan", Email: "nandini@gmail.com", Phone: "+91-9876543241", Relation: "parent"},
+	}
+	if err := db.Create(&members).Error; err != nil {
+		log.Printf("Error seeding family members: %v", err)
+	}
+}
+
+func seedB2CStationRatings(db *gorm.DB) {
+	var count int64
+	db.Model(&models.StationRating{}).Count(&count)
+	if count > 0 {
+		return
+	}
+
+	ratings := []models.StationRating{
+		{UserID: 11, StationID: 1, SessionID: "SES004", Rating: 5, Comment: "Excellent charging speed and clean station!"},
+		{UserID: 11, StationID: 2, Rating: 4, Comment: "Good station but sometimes busy during peak hours"},
+		{UserID: 12, StationID: 1, Rating: 4, Comment: "Reliable and well-maintained"},
+		{UserID: 12, StationID: 3, Rating: 3, Comment: "Average experience, could be better maintained"},
+		{UserID: 13, StationID: 2, Rating: 5, Comment: "Love the solar-powered option!"},
+		{UserID: 13, StationID: 4, Rating: 2, Comment: "One charger was out of service"},
+		{UserID: 11, StationID: 3, Rating: 4, Comment: "Nice location, fast charging"},
+	}
+	if err := db.Create(&ratings).Error; err != nil {
+		log.Printf("Error seeding station ratings: %v", err)
+	}
+}
+
+func seedB2CSustainabilityScores(db *gorm.DB) {
+	var count int64
+	db.Model(&models.SustainabilityScore{}).Count(&count)
+	if count > 0 {
+		return
+	}
+
+	scores := []models.SustainabilityScore{
+		{UserID: 11, GreenScore: 82.5, CarbonSavedKg: 145.2, RenewablePercent: 72.0, TotalSessionCount: 28, CarbonRank: 1},
+		{UserID: 12, GreenScore: 65.3, CarbonSavedKg: 89.7, RenewablePercent: 55.0, TotalSessionCount: 18, CarbonRank: 3},
+		{UserID: 13, GreenScore: 78.1, CarbonSavedKg: 132.4, RenewablePercent: 68.0, TotalSessionCount: 25, CarbonRank: 2},
+	}
+	if err := db.Create(&scores).Error; err != nil {
+		log.Printf("Error seeding sustainability scores: %v", err)
+	}
+}
+
+func seedB2CV2GSessions(db *gorm.DB) {
+	var existing models.Session
+	if err := db.First(&existing, "id = ?", "V2G-001").Error; err == nil {
+		return
+	}
+
+	now := time.Now()
+
+	// B2C personal vehicles
+	b2cVehicles := []models.Vehicle{
+		{ID: "B2C-VH001", FleetID: "FLEET001", VehicleIdentifier: "TATA-NEXON-B2C1", BatteryCapacityKwh: 40.5, EfficiencyKmPerKwh: 7.5, CurrentSoc: 72, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(11), Latitude: 12.9350, Longitude: 77.6200, Zone: "Koramangala", LastLocationUpdate: timePtr(now)},
+		{ID: "B2C-VH002", FleetID: "FLEET001", VehicleIdentifier: "MG-ZS-B2C2", BatteryCapacityKwh: 50.3, EfficiencyKmPerKwh: 8.1, CurrentSoc: 55, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(12), Latitude: 12.9780, Longitude: 77.6410, Zone: "Indiranagar", LastLocationUpdate: timePtr(now)},
+		{ID: "B2C-VH003", FleetID: "FLEET001", VehicleIdentifier: "HYUNDAI-IONIQ-B2C3", BatteryCapacityKwh: 58.0, EfficiencyKmPerKwh: 9.0, CurrentSoc: 85, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(13), Latitude: 12.9120, Longitude: 77.6450, Zone: "HSR Layout", LastLocationUpdate: timePtr(now)},
+	}
+	for _, v := range b2cVehicles {
+		var ex models.Vehicle
+		if err := db.First(&ex, "id = ?", v.ID).Error; err != nil {
+			db.Create(&v)
+		}
+	}
+
+	// Create bookings first (sessions require valid booking_id FK)
+	b2cBookings := []models.Booking{
+		{ID: "BK-V2G-001", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON006", BookingTime: now.Add(-4 * time.Hour), Status: "completed"},
+		{ID: "BK-V2G-002", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON009", BookingTime: now.Add(-2 * time.Hour), Status: "active"},
+		{ID: "BK-B2C-001", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON001", BookingTime: now.Add(-25 * time.Hour), Status: "completed"},
+		{ID: "BK-B2C-002", UserID: 12, VehicleID: "B2C-VH002", ConnectorID: "CON006", BookingTime: now.Add(-7 * time.Hour), Status: "completed"},
+		{ID: "BK-B2C-003", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON009", BookingTime: now.Add(-1 * time.Hour), Status: "active"},
+	}
+	for _, b := range b2cBookings {
+		var ex models.Booking
+		if err := db.First(&ex, "id = ?", b.ID).Error; err != nil {
+			db.Create(&b)
+		}
+	}
+
+	// V2G sessions (with valid booking references)
+	v2gSessions := []models.Session{
+		{ID: "V2G-001", BookingID: "BK-V2G-001", ConnectorID: "CON006", UserID: 11, VehicleID: "B2C-VH001", StartTime: now.Add(-3 * time.Hour), EndTime: timePtr(now.Add(-1 * time.Hour)), Kwh: 12.5, TotalCost: -187.50, StationName: "Tata Power HSR Layout", StartSoc: 80, CurrentSoc: 49, ChargingRateKw: -7.4, EstimatedCompletion: "Complete", SessionType: "V2G", Status: "completed", CarbonSavedKg: 10.25},
+		{ID: "V2G-002", BookingID: "BK-V2G-002", ConnectorID: "CON009", UserID: 13, VehicleID: "B2C-VH003", StartTime: now.Add(-1 * time.Hour), Kwh: 5.0, StationName: "ChargeZone Whitefield", StartSoc: 85, CurrentSoc: 76, ChargingRateKw: -7.4, EstimatedCompletion: "40 min", SessionType: "V2G", Status: "active", CarbonSavedKg: 4.10},
+	}
+	for _, s := range v2gSessions {
+		var ex models.Session
+		if err := db.First(&ex, "id = ?", s.ID).Error; err != nil {
+			db.Create(&s)
+		}
+	}
+
+	// B2C charging sessions (with valid booking references)
+	b2cSessions := []models.Session{
+		{ID: "B2C-SES001", BookingID: "BK-B2C-001", ConnectorID: "CON001", UserID: 11, VehicleID: "B2C-VH001", StartTime: now.Add(-24 * time.Hour), EndTime: timePtr(now.Add(-22 * time.Hour)), Kwh: 28.0, TotalCost: 336.0, StationName: "Statiq Koramangala Hub", StartSoc: 15, CurrentSoc: 84, ChargingRateKw: 0, EstimatedCompletion: "Complete", SessionType: "CHARGING", Status: "completed", CarbonSavedKg: 5.6},
+		{ID: "B2C-SES002", BookingID: "BK-B2C-002", ConnectorID: "CON006", UserID: 12, VehicleID: "B2C-VH002", StartTime: now.Add(-6 * time.Hour), EndTime: timePtr(now.Add(-4 * time.Hour)), Kwh: 35.0, TotalCost: 280.0, StationName: "Tata Power HSR Layout", StartSoc: 20, CurrentSoc: 90, ChargingRateKw: 0, EstimatedCompletion: "Complete", SessionType: "CHARGING", Status: "completed", CarbonSavedKg: 7.0},
+		{ID: "B2C-SES003", BookingID: "BK-B2C-003", ConnectorID: "CON009", UserID: 13, VehicleID: "B2C-VH003", StartTime: now.Add(-30 * time.Minute), Kwh: 8.0, TotalCost: 112.0, StationName: "ChargeZone Whitefield", StartSoc: 45, CurrentSoc: 59, ChargingRateKw: 50.0, EstimatedCompletion: "30 min", SessionType: "CHARGING", Status: "active", CarbonSavedKg: 1.6},
+	}
+	for _, s := range b2cSessions {
+		var ex models.Session
+		if err := db.First(&ex, "id = ?", s.ID).Error; err != nil {
+			db.Create(&s)
+		}
+	}
+
+	// B2C energy credit accounts
+	b2cAccounts := []models.EnergyCreditAccount{
+		{ID: "ECA-B2C001", UserID: 11, CurrentBalance: 3250.00},
+		{ID: "ECA-B2C002", UserID: 12, CurrentBalance: 1450.50},
+		{ID: "ECA-B2C003", UserID: 13, CurrentBalance: 2780.25},
+	}
+	for _, a := range b2cAccounts {
+		var ex models.EnergyCreditAccount
+		if err := db.First(&ex, "id = ?", a.ID).Error; err != nil {
+			db.Create(&a)
+		}
+	}
+
+	// B2C credit transactions (reference existing B2C session IDs only)
+	b2cTransactions := []models.EnergyCreditTransaction{
+		{AccountID: "ECA-B2C001", ReferenceSessionID: "V2G-001", CreditAmount: 25.0, TransactionType: "v2g_credit", Description: "V2G session at Tata Power HSR Layout"},
+		{AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "ondc_credit", Description: "ONDC credit from charging session"},
+		{AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
+		{AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
+		{AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
+		{AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "ondc_credit", Description: "ONDC credit from solar charging"},
+		{AccountID: "ECA-B2C003", ReferenceSessionID: "V2G-002", CreditAmount: 10.0, TransactionType: "v2g_credit", Description: "V2G session at ChargeZone Whitefield"},
+		{AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
+		{AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
+	}
+	for _, t := range b2cTransactions {
+		db.Create(&t)
+	}
+}
+
+func seedB2CStationIssueReports(db *gorm.DB) {
+	var count int64
+	db.Model(&models.StationIssueReport{}).Count(&count)
+	if count > 0 {
+		return
+	}
+
+	issues := []models.StationIssueReport{
+		{UserID: 11, StationID: 4, IssueType: "not_working", Description: "EVSE010 connector shows out_of_service, unable to charge", Status: "open"},
+		{UserID: 12, StationID: 3, IssueType: "billing_issue", Description: "Was charged for 35 kWh but my car only received 28 kWh", Status: "acknowledged"},
+		{UserID: 13, StationID: 1, IssueType: "safety_hazard", Description: "Loose cable on connector CON002, potential trip hazard", Status: "resolved"},
+	}
+	if err := db.Create(&issues).Error; err != nil {
+		log.Printf("Error seeding station issue reports: %v", err)
+	}
+}
+
+func seedB2CCancelledBookings(db *gorm.DB) {
+	var existing models.Booking
+	if err := db.First(&existing, "id = ?", "BK-B2C-CANCEL").Error; err == nil {
+		return
+	}
+
+	now := time.Now()
+	cancelledAt := now.Add(-5 * time.Hour)
+	missedAt := now.Add(-24 * time.Hour)
+
+	bookings := []models.Booking{
+		{ID: "BK-B2C-CANCEL", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON003", BookingTime: now.Add(-4 * time.Hour), Status: "cancelled", CancelledAt: &cancelledAt, PenaltyAmount: 50.0, CancellationReason: "Found a cheaper station nearby"},
+		{ID: "BK-B2C-MISS", UserID: 12, VehicleID: "B2C-VH002", ConnectorID: "CON007", BookingTime: now.Add(-25 * time.Hour), Status: "missed", MissedAt: &missedAt, PenaltyAmount: 75.0, CancellationReason: "No-show"},
+		{ID: "BK-B2C-ACTIVE", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON013", BookingTime: now.Add(-30 * time.Minute), Status: "active"},
+	}
+	for _, b := range bookings {
+		db.Create(&b)
+	}
+}
+
+func int64Ptr(i int64) *int64 {
+	return &i
 }
