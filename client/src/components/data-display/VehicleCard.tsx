@@ -40,30 +40,28 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
     <Card
       ref={cardRef}
       className={cn(
-        "cursor-pointer transition-all duration-300 hover-elevate rounded-lg overflow-hidden p-0",
+        "p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-lg",
         isSelected && "ring-1 ring-eco-green-500/30"
       )}
       onClick={onClick}
       data-testid={`card-vehicle-${vehicle.id}`}
     >
-      {/* Landscape image banner */}
-      <div
-        className={cn(
-          "w-full h-28 overflow-hidden",
-          vehicle.status === "charging" ? "ring-1 ring-eco-green-500/30" : ""
-        )}
-      >
-        <img
-          src={imageUrl}
-          alt={vehicle.vehicleIdentifier}
-          className="w-full h-full object-cover"
-          loading="lazy"
-          data-testid={`img-vehicle-${vehicle.id}`}
-        />
-      </div>
-
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-3">
+      <div className="flex items-start justify-between gap-2 mb-4">
+        <div className="flex items-center gap-3">
+          <div
+            className={cn(
+              "w-16 h-10 rounded-lg overflow-hidden shrink-0",
+              vehicle.status === "charging" ? "ring-1 ring-eco-green-500/40" : ""
+            )}
+          >
+            <img
+              src={imageUrl}
+              alt={vehicle.vehicleIdentifier}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              data-testid={`img-vehicle-${vehicle.id}`}
+            />
+          </div>
           <div>
             <p className="text-sm font-semibold font-mono tracking-wide" data-testid={`text-vehicle-id-${vehicle.id}`}>
               {vehicle.vehicleIdentifier}
@@ -72,31 +70,31 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
               {vehicle.batteryCapacityKwh} kWh
             </p>
           </div>
-          <StatusBadge status={vehicle.status} testId={`badge-status-${vehicle.id}`} />
+        </div>
+        <StatusBadge status={vehicle.status} testId={`badge-status-${vehicle.id}`} />
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Battery</span>
+          <BatteryIndicator soc={vehicle.currentSoc} size="sm" />
         </div>
 
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Battery</span>
-            <BatteryIndicator soc={vehicle.currentSoc} size="sm" />
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Range</span>
+          <span className="text-xs font-mono text-muted-foreground">
+            ~{Math.round(vehicle.currentSoc / 100 * vehicle.batteryCapacityKwh * vehicle.efficiencyKmPerKwh)} km
+          </span>
+        </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Range</span>
-            <span className="text-xs font-mono text-muted-foreground">
-              ~{Math.round(vehicle.currentSoc / 100 * vehicle.batteryCapacityKwh * vehicle.efficiencyKmPerKwh)} km
+        {vehicle.latitude && vehicle.longitude && (
+          <div className="flex items-center gap-1.5 pt-1 border-t border-border/30">
+            <Navigation className="w-3 h-3 text-muted-foreground" />
+            <span className="text-[10px] text-muted-foreground font-mono">
+              {vehicle.latitude.toFixed(4)}, {vehicle.longitude.toFixed(4)}
             </span>
           </div>
-
-          {vehicle.latitude && vehicle.longitude && (
-            <div className="flex items-center gap-1.5 pt-1 border-t border-border/30">
-              <Navigation className="w-3 h-3 text-muted-foreground" />
-              <span className="text-[10px] text-muted-foreground font-mono">
-                {vehicle.latitude.toFixed(4)}, {vehicle.longitude.toFixed(4)}
-              </span>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </Card>
   );
