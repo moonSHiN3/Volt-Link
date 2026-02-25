@@ -512,13 +512,15 @@
     top: 0;
     z-index: 100;
     transition: all 0.3s ease;
-    background: hsl(var(--background)) !important;
-    border-bottom: 1px solid hsl(var(--border) / 0.5) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    background: hsl(var(--background) / 0.82) !important;
+    border-bottom: 1px solid hsl(var(--border) / 0.35) !important;
   }
 
   .dark .page-header {
-    background: hsl(var(--background)) !important;
-    border-bottom: 1px solid hsl(var(--border) / 0.3) !important;
+    background: hsl(var(--background) / 0.78) !important;
+    border-bottom: 1px solid hsl(var(--border) / 0.2) !important;
   }
 
   /* ============================================
