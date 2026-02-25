@@ -11,19 +11,53 @@ import (
 )
 
 func Run(db *gorm.DB) {
+	fmt.Println("Checking database seeding...")
+
 	var userCount int64
 	db.Model(&models.User{}).Count(&userCount)
-	if userCount > 0 {
-		fmt.Println("Database already seeded, skipping...")
-		return
+	if userCount == 0 {
+		seedUsers(db)
 	}
 
-	fmt.Println("Seeding database...")
+	var energySourceCount int64
+	db.Model(&models.EnergySource{}).Count(&energySourceCount)
+	if energySourceCount == 0 {
+		seedEnergySources(db)
+	}
 
-	seedUsers(db)
-	seedEnergySources(db)
-	seedFleets(db)
-	seedVehicles(db)
+	var fleetCount int64
+	db.Model(&models.Fleet{}).Count(&fleetCount)
+	if fleetCount == 0 {
+		seedFleets(db)
+	}
+
+	var vehicleCount int64
+	db.Model(&models.Vehicle{}).Count(&vehicleCount)
+	if vehicleCount == 0 {
+		seedVehicles(db)
+	}
+
+	var alertCount int64
+	db.Model(&models.Alert{}).Count(&alertCount)
+	if alertCount == 0 {
+		seedAlerts(db)
+	}
+
+	var costCount int64
+	db.Model(&models.CostDataPoint{}).Count(&costCount)
+	if costCount == 0 {
+		seedCostData(db)
+	}
+
+	var usageCount int64
+	db.Model(&models.UsageDataPoint{}).Count(&usageCount)
+	if usageCount == 0 {
+		seedUsageData(db)
+	}
+
+	// For existing vehicles, we might want to update them with new fields if they are missing
+	// but for now, we'll stick to basic seeding of new tables.
+
 	seedGridLocations(db)
 	seedGridTariffs(db)
 	seedCPOLocations(db)
@@ -37,7 +71,7 @@ func Run(db *gorm.DB) {
 	seedEnergyCreditAccounts(db)
 	seedCPOConsumption(db)
 
-	fmt.Println("Database seeded successfully!")
+	fmt.Println("Database check/seeding completed!")
 }
 
 func seedUsers(db *gorm.DB) {
@@ -82,31 +116,37 @@ func seedFleets(db *gorm.DB) {
 }
 
 func seedVehicles(db *gorm.DB) {
+	now := time.Now()
+	driver1 := int64(4)
+	driver2 := int64(5)
+	driver3 := int64(6)
+	driver4 := int64(7)
+
 	vehicles := []models.Vehicle{
-		{ID: "VH001", FleetID: "FLEET001", VehicleIdentifier: "VEH-B159", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 12, Status: "active", IsAvailable: true},
-		{ID: "VH002", FleetID: "FLEET001", VehicleIdentifier: "VEH-D523", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 15, Status: "active", IsAvailable: true},
-		{ID: "VH003", FleetID: "FLEET001", VehicleIdentifier: "VEH-C992", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 18, Status: "active", IsAvailable: true},
-		{ID: "VH004", FleetID: "FLEET001", VehicleIdentifier: "VEH-F789", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 32, Status: "active", IsAvailable: true},
-		{ID: "VH005", FleetID: "FLEET001", VehicleIdentifier: "VEH-G456", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "active", IsAvailable: true},
-		{ID: "VH006", FleetID: "FLEET001", VehicleIdentifier: "VEH-H234", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 38, Status: "active", IsAvailable: true},
-		{ID: "VH007", FleetID: "FLEET001", VehicleIdentifier: "VEH-J567", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 42, Status: "active", IsAvailable: true},
-		{ID: "VH008", FleetID: "FLEET001", VehicleIdentifier: "VEH-K890", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 48, Status: "active", IsAvailable: true},
-		{ID: "VH009", FleetID: "FLEET001", VehicleIdentifier: "VEH-A112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 85, Status: "charging", IsAvailable: true},
-		{ID: "VH010", FleetID: "FLEET001", VehicleIdentifier: "VEH-B334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 62, Status: "charging", IsAvailable: true},
-		{ID: "VH011", FleetID: "FLEET001", VehicleIdentifier: "VEH-C556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "charging", IsAvailable: true},
-		{ID: "VH012", FleetID: "FLEET001", VehicleIdentifier: "VEH-D778", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 78, Status: "active", IsAvailable: true},
-		{ID: "VH013", FleetID: "FLEET001", VehicleIdentifier: "VEH-E991", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 92, Status: "active", IsAvailable: true},
-		{ID: "VH014", FleetID: "FLEET001", VehicleIdentifier: "VEH-F223", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 67, Status: "active", IsAvailable: true},
-		{ID: "VH015", FleetID: "FLEET001", VehicleIdentifier: "VEH-G445", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 88, Status: "active", IsAvailable: true},
-		{ID: "VH016", FleetID: "FLEET001", VehicleIdentifier: "VEH-H667", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 55, Status: "active", IsAvailable: true},
-		{ID: "VH017", FleetID: "FLEET001", VehicleIdentifier: "VEH-J889", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 73, Status: "active", IsAvailable: true},
-		{ID: "VH018", FleetID: "FLEET001", VehicleIdentifier: "VEH-K112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 60, Status: "idle", IsAvailable: true},
-		{ID: "VH019", FleetID: "FLEET001", VehicleIdentifier: "VEH-L334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 82, Status: "idle", IsAvailable: true},
-		{ID: "VH020", FleetID: "FLEET001", VehicleIdentifier: "VEH-M556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 70, Status: "idle", IsAvailable: true},
-		{ID: "VH021", FleetID: "FLEET001", VehicleIdentifier: "VEH-N778", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 95, Status: "idle", IsAvailable: true},
-		{ID: "VH022", FleetID: "FLEET001", VehicleIdentifier: "VEH-P991", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 50, Status: "maintenance", IsAvailable: false},
-		{ID: "VH023", FleetID: "FLEET001", VehicleIdentifier: "VEH-Q223", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 35, Status: "maintenance", IsAvailable: false},
-		{ID: "VH024", FleetID: "FLEET001", VehicleIdentifier: "VEH-R445", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 40, Status: "maintenance", IsAvailable: false},
+		{ID: "VH001", FleetID: "FLEET001", VehicleIdentifier: "VEH-B159", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 12, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver1, Latitude: 12.9716, Longitude: 77.5946, Zone: "Zone A-12", LastLocationUpdate: timePtr(now.Add(-2 * time.Hour))},
+		{ID: "VH002", FleetID: "FLEET001", VehicleIdentifier: "VEH-D523", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 15, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver2, Latitude: 12.9352, Longitude: 77.6245, Zone: "Zone B-04", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
+		{ID: "VH003", FleetID: "FLEET001", VehicleIdentifier: "VEH-C992", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 18, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver3, Latitude: 12.9100, Longitude: 77.6400, Zone: "Zone C-01", LastLocationUpdate: timePtr(now.Add(-1 * time.Hour))},
+		{ID: "VH004", FleetID: "FLEET001", VehicleIdentifier: "VEH-F789", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 32, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver4, Latitude: 12.9000, Longitude: 77.6000, Zone: "Zone D-08", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
+		{ID: "VH005", FleetID: "FLEET001", VehicleIdentifier: "VEH-G456", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver3, Latitude: 12.9650, Longitude: 77.5950, Zone: "Zone G-09", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute))},
+		{ID: "VH006", FleetID: "FLEET001", VehicleIdentifier: "VEH-H234", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 38, Status: "active", IsAvailable: true, Type: "standard", Latitude: 12.9500, Longitude: 77.6200, Zone: "Zone H-02"},
+		{ID: "VH007", FleetID: "FLEET001", VehicleIdentifier: "VEH-J567", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 42, Status: "active", IsAvailable: true, Type: "compact", Zone: "Zone J-01"},
+		{ID: "VH008", FleetID: "FLEET001", VehicleIdentifier: "VEH-K890", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 48, Status: "active", IsAvailable: true, Type: "long-range", Zone: "Zone K-05"},
+		{ID: "VH009", FleetID: "FLEET001", VehicleIdentifier: "VEH-A112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 85, Status: "charging", IsAvailable: true, Type: "standard", Zone: "Zone A-03"},
+		{ID: "VH010", FleetID: "FLEET001", VehicleIdentifier: "VEH-B334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 62, Status: "charging", IsAvailable: true, Type: "long-range", Zone: "Zone B-02"},
+		{ID: "VH011", FleetID: "FLEET001", VehicleIdentifier: "VEH-C556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "charging", IsAvailable: true, Type: "compact", Zone: "Zone C-10"},
+		{ID: "VH012", FleetID: "FLEET001", VehicleIdentifier: "VEH-D778", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 78, Status: "active", IsAvailable: true, Type: "standard", Zone: "Zone D-12"},
+		{ID: "VH013", FleetID: "FLEET001", VehicleIdentifier: "VEH-E991", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 92, Status: "active", IsAvailable: true, Type: "long-range", Zone: "Zone E-04"},
+		{ID: "VH014", FleetID: "FLEET001", VehicleIdentifier: "VEH-F223", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 67, Status: "active", IsAvailable: true, Type: "compact", Zone: "Zone F-08"},
+		{ID: "VH015", FleetID: "FLEET001", VehicleIdentifier: "VEH-G445", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 88, Status: "active", IsAvailable: true, Type: "standard", Zone: "Zone G-01"},
+		{ID: "VH016", FleetID: "FLEET001", VehicleIdentifier: "VEH-H667", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 55, Status: "active", IsAvailable: true, Type: "compact", Zone: "Zone H-06"},
+		{ID: "VH017", FleetID: "FLEET001", VehicleIdentifier: "VEH-J889", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 73, Status: "active", IsAvailable: true, Type: "long-range", Zone: "Zone J-09"},
+		{ID: "VH018", FleetID: "FLEET001", VehicleIdentifier: "VEH-K112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 60, Status: "idle", IsAvailable: true, Type: "standard", Zone: "Zone K-02"},
+		{ID: "VH019", FleetID: "FLEET001", VehicleIdentifier: "VEH-L334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 82, Status: "idle", IsAvailable: true, Type: "long-range", Zone: "Zone L-04"},
+		{ID: "VH020", FleetID: "FLEET001", VehicleIdentifier: "VEH-M556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 70, Status: "idle", IsAvailable: true, Type: "compact", Zone: "Zone M-01"},
+		{ID: "VH021", FleetID: "FLEET001", VehicleIdentifier: "VEH-N778", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 95, Status: "idle", IsAvailable: true, Type: "standard", Zone: "Zone N-08"},
+		{ID: "VH022", FleetID: "FLEET001", VehicleIdentifier: "VEH-P991", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 50, Status: "maintenance", IsAvailable: false, Type: "compact", Zone: "Zone P-03"},
+		{ID: "VH023", FleetID: "FLEET001", VehicleIdentifier: "VEH-Q223", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 35, Status: "maintenance", IsAvailable: false, Type: "long-range", Zone: "Zone Q-12"},
+		{ID: "VH024", FleetID: "FLEET001", VehicleIdentifier: "VEH-R445", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 40, Status: "maintenance", IsAvailable: false, Type: "standard", Zone: "Zone R-05"},
 	}
 	if err := db.Create(&vehicles).Error; err != nil {
 		log.Printf("Error seeding vehicles: %v", err)
@@ -285,6 +325,51 @@ func seedCPOConsumption(db *gorm.DB) {
 	}
 	if err := db.Create(&consumption).Error; err != nil {
 		log.Printf("Error seeding CPO consumption: %v", err)
+	}
+}
+
+func seedAlerts(db *gorm.DB) {
+	now := time.Now()
+	alerts := []models.Alert{
+		{ID: "ALT001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-B159 battery at 12% - immediate charging recommended", VehicleID: "VH001", Timestamp: now, IsRead: false},
+		{ID: "ALT002", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-D523 battery at 15% - immediate charging required", VehicleID: "VH002", Timestamp: now, IsRead: false},
+		{ID: "ALT003", Type: "warning", Title: "Peak Pricing Alert", Message: "Grid pricing entering peak window - consider delaying non-urgent charging", Timestamp: now.Add(-30 * time.Minute), IsRead: false},
+		{ID: "ALT004", Type: "info", Title: "Cost Optimization", Message: "Off-peak window starting in 2 hours - 3 vehicles queued for optimal charging", Timestamp: now.Add(-60 * time.Minute), IsRead: true},
+	}
+	if err := db.Create(&alerts).Error; err != nil {
+		log.Printf("Error seeding alerts: %v", err)
+	}
+}
+
+func seedCostData(db *gorm.DB) {
+	costs := []models.CostDataPoint{
+		{Date: "Mon", Actual: 1800, Predicted: 2200, Savings: 400},
+		{Date: "Tue", Actual: 2100, Predicted: 2600, Savings: 500},
+		{Date: "Wed", Actual: 1650, Predicted: 2100, Savings: 450},
+		{Date: "Thu", Actual: 1900, Predicted: 2400, Savings: 500},
+		{Date: "Fri", Actual: 2300, Predicted: 2800, Savings: 500},
+		{Date: "Sat", Actual: 1200, Predicted: 1500, Savings: 300},
+		{Date: "Sun", Actual: 980, Predicted: 1200, Savings: 220},
+	}
+	if err := db.Create(&costs).Error; err != nil {
+		log.Printf("Error seeding cost data: %v", err)
+	}
+}
+
+func seedUsageData(db *gorm.DB) {
+	usage := []models.UsageDataPoint{
+		{Hour: "6AM", Kwh: 45, Vehicles: 3},
+		{Hour: "8AM", Kwh: 120, Vehicles: 8},
+		{Hour: "10AM", Kwh: 85, Vehicles: 5},
+		{Hour: "12PM", Kwh: 65, Vehicles: 4},
+		{Hour: "2PM", Kwh: 95, Vehicles: 6},
+		{Hour: "4PM", Kwh: 140, Vehicles: 9},
+		{Hour: "6PM", Kwh: 180, Vehicles: 12},
+		{Hour: "8PM", Kwh: 110, Vehicles: 7},
+		{Hour: "10PM", Kwh: 55, Vehicles: 3},
+	}
+	if err := db.Create(&usage).Error; err != nil {
+		log.Printf("Error seeding usage data: %v", err)
 	}
 }
 

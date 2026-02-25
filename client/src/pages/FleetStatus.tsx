@@ -31,12 +31,9 @@ import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useVehicles, useChargingStations } from "@/hooks/useApi";
-import {
-  mockCostData,
-  mockUsageData,
-} from "@/shared/mock-data";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
+import { useCosts, useUsage } from "@/hooks/useApi";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -252,6 +249,8 @@ export default function FleetStatus() {
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
+  const { data: mockCostData = [] } = useCosts();
+  const { data: mockUsageData = [] } = useUsage();
 
   useEffect(() => {
     if (!headerRef.current) return;

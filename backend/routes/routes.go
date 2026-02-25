@@ -48,6 +48,7 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/fleets/:id/sessions", handlers.GetFleetSessions)
 
 		v1.GET("/vehicles", handlers.GetVehicles)
+		v1.GET("/vehicles/extended", handlers.GetExtendedVehicles)
 		v1.GET("/vehicles/:id", handlers.GetVehicle)
 		v1.POST("/vehicles", handlers.CreateVehicle)
 		v1.PUT("/vehicles/:id", handlers.UpdateVehicle)
@@ -101,6 +102,10 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/cpo-consumption", handlers.GetCPOConsumption)
 
 		v1.GET("/driver-compliance-logs", handlers.GetDriverComplianceLogs)
+
+		v1.GET("/analytics/costs", handlers.GetAnalyticsCosts)
+		v1.GET("/analytics/usage", handlers.GetAnalyticsUsage)
+		v1.GET("/alerts", handlers.GetAlerts)
 	}
 
 	return r

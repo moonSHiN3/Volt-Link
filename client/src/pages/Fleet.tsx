@@ -17,12 +17,40 @@ import {
   Lightning,
   UserCircle as PhUserCircle,
 } from "@phosphor-icons/react";
-import {
-  mockVehiclesExtended,
-  filterVehiclesExtended,
-  getExtendedFilterCounts,
-} from "@/shared/mock-data";
-import type { ExtendedVehicle } from "@/shared/mock-data";
+import { useExtendedVehicles } from "@/hooks/useApi";
+import type { ExtendedVehicle } from "@/shared/types";
+
+export function filterVehiclesExtended(
+  vehicles: ExtendedVehicle[],
+  filter: 'all' | 'critical' | 'low' | 'healthy',
+  searchQuery: string = ''
+): ExtendedVehicle[] {
+  let filtered = vehicles;
+
+  if (filter !== 'all') {
+    filtered = filtered.filter(v => v.battery.status === filter);
+  }
+
+  if (searchQuery.trim()) {
+    const query = searchQuery.toLowerCase();
+    filtered = filtered.filter(v =>
+      v.id.toLowerCase().includes(query) ||
+      v.location.zone.toLowerCase().includes(query) ||
+      v.driver?.name?.toLowerCase().includes(query)
+    );
+  }
+
+  return filtered;
+}
+
+export function getExtendedFilterCounts(vehicles: ExtendedVehicle[]) {
+  return {
+    all: vehicles.length,
+    critical: vehicles.filter(v => v.battery.status === 'critical').length,
+    low: vehicles.filter(v => v.battery.status === 'low').length,
+    healthy: vehicles.filter(v => v.battery.status === 'healthy').length,
+  };
+}
 
 const ITEMS_PER_PAGE = 8;
 
@@ -111,8 +139,8 @@ function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onCli
             {status === "in-service"
               ? "In Service"
               : status === "maintenance"
-              ? "Maintenance"
-              : "Offline"}
+                ? "Maintenance"
+                : "Offline"}
           </span>
         </div>
       </div>
@@ -176,6 +204,7 @@ export default function Fleet() {
   const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
+  const { data: mockVehiclesExtended = [] } = useExtendedVehicles();
 
   const filteredVehicles = useMemo(() => {
     return filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);

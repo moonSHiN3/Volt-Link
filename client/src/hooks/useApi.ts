@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics } from '@/lib/api';
-import type { Vehicle, ChargingStation, Recommendation, FleetAnalytics } from '@/shared/types';
+import type { Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle } from '@/shared/types';
 
 export function useVehicles() {
   return useQuery<Vehicle[]>({
@@ -60,3 +60,28 @@ export function useSessions() {
       }),
   });
 }
+
+export function useCosts() {
+  return useQuery<CostDataPoint[]>({
+    queryKey: ['/api/v1/analytics/costs'],
+  });
+}
+
+export function useUsage() {
+  return useQuery<UsageDataPoint[]>({
+    queryKey: ['/api/v1/analytics/usage'],
+  });
+}
+
+export function useAlerts() {
+  return useQuery<Alert[]>({
+    queryKey: ['/api/v1/alerts'],
+  });
+}
+
+export function useExtendedVehicles() {
+  return useQuery<ExtendedVehicle[]>({
+    queryKey: ['/api/v1/vehicles/extended'],
+  });
+}
+

@@ -1,16 +1,23 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { AlertBanner } from "@/components/data-display/AlertBanner";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Bell, CheckCheck } from "lucide-react";
-import { mockAlerts } from "@/shared/mock-data";
+import { useAlerts } from "@/hooks/useApi";
 import type { Alert } from "@/shared/types";
 
 export default function Alerts() {
   useDocumentTitle("Alerts");
-  const [alerts, setAlerts] = useState<Alert[]>(mockAlerts);
+  const { data: initialAlerts = [] } = useAlerts();
+  const [alerts, setAlerts] = useState<Alert[]>([]);
   const [filter, setFilter] = useState<string>("all");
+
+  useEffect(() => {
+    if (initialAlerts.length > 0 && alerts.length === 0) {
+      setAlerts(initialAlerts);
+    }
+  }, [initialAlerts]);
 
   const filteredAlerts = alerts.filter((a) => {
     if (filter === "unread") return !a.isRead;
