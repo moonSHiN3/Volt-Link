@@ -163,13 +163,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
         <div className="lg:col-span-5">
           <div className="card-with-corners overflow-hidden rounded-lg" style={{ aspectRatio: "16/9" }}>
             <div className="corner-accents" />
-            <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/10 flex items-center justify-center">
-              <div className="text-center p-8">
-                <PhCar className="w-28 h-28 mx-auto mb-4 text-muted-foreground opacity-20" weight="duotone" />
-                <p className="text-sm text-muted-foreground">Vehicle Image</p>
-                <p className="text-xs text-muted-foreground mt-1">Image will be added when available</p>
-              </div>
-            </div>
+            <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/10" />
           </div>
         </div>
 
@@ -443,6 +437,8 @@ export default function VehicleDetail() {
             </button>
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="font-semibold truncate">{extras.licensePlate}</span>
+            <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
+            <span className="hidden sm:inline font-mono text-xs text-muted-foreground truncate">{vehicle.id}</span>
             <span
               className={cn(
                 "inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border shrink-0",
@@ -451,8 +447,6 @@ export default function VehicleDetail() {
             >
               {badgeLabel}
             </span>
-            <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
-            <span className="hidden sm:inline font-mono text-xs text-muted-foreground truncate">{vehicle.id}</span>
           </div>
 
           {/* Right: icon-only action buttons */}
