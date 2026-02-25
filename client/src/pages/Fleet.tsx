@@ -132,15 +132,23 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <span
               className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: status === "maintenance" ? "#f97316" : "#04eaaa" }}
+              style={{
+                backgroundColor:
+                  status === "maintenance" ? "#f97316"
+                  : status === "idle" ? "#94a3b8"
+                  : status === "charging" ? "#10a6de"
+                  : "#04eaaa",
+              }}
             />
           </span>
           <span>
-            {status === "in-service"
-              ? "In Service"
-              : status === "maintenance"
-                ? "Maintenance"
-                : "Offline"}
+            {status === "active"
+              ? "Active"
+              : status === "charging"
+                ? "Charging"
+                : status === "idle"
+                  ? "Idle"
+                  : "Maintenance"}
           </span>
         </div>
       </div>
