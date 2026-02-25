@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { FilterDropdown } from "@/components/ui/FilterDropdown";
 import { VehiclePagination } from "@/components/ui/VehiclePagination";
@@ -220,6 +221,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
 
 export default function Fleet() {
   useDocumentTitle("Vehicle Management");
+  const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -243,7 +245,7 @@ export default function Fleet() {
   }, [activeFilter, searchQuery]);
 
   const handleVehicleClick = (vehicleId: string) => {
-    console.log("Vehicle clicked:", vehicleId);
+    navigate(`/fleet/${vehicleId}`);
   };
 
   return (

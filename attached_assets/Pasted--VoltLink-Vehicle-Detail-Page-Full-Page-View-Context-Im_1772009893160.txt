@@ -1,0 +1,792 @@
+# VoltLink - Vehicle Detail Page (Full Page View)
+
+## Context
+
+Implement a comprehensive vehicle detail page that opens when a user clicks on a vehicle card from the Vehicle Management or Fleet Status page. This should be a dedicated full-page view with tabs for different sections.
+
+**CRITICAL DESIGN CONSISTENCY:**
+This implementation must maintain 100% visual consistency with all design refinements made so far:
+- ✅ Corner accents on all card components
+- ✅ Subtle borders matching established style
+- ✅ Brand color palette (EcoGreen gradient: #04eaaa → #10a6de)
+- ✅ Pill-style tabs (matching All/EVs/Stations style)
+- ✅ Gradient primary buttons, outlined secondary buttons
+- ✅ Established typography, spacing, and glassmorphism
+- ✅ Status badge styling (Critical/Low/Good)
+- ✅ All visual refinements applied throughout the platform
+
+**TOKEN OPTIMIZATION:**
+- Implement ONLY the "Details" tab fully
+- For "Maintenance", "Logs", and "Documents" tabs: create tab structure but leave content empty with a simple "Coming Soon" message
+- We will implement these tabs later
+
+---
+
+## Page Structure Overview
+```
+Route: /fleet/vehicles/:vehicleId
+
+Layout:
+├─ Breadcrumb: Vehicle Management > VEH-B159
+├─ Header: Vehicle ID + Status Badge + Actions
+├─ Tabs: Details | Maintenance | Logs | Documents
+└─ Content:
+   ├─ Details Tab (IMPLEMENT FULLY):
+   │  ├─ Hero Section: Vehicle Image + Info + Assignment
+   │  ├─ Current Status: Battery, Last Charged, Next Service
+   │  └─ Monthly Stats: Utilization, Cost, Efficiency, Distance
+   │
+   └─ Other Tabs (EMPTY - Just structure):
+      └─ "Coming Soon" placeholder
+```
+
+---
+
+## Part 1: Page Component Structure
+
+**File:** `src/pages/FleetManager/VehicleDetail.tsx`
+```tsx
+import { useParams, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { 
+  ChevronRight,
+  Car,
+  Edit, 
+  MoreVertical, 
+  Download, 
+  Copy, 
+  Trash,
+  MapPin,
+  Zap,
+  Clock,
+  User,
+  Activity,
+  TrendingUp,
+  TrendingDown
+} from 'lucide-react';
+import { mockVehicles } from '@/shared/mock-data';
+
+type TabType = 'details' | 'maintenance' | 'logs' | 'documents';
+
+export function VehicleDetail() {
+  const { vehicleId } = useParams<{ vehicleId: string }>();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<TabType>('details');
+  const [showActionsMenu, setShowActionsMenu] = useState(false);
+
+  // Find vehicle from mock data
+  // In production, this would be: const { data: vehicle, isLoading } = useQuery(['vehicle', vehicleId], () => fetchVehicle(vehicleId));
+  const vehicle = mockVehicles.find(v => v.id === vehicleId);
+
+  if (!vehicle) {
+    return (
+      <div className="page-container">
+        <div className="card-with-corners p-12 text-center">
+          <div className="corner-accents" />
+          <Car className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+          <h2 className="text-2xl font-bold mb-2">Vehicle Not Found</h2>
+          <p className="text-muted-foreground mb-6">
+            The vehicle {vehicleId} could not be found in the fleet.
+          </p>
+          <button 
+            className="btn-primary"
+            onClick={() => navigate('/fleet/vehicles')}
+          >
+            Back to Vehicle Management
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Extended vehicle details (mock data for this page)
+  const vehicleDetails = {
+    ...vehicle,
+    vin: '1N4AZ1CP7LC123456',
+    year: 2023,
+    batteryCapacityKwh: 62,
+    epaRangeKm: 364,
+    licensePlate: `KA-01-AB-${vehicle.id.split('-')[1]}`,
+    color: 'Pearl White',
+    fleetGroup: 'Delivery Fleet',
+    lastChargedLocation: 'Station A-12',
+    nextServiceDistance: 150,
+    nextServiceType: 'Brake Inspection',
+    monthlyStats: {
+      utilization: { percentage: 78, vsAverage: 5 },
+      chargingCost: { amount: 2340, vsAverage: -12 },
+      efficiency: { value: 4.1, rating: 'excellent' as const },
+      distance: { value: 1245, period: 'This month' },
+    },
+  };
+
+  return (
+    <div className="page-container">
+      {/* Breadcrumb */}
+      <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
+        <button 
+          onClick={() => navigate('/fleet/vehicles')}
+          className="text-muted-foreground hover:text-foreground transition-colors font-medium"
+        >
+          Vehicle Management
+        </button>
+        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        <span className="font-semibold">{vehicleDetails.licensePlate}</span>
+      </nav>
+
+      {/* Page Header */}
+      <header className="flex items-center justify-between mb-8">
+        {/* Left: Vehicle ID + Status */}
+        <div className="flex items-center gap-4">
+          <Car className="w-8 h-8 text-muted-foreground" />
+          <div>
+            <div className="flex items-center gap-3 mb-1">
+              <h1 className="text-4xl font-black">{vehicle.id}</h1>
+              <StatusBadge status={vehicle.battery.status} />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {vehicleDetails.year} • {vehicleDetails.licensePlate} • {vehicleDetails.color}
+            </p>
+          </div>
+        </div>
+
+        {/* Right: Actions */}
+        <div className="flex items-center gap-3">
+          {/* Primary Action: Edit (Always Visible) */}
+          <button 
+            className="btn-primary"
+            onClick={() => console.log('Edit vehicle:', vehicle.id)}
+          >
+            <Edit className="w-4 h-4" />
+            Edit Details
+          </button>
+
+          {/* Secondary Actions: Dropdown Menu */}
+          <div className="relative">
+            <button 
+              className="btn-secondary"
+              onClick={() => setShowActionsMenu(!showActionsMenu)}
+            >
+              <MoreVertical className="w-4 h-4" />
+              Actions
+            </button>
+
+            {showActionsMenu && (
+              <>
+                {/* Click outside to close */}
+                <div 
+                  className="fixed inset-0 z-[999]" 
+                  onClick={() => setShowActionsMenu(false)}
+                />
+                
+                {/* Dropdown Menu */}
+                <div className="absolute top-full right-0 mt-2 w-56 z-[1000]">
+                  <div className="card-with-corners p-2">
+                    <div className="corner-accents" />
+                    
+                    <button 
+                      className="action-menu-item"
+                      onClick={() => {
+                        console.log('Export data:', vehicle.id);
+                        setShowActionsMenu(false);
+                      }}
+                    >
+                      <Download className="w-4 h-4" />
+                      Export Data
+                    </button>
+                    
+                    <button 
+                      className="action-menu-item"
+                      onClick={() => {
+                        console.log('Duplicate vehicle:', vehicle.id);
+                        setShowActionsMenu(false);
+                      }}
+                    >
+                      <Copy className="w-4 h-4" />
+                      Duplicate Vehicle
+                    </button>
+                    
+                    <div className="my-2 h-px bg-white/10" />
+                    
+                    <button 
+                      className="action-menu-item text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                      onClick={() => {
+                        console.log('Remove vehicle:', vehicle.id);
+                        setShowActionsMenu(false);
+                        // TODO: Show confirmation modal
+                      }}
+                    >
+                      <Trash className="w-4 h-4" />
+                      Remove from Fleet
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Tabs */}
+      <div className="tab-group mb-8">
+        <button 
+          className={`tab-button ${activeTab === 'details' ? 'active' : ''}`}
+          onClick={() => setActiveTab('details')}
+        >
+          Details
+        </button>
+        <button 
+          className={`tab-button ${activeTab === 'maintenance' ? 'active' : ''}`}
+          onClick={() => setActiveTab('maintenance')}
+        >
+          Maintenance
+        </button>
+        <button 
+          className={`tab-button ${activeTab === 'logs' ? 'active' : ''}`}
+          onClick={() => setActiveTab('logs')}
+        >
+          Logs
+        </button>
+        <button 
+          className={`tab-button ${activeTab === 'documents' ? 'active' : ''}`}
+          onClick={() => setActiveTab('documents')}
+        >
+          Documents
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === 'details' && (
+        <DetailsTab vehicle={vehicleDetails} />
+      )}
+
+      {activeTab === 'maintenance' && (
+        <EmptyTabPlaceholder 
+          title="Maintenance" 
+          description="Maintenance history and service records will appear here."
+        />
+      )}
+
+      {activeTab === 'logs' && (
+        <EmptyTabPlaceholder 
+          title="Activity Logs" 
+          description="Vehicle activity logs and events will appear here."
+        />
+      )}
+
+      {activeTab === 'documents' && (
+        <EmptyTabPlaceholder 
+          title="Documents" 
+          description="Vehicle documents and files will appear here."
+        />
+      )}
+    </div>
+  );
+}
+
+// Empty tab placeholder component
+function EmptyTabPlaceholder({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="card-with-corners p-16 text-center">
+      <div className="corner-accents" />
+      <div className="max-w-md mx-auto">
+        <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+          <Activity className="w-8 h-8 text-muted-foreground" />
+        </div>
+        <h3 className="text-xl font-bold mb-2">{title}</h3>
+        <p className="text-muted-foreground mb-4">{description}</p>
+        <p className="text-sm text-muted-foreground">
+          Coming Soon
+        </p>
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+## Part 2: Details Tab Component
+
+**File:** `src/components/vehicles/DetailsTab.tsx`
+```tsx
+import { 
+  MapPin, 
+  Zap, 
+  Clock, 
+  User, 
+  Users,
+  Navigation,
+  TrendingUp,
+  TrendingDown,
+  Minus
+} from 'lucide-react';
+
+interface DetailsTabProps {
+  vehicle: any; // Use proper VehicleDetails type in production
+}
+
+export function DetailsTab({ vehicle }: DetailsTabProps) {
+  return (
+    <div className="space-y-8">
+      {/* Hero Section: Vehicle Image + Info + Assignment */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Vehicle Image */}
+        <div className="lg:col-span-5">
+          <div className="card-with-corners overflow-hidden aspect-video bg-gradient-to-br from-white/5 to-white/10 flex items-center justify-center">
+            <div className="corner-accents" />
+            {/* Placeholder for vehicle image */}
+            <div className="text-center p-8">
+              <Car className="w-32 h-32 mx-auto mb-4 text-muted-foreground opacity-30" />
+              <p className="text-sm text-muted-foreground">Vehicle Image</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Image will be added when available
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Vehicle Information */}
+        <div className="lg:col-span-4">
+          <div className="card-with-corners p-6">
+            <div className="corner-accents" />
+            
+            <h3 className="text-lg font-bold mb-6">Vehicle Information</h3>
+            
+            <div className="space-y-4">
+              <InfoRow label="VIN" value={vehicle.vin} />
+              <InfoRow label="Year" value={vehicle.year.toString()} />
+              <InfoRow label="Battery Capacity" value={`${vehicle.batteryCapacityKwh} kWh`} />
+              <InfoRow label="EPA Range" value={`${vehicle.epaRangeKm} km`} />
+              <InfoRow label="License Plate" value={vehicle.licensePlate} />
+              <InfoRow label="Color" value={vehicle.color} />
+            </div>
+          </div>
+        </div>
+
+        {/* Current Assignment */}
+        <div className="lg:col-span-3">
+          <div className="card-with-corners p-6">
+            <div className="corner-accents" />
+            
+            <h3 className="text-lg font-bold mb-6">Current Assignment</h3>
+            
+            <div className="space-y-4">
+              <div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">
+                  Driver
+                </div>
+                <div className="flex items-center gap-2">
+                  {vehicle.driver ? (
+                    <>
+                      <User className="w-4 h-4 text-muted-foreground" />
+                      <span className="font-medium">{vehicle.driver.name}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-muted-foreground">Unassigned</span>
+                      <button className="text-sm text-brand-blue hover:text-brand-green transition-colors ml-2">
+                        Assign Driver →
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">
+                  Fleet Group
+                </div>
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-muted-foreground" />
+                  <span className="font-medium">{vehicle.fleetGroup}</span>
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">
+                  Operational Zone
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-muted-foreground" />
+                  <span className="font-medium">{vehicle.location.zone}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Current Status Section */}
+      <div>
+        <h2 className="text-2xl font-bold mb-6">Current Status</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Battery Level */}
+          <div className="card-with-corners p-6">
+            <div className="corner-accents" />
+            
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm text-muted-foreground">Battery Level</span>
+              <span className={`
+                text-2xl font-black
+                ${vehicle.battery.status === 'critical' ? 'text-red-500' :
+                  vehicle.battery.status === 'low' ? 'text-orange-500' :
+                  'text-green-500'}
+              `}>
+                {vehicle.battery.percentage}%
+              </span>
+            </div>
+
+            {/* Battery Bar */}
+            <div className="relative h-3 bg-white/10 rounded-full overflow-hidden">
+              <div 
+                className={`
+                  absolute top-0 left-0 h-full transition-all duration-500
+                  ${vehicle.battery.status === 'critical' ? 'bg-gradient-to-r from-red-500 to-orange-500' :
+                    vehicle.battery.status === 'low' ? 'bg-gradient-to-r from-orange-500 to-yellow-500' :
+                    'bg-gradient-to-r from-green-500 to-emerald-500'}
+                `}
+                style={{ width: `${vehicle.battery.percentage}%` }}
+              />
+            </div>
+
+            <div className={`
+              inline-flex items-center gap-1 mt-3 px-2 py-1 rounded-full text-xs font-semibold
+              ${vehicle.battery.status === 'critical' ? 'bg-red-500/15 text-red-500' :
+                vehicle.battery.status === 'low' ? 'bg-orange-500/15 text-orange-500' :
+                'bg-green-500/15 text-green-500'}
+            `}>
+              {vehicle.battery.status === 'critical' ? 'CRITICAL' :
+               vehicle.battery.status === 'low' ? 'LOW' :
+               'HEALTHY'}
+            </div>
+          </div>
+
+          {/* Last Charged */}
+          <div className="card-with-corners p-6">
+            <div className="corner-accents" />
+            
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-500/15 flex items-center justify-center flex-shrink-0">
+                <Zap className="w-5 h-5 text-blue-500" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm text-muted-foreground mb-1">Last Charged</div>
+                <div className="font-bold text-lg mb-1">{vehicle.battery.lastCharged}</div>
+                <div className="text-xs text-muted-foreground">
+                  at {vehicle.lastChargedLocation}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Next Service Due */}
+          <div className="card-with-corners p-6">
+            <div className="corner-accents" />
+            
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-orange-500/15 flex items-center justify-center flex-shrink-0">
+                <Clock className="w-5 h-5 text-orange-500" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm text-muted-foreground mb-1">Next Service Due</div>
+                <div className="font-bold text-lg mb-1">in {vehicle.nextServiceDistance} km</div>
+                <div className="text-xs text-muted-foreground">
+                  {vehicle.nextServiceType}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Monthly Stats Section */}
+      <div>
+        <h2 className="text-2xl font-bold mb-6">This Month</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Utilization */}
+          <StatCard
+            label="Utilization"
+            value={`${vehicle.monthlyStats.utilization.percentage}%`}
+            comparison={vehicle.monthlyStats.utilization.vsAverage}
+            comparisonLabel="vs avg"
+          />
+
+          {/* Charging Cost */}
+          <StatCard
+            label="Charging Cost"
+            value={`₹${vehicle.monthlyStats.chargingCost.amount.toLocaleString()}`}
+            comparison={vehicle.monthlyStats.chargingCost.vsAverage}
+            comparisonLabel="vs avg"
+          />
+
+          {/* Efficiency */}
+          <StatCard
+            label="Efficiency"
+            value={`${vehicle.monthlyStats.efficiency.value} kWh/100km`}
+            badge={{
+              text: vehicle.monthlyStats.efficiency.rating,
+              color: 'green'
+            }}
+          />
+
+          {/* Distance */}
+          <StatCard
+            label="Distance"
+            value={`${vehicle.monthlyStats.distance.value.toLocaleString()} km`}
+            subtitle={vehicle.monthlyStats.distance.period}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Helper Components
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="font-semibold">{value}</span>
+    </div>
+  );
+}
+
+interface StatCardProps {
+  label: string;
+  value: string;
+  comparison?: number;
+  comparisonLabel?: string;
+  badge?: {
+    text: string;
+    color: 'green' | 'orange' | 'red';
+  };
+  subtitle?: string;
+}
+
+function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }: StatCardProps) {
+  return (
+    <div className="card-with-corners p-6">
+      <div className="corner-accents" />
+      
+      <div className="text-sm text-muted-foreground mb-2">{label}</div>
+      <div className="text-3xl font-black mb-2">{value}</div>
+      
+      {comparison !== undefined && (
+        <div className={`
+          flex items-center gap-1 text-sm font-semibold
+          ${comparison > 0 ? 'text-green-500' : comparison < 0 ? 'text-red-500' : 'text-muted-foreground'}
+        `}>
+          {comparison > 0 ? (
+            <TrendingUp className="w-4 h-4" />
+          ) : comparison < 0 ? (
+            <TrendingDown className="w-4 h-4" />
+          ) : (
+            <Minus className="w-4 h-4" />
+          )}
+          <span>{comparison > 0 ? '+' : ''}{comparison}%</span>
+          {comparisonLabel && (
+            <span className="text-muted-foreground ml-1">{comparisonLabel}</span>
+          )}
+        </div>
+      )}
+
+      {badge && (
+        <div className={`
+          inline-flex px-2 py-1 rounded-full text-xs font-semibold mt-2 capitalize
+          ${badge.color === 'green' ? 'bg-green-500/15 text-green-500' :
+            badge.color === 'orange' ? 'bg-orange-500/15 text-orange-500' :
+            'bg-red-500/15 text-red-500'}
+        `}>
+          {badge.text}
+        </div>
+      )}
+
+      {subtitle && (
+        <div className="text-xs text-muted-foreground mt-2">{subtitle}</div>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## Part 3: Add StatusBadge Component (if not exists)
+
+**File:** `src/components/ui/StatusBadge.tsx`
+```tsx
+interface StatusBadgeProps {
+  status: 'critical' | 'low' | 'healthy';
+}
+
+export function StatusBadge({ status }: StatusBadgeProps) {
+  const config = {
+    critical: {
+      label: 'CRITICAL',
+      className: 'bg-red-500/15 text-red-500 border-red-500/30',
+    },
+    low: {
+      label: 'LOW',
+      className: 'bg-orange-500/15 text-orange-500 border-orange-500/30',
+    },
+    healthy: {
+      label: 'GOOD',
+      className: 'bg-green-500/15 text-green-500 border-green-500/30',
+    },
+  };
+
+  const { label, className } = config[status];
+
+  return (
+    <span className={`
+      inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide
+      border ${className}
+    `}>
+      {label}
+    </span>
+  );
+}
+```
+
+---
+
+## Part 4: Add CSS for Action Menu
+
+**File:** `src/styles/globals.css`
+
+Add this to the components layer:
+```css
+@layer components {
+  
+  /* Action Menu Item */
+  .action-menu-item {
+    @apply w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium;
+    @apply transition-all duration-200;
+    @apply hover:bg-white/10;
+    @apply cursor-pointer;
+  }
+
+  .dark .action-menu-item {
+    @apply text-white/90;
+  }
+
+  .light .action-menu-item {
+    @apply text-black/90;
+  }
+}
+```
+
+---
+
+## Part 5: Update Routing
+
+**File:** `src/App.tsx` or your routing configuration
+```tsx
+import { VehicleDetail } from '@/pages/FleetManager/VehicleDetail';
+
+// Add route:
+<Route path="/fleet/vehicles/:vehicleId" element={<VehicleDetail />} />
+```
+
+---
+
+## Part 6: Update Vehicle Card to Navigate
+
+**File:** Update VehicleCard component
+```tsx
+// In VehicleCard component
+import { useNavigate } from 'react-router-dom';
+
+export function VehicleCard({ vehicle, onClick }: VehicleCardProps) {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    } else {
+      navigate(`/fleet/vehicles/${vehicle.id}`);
+    }
+  };
+
+  return (
+    <div 
+      className="card-with-corners cursor-pointer transition-all duration-300 hover:transform hover:-translate-y-1"
+      onClick={handleClick}
+    >
+      {/* Card content */}
+    </div>
+  );
+}
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Visual Consistency:
+- ✅ Corner accents on ALL cards (hero section, info cards, stats cards)
+- ✅ Subtle borders matching established design system
+- ✅ Brand gradient used for primary actions
+- ✅ Pill-style tabs matching the established pattern
+- ✅ Status badges with correct colors (red/orange/green)
+- ✅ Glassmorphism and backdrop blur consistent
+- ✅ Typography, spacing, and colors match platform
+
+### Functionality:
+- ✅ Clicking vehicle card navigates to detail page
+- ✅ Breadcrumb navigation works (back to Vehicle Management)
+- ✅ Tab switching works (Details, Maintenance, Logs, Documents)
+- ✅ "Details" tab fully implemented with all sections
+- ✅ Other tabs show "Coming Soon" placeholder
+- ✅ "Edit Details" button logs to console (placeholder)
+- ✅ Actions dropdown menu opens/closes correctly
+- ✅ All dropdown actions log to console (placeholder)
+- ✅ Remove action in red with proper styling
+
+### Content Structure:
+- ✅ Hero section: Vehicle image placeholder + Vehicle info + Assignment
+- ✅ Current Status: Battery bar visualization + Last charged + Next service
+- ✅ Monthly Stats: 4 cards with proper comparison indicators
+- ✅ All data displayed from extended vehicle details
+- ✅ Responsive grid layout (works on desktop and tablet)
+
+### Token Optimization:
+- ✅ Only "Details" tab has full implementation
+- ✅ Maintenance, Logs, Documents tabs are empty placeholders
+- ✅ No wasted tokens on unneeded content
+
+---
+
+## IMPORTANT NOTES
+
+1. **Design Consistency:** Every card, button, tab, and component MUST use the established design patterns. Do NOT introduce new visual styles.
+
+2. **Corner Accents:** Every card-like container must have the `card-with-corners` class and the `<div className="corner-accents" />` element.
+
+3. **Colors:** Use only the established color palette:
+   - Primary gradient: `linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%)`
+   - Critical: `#ef4444` (red)
+   - Low: `#f97316` (orange)
+   - Healthy: `#04eaaa` (green)
+
+4. **Actions Split:** "Edit Details" is always visible (primary action), destructive/secondary actions are in the dropdown menu.
+
+5. **Empty Tabs:** Maintenance, Logs, and Documents tabs should just show a centered placeholder with icon, title, description, and "Coming Soon" text. No complex implementation.
+
+6. **Mock Data:** Use the extended vehicle details object structure provided in the code. In production, this would come from an API.
+
+---
+
+IMPLEMENT VEHICLE DETAIL PAGE.
+MAINTAIN 100% DESIGN CONSISTENCY.
+USE CORNER ACCENTS ON ALL CARDS.
+FOLLOW ESTABLISHED COLOR PALETTE.
+ONLY IMPLEMENT "DETAILS" TAB FULLY.
+LEAVE OTHER TABS AS PLACEHOLDERS.
+SPLIT ACTIONS: EDIT VISIBLE, REMOVE IN MENU.

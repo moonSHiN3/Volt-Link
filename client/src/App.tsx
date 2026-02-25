@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/providers/ThemeProvider";
 import NotFound from "@/pages/not-found";
 import FleetStatus from "@/pages/FleetStatus";
 import Fleet from "@/pages/Fleet";
+import VehicleDetail from "@/pages/VehicleDetail";
 import Drivers from "@/pages/Drivers";
 import Stations from "@/pages/Stations";
 import Charging from "@/pages/Charging";
@@ -23,6 +24,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={FleetStatus} />
+      <Route path="/fleet/:vehicleId" component={VehicleDetail} />
       <Route path="/fleet" component={Fleet} />
       <Route path="/drivers" component={Drivers} />
       <Route path="/stations" component={Stations} />

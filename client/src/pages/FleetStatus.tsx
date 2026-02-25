@@ -4,7 +4,7 @@ import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 import { cn } from "@/lib/utils";
 import {
@@ -207,6 +207,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
 
 export default function FleetStatus() {
   useDocumentTitle("Fleet Status");
+  const [, navigate] = useLocation();
   const headerRef = useRef<HTMLDivElement>(null);
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
@@ -356,7 +357,7 @@ export default function FleetStatus() {
 
           <div className="vehicles-grid">
             {topVehicles.map((vehicle) => (
-              <VehicleCardItem key={vehicle.id} vehicle={vehicle} />
+              <VehicleCardItem key={vehicle.id} vehicle={vehicle} onClick={() => navigate(`/fleet/${vehicle.id}`)} />
             ))}
           </div>
         </div>
