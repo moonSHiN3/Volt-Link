@@ -186,7 +186,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
         </div>
       </div>
 
-      <Card className="fleet-map-wrapper rounded-xl border overflow-hidden relative" data-testid="section-fleet-map">
+      <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
         <div ref={mapContainer} className="w-full h-full" />
         <div className="absolute bottom-4 right-4 z-[1000]">
           <div className={cn(
@@ -346,7 +346,7 @@ export default function FleetStatus() {
               </span>
             </h2>
             <Link href="/fleet">
-              <Button variant="outline" className="rounded-xl gap-2" data-testid="button-manage-vehicles">
+              <Button variant="outline" className="rounded-md gap-2" data-testid="button-manage-vehicles">
                 <PhCar className="w-4 h-4" weight="duotone" />
                 Manage Vehicles
                 <ArrowRight className="w-4 h-4" />

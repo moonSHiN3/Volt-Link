@@ -51,7 +51,7 @@ export function FilterDropdown({ activeFilter, onFilterChange, counts }: FilterD
       </button>
 
       {isOpen && (
-        <div className="absolute top-full mt-2 right-0 w-64 rounded-xl overflow-hidden z-[1000]">
+        <div className="absolute top-full mt-2 right-0 w-64 rounded-lg overflow-hidden z-[1000]">
           <div className="card-with-corners p-4">
             <div className="corner-accents" />
 

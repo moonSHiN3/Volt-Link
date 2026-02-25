@@ -47,7 +47,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-5 group-data-[collapsible=icon]:p-2">
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-9 h-9 shrink-0 rounded-xl bg-eco-green-500">
+          <div className="flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-eco-green-500">
             <Zap className="w-4 h-4 text-white" />
           </div>
           <div className="flex flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
@@ -127,7 +127,7 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="p-5 group-data-[collapsible=icon]:p-2">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 shrink-0 rounded-xl bg-muted flex items-center justify-center">
+          <div className="w-9 h-9 shrink-0 rounded-lg bg-muted flex items-center justify-center">
             <span className="text-xs font-semibold text-muted-foreground">FM</span>
           </div>
           <div className="flex flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">

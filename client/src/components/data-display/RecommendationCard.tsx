@@ -21,7 +21,7 @@ export function RecommendationCard({
   return (
     <Card
       className={cn(
-        "p-5 transition-all duration-300 hover-elevate rounded-xl",
+        "p-5 transition-all duration-300 hover-elevate rounded-lg",
         isChargeNow && "ring-1 ring-eco-green-500/15"
       )}
       data-testid={`card-recommendation-${recommendation.id}`}

@@ -147,7 +147,7 @@ export default function Dashboard() {
           </div>
 
           <div className="card-span-8">
-            <Card className="p-6 rounded-xl">
+            <Card className="p-6 rounded-lg">
               <div className="flex items-center justify-between gap-2 mb-5">
                 <div className="flex items-center gap-2.5">
                   <Car className="w-4 h-4 text-muted-foreground" />
@@ -176,7 +176,7 @@ export default function Dashboard() {
           </div>
 
           <div className="card-span-4 space-y-6">
-            <Card className="p-6 rounded-xl">
+            <Card className="p-6 rounded-lg">
               <div className="flex items-center gap-2.5 mb-5">
                 <Zap className="w-4 h-4 text-eco-green-500" />
                 <h2 className="text-base font-semibold">Recommendations</h2>
@@ -196,7 +196,7 @@ export default function Dashboard() {
             </Card>
 
             {lowBatteryVehicles.length > 0 && (
-              <Card className="p-6 rounded-xl">
+              <Card className="p-6 rounded-lg">
                 <div className="flex items-center gap-2.5 mb-5">
                   <Battery className="w-4 h-4 text-volt-warning-red" />
                   <h2 className="text-base font-semibold">Low Battery</h2>
@@ -205,7 +205,7 @@ export default function Dashboard() {
                   {lowBatteryVehicles.map((v) => (
                     <div
                       key={v.id}
-                      className="flex items-center justify-between gap-2 p-4 rounded-xl bg-volt-warning-red/5 border border-volt-warning-red/10"
+                      className="flex items-center justify-between gap-2 p-4 rounded-lg bg-volt-warning-red/5 border border-volt-warning-red/10"
                       data-testid={`low-battery-${v.id}`}
                     >
                       <div>
@@ -219,7 +219,7 @@ export default function Dashboard() {
               </Card>
             )}
 
-            <Card className="p-6 rounded-xl">
+            <Card className="p-6 rounded-lg">
               <div className="flex items-center gap-2.5 mb-5">
                 <MapPin className="w-4 h-4 text-muted-foreground" />
                 <h2 className="text-base font-semibold">Nearby Stations</h2>

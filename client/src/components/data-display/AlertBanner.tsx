@@ -35,7 +35,7 @@ export function AlertBanner({ alert, onDismiss }: AlertBannerProps) {
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 px-5 py-4 rounded-xl border transition-all duration-300",
+        "flex items-center justify-between gap-4 px-5 py-4 rounded-lg border transition-all duration-300",
         style.container,
         alert.isRead && "opacity-50"
       )}

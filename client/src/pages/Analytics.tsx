@@ -115,7 +115,7 @@ export default function Analytics() {
           </div>
 
           <div className="card-span-6">
-            <Card className="p-6 rounded-xl" data-testid="chart-fleet-status">
+            <Card className="p-6 rounded-lg" data-testid="chart-fleet-status">
               <div className="flex items-center gap-2.5 mb-6">
                 <Activity className="w-4 h-4 text-muted-foreground" />
                 <h3 className="text-base font-semibold">Fleet Status Distribution</h3>
@@ -142,7 +142,7 @@ export default function Analytics() {
                         contentStyle={{
                           backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
                           border: `1px solid ${isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.08)"}`,
-                          borderRadius: "12px",
+                          borderRadius: "0.75rem",
                           fontSize: "12px",
                           color: isDark ? "#fff" : "#111",
                           padding: "12px 16px",
@@ -170,27 +170,27 @@ export default function Analytics() {
           </div>
 
           <div className="card-span-6">
-            <Card className="p-6 rounded-xl" data-testid="card-key-insights">
+            <Card className="p-6 rounded-lg" data-testid="card-key-insights">
               <div className="flex items-center gap-2.5 mb-6">
                 <BarChart3 className="w-4 h-4 text-muted-foreground" />
                 <h3 className="text-base font-semibold">Key Insights</h3>
               </div>
               <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-eco-green-500/5 border border-eco-green-500/10">
+                <div className="p-4 rounded-lg bg-eco-green-500/5 border border-eco-green-500/10">
                   <p className="text-xs font-semibold text-eco-green-700 dark:text-eco-green-500">Cost Optimization</p>
                   <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
                     Off-peak charging strategy saved Rs.{totalWeeklySavings.toLocaleString()} this week.
                     Projected monthly savings: Rs.{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+                <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
                   <p className="text-xs font-semibold">Peak Avoidance</p>
                   <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
                     78% of charging sessions shifted to off-peak hours this week,
                     up from 62% last week.
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+                <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
                   <p className="text-xs font-semibold">Fleet Utilization</p>
                   <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
                     Average fleet utilization at {totalVehicleCount > 0 ? Math.round((activeVehicleCount / totalVehicleCount) * 100) : 0}%.

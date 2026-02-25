@@ -121,7 +121,7 @@ export default function Drivers() {
         {filteredDrivers.map((driver: any) => {
           const status = statusConfig[driver.status] || statusConfig.active;
           return (
-            <Card key={driver.id} className="p-5 rounded-xl cursor-pointer" data-testid={`card-driver-${driver.id}`}>
+            <Card key={driver.id} className="p-5 rounded-lg cursor-pointer" data-testid={`card-driver-${driver.id}`}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">

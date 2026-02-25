@@ -25,9 +25,9 @@ export default function Settings() {
           </p>
         </div>
 
-        <Card className="p-6 rounded-xl" data-testid="card-appearance-settings">
+        <Card className="p-6 rounded-lg" data-testid="card-appearance-settings">
           <div className="flex items-center gap-3.5 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center">
               <Palette className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
@@ -48,9 +48,9 @@ export default function Settings() {
           </div>
         </Card>
 
-        <Card className="p-6 rounded-xl" data-testid="card-notification-settings">
+        <Card className="p-6 rounded-lg" data-testid="card-notification-settings">
           <div className="flex items-center gap-3.5 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center">
               <Bell className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
@@ -91,9 +91,9 @@ export default function Settings() {
           </div>
         </Card>
 
-        <Card className="p-6 rounded-xl" data-testid="card-fleet-settings">
+        <Card className="p-6 rounded-lg" data-testid="card-fleet-settings">
           <div className="flex items-center gap-3.5 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center">
               <Database className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
@@ -104,11 +104,11 @@ export default function Settings() {
           <div className="space-y-5">
             <div className="space-y-2">
               <Label className="text-sm">Fleet ID</Label>
-              <Input value="FLEET001" readOnly className="font-mono text-xs rounded-xl" data-testid="input-fleet-id" />
+              <Input value="FLEET001" readOnly className="font-mono text-xs rounded-md" data-testid="input-fleet-id" />
             </div>
             <div className="space-y-2">
               <Label className="text-sm">Low Battery Threshold (%)</Label>
-              <Input type="number" defaultValue={20} className="font-mono text-xs rounded-xl" data-testid="input-battery-threshold" />
+              <Input type="number" defaultValue={20} className="font-mono text-xs rounded-md" data-testid="input-battery-threshold" />
             </div>
             <div className="space-y-2">
               <Label className="text-sm">Cost Optimization Mode</Label>
@@ -120,9 +120,9 @@ export default function Settings() {
           </div>
         </Card>
 
-        <Card className="p-6 rounded-xl" data-testid="card-api-settings">
+        <Card className="p-6 rounded-lg" data-testid="card-api-settings">
           <div className="flex items-center gap-3.5 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center">
               <Shield className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
@@ -136,7 +136,7 @@ export default function Settings() {
               <Input
                 value="https://api.voltlink.io/v1"
                 readOnly
-                className="font-mono text-xs rounded-xl"
+                className="font-mono text-xs rounded-md"
                 data-testid="input-api-endpoint"
               />
             </div>

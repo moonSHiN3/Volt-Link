@@ -78,7 +78,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
 
   return (
     <Card
-      className="p-5 rounded-xl cursor-pointer"
+      className="p-5 rounded-lg cursor-pointer"
       onClick={onClick}
       data-testid={`card-vehicle-${vehicle.id}`}
     >
@@ -331,7 +331,7 @@ export default function Fleet() {
           ))}
         </div>
       ) : (
-        <Card className="rounded-xl overflow-hidden mb-8">
+        <Card className="rounded-lg overflow-hidden mb-8">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

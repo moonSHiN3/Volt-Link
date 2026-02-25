@@ -36,7 +36,7 @@ export function CostChart({ data }: CostChartProps) {
   const textColor = isDark ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)";
 
   return (
-    <Card ref={chartRef} className="p-6 rounded-xl" data-testid="chart-cost">
+    <Card ref={chartRef} className="p-6 rounded-lg" data-testid="chart-cost">
       <div className="mb-6">
         <h3 className="text-base font-semibold">Charging Cost Analysis</h3>
         <p className="text-xs text-muted-foreground mt-1">
@@ -73,7 +73,7 @@ export function CostChart({ data }: CostChartProps) {
               contentStyle={{
                 backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
                 border: `1px solid ${isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.08)"}`,
-                borderRadius: "12px",
+                borderRadius: "0.75rem",
                 fontSize: "12px",
                 color: isDark ? "#fff" : "#111",
                 padding: "12px 16px",

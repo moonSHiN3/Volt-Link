@@ -77,12 +77,12 @@ export default function Charging() {
 
               <div className="space-y-4">
                 {sessions.map((session: any) => (
-                  <Card key={session.id} className="p-6 rounded-xl transition-all duration-300 hover-elevate" data-testid={`card-session-${session.id}`}>
+                  <Card key={session.id} className="p-6 rounded-lg transition-all duration-300 hover-elevate" data-testid={`card-session-${session.id}`}>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                       <div className="flex items-center gap-4">
                         <div
                           className={cn(
-                            "w-11 h-11 rounded-xl flex items-center justify-center",
+                            "w-11 h-11 rounded-lg flex items-center justify-center",
                             session.status === "active"
                               ? "bg-eco-green-500/10"
                               : "bg-muted"
