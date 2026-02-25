@@ -188,9 +188,10 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold">Vehicle Information</h3>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="icon"
                 onClick={() => setInfoDrawerOpen(true)}
+                className="bg-white/10 hover:bg-white/15 rounded-xl border-0"
                 data-testid="btn-edit-vehicle-info"
               >
                 <PencilSimple className="w-4 h-4" weight="duotone" />
@@ -211,9 +212,10 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold">Current Assignment</h3>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="icon"
                 onClick={() => setAssignmentDrawerOpen(true)}
+                className="bg-white/10 hover:bg-white/15 rounded-xl border-0"
                 data-testid="btn-edit-assignment"
               >
                 <PencilSimple className="w-4 h-4" weight="duotone" />
