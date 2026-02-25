@@ -86,7 +86,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2 font-semibold text-sm">
-          <div className="w-7 h-7 rounded-md overflow-hidden shrink-0">
+          <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0">
             <img
               src={getVehicleImageUrl(vehicle.id, vehicle.type)}
               alt={vehicle.id}
@@ -178,7 +178,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
     >
       <td className="p-4 font-semibold text-sm">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-md overflow-hidden shrink-0">
+          <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0">
             <img
               src={getVehicleImageUrl(vehicle.id, vehicle.type)}
               alt={vehicle.id}
