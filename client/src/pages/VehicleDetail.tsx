@@ -24,6 +24,7 @@ import {
   MapPin as PhMapPin,
   UserCircle as PhUserCircle,
 } from "@phosphor-icons/react";
+import { getVehicleImageUrl } from "@/lib/vehicleImages";
 import type { ExtendedVehicle } from "@/shared/types";
 
 type TabType = "details" | "maintenance" | "logs" | "documents";
@@ -87,6 +88,7 @@ function deriveVehicleExtras(vehicle: ExtendedVehicle) {
       },
       distance: { value: 800 + (parseInt(idSuffix, 10) % 800), period: "This month" },
     },
+    imageUrl: getVehicleImageUrl(vehicle.id, vehicle.type),
   };
 }
 
@@ -163,7 +165,13 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
         <div className="lg:col-span-5">
           <div className="card-with-corners overflow-hidden rounded-lg" style={{ aspectRatio: "16/9" }}>
             <div className="corner-accents" />
-            <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/10" />
+            <img
+              src={extras.imageUrl}
+              alt={`${vehicle.id} vehicle photo`}
+              className="w-full h-full object-cover"
+              loading="eager"
+              data-testid="img-vehicle-detail-hero"
+            />
           </div>
         </div>
 

@@ -3,7 +3,8 @@ import { Card } from "@/components/ui/card";
 import { BatteryIndicator } from "./BatteryIndicator";
 import { StatusBadge } from "./StatusBadge";
 import { cn } from "@/lib/utils";
-import { Car, Navigation } from "lucide-react";
+import { Navigation } from "lucide-react";
+import { getVehicleImageUrl } from "@/lib/vehicleImages";
 import gsap from "gsap";
 import type { Vehicle } from "@/shared/types";
 
@@ -33,6 +34,8 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
     );
   }, [index]);
 
+  const imageUrl = getVehicleImageUrl(vehicle.id);
+
   return (
     <Card
       ref={cardRef}
@@ -47,16 +50,17 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
         <div className="flex items-center gap-3">
           <div
             className={cn(
-              "w-9 h-9 rounded-lg flex items-center justify-center",
-              vehicle.status === "charging"
-                ? "bg-eco-green-500/10"
-                : "bg-muted"
+              "w-9 h-9 rounded-lg overflow-hidden shrink-0",
+              vehicle.status === "charging" ? "ring-1 ring-eco-green-500/40" : ""
             )}
           >
-            <Car className={cn(
-              "w-4 h-4",
-              vehicle.status === "charging" ? "text-eco-green-500" : "text-muted-foreground"
-            )} />
+            <img
+              src={imageUrl}
+              alt={vehicle.vehicleIdentifier}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              data-testid={`img-vehicle-${vehicle.id}`}
+            />
           </div>
           <div>
             <p className="text-sm font-semibold font-mono tracking-wide" data-testid={`text-vehicle-id-${vehicle.id}`}>
