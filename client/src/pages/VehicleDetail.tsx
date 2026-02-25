@@ -169,22 +169,20 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4">
-          <div className="card-with-corners rounded-lg p-2 h-full" style={{ aspectRatio: "16/9" }}>
-            <div className="corner-accents" />
-            <img
-              src={extras.imageUrl}
-              alt={`${vehicle.id} vehicle photo`}
-              className="w-full h-full object-cover rounded-md"
-              loading="eager"
-              data-testid="img-vehicle-detail-hero"
-            />
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="card-with-corners rounded-lg p-2" style={{ aspectRatio: "16/9" }}>
+          <div className="corner-accents" />
+          <img
+            src={extras.imageUrl}
+            alt={`${vehicle.id} vehicle photo`}
+            className="w-full h-full object-cover rounded-md"
+            loading="eager"
+            data-testid="img-vehicle-detail-hero"
+          />
         </div>
 
-        <div className="lg:col-span-4">
-          <div className="card-with-corners p-6 h-full">
+        <div className="grid grid-cols-2 gap-6">
+          <div className="card-with-corners p-6">
             <div className="corner-accents" />
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-base font-bold">Vehicle Information</h3>
@@ -205,10 +203,8 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
               <InfoRow label="Color" value={extras.color} />
             </div>
           </div>
-        </div>
 
-        <div className="lg:col-span-4">
-          <div className="card-with-corners p-6 h-full">
+          <div className="card-with-corners p-6">
             <div className="corner-accents" />
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-base font-bold">Current Assignment</h3>
