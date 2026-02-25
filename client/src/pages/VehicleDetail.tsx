@@ -525,9 +525,6 @@ export default function VehicleDetail() {
 
       <header ref={headerRef} className="flex items-center justify-between mb-8 gap-4 flex-wrap">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center border border-white/10">
-            <PhCar className="w-6 h-6 text-muted-foreground" weight="duotone" />
-          </div>
           <div>
             <div className="flex items-center gap-3 mb-1 flex-wrap">
               <h1 className="text-3xl font-black" data-testid="text-vehicle-id">
