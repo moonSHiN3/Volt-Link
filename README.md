@@ -30,21 +30,31 @@ docker compose up --build
 
 The application will be available at:
 - **Frontend**: [http://localhost:8080](http://localhost:8080)
-- **API Swagger Docs**: [http://localhost:8080/api/v1/swagger/index.html](http://localhost:8080/api/v1/swagger/index.html)
+- **API Swagger Docs**: [http://localhost:3001/api/v1/swagger/index.html](http://localhost:3001/api/v1/swagger/index.html)
 
 ### Local Development
 
 1. **Database**: Start a local PostgreSQL instance and set `DATABASE_URL`.
+   ```bash
+   docker compose up --build db
+   ```
+
 2. **Backend (with Hot-Reload)**:
    ```bash
    make dev-backend
    ```
    *Requires [Air](https://github.com/air-verse/air) to be installed.*
 
-3. **Full Stack**:
+3. **Frontend**:
    ```bash
-   make dev
+   make dev-frontend
    ```
+
+Alternate run full stack locally
+
+```bash
+make dev
+```
 
 ### Makefile Commands
 

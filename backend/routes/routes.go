@@ -106,6 +106,17 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/analytics/costs", handlers.GetAnalyticsCosts)
 		v1.GET("/analytics/usage", handlers.GetAnalyticsUsage)
 		v1.GET("/alerts", handlers.GetAlerts)
+
+		discom := v1.Group("/discom")
+		{
+			discom.GET("/dashboard", handlers.GetDiscomDashboard)
+			discom.GET("/power-generation", handlers.GetDiscomPowerGeneration)
+			discom.GET("/consumption", handlers.GetDiscomConsumption)
+			discom.GET("/revenue", handlers.GetDiscomRevenue)
+			discom.GET("/demand-forecast", handlers.GetDiscomDemandForecast)
+			discom.GET("/load-drill-down", handlers.GetDiscomLoadDrillDown)
+			discom.GET("/credits", handlers.GetDiscomCredits)
+		}
 	}
 
 	return r

@@ -276,6 +276,237 @@ const docTemplate = `{
                 }
             }
         },
+        "/discom/consumption": {
+            "get": {
+                "description": "Gives historical vs real-time consumption patterns",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get DISCOM Consumption",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.CPOConsumption"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/credits": {
+            "get": {
+                "description": "Gives credits tied to ONDC, V2G, Battery, Green",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get DISCOM Credits",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/dashboard": {
+            "get": {
+                "description": "Gives system-level consumption and generation insights",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get DISCOM Dashboard",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/demand-forecast": {
+            "get": {
+                "description": "Gives forecasted demand data",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get DISCOM Demand Forecast",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.DiscomDemandForecast"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/load-drill-down": {
+            "get": {
+                "description": "Gives load by location and time-of-day",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get DISCOM Load Drill Down",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.DiscomHourlyLoad"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/power-generation": {
+            "get": {
+                "description": "Gives power generation by source \u0026 time-to-grid metrics",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get DISCOM Power Generation",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.DiscomPowerGeneration"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/revenue": {
+            "get": {
+                "description": "Gives revenue overview by period and CPO",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get DISCOM Revenue",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/fleets": {
             "get": {
                 "description": "Get a list of all fleets",
@@ -1512,6 +1743,82 @@ const docTemplate = `{
                 }
             }
         },
+        "models.DiscomDemandForecast": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "forecast_kw": {
+                    "type": "number"
+                },
+                "grid_location": {
+                    "$ref": "#/definitions/models.GridLocation"
+                },
+                "grid_location_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.DiscomHourlyLoad": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "grid_location": {
+                    "$ref": "#/definitions/models.GridLocation"
+                },
+                "grid_location_id": {
+                    "type": "string"
+                },
+                "hour": {
+                    "description": "0-23",
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "total_load_kw": {
+                    "type": "number"
+                }
+            }
+        },
+        "models.DiscomPowerGeneration": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "energy_source": {
+                    "$ref": "#/definitions/models.EnergySource"
+                },
+                "energy_source_id": {
+                    "type": "string"
+                },
+                "generation_kw": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "time_to_grid_mins": {
+                    "type": "integer"
+                }
+            }
+        },
         "models.DriverComplianceLog": {
             "type": "object",
             "properties": {
@@ -1826,6 +2133,15 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.GridLocation"
                 },
                 "location_id": {
+                    "type": "string"
+                },
+                "peak_end_time": {
+                    "type": "string"
+                },
+                "peak_price_per_kwh": {
+                    "type": "number"
+                },
+                "peak_start_time": {
                     "type": "string"
                 },
                 "start_date": {
