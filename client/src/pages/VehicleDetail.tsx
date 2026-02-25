@@ -3,6 +3,7 @@ import { useParams, useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useExtendedVehicles } from "@/hooks/useApi";
 import { useSidebar } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   ChevronRight,
@@ -186,13 +187,14 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <div className="corner-accents" />
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-base font-bold">Vehicle Information</h3>
-              <button
+              <Button
+                variant="outline"
+                size="icon"
                 onClick={() => setInfoDrawerOpen(true)}
-                className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
                 data-testid="btn-edit-vehicle-info"
               >
-                <PencilSimple className="w-3.5 h-3.5" weight="duotone" />
-              </button>
+                <PencilSimple className="w-4 h-4" weight="duotone" />
+              </Button>
             </div>
             <div className="space-y-0">
               <InfoRow label="VIN" value={extras.vin} />
@@ -208,13 +210,14 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <div className="corner-accents" />
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-base font-bold">Current Assignment</h3>
-              <button
+              <Button
+                variant="outline"
+                size="icon"
                 onClick={() => setAssignmentDrawerOpen(true)}
-                className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
                 data-testid="btn-edit-assignment"
               >
-                <PencilSimple className="w-3.5 h-3.5" weight="duotone" />
-              </button>
+                <PencilSimple className="w-4 h-4" weight="duotone" />
+              </Button>
             </div>
             <div className="space-y-0">
               <InfoRow label="Driver" value={vehicle.driver?.name ?? "Unassigned"} />
