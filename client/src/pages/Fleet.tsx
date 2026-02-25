@@ -208,9 +208,9 @@ export default function Fleet() {
 
   const filteredVehicles = useMemo(() => {
     return filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
-  }, [activeFilter, searchQuery]);
+  }, [mockVehiclesExtended, activeFilter, searchQuery]);
 
-  const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), []);
+  const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), [mockVehiclesExtended]);
 
   const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
   const paginatedVehicles = filteredVehicles.slice(
