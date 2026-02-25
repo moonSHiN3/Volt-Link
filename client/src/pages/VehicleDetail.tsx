@@ -191,7 +191,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
                 variant="ghost"
                 size="icon"
                 onClick={() => setInfoDrawerOpen(true)}
-                className="bg-white/10 hover:bg-white/15 rounded-lg border-0"
+                className="bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground rounded-lg border-0"
                 data-testid="btn-edit-vehicle-info"
               >
                 <PencilSimple className="w-4 h-4" weight="duotone" />
@@ -215,7 +215,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
                 variant="ghost"
                 size="icon"
                 onClick={() => setAssignmentDrawerOpen(true)}
-                className="bg-white/10 hover:bg-white/15 rounded-lg border-0"
+                className="bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground rounded-lg border-0"
                 data-testid="btn-edit-assignment"
               >
                 <PencilSimple className="w-4 h-4" weight="duotone" />
