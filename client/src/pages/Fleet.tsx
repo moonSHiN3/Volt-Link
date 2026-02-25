@@ -213,7 +213,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
           </span>
         </div>
       </td>
-      <td className="p-4 text-muted-foreground text-xs">{lastUpdate}</td>
+      <td className="p-4 text-muted-foreground text-xs">{battery.lastCharged}</td>
     </tr>
   );
 }
@@ -343,7 +343,7 @@ export default function Fleet() {
                   <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
                   <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Driver</th>
                   <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Update</th>
+                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Charged</th>
                 </tr>
               </thead>
               <tbody>
