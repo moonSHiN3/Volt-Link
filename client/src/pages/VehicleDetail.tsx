@@ -443,6 +443,14 @@ export default function VehicleDetail() {
             </button>
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="font-semibold truncate">{extras.licensePlate}</span>
+            <span
+              className={cn(
+                "inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border shrink-0",
+                badgeStyleClass
+              )}
+            >
+              {badgeLabel}
+            </span>
             <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
             <span className="hidden sm:inline font-mono text-xs text-muted-foreground truncate">{vehicle.id}</span>
           </div>
