@@ -50,6 +50,10 @@ func Migrate() {
 		&models.DiscomPowerGeneration{},
 		&models.DiscomDemandForecast{},
 		&models.DiscomHourlyLoad{},
+		&models.FamilyMember{},
+		&models.StationRating{},
+		&models.StationIssueReport{},
+		&models.SustainabilityScore{},
 	)
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)
