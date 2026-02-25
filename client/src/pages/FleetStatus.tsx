@@ -4,6 +4,7 @@ import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 import { cn } from "@/lib/utils";
 import {
@@ -13,58 +14,22 @@ import {
   Activity,
   Upload,
   Plus,
-  Search,
-  LayoutGrid,
-  List,
   MapPin,
-  ChevronLeft,
-  ChevronRight,
   ArrowRight,
   Loader2,
 } from "lucide-react";
 import {
   Car as PhCar,
-  MapTrifold,
-  Lightning,
 } from "@phosphor-icons/react";
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useVehicles, useChargingStations } from "@/hooks/useApi";
+import { useVehicles, useChargingStations, useExtendedVehicles } from "@/hooks/useApi";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
 import { useCosts, useUsage } from "@/hooks/useApi";
+import { VehicleCardItem } from "@/pages/Fleet";
 
-const ITEMS_PER_PAGE = 8;
-
-function getRelativeTime(dateStr?: string): string {
-  if (!dateStr) return "Unknown";
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
-}
-
-function getBatteryColor(soc: number): string {
-  if (soc <= 20) return "#ff4444";
-  if (soc <= 40) return "#f97316";
-  return "#04eaaa";
-}
-
-function getStatusBadge(vehicle: Vehicle) {
-  if (vehicle.currentSoc <= 20) return { label: "Critical", variant: "critical" as const };
-  if (vehicle.currentSoc <= 40) return { label: "Low", variant: "low" as const };
-  return { label: "Healthy", variant: "healthy" as const };
-}
-
-const badgeStyles = {
-  critical: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20",
-  low: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
-  healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
-};
 
 function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
@@ -243,12 +208,10 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
 export default function FleetStatus() {
   useDocumentTitle("Fleet Status");
   const headerRef = useRef<HTMLDivElement>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
+  const { data: extendedVehicles = [], isLoading: extVehiclesLoading } = useExtendedVehicles();
   const { data: mockCostData = [] } = useCosts();
   const { data: mockUsageData = [] } = useUsage();
 
@@ -283,26 +246,11 @@ export default function FleetStatus() {
     ? Math.round((activeVehicles / vehicles.length) * 100)
     : 0;
 
-  const filteredVehicles = useMemo(() => {
-    if (!searchQuery.trim()) return vehicles;
-    const q = searchQuery.toLowerCase();
-    return vehicles.filter(
-      (v) =>
-        v.vehicleIdentifier.toLowerCase().includes(q) ||
-        v.zone?.toLowerCase().includes(q) ||
-        v.status.toLowerCase().includes(q)
-    );
-  }, [searchQuery, vehicles]);
-
-  const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
-  const paginatedVehicles = filteredVehicles.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery]);
+  const topVehicles = useMemo(() => {
+    return [...extendedVehicles]
+      .sort((a, b) => a.battery.percentage - b.battery.percentage)
+      .slice(0, 8);
+  }, [extendedVehicles]);
 
   if (vehiclesLoading || stationsLoading) {
     return (
@@ -394,197 +342,23 @@ export default function FleetStatus() {
             <h2 className="text-lg font-semibold" data-testid="text-vehicles-title">
               Vehicles
               <span className="text-sm text-muted-foreground font-mono ml-2">
-                ({filteredVehicles.length})
+                ({extendedVehicles.length})
               </span>
             </h2>
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <input
-                  type="search"
-                  placeholder="Search vehicles..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="search-input w-[260px]"
-                  data-testid="input-search-vehicles"
-                />
-              </div>
-              <div className="tab-group">
-                <button
-                  className={cn("tab-button icon-only", viewMode === "grid" && "active")}
-                  onClick={() => setViewMode("grid")}
-                  data-testid="button-view-grid"
-                  aria-label="Grid view"
-                >
-                  <LayoutGrid className="w-[18px] h-[18px]" />
-                </button>
-                <button
-                  className={cn("tab-button icon-only", viewMode === "list" && "active")}
-                  onClick={() => setViewMode("list")}
-                  data-testid="button-view-list"
-                  aria-label="List view"
-                >
-                  <List className="w-[18px] h-[18px]" />
-                </button>
-              </div>
-            </div>
+            <Link href="/fleet">
+              <Button variant="outline" className="rounded-xl gap-2" data-testid="button-manage-vehicles">
+                <PhCar className="w-4 h-4" weight="duotone" />
+                Manage Vehicles
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
           </div>
 
-          {viewMode === "grid" ? (
-            <div className="vehicles-grid">
-              {paginatedVehicles.map((vehicle) => {
-                const badge = getStatusBadge(vehicle);
-                return (
-                  <Card
-                    key={vehicle.id}
-                    className="p-5 rounded-xl cursor-pointer"
-                    data-testid={`card-vehicle-${vehicle.id}`}
-                  >
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2 font-semibold text-sm">
-                        <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                        {vehicle.vehicleIdentifier}
-                      </div>
-                      <span className={cn(
-                        "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
-                        badgeStyles[badge.variant]
-                      )}>
-                        {badge.label}
-                      </span>
-                    </div>
-
-                    <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
-                      <span className="text-xs text-muted-foreground">Battery</span>
-                      <span
-                        className="text-2xl font-black"
-                        style={{ color: getBatteryColor(vehicle.currentSoc) }}
-                      >
-                        {vehicle.currentSoc}%
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
-                          <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
-                        </span>
-                        <span>Zone: {vehicle.zone || "Unknown"}</span>
-                      </div>
-                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
-                          <Lightning className="w-3.5 h-3.5" weight="duotone" />
-                        </span>
-                        <span>Last charged: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
-                      </div>
-                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
-                          <span
-                            className="w-2 h-2 rounded-full"
-                            style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#04eaaa" }}
-                          />
-                        </span>
-                        <span>
-                          {vehicle.status === "maintenance" ? "In Maintenance" : "In Service"}
-                        </span>
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            <Card className="rounded-xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/50">
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vehicle</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Battery</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Update</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedVehicles.map((vehicle) => {
-                      const badge = getStatusBadge(vehicle);
-                      return (
-                        <tr
-                          key={vehicle.id}
-                          className="border-b border-border/30 hover:bg-muted/30 transition-colors cursor-pointer"
-                          data-testid={`row-vehicle-${vehicle.id}`}
-                        >
-                          <td className="p-4 font-semibold font-mono text-sm">
-                            <div className="flex items-center gap-2">
-                              <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                              {vehicle.vehicleIdentifier}
-                            </div>
-                          </td>
-                          <td className="p-4">
-                            <span className={cn(
-                              "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
-                              badgeStyles[badge.variant]
-                            )}>
-                              {badge.label}
-                            </span>
-                          </td>
-                          <td className="p-4">
-                            <span className="font-bold" style={{ color: getBatteryColor(vehicle.currentSoc) }}>
-                              {vehicle.currentSoc}%
-                            </span>
-                          </td>
-                          <td className="p-4 text-muted-foreground text-xs">{vehicle.zone || "—"}</td>
-                          <td className="p-4 text-muted-foreground text-xs font-mono">{getRelativeTime(vehicle.lastLocationUpdate)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          )}
-
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-4" data-testid="section-pagination">
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-xl gap-1"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => p - 1)}
-                data-testid="button-page-prev"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Previous
-              </Button>
-              {Array.from({ length: totalPages }, (_, i) => (
-                <Button
-                  key={i + 1}
-                  variant={currentPage === i + 1 ? "default" : "outline"}
-                  size="sm"
-                  className={cn(
-                    "rounded-xl w-9 p-0",
-                    currentPage === i + 1 && "bg-primary text-primary-foreground"
-                  )}
-                  onClick={() => setCurrentPage(i + 1)}
-                  data-testid={`button-page-${i + 1}`}
-                >
-                  {i + 1}
-                </Button>
-              ))}
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-xl gap-1"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => p + 1)}
-                data-testid="button-page-next"
-              >
-                Next
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            </div>
-          )}
+          <div className="vehicles-grid">
+            {topVehicles.map((vehicle) => (
+              <VehicleCardItem key={vehicle.id} vehicle={vehicle} />
+            ))}
+          </div>
         </div>
       </div>
     </div>

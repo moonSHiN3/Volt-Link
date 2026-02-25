@@ -72,7 +72,7 @@ const badgeStyles = {
   healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };
 
-function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
+export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
   const { battery, location, driver, status, lastUpdate } = vehicle;
   const badge = getStatusBadge(vehicle);
 
