@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useExtendedVehicles } from "@/hooks/useApi";
+import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import {
   ChevronRight,
@@ -343,12 +344,27 @@ export default function VehicleDetail() {
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState<TabType>("details");
   const [showActionsMenu, setShowActionsMenu] = useState(false);
+  const [showStickyActionsMenu, setShowStickyActionsMenu] = useState(false);
+  const [stickyVisible, setStickyVisible] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const { state: sidebarState } = useSidebar();
 
   const { data: vehicles = [], isLoading } = useExtendedVehicles();
   const vehicle = vehicles.find((v) => v.id === vehicleId);
   const extras = vehicle ? deriveVehicleExtras(vehicle) : null;
 
   useDocumentTitle(vehicle ? `${vehicle.id} — Vehicle Detail` : "Vehicle Detail");
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setStickyVisible(!entry.isIntersecting),
+      { threshold: 0, rootMargin: "-60px 0px 0px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [vehicle]);
 
   if (isLoading) {
     return (
@@ -391,7 +407,107 @@ export default function VehicleDetail() {
     { key: "documents", label: "Documents" },
   ];
 
+  const sidebarPaddingLeft = sidebarState === "collapsed" ? "3rem" : "14rem";
+
   return (
+    <>
+      {/* ── Sticky bar (fixed, slides in on scroll) ─────────────────── */}
+      <div
+        className={cn(
+          "fixed left-0 right-0 z-[9]",
+          "transition-all duration-200",
+          stickyVisible
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 -translate-y-1 pointer-events-none"
+        )}
+        style={{ top: "60px", paddingLeft: sidebarPaddingLeft }}
+        aria-hidden={!stickyVisible}
+      >
+        <div
+          className="flex items-center justify-between gap-4 px-8 py-2.5 border-b"
+          style={{
+            backdropFilter: "blur(24px) saturate(180%)",
+            WebkitBackdropFilter: "blur(24px) saturate(180%)",
+            background: "hsl(var(--background) / 0.88)",
+            borderColor: "hsl(var(--border) / 0.3)",
+          }}
+        >
+          {/* Left: breadcrumb + vehicle chip */}
+          <div className="flex items-center gap-2 text-sm min-w-0">
+            <button
+              onClick={() => navigate("/fleet")}
+              className="text-muted-foreground hover:text-foreground transition-colors font-medium shrink-0"
+              tabIndex={stickyVisible ? 0 : -1}
+            >
+              Vehicle Management
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <span className="font-semibold truncate">{extras.licensePlate}</span>
+            <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
+            <span className="hidden sm:inline font-mono text-xs text-muted-foreground truncate">{vehicle.id}</span>
+          </div>
+
+          {/* Right: icon-only action buttons */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Edit — icon-only gradient button */}
+            <button
+              className="w-9 h-9 rounded-md flex items-center justify-center transition-all duration-200"
+              style={{
+                backgroundImage: "linear-gradient(135deg, #04eaaa 0%, #10a6de 100%)",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.1), 0 4px 12px rgba(4,234,170,0.2)",
+              }}
+              onClick={() => console.log("Edit vehicle:", vehicle.id)}
+              aria-label="Edit vehicle details"
+              title="Edit Details"
+              tabIndex={stickyVisible ? 0 : -1}
+              data-testid="button-sticky-edit"
+            >
+              <Edit className="w-4 h-4 text-[#0a0a0a]" />
+            </button>
+
+            {/* Actions — icon-only outlined button */}
+            <div className="relative">
+              <button
+                className="w-9 h-9 rounded-md flex items-center justify-center border transition-all duration-200"
+                style={{
+                  background: "transparent",
+                  borderColor: "hsl(var(--border) / 0.5)",
+                  color: "hsl(var(--foreground))",
+                }}
+                onClick={() => setShowStickyActionsMenu(!showStickyActionsMenu)}
+                aria-label="More actions"
+                title="Actions"
+                tabIndex={stickyVisible ? 0 : -1}
+                data-testid="button-sticky-actions"
+              >
+                <MoreVertical className="w-4 h-4" />
+              </button>
+
+              {showStickyActionsMenu && (
+                <>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setShowStickyActionsMenu(false)} />
+                  <div className="absolute top-full right-0 mt-2 w-52 z-[1000]">
+                    <div className="card-with-corners p-1.5">
+                      <div className="corner-accents" />
+                      <button className="action-menu-item" onClick={() => { console.log("Export:", vehicle.id); setShowStickyActionsMenu(false); }}>
+                        <Download className="w-4 h-4" />Export Data
+                      </button>
+                      <button className="action-menu-item" onClick={() => { console.log("Duplicate:", vehicle.id); setShowStickyActionsMenu(false); }}>
+                        <Copy className="w-4 h-4" />Duplicate Vehicle
+                      </button>
+                      <div className="my-1.5 h-px bg-white/10" />
+                      <button className="action-menu-item action-menu-item--danger" onClick={() => { console.log("Remove:", vehicle.id); setShowStickyActionsMenu(false); }}>
+                        <Trash className="w-4 h-4" />Remove from Fleet
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
     <div className="page-container">
       <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
         <button
@@ -405,7 +521,7 @@ export default function VehicleDetail() {
         <span className="font-semibold">{extras.licensePlate}</span>
       </nav>
 
-      <header className="flex items-center justify-between mb-8 gap-4 flex-wrap">
+      <header ref={headerRef} className="flex items-center justify-between mb-8 gap-4 flex-wrap">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center border border-white/10">
             <PhCar className="w-6 h-6 text-muted-foreground" weight="duotone" />
@@ -523,5 +639,6 @@ export default function VehicleDetail() {
         />
       )}
     </div>
+    </>
   );
 }
