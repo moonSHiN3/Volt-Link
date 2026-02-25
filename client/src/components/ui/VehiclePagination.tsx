@@ -10,33 +10,29 @@ export function VehiclePagination({ currentPage, totalPages, onPageChange }: Veh
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <div className="flex items-center justify-center gap-2 mt-8" data-testid="section-vm-pagination">
+    <div className="flex items-center justify-center gap-3 mt-8" data-testid="section-vm-pagination">
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="btn-secondary px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-8 h-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
         aria-label="Previous page"
         data-testid="button-prev-page"
       >
         <ChevronLeft className="w-4 h-4" />
-        Previous
       </button>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 bg-muted/40 border border-border/40 rounded-lg p-1">
         {pages.map(page => (
           <button
             key={page}
             onClick={() => onPageChange(page)}
             className={`
-              px-4 py-2 rounded-lg font-semibold transition-all
+              min-w-[32px] h-8 px-3 rounded-md text-sm font-semibold transition-all
               ${page === currentPage
-                ? 'text-black dark:text-black'
-                : 'hover:bg-black/10 dark:hover:bg-white/10'
+                ? 'bg-background text-foreground shadow-sm border border-border/60'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
               }
             `}
-            style={page === currentPage ? {
-              backgroundImage: 'linear-gradient(135deg, #04eaaa 0%, #10a6de 100%)',
-            } : {}}
             data-testid={`button-page-${page}`}
           >
             {page}
@@ -47,11 +43,10 @@ export function VehiclePagination({ currentPage, totalPages, onPageChange }: Veh
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="btn-secondary px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-8 h-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
         aria-label="Next page"
         data-testid="button-next-page"
       >
-        Next
         <ChevronRight className="w-4 h-4" />
       </button>
     </div>

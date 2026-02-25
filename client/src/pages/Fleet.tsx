@@ -52,7 +52,7 @@ export function getExtendedFilterCounts(vehicles: ExtendedVehicle[]) {
   };
 }
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 20;
 
 function getBatteryColor(percentage: number): string {
   if (percentage <= 20) return "#ff4444";
