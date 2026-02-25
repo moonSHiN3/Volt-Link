@@ -1845,13 +1845,22 @@ const docTemplate = `{
                 "booking_id": {
                     "type": "string"
                 },
+                "charging_rate_kw": {
+                    "type": "number"
+                },
                 "connector": {
                     "$ref": "#/definitions/models.Connector"
                 },
                 "connector_id": {
                     "type": "string"
                 },
+                "current_soc": {
+                    "type": "integer"
+                },
                 "end_time": {
+                    "type": "string"
+                },
+                "estimated_completion": {
                     "type": "string"
                 },
                 "fleet_id": {
@@ -1866,7 +1875,13 @@ const docTemplate = `{
                 "session_type": {
                     "type": "string"
                 },
+                "start_soc": {
+                    "type": "integer"
+                },
                 "start_time": {
+                    "type": "string"
+                },
+                "station_name": {
                     "type": "string"
                 },
                 "status": {
@@ -1880,6 +1895,12 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "integer"
+                },
+                "vehicle": {
+                    "$ref": "#/definitions/models.Vehicle"
+                },
+                "vehicle_id": {
+                    "type": "string"
                 }
             }
         },
@@ -1969,6 +1990,12 @@ const docTemplate = `{
                 "current_soc": {
                     "type": "number"
                 },
+                "driver": {
+                    "$ref": "#/definitions/models.User"
+                },
+                "driver_id": {
+                    "type": "integer"
+                },
                 "efficiency_km_per_kwh": {
                     "type": "number"
                 },
@@ -1984,8 +2011,17 @@ const docTemplate = `{
                 "is_available": {
                     "type": "boolean"
                 },
+                "last_location_update": {
+                    "type": "string"
+                },
                 "last_service_date": {
                     "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
                 },
                 "next_service_due": {
                     "type": "string"
@@ -1993,10 +2029,16 @@ const docTemplate = `{
                 "status": {
                     "type": "string"
                 },
+                "type": {
+                    "type": "string"
+                },
                 "updated_at": {
                     "type": "string"
                 },
                 "vehicle_identifier": {
+                    "type": "string"
+                },
+                "zone": {
                     "type": "string"
                 }
             }

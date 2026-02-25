@@ -12,11 +12,7 @@ import {
   Activity,
   Loader2,
 } from "lucide-react";
-import {
-  mockCostData,
-  mockUsageData,
-} from "@/shared/mock-data";
-import { useVehicles, useFleetAnalytics } from "@/hooks/useApi";
+import { useVehicles, useFleetAnalytics, useCosts, useUsage } from "@/hooks/useApi";
 import {
   PieChart,
   Pie,
@@ -33,6 +29,8 @@ export default function Analytics() {
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics();
+  const { data: mockCostData = [] } = useCosts();
+  const { data: mockUsageData = [] } = useUsage();
 
   const statusData = [
     { name: "Active", value: vehicles.filter((v) => v.status === "active").length, color: isDark ? "#04eaaa" : "#028c66" },

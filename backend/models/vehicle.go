@@ -11,11 +11,18 @@ type Vehicle struct {
 	CurrentSoc         float64    `json:"current_soc" gorm:"type:numeric"`
 	Status             string     `json:"status" gorm:"type:text;default:'active'"`
 	IsAvailable        bool       `json:"is_available" gorm:"default:true"`
+	Type               string     `json:"type" gorm:"type:text"`
+	DriverID           *int64     `json:"driver_id" gorm:"index"`
+	Latitude           float64    `json:"latitude" gorm:"type:numeric"`
+	Longitude          float64    `json:"longitude" gorm:"type:numeric"`
+	Zone               string     `json:"zone" gorm:"type:text"`
+	LastLocationUpdate *time.Time `json:"last_location_update"`
 	LastServiceDate    *time.Time `json:"last_service_date"`
 	NextServiceDue     *time.Time `json:"next_service_due"`
 	CreatedAt          time.Time  `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt          time.Time  `json:"updated_at" gorm:"autoUpdateTime"`
 
 	Fleet    Fleet     `json:"fleet,omitempty" gorm:"foreignKey:FleetID"`
+	Driver   *User     `json:"driver,omitempty" gorm:"foreignKey:DriverID"`
 	Bookings []Booking `json:"bookings,omitempty" gorm:"foreignKey:VehicleID"`
 }

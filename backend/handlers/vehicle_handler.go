@@ -1,7 +1,9 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -184,4 +186,75 @@ func GetVehicleRecommendations(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, response)
+}
+
+// GetExtendedVehicles returns the complex ExtendedVehicle view
+func GetExtendedVehicles(c *gin.Context) {
+	var dbVehicles []models.Vehicle
+	if err := database.DB.Preload("Driver").Find(&dbVehicles).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	extended := make([]models.ExtendedVehicle, 0)
+	for _, v := range dbVehicles {
+		ev := models.ExtendedVehicle{
+			ID:     v.ID,
+			Type:   v.Type,
+			Status: v.Status,
+		}
+
+		// Battery status logic
+		soc := int(v.CurrentSoc)
+		ev.Battery.Percentage = soc
+		if soc <= 20 {
+			ev.Battery.Status = "critical"
+		} else if soc <= 40 {
+			ev.Battery.Status = "low"
+		} else {
+			ev.Battery.Status = "healthy"
+		}
+
+		if v.LastLocationUpdate != nil {
+			ev.Battery.LastCharged = formatRelativeTime(*v.LastLocationUpdate)
+		} else {
+			ev.Battery.LastCharged = "Unknown"
+		}
+
+		// Range estimation (basic)
+		ev.Range.Estimated = int(v.CurrentSoc * v.BatteryCapacityKwh * v.EfficiencyKmPerKwh / 100)
+		ev.Range.Unit = "km"
+
+		// Location
+		ev.Location.Zone = v.Zone
+		ev.Location.Coordinates.Lat = v.Latitude
+		ev.Location.Coordinates.Lng = v.Longitude
+
+		// Driver
+		if v.Driver != nil {
+			ev.Driver = &struct {
+				Name string `json:"name"`
+			}{Name: v.Driver.Name}
+		}
+
+		ev.LastUpdate = formatRelativeTime(v.UpdatedAt)
+
+		extended = append(extended, ev)
+	}
+
+	c.JSON(http.StatusOK, extended)
+}
+
+func formatRelativeTime(t time.Time) string {
+	diff := time.Since(t)
+	if diff.Hours() > 24 {
+		return fmt.Sprintf("%dd ago", int(diff.Hours()/24))
+	}
+	if diff.Hours() >= 1 {
+		return fmt.Sprintf("%dh ago", int(diff.Hours()))
+	}
+	if diff.Minutes() >= 1 {
+		return fmt.Sprintf("%dm ago", int(diff.Minutes()))
+	}
+	return "Just now"
 }

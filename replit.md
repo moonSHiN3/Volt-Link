@@ -4,6 +4,8 @@
 VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a stunning dark/light dual-theme UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards.
 
 ## Recent Changes
+- **Feb 2026**: Added `Makefile` for streamlined project orchestration and `Air` support for Go backend hot-reloading.
+- **Feb 2026**: Fully migrated all front-end mock data to a Go/PostgreSQL backend. Deleted `mock-data.ts` and replaced it with dynamic TanStack Query hooks. All screen data (Alerts, Analytics, Vehicles) now flows from the Go API service.
 - **Feb 2026**: Restructured sidebar navigation: renamed Dashboard→Fleet Status, Fleet→Vehicle Management. Added new Drivers page with driver cards, search/filter, and mock data. Changed sidebar collapse from offcanvas (hides entirely) to icon mode (collapses to icon-only strip).
 - **Feb 2026**: Built Fleet Status page as primary dashboard with 4 status cards (Critical/Online/Maintenance/Efficiency), SVG fleet map visualization with vehicle/station markers and filter controls, embedded analytics charts, searchable vehicle grid with grid/list view toggle and pagination. Expanded mock data to 24 vehicles with zones and varied statuses.
 - **Feb 2026**: Initial MVP build with full design system, dashboard, fleet management, stations, charging sessions, analytics, alerts, and settings pages.
@@ -17,13 +19,18 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - **Animations**: GSAP for entrance/metric animations
 - **Charts**: Recharts (AreaChart, BarChart, PieChart)
 - **Components**: shadcn/ui base components
-- **State**: React Context (theme), TanStack Query ready
-- **Mock Data**: In-browser mock data from `client/src/shared/mock-data.ts`
+- **State**: React Context (theme), TanStack Query for server state management
+- **Data Fetching**: All data is fetched from `/api/v1/*` endpoints via `client/src/hooks/useApi.ts`
 
-### Backend (server/)
-- **Framework**: Express.js
+### Backend (backend/)
+- **Framework**: Go (Gin Gonic)
+- **ORM**: GORM (PostgreSQL)
 - **API**: RESTful endpoints at `/api/v1/*`
-- **Data**: Mock data served from server routes (mirrors frontend mock data)
+- **Seeding**: Native Go seeder in `backend/seed/seed.go`
+
+### Proxy & Static Server (server/)
+- **Framework**: Express.js
+- **Purpose**: Serves the frontend build and proxies `/api/*` requests to the Go backend.
 
 ### Key Pages
 - `/` - Fleet Status (status cards, SVG map, charts, vehicle grid with search/pagination)
@@ -55,6 +62,21 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - `GET /api/v1/charging-stations/:id` - Single station
 - `GET /api/v1/fleets/:fleetId/analytics` - Fleet analytics
 - `GET /api/v1/fleets/:fleetId/sessions` - Charging sessions
+
+## Development Workflow
+
+### Adding a New Backend Model & API
+1.  **Define Model**: Add `models/filename.go`. Include JSON tags.
+2.  **Migrate**: Add to `AutoMigrate` list in `database/database.go`.
+3.  **Seed**: Add a seed function in `seed/seed.go` and call it in `Run`.
+4.  **Handler**: Create a handler in `handlers/` and use `database.DB` to fetch data.
+5.  **Route**: Add the endpoint to `routes/routes.go`.
+6.  **Swagger**: Update Swagger comments if you want the docs to sync.
+
+### Integrating in Frontend
+1.  **Type**: Define the interface in `client/src/shared/types.ts`.
+2.  **Hook**: Add a `useYourFeature` hook in `client/src/hooks/useApi.ts`.
+3.  **Component**: Import and call the hook in your React component.
 
 ## User Preferences
 - Dark mode as default theme

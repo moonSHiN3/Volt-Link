@@ -9,7 +9,7 @@ The application is built using a modern full-stack architecture:
 - **Frontend**: React-based dashboard with Vite, Tailwind CSS, and Shadcn UI.
 - **Proxy Server**: Node.js/Express server (handles authentication and API routing).
 - **Backend API**: Go (Gin Gonic) service for high-concurrency data processing and business logic.
-- **Database**: PostgreSQL with Drizzle ORM.
+- **Database**: PostgreSQL with GORM (Go Object Relational Mapper).
 - **Documentation**: Swagger UI for API exploration.
 
 ## Getting Started
@@ -35,17 +35,29 @@ The application will be available at:
 ### Local Development
 
 1. **Database**: Start a local PostgreSQL instance and set `DATABASE_URL`.
-2. **Backend**:
+2. **Backend (with Hot-Reload)**:
    ```bash
-   cd backend
-   go mod download
-   go run main.go
+   make dev-backend
    ```
-3. **Frontend & Proxy**:
+   *Requires [Air](https://github.com/air-verse/air) to be installed.*
+
+3. **Full Stack**:
    ```bash
-   npm install
-   npm run dev
+   make dev
    ```
+
+### Makefile Commands
+
+| Command | Description |
+| --- | --- |
+| `make swagger` | Generate Swagger documentation |
+| `make build-backend` | Build the Go API binary (auto-generates docs) |
+| `make run-backend` | Run the Go API directly (auto-generates docs) |
+| `make dev-backend` | Run the Go API with live-reload (Air) |
+| `make build-frontend` | Build the production frontend |
+| `make dev` | Run the full stack locally |
+| `make clean` | Remove build artifacts |
+
 
 ## Production Considerations
 
@@ -62,6 +74,36 @@ The application will be available at:
 ### 3. Monitoring & Logging
 - The application uses structured logging.
 - Integrate with Prometheus/Grafana or ELK stack for production observability.
+
+## Feature Implementation Guide
+
+Follow these steps to add a new feature that requires data from the backend:
+
+### 1. Backend: Data Model
+- Define your new data structure in a Go file within `backend/models/`.
+- Ensure you add proper GORM and JSON tags.
+- Register the model in `backend/database/database.go` inside the `AutoMigrate` function.
+
+### 2. Backend: Data Seeding (Optional)
+- Open `backend/seed/seed.go`.
+- Create a new `seedYourFeature` function to populate initial data.
+- Call this function within the `Run` function, preferably wrapped in a check to see if the table is empty.
+
+### 3. Backend: Logic & API
+- Create a handler in `backend/handlers/` (e.g., `your_feature_handler.go`).
+- Implement the retrieval or processing logic using `database.DB`.
+- Register your new endpoint in `backend/routes/routes.go`.
+
+### 4. Frontend: Type Definition
+- Add the TypeScript interface for your new model in `client/src/shared/types.ts`.
+
+### 5. Frontend: TanStack Query Hook
+- Open `client/src/hooks/useApi.ts`.
+- Create a new hook (e.g., `useYourFeature`) that uses `useQuery` to fetch data from your new API endpoint.
+
+### 6. Frontend: UI Implementation
+- Use your new hook in a component or page.
+- Handle `isLoading` and `error` states for a smooth user experience.
 
 ## API Documentation
 

@@ -115,3 +115,29 @@ export interface Alert {
   timestamp: string;
   isRead: boolean;
 }
+
+export type ExtendedVehicle = {
+  id: string;
+  type: 'standard' | 'long-range' | 'compact';
+  battery: {
+    percentage: number;
+    status: 'critical' | 'low' | 'healthy';
+    lastCharged: string;
+  };
+  range: {
+    estimated: number;
+    unit: 'km' | 'mi';
+  };
+  location: {
+    zone: string;
+    coordinates: {
+      lat: number;
+      lng: number;
+    };
+  };
+  driver?: {
+    name: string;
+  };
+  status: 'in-service' | 'maintenance' | 'offline';
+  lastUpdate: string;
+};

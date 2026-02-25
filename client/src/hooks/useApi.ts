@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics } from '@/lib/api';
-import type { Vehicle, ChargingStation, Recommendation, FleetAnalytics } from '@/shared/types';
+import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession } from '@/lib/api';
+import type { Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle } from '@/shared/types';
 
 export function useVehicles() {
   return useQuery<Vehicle[]>({
@@ -47,16 +47,31 @@ export function useDrivers() {
 export function useSessions() {
   return useQuery<any[]>({
     queryKey: ['/api/v1/sessions'],
-    select: (data: any) =>
-      (data || []).map((s: any) => {
-        const converted: any = {};
-        for (const key in s) {
-          if (s.hasOwnProperty(key)) {
-            const camelKey = key.replace(/_([a-z])/g, (_: string, letter: string) => letter.toUpperCase());
-            converted[camelKey] = s[key];
-          }
-        }
-        return converted;
-      }),
+    select: (data: any) => (data || []).map(mapSession),
   });
 }
+
+export function useCosts() {
+  return useQuery<CostDataPoint[]>({
+    queryKey: ['/api/v1/analytics/costs'],
+  });
+}
+
+export function useUsage() {
+  return useQuery<UsageDataPoint[]>({
+    queryKey: ['/api/v1/analytics/usage'],
+  });
+}
+
+export function useAlerts() {
+  return useQuery<Alert[]>({
+    queryKey: ['/api/v1/alerts'],
+  });
+}
+
+export function useExtendedVehicles() {
+  return useQuery<ExtendedVehicle[]>({
+    queryKey: ['/api/v1/vehicles/extended'],
+  });
+}
+

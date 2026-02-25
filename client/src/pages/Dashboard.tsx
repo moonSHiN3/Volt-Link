@@ -19,23 +19,28 @@ import {
   Loader2,
 } from "lucide-react";
 import gsap from "gsap";
-import { useVehicles, useChargingStations, useRecommendations, useFleetAnalytics } from "@/hooks/useApi";
-import {
-  mockCostData,
-  mockUsageData,
-  mockAlerts,
-} from "@/shared/mock-data";
+import { useVehicles, useChargingStations, useRecommendations, useFleetAnalytics, useCosts, useUsage, useAlerts } from "@/hooks/useApi";
+import type { Alert } from "@/shared/types";
 
 export default function Dashboard() {
   useDocumentTitle("Fleet Dashboard");
   const headerRef = useRef<HTMLDivElement>(null);
-  const [alerts, setAlerts] = useState(mockAlerts);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
   const { data: recommendations = [] } = useRecommendations();
   const { data: analytics } = useFleetAnalytics();
+  const { data: costs = [] } = useCosts();
+  const { data: usage = [] } = useUsage();
+  const { data: initialAlerts = [] } = useAlerts();
+
+  useEffect(() => {
+    if (initialAlerts.length > 0 && alerts.length === 0) {
+      setAlerts(initialAlerts);
+    }
+  }, [initialAlerts]);
 
   useEffect(() => {
     if (!headerRef.current) return;
@@ -135,10 +140,10 @@ export default function Dashboard() {
           </div>
 
           <div className="card-span-8">
-            <CostChart data={mockCostData} />
+            <CostChart data={costs} />
           </div>
           <div className="card-span-4">
-            <UsageChart data={mockUsageData} />
+            <UsageChart data={usage} />
           </div>
 
           <div className="card-span-8">

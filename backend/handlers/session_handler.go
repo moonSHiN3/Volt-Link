@@ -21,7 +21,7 @@ func GetSessions(c *gin.Context) {
 		query = query.Where("fleet_id = ?", fleetId)
 	}
 
-	if err := query.Order("start_time DESC").Find(&sessions).Error; err != nil {
+	if err := query.Preload("Vehicle").Order("start_time DESC").Find(&sessions).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
