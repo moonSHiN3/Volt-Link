@@ -18,6 +18,7 @@ import {
   Lightning,
   UserCircle as PhUserCircle,
 } from "@phosphor-icons/react";
+import { getVehicleImageUrl } from "@/lib/vehicleImages";
 import { useExtendedVehicles } from "@/hooks/useApi";
 import type { ExtendedVehicle } from "@/shared/types";
 
@@ -85,7 +86,15 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2 font-semibold text-sm">
-          <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
+          <div className="w-7 h-7 rounded-md overflow-hidden shrink-0">
+            <img
+              src={getVehicleImageUrl(vehicle.id, vehicle.type)}
+              alt={vehicle.id}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              data-testid={`img-vehicle-${vehicle.id}`}
+            />
+          </div>
           <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
         </div>
         <span
@@ -169,7 +178,14 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
     >
       <td className="p-4 font-semibold text-sm">
         <div className="flex items-center gap-2">
-          <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
+          <div className="w-7 h-7 rounded-md overflow-hidden shrink-0">
+            <img
+              src={getVehicleImageUrl(vehicle.id, vehicle.type)}
+              alt={vehicle.id}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
           {vehicle.id}
         </div>
       </td>
