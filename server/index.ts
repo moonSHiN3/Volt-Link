@@ -36,7 +36,7 @@ export function log(message: string, source = "express") {
 }
 
 function startGoBackend() {
-  const backendDir = path.resolve(import.meta.dirname, "..", "backend");
+  const backendDir = path.resolve(process.cwd(), "backend");
 
   log("Building Go backend...", "go-backend");
 
@@ -118,7 +118,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  startGoBackend();
+  if (process.env.SKIP_GO_START !== "true") {
+    startGoBackend();
+  }
 
   await registerRoutes(httpServer, app);
 
@@ -142,12 +144,11 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
-  const port = parseInt(process.env.PORT || "5000", 10);
+  const port = parseInt(process.env.PORT || "8080", 10);
   httpServer.listen(
     {
       port,
       host: "0.0.0.0",
-      reusePort: true,
     },
     () => {
       log(`serving on port ${port}`);
