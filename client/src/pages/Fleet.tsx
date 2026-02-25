@@ -80,23 +80,24 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
 
   return (
     <Card
-      className="p-5 rounded-lg cursor-pointer"
+      className="rounded-lg cursor-pointer overflow-hidden p-0"
       onClick={onClick}
       data-testid={`card-vehicle-${vehicle.id}`}
     >
+      {/* Landscape image banner */}
+      <div className="w-full h-28 overflow-hidden">
+        <img
+          src={getVehicleImageUrl(vehicle.id, vehicle.type)}
+          alt={vehicle.id}
+          className="w-full h-full object-cover"
+          loading="lazy"
+          data-testid={`img-vehicle-${vehicle.id}`}
+        />
+      </div>
+
+      <div className="p-4">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2 font-semibold text-sm">
-          <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0">
-            <img
-              src={getVehicleImageUrl(vehicle.id, vehicle.type)}
-              alt={vehicle.id}
-              className="w-full h-full object-cover"
-              loading="lazy"
-              data-testid={`img-vehicle-${vehicle.id}`}
-            />
-          </div>
-          <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
-        </div>
+        <span className="font-semibold text-sm" data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
         <span
           className={cn(
             "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
@@ -161,6 +162,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
                   : "Maintenance"}
           </span>
         </div>
+      </div>
       </div>
     </Card>
   );
