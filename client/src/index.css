@@ -213,7 +213,7 @@
 @layer components {
   .glass-panel {
     @apply backdrop-blur-[20px] border transition-all duration-300;
-    border-radius: 16px;
+    border-radius: 1rem;
   }
 
   :root .glass-panel,
@@ -343,7 +343,7 @@
   .btn-primary {
     position: relative;
     padding: 0.75rem 1.5rem;
-    border-radius: 12px;
+    border-radius: var(--radius);
     font-size: 0.9375rem;
     font-weight: 700;
     border: none !important;
@@ -386,7 +386,7 @@
   .btn-secondary {
     position: relative;
     padding: 0.75rem 1.5rem;
-    border-radius: 12px;
+    border-radius: var(--radius);
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
@@ -433,7 +433,7 @@
     align-items: center;
     gap: 0.25rem;
     padding: 0.25rem;
-    border-radius: var(--radius);
+    border-radius: 1rem;
     background: hsl(var(--muted) / 0.4) !important;
     border: 1px solid hsl(var(--border) / 0.4) !important;
   }
@@ -505,7 +505,7 @@
     width: 100%;
     max-width: 450px;
     padding: 0.75rem 1rem 0.75rem 2.75rem;
-    border-radius: 10px;
+    border-radius: var(--radius);
     font-size: 0.875rem;
     outline: none;
     transition: all 0.2s ease;
@@ -1107,7 +1107,7 @@
   .card-with-corners {
     position: relative;
     padding: 1.25rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     transition: all 0.3s ease;
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
@@ -1249,7 +1249,7 @@
 
   .leaflet-popup-content-wrapper {
     padding: 0 !important;
-    border-radius: 12px !important;
+    border-radius: var(--radius) !important;
     overflow: hidden;
   }
   .light .leaflet-popup-content-wrapper {
@@ -1296,7 +1296,7 @@
   }
   .fleet-popup-badge {
     padding: 0.25rem 0.5rem;
-    border-radius: 6px;
+    border-radius: 0.5rem;
     font-size: 0.8125rem;
     font-weight: 600;
   }
@@ -1339,7 +1339,7 @@
 
   .leaflet-control-zoom {
     border: none !important;
-    border-radius: 8px !important;
+    border-radius: 0.5rem !important;
     overflow: hidden;
   }
   .light .leaflet-control-zoom a {
