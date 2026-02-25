@@ -15,9 +15,9 @@
   --card: 0 0% 100%;
   --card-foreground: 0 0% 10%;
   --card-border: 0 0% 92%;
-  --sidebar: 0 0% 97%;
+  --sidebar: 0 0% 96%;
   --sidebar-foreground: 0 0% 10%;
-  --sidebar-border: 0 0% 90%;
+  --sidebar-border: 0 0% 96%;
   --sidebar-primary: 160 93% 29%;
   --sidebar-primary-foreground: 0 0% 98%;
   --sidebar-accent: 0 0% 93%;
@@ -100,9 +100,9 @@
   --card: 0 0% 14%;
   --card-foreground: 0 0% 98%;
   --card-border: 0 0% 18%;
-  --sidebar: 0 0% 12%;
+  --sidebar: 0 0% 10%;
   --sidebar-foreground: 0 0% 92%;
-  --sidebar-border: 0 0% 18%;
+  --sidebar-border: 0 0% 10%;
   --sidebar-primary: 165 97% 46%;
   --sidebar-primary-foreground: 0 0% 4%;
   --sidebar-accent: 0 0% 18%;
@@ -514,23 +514,13 @@
     transition: all 0.3s ease;
     backdrop-filter: blur(24px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-    background: rgba(255, 255, 255, 0.75) !important;
-    border-bottom: 1px solid rgba(10, 10, 10, 0.08) !important;
+    background: hsl(var(--background) / 0.82) !important;
+    border-bottom: 1px solid hsl(var(--border) / 0.35) !important;
   }
 
   .dark .page-header {
-    background: rgba(10, 10, 10, 0.75) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  }
-
-  .page-header.scrolled {
-    backdrop-filter: blur(30px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
-    background: rgba(255, 255, 255, 0.85) !important;
-  }
-
-  .dark .page-header.scrolled {
-    background: rgba(10, 10, 10, 0.85) !important;
+    background: hsl(var(--background) / 0.78) !important;
+    border-bottom: 1px solid hsl(var(--border) / 0.2) !important;
   }
 
   /* ============================================
