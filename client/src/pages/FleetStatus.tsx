@@ -8,10 +8,6 @@ import { Link, useLocation } from "wouter";
 
 import { cn } from "@/lib/utils";
 import {
-  AlertCircle,
-  CheckCircle,
-  Wrench,
-  Activity,
   Upload,
   Plus,
   MapPin,
@@ -20,6 +16,10 @@ import {
 } from "lucide-react";
 import {
   Car as PhCar,
+  WarningCircle,
+  CheckCircle as PhCheckCircle,
+  Wrench as PhWrench,
+  Pulse,
 } from "@phosphor-icons/react";
 import gsap from "gsap";
 import L from "leaflet";
@@ -289,7 +289,7 @@ export default function FleetStatus() {
         <div className="status-cards-grid" data-testid="section-status-cards">
           <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
             <div className="status-icon-minimal">
-              <AlertCircle className="w-5 h-5" />
+              <WarningCircle className="w-5 h-5" weight="duotone" />
             </div>
             <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
             <div className="status-label">Vehicles need charging</div>
@@ -301,7 +301,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-success" data-testid="card-status-online">
             <div className="status-icon-minimal">
-              <CheckCircle className="w-5 h-5" />
+              <PhCheckCircle className="w-5 h-5" weight="duotone" />
             </div>
             <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
             <div className="status-label">Online Vehicles</div>
@@ -310,7 +310,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
             <div className="status-icon-minimal">
-              <Wrench className="w-5 h-5" />
+              <PhWrench className="w-5 h-5" weight="duotone" />
             </div>
             <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
             <div className="status-label">Maintenance Due</div>
@@ -319,7 +319,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
             <div className="status-icon-minimal">
-              <Activity className="w-5 h-5" />
+              <Pulse className="w-5 h-5" weight="duotone" />
             </div>
             <div className="status-value" data-testid="text-efficiency-value">{avgEfficiency}</div>
             <div className="status-label">Avg. Fuel Efficiency</div>
