@@ -71,6 +71,24 @@ func Run(db *gorm.DB) {
 	seedEnergyCreditAccounts(db)
 	seedCPOConsumption(db)
 
+	var discomPowerGenerationCount int64
+	db.Model(&models.DiscomPowerGeneration{}).Count(&discomPowerGenerationCount)
+	if discomPowerGenerationCount == 0 {
+		seedDiscomPowerGeneration(db)
+	}
+
+	var discomDemandForecastCount int64
+	db.Model(&models.DiscomDemandForecast{}).Count(&discomDemandForecastCount)
+	if discomDemandForecastCount == 0 {
+		seedDiscomDemandForecast(db)
+	}
+
+	var discomHourlyLoadCount int64
+	db.Model(&models.DiscomHourlyLoad{}).Count(&discomHourlyLoadCount)
+	if discomHourlyLoadCount == 0 {
+		seedDiscomHourlyLoad(db)
+	}
+
 	fmt.Println("Database check/seeding completed!")
 }
 
@@ -182,9 +200,9 @@ func seedGridTariffs(db *gorm.DB) {
 	now := time.Now()
 	endDate := now.AddDate(1, 0, 0)
 	tariffs := []models.GridTariff{
-		{ID: "GT001", LocationID: "GRID001", EnergySourceID: "ES003", BasePricePerKwh: 6.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3},
-		{ID: "GT002", LocationID: "GRID001", EnergySourceID: "ES001", BasePricePerKwh: 4.20, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3},
-		{ID: "GT003", LocationID: "GRID002", EnergySourceID: "ES003", BasePricePerKwh: 7.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3},
+		{ID: "GT001", LocationID: "GRID001", EnergySourceID: "ES003", BasePricePerKwh: 6.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 8.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
+		{ID: "GT002", LocationID: "GRID001", EnergySourceID: "ES001", BasePricePerKwh: 4.20, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 5.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
+		{ID: "GT003", LocationID: "GRID002", EnergySourceID: "ES003", BasePricePerKwh: 7.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 9.00, PeakStartTime: "17:00", PeakEndTime: "21:00"},
 	}
 	if err := db.Create(&tariffs).Error; err != nil {
 		log.Printf("Error seeding grid tariffs: %v", err)
@@ -320,9 +338,11 @@ func seedEnergyCreditAccounts(db *gorm.DB) {
 	}
 
 	transactions := []models.EnergyCreditTransaction{
-		{AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "earned"},
-		{AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "earned"},
-		{AccountID: "ECA001", CreditAmount: -30.0, TransactionType: "redeemed", CounterpartyAccountID: "ECA002"},
+		{AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "v2g_credit"},
+		{AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "ondc_credit"},
+		{AccountID: "ECA001", ReferenceSessionID: "SES006", CreditAmount: -30.0, TransactionType: "ondc_credit", CounterpartyAccountID: "ECA002"},
+		{AccountID: "ECA003", ReferenceSessionID: "SES002", CreditAmount: 25.0, TransactionType: "battery_credit"},
+		{AccountID: "ECA003", ReferenceSessionID: "SES003", CreditAmount: 15.0, TransactionType: "green_credit"},
 	}
 	if err := db.Create(&transactions).Error; err != nil {
 		log.Printf("Error seeding energy credit transactions: %v", err)
@@ -395,4 +415,57 @@ func seedUsageData(db *gorm.DB) {
 
 func timePtr(t time.Time) *time.Time {
 	return &t
+}
+
+func seedDiscomPowerGeneration(db *gorm.DB) {
+	now := time.Now()
+	generations := []models.DiscomPowerGeneration{
+		{Date: now, EnergySourceID: "ES001", GenerationKw: 45000, TimeToGridMins: 5},
+		{Date: now, EnergySourceID: "ES002", GenerationKw: 22000, TimeToGridMins: 10},
+		{Date: now, EnergySourceID: "ES003", GenerationKw: 115000, TimeToGridMins: 60},
+		{Date: now, EnergySourceID: "ES004", GenerationKw: 65000, TimeToGridMins: 30},
+		{Date: now, EnergySourceID: "ES005", GenerationKw: 35000, TimeToGridMins: 15},
+
+		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES001", GenerationKw: 42000, TimeToGridMins: 5},
+		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES002", GenerationKw: 25000, TimeToGridMins: 10},
+		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES003", GenerationKw: 110000, TimeToGridMins: 60},
+	}
+	if err := db.Create(&generations).Error; err != nil {
+		log.Printf("Error seeding power generation: %v", err)
+	}
+}
+
+func seedDiscomDemandForecast(db *gorm.DB) {
+	now := time.Now()
+	forecasts := []models.DiscomDemandForecast{
+		{Date: now.AddDate(0, 0, 1), GridLocationID: "GRID001", ForecastKw: 145000},
+		{Date: now.AddDate(0, 0, 2), GridLocationID: "GRID001", ForecastKw: 148000},
+		{Date: now.AddDate(0, 0, 3), GridLocationID: "GRID001", ForecastKw: 152000},
+		{Date: now.AddDate(0, 0, 4), GridLocationID: "GRID001", ForecastKw: 146000},
+		{Date: now.AddDate(0, 0, 5), GridLocationID: "GRID001", ForecastKw: 139000},
+		{Date: now.AddDate(0, 0, 6), GridLocationID: "GRID001", ForecastKw: 130000},
+		{Date: now.AddDate(0, 0, 7), GridLocationID: "GRID001", ForecastKw: 125000},
+	}
+	if err := db.Create(&forecasts).Error; err != nil {
+		log.Printf("Error seeding demand forecast: %v", err)
+	}
+}
+
+func seedDiscomHourlyLoad(db *gorm.DB) {
+	now := time.Now()
+	loads := []models.DiscomHourlyLoad{
+		{Date: now, Hour: 0, GridLocationID: "GRID001", TotalLoadKw: 65000},
+		{Date: now, Hour: 4, GridLocationID: "GRID001", TotalLoadKw: 58000},
+		{Date: now, Hour: 8, GridLocationID: "GRID001", TotalLoadKw: 95000},
+		{Date: now, Hour: 12, GridLocationID: "GRID001", TotalLoadKw: 110000},
+		{Date: now, Hour: 16, GridLocationID: "GRID001", TotalLoadKw: 125000},
+		{Date: now, Hour: 20, GridLocationID: "GRID001", TotalLoadKw: 105000},
+
+		{Date: now.AddDate(0, 0, -1), Hour: 8, GridLocationID: "GRID001", TotalLoadKw: 90000},
+		{Date: now.AddDate(0, 0, -1), Hour: 12, GridLocationID: "GRID001", TotalLoadKw: 105000},
+		{Date: now.AddDate(0, 0, -1), Hour: 16, GridLocationID: "GRID001", TotalLoadKw: 120000},
+	}
+	if err := db.Create(&loads).Error; err != nil {
+		log.Printf("Error seeding hourly load: %v", err)
+	}
 }

@@ -187,6 +187,56 @@ definitions:
       updated_at:
         type: string
     type: object
+  models.DiscomDemandForecast:
+    properties:
+      created_at:
+        type: string
+      date:
+        type: string
+      forecast_kw:
+        type: number
+      grid_location:
+        $ref: '#/definitions/models.GridLocation'
+      grid_location_id:
+        type: string
+      id:
+        type: integer
+    type: object
+  models.DiscomHourlyLoad:
+    properties:
+      created_at:
+        type: string
+      date:
+        type: string
+      grid_location:
+        $ref: '#/definitions/models.GridLocation'
+      grid_location_id:
+        type: string
+      hour:
+        description: 0-23
+        type: integer
+      id:
+        type: integer
+      total_load_kw:
+        type: number
+    type: object
+  models.DiscomPowerGeneration:
+    properties:
+      created_at:
+        type: string
+      date:
+        type: string
+      energy_source:
+        $ref: '#/definitions/models.EnergySource'
+      energy_source_id:
+        type: string
+      generation_kw:
+        type: number
+      id:
+        type: integer
+      time_to_grid_mins:
+        type: integer
+    type: object
   models.DriverComplianceLog:
     properties:
       compliance_status:
@@ -394,6 +444,12 @@ definitions:
       location:
         $ref: '#/definitions/models.GridLocation'
       location_id:
+        type: string
+      peak_end_time:
+        type: string
+      peak_price_per_kwh:
+        type: number
+      peak_start_time:
         type: string
       start_date:
         type: string
@@ -717,6 +773,161 @@ paths:
       summary: Update a charging station
       tags:
       - charging-stations
+  /discom/consumption:
+    get:
+      consumes:
+      - application/json
+      description: Gives historical vs real-time consumption patterns
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.CPOConsumption'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get DISCOM Consumption
+      tags:
+      - discom
+  /discom/credits:
+    get:
+      consumes:
+      - application/json
+      description: Gives credits tied to ONDC, V2G, Battery, Green
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get DISCOM Credits
+      tags:
+      - discom
+  /discom/dashboard:
+    get:
+      consumes:
+      - application/json
+      description: Gives system-level consumption and generation insights
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get DISCOM Dashboard
+      tags:
+      - discom
+  /discom/demand-forecast:
+    get:
+      consumes:
+      - application/json
+      description: Gives forecasted demand data
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.DiscomDemandForecast'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get DISCOM Demand Forecast
+      tags:
+      - discom
+  /discom/load-drill-down:
+    get:
+      consumes:
+      - application/json
+      description: Gives load by location and time-of-day
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.DiscomHourlyLoad'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get DISCOM Load Drill Down
+      tags:
+      - discom
+  /discom/power-generation:
+    get:
+      consumes:
+      - application/json
+      description: Gives power generation by source & time-to-grid metrics
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.DiscomPowerGeneration'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get DISCOM Power Generation
+      tags:
+      - discom
+  /discom/revenue:
+    get:
+      consumes:
+      - application/json
+      description: Gives revenue overview by period and CPO
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get DISCOM Revenue
+      tags:
+      - discom
   /fleets:
     get:
       consumes:

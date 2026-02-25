@@ -4,3 +4,6 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+backend/tmp_server
+backend/.env
+backend/tmp/main
