@@ -183,12 +183,12 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
         </div>
 
         <div className="grid grid-cols-2 gap-6">
-          <div className="card-with-corners p-6">
+          <div className="card-with-corners p-4">
             <div className="corner-accents" />
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold">Vehicle Information</h3>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="icon"
                 onClick={() => setInfoDrawerOpen(true)}
                 data-testid="btn-edit-vehicle-info"
@@ -206,12 +206,12 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             </div>
           </div>
 
-          <div className="card-with-corners p-6">
+          <div className="card-with-corners p-4">
             <div className="corner-accents" />
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold">Current Assignment</h3>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="icon"
                 onClick={() => setAssignmentDrawerOpen(true)}
                 data-testid="btn-edit-assignment"
