@@ -432,75 +432,49 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.375rem;
-    border-radius: 9999px;
-    transition: all 0.3s ease;
-    background: rgba(0, 0, 0, 0.04) !important;
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
-  }
-
-  .dark .tab-group {
-    background: rgba(255, 255, 255, 0.06) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background: hsl(var(--muted) / 0.4) !important;
+    border: 1px solid hsl(var(--border) / 0.4) !important;
   }
 
   .tab-button {
-    padding: 0.5rem 1rem;
-    border-radius: 9999px;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
     background: transparent !important;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
-    color: rgba(10, 10, 10, 0.5) !important;
+    color: hsl(var(--muted-foreground)) !important;
   }
 
   .tab-button:hover {
-    color: rgba(10, 10, 10, 0.8) !important;
-    background: rgba(10, 10, 10, 0.04) !important;
+    color: hsl(var(--foreground)) !important;
+    background: hsl(var(--background) / 0.5) !important;
   }
 
   .tab-button.active {
-    color: #ffffff !important;
-    background: rgba(10, 10, 10, 0.9) !important;
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.1),
-      0 2px 4px rgba(0, 0, 0, 0.06) !important;
+    color: hsl(var(--foreground)) !important;
+    background: hsl(var(--background)) !important;
+    border-color: hsl(var(--border) / 0.6) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06) !important;
   }
 
   .tab-button.icon-only {
-    padding: 0.5rem;
+    padding: 0.375rem;
   }
 
   .tab-button svg {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-  }
-
-  .dark .tab-button {
-    color: rgba(255, 255, 255, 0.5) !important;
-    background: transparent !important;
-  }
-
-  .dark .tab-button:hover {
-    color: rgba(255, 255, 255, 0.8) !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-  }
-
-  .dark .tab-button.active {
-    color: #0a0a0a !important;
-    background: rgba(255, 255, 255, 0.95) !important;
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.1),
-      0 2px 4px rgba(0, 0, 0, 0.08) !important;
   }
 
   /* ============================================
