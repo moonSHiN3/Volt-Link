@@ -16,14 +16,17 @@ import {
   Search,
   LayoutGrid,
   List,
-  Car,
   MapPin,
-  Clock,
   ChevronLeft,
   ChevronRight,
   ArrowRight,
   Loader2,
 } from "lucide-react";
+import {
+  Car as PhCar,
+  MapTrifold,
+  Lightning,
+} from "@phosphor-icons/react";
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -51,24 +54,19 @@ function getRelativeTime(dateStr?: string): string {
 function getBatteryColor(soc: number): string {
   if (soc <= 20) return "#ff4444";
   if (soc <= 40) return "#f97316";
-  if (soc <= 60) return "#eab308";
   return "#04eaaa";
 }
 
 function getStatusBadge(vehicle: Vehicle) {
   if (vehicle.currentSoc <= 20) return { label: "Critical", variant: "critical" as const };
-  if (vehicle.status === "charging") return { label: "Charging", variant: "charging" as const };
-  if (vehicle.status === "maintenance") return { label: "Maintenance", variant: "warning" as const };
-  if (vehicle.status === "idle") return { label: "Idle", variant: "idle" as const };
-  return { label: "Active", variant: "good" as const };
+  if (vehicle.currentSoc <= 40) return { label: "Low", variant: "low" as const };
+  return { label: "Healthy", variant: "healthy" as const };
 }
 
 const badgeStyles = {
   critical: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20",
-  warning: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
-  charging: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
-  good: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
-  idle: "bg-muted text-muted-foreground border-border",
+  low: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
+  healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };
 
 function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
@@ -128,19 +126,24 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       vehicles.forEach((vehicle) => {
         if (!vehicle.latitude || !vehicle.longitude) return;
 
-        let markerClass = "marker-active";
-        if (vehicle.currentSoc <= 20) markerClass = "marker-critical";
-        else if (vehicle.status === "charging") markerClass = "marker-charging";
-        else if (vehicle.currentSoc <= 50) markerClass = "marker-warning";
+        let markerClass = "marker-healthy";
+        let borderStyle = "border:2px solid rgba(4,234,170,0.5)";
+        if (vehicle.currentSoc <= 20) {
+          markerClass = "marker-critical";
+          borderStyle = "border:2px solid rgba(239,68,68,0.9)";
+        } else if (vehicle.currentSoc <= 40) {
+          markerClass = "marker-low";
+          borderStyle = "border:2px solid rgba(249,115,22,0.7)";
+        }
 
         const icon = L.divIcon({
-          html: `<div class="fleet-vehicle-icon ${markerClass}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg></div>`,
+          html: `<div class="fleet-vehicle-icon ${markerClass}" style="${borderStyle}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg></div>`,
           className: "fleet-marker-container",
           iconSize: [32, 32],
           iconAnchor: [16, 16],
         });
 
-        const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 50 ? "warning" : "good";
+        const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 40 ? "warning" : "good";
         const popupContent = `
           <div class="fleet-popup-content">
             <div class="fleet-popup-header">
@@ -164,7 +167,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     if (mapFilter === "all" || mapFilter === "stations") {
       stations.forEach((station) => {
         const icon = L.divIcon({
-          html: `<div class="fleet-station-icon" data-testid="marker-station-${station.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>`,
+          html: `<div class="fleet-station-icon" data-testid="marker-station-${station.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/></svg></div>`,
           className: "fleet-marker-container",
           iconSize: [32, 32],
           iconAnchor: [16, 16],
@@ -197,16 +200,13 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
           <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
           <div className="flex items-center gap-4 mt-2">
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Charging
+              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-eco-blue-500 inline-block" /> Active
+              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block" /> Critical
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-muted-foreground/40 inline-block" /> Idle
+              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
             </span>
           </div>
         </div>
@@ -231,7 +231,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
             "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-mono font-semibold",
             isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
           )}>
-            <Car className="w-3 h-3" />
+            <PhCar className="w-3 h-3" weight="duotone" />
             <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
             <span className="opacity-30">·</span>
             <MapPin className="w-3 h-3" />
@@ -443,7 +443,7 @@ export default function FleetStatus() {
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2 font-semibold text-sm">
-                        <Car className="w-4 h-4 text-muted-foreground" />
+                        <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
                         {vehicle.vehicleIdentifier}
                       </div>
                       <span className={cn(
@@ -464,20 +464,26 @@ export default function FleetStatus() {
                       </span>
                     </div>
 
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3" />
-                        <span>{vehicle.zone || "Unknown"}</span>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                          <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
+                        </span>
+                        <span>Zone: {vehicle.zone || "Unknown"}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="w-3 h-3" />
-                        <span>Last update: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
+                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                          <Lightning className="w-3.5 h-3.5" weight="duotone" />
+                        </span>
+                        <span>Last charged: {getRelativeTime(vehicle.lastLocationUpdate)}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#04eaaa" }}
-                        />
+                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                        <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                          <span
+                            className="w-2 h-2 rounded-full"
+                            style={{ backgroundColor: vehicle.status === "maintenance" ? "#f97316" : "#04eaaa" }}
+                          />
+                        </span>
                         <span>
                           {vehicle.status === "maintenance" ? "In Maintenance" : "In Service"}
                         </span>
@@ -511,7 +517,7 @@ export default function FleetStatus() {
                         >
                           <td className="p-4 font-semibold font-mono text-sm">
                             <div className="flex items-center gap-2">
-                              <Car className="w-4 h-4 text-muted-foreground" />
+                              <PhCar className="w-4 h-4 text-muted-foreground" weight="duotone" />
                               {vehicle.vehicleIdentifier}
                             </div>
                           </td>

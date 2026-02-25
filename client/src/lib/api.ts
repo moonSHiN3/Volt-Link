@@ -19,22 +19,33 @@ function snakeToCamel(obj: any): any {
 }
 
 /**
+ * Better deterministic hash using FNV-1a for vehicle IDs
+ */
+function fnvHash(str: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i);
+    hash = (hash * 16777619) >>> 0;
+  }
+  return hash;
+}
+
+/**
  * Generates a deterministic latitude for a vehicle based on its ID
  * Returns a value in Bangalore area range: 12.91-12.99
  */
 function generateDeterministicLatitude(vehicleId: string): number {
-  const hash = vehicleId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return 12.91 + ((hash % 100) / 1000);
+  const hash = fnvHash(vehicleId);
+  return 12.91 + ((hash % 800) / 10000);
 }
 
 /**
  * Generates a deterministic longitude for a vehicle based on its ID
- * Returns a value in Bangalore area range: 77.57-77.75
+ * Returns a value in Bangalore area range: 77.55-77.65
  */
 function generateDeterministicLongitude(vehicleId: string): number {
-  const hash = vehicleId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const shifted = Math.floor(hash / 100);
-  return 77.57 + ((shifted % 200) / 1000);
+  const hash = fnvHash(vehicleId + '_lon');
+  return 77.55 + ((hash % 1000) / 10000);
 }
 
 /**
