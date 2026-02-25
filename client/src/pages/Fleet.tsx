@@ -194,10 +194,22 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
         <div className="flex items-center gap-2 text-xs">
           <span
             className="w-1.5 h-1.5 rounded-full"
-            style={{ backgroundColor: status === "maintenance" ? "#f97316" : "#04eaaa" }}
+            style={{
+              backgroundColor:
+                status === "maintenance" ? "#f97316"
+                : status === "idle" ? "#94a3b8"
+                : status === "charging" ? "#10a6de"
+                : "#04eaaa",
+            }}
           />
           <span className="text-muted-foreground">
-            {status === "in-service" ? "In Service" : status === "maintenance" ? "Maintenance" : "Offline"}
+            {status === "active"
+              ? "Active"
+              : status === "charging"
+                ? "Charging"
+                : status === "idle"
+                  ? "Idle"
+                  : "Maintenance"}
           </span>
         </div>
       </td>
