@@ -35,17 +35,29 @@ The application will be available at:
 ### Local Development
 
 1. **Database**: Start a local PostgreSQL instance and set `DATABASE_URL`.
-2. **Backend**:
+2. **Backend (with Hot-Reload)**:
    ```bash
-   cd backend
-   go mod download
-   go run main.go
+   make dev-backend
    ```
-3. **Frontend & Proxy**:
+   *Requires [Air](https://github.com/air-verse/air) to be installed.*
+
+3. **Full Stack**:
    ```bash
-   npm install
-   npm run dev
+   make dev
    ```
+
+### Makefile Commands
+
+| Command | Description |
+| --- | --- |
+| `make swagger` | Generate Swagger documentation |
+| `make build-backend` | Build the Go API binary (auto-generates docs) |
+| `make run-backend` | Run the Go API directly (auto-generates docs) |
+| `make dev-backend` | Run the Go API with live-reload (Air) |
+| `make build-frontend` | Build the production frontend |
+| `make dev` | Run the full stack locally |
+| `make clean` | Remove build artifacts |
+
 
 ## Production Considerations
 

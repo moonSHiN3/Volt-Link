@@ -4,6 +4,7 @@
 VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a stunning dark/light dual-theme UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards.
 
 ## Recent Changes
+- **Feb 2026**: Added `Makefile` for streamlined project orchestration and `Air` support for Go backend hot-reloading.
 - **Feb 2026**: Fully migrated all front-end mock data to a Go/PostgreSQL backend. Deleted `mock-data.ts` and replaced it with dynamic TanStack Query hooks. All screen data (Alerts, Analytics, Vehicles) now flows from the Go API service.
 - **Feb 2026**: Restructured sidebar navigation: renamed Dashboard→Fleet Status, Fleet→Vehicle Management. Added new Drivers page with driver cards, search/filter, and mock data. Changed sidebar collapse from offcanvas (hides entirely) to icon mode (collapses to icon-only strip).
 - **Feb 2026**: Built Fleet Status page as primary dashboard with 4 status cards (Critical/Online/Maintenance/Efficiency), SVG fleet map visualization with vehicle/station markers and filter controls, embedded analytics charts, searchable vehicle grid with grid/list view toggle and pagination. Expanded mock data to 24 vehicles with zones and varied statuses.

@@ -83,10 +83,10 @@ export function mapVehicle(apiData: any): Vehicle {
     currentSoc: converted.currentSoc,
     status: converted.status,
     isAvailable: converted.isAvailable,
-    latitude: converted.latitude ?? generateDeterministicLatitude(converted.id),
-    longitude: converted.longitude ?? generateDeterministicLongitude(converted.id),
-    zone: converted.zone ?? generateDeterministicZone(converted.id),
-    lastLocationUpdate: converted.lastLocationUpdate ?? generateRandomHoursAgo(),
+    latitude: converted.latitude || generateDeterministicLatitude(converted.id),
+    longitude: converted.longitude || generateDeterministicLongitude(converted.id),
+    zone: converted.zone || generateDeterministicZone(converted.id),
+    lastLocationUpdate: converted.lastLocationUpdate || generateRandomHoursAgo(),
     createdAt: converted.createdAt,
     updatedAt: converted.updatedAt,
   };
@@ -166,5 +166,26 @@ export function mapFleetAnalytics(apiData: any): FleetAnalytics {
     todayChargingCost: converted.todayChargingCost,
     monthlyChargingCost: converted.monthlyChargingCost,
     costSavingsVsPeak: converted.costSavingsVsPeak,
+  };
+}
+
+/**
+ * Maps API session response to frontend ChargingSession type (with extra fields for demo)
+ */
+export function mapSession(apiData: any): any {
+  const converted = snakeToCamel(apiData);
+
+  return {
+    id: converted.id,
+    vehicleId: converted.vehicleId,
+    vehicleIdentifier: converted.vehicle?.vehicleIdentifier || "Unknown",
+    stationName: converted.stationName || "Station",
+    startTime: converted.startTime,
+    currentSoc: converted.currentSoc || 0,
+    startSoc: converted.startSoc || 0,
+    chargingRateKw: converted.chargingRateKw || 0,
+    estimatedCompletion: converted.estimatedCompletion || "—",
+    status: converted.status || "active",
+    cost: converted.totalCost || 0,
   };
 }
