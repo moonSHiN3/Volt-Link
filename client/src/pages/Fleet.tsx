@@ -72,7 +72,7 @@ const badgeStyles = {
   healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };
 
-function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
+export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
   const { battery, location, driver, status, lastUpdate } = vehicle;
   const badge = getStatusBadge(vehicle);
 
@@ -208,9 +208,9 @@ export default function Fleet() {
 
   const filteredVehicles = useMemo(() => {
     return filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
-  }, [activeFilter, searchQuery]);
+  }, [mockVehiclesExtended, activeFilter, searchQuery]);
 
-  const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), []);
+  const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), [mockVehiclesExtended]);
 
   const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
   const paginatedVehicles = filteredVehicles.slice(
