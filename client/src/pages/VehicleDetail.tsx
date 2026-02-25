@@ -17,13 +17,19 @@ import {
   TrendingDown,
   Minus,
   Activity,
-  Users,
 } from "lucide-react";
 import {
   Car as PhCar,
   MapPin as PhMapPin,
   UserCircle as PhUserCircle,
+  PencilSimple,
 } from "@phosphor-icons/react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { getVehicleImageUrl } from "@/lib/vehicleImages";
 import type { ExtendedVehicle } from "@/shared/types";
 
@@ -158,12 +164,14 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
 
 function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: ReturnType<typeof deriveVehicleExtras> }) {
   const batteryColors = getBatteryColors(vehicle.battery.status);
+  const [infoDrawerOpen, setInfoDrawerOpen] = useState(false);
+  const [assignmentDrawerOpen, setAssignmentDrawerOpen] = useState(false);
 
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5">
-          <div className="card-with-corners rounded-lg p-2" style={{ aspectRatio: "16/9" }}>
+        <div className="lg:col-span-4">
+          <div className="card-with-corners rounded-lg p-2 h-full" style={{ aspectRatio: "16/9" }}>
             <div className="corner-accents" />
             <img
               src={extras.imageUrl}
@@ -178,7 +186,16 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
         <div className="lg:col-span-4">
           <div className="card-with-corners p-6 h-full">
             <div className="corner-accents" />
-            <h3 className="text-base font-bold mb-5">Vehicle Information</h3>
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-base font-bold">Vehicle Information</h3>
+              <button
+                onClick={() => setInfoDrawerOpen(true)}
+                className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+                data-testid="btn-edit-vehicle-info"
+              >
+                <PencilSimple className="w-3.5 h-3.5" weight="duotone" />
+              </button>
+            </div>
             <div className="space-y-0">
               <InfoRow label="VIN" value={extras.vin} />
               <InfoRow label="Year" value={extras.year.toString()} />
@@ -190,42 +207,43 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
           </div>
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-4">
           <div className="card-with-corners p-6 h-full">
             <div className="corner-accents" />
-            <h3 className="text-base font-bold mb-5">Current Assignment</h3>
-            <div className="space-y-5">
-              <div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1.5">Driver</div>
-                <div className="flex items-center gap-2">
-                  {vehicle.driver ? (
-                    <>
-                      <PhUserCircle className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                      <span className="text-sm font-semibold">{vehicle.driver.name}</span>
-                    </>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">Unassigned</span>
-                  )}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1.5">Fleet Group</div>
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-semibold">{extras.fleetGroup}</span>
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1.5">Operational Zone</div>
-                <div className="flex items-center gap-2">
-                  <PhMapPin className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                  <span className="text-sm font-semibold">{vehicle.location.zone}</span>
-                </div>
-              </div>
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-base font-bold">Current Assignment</h3>
+              <button
+                onClick={() => setAssignmentDrawerOpen(true)}
+                className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+                data-testid="btn-edit-assignment"
+              >
+                <PencilSimple className="w-3.5 h-3.5" weight="duotone" />
+              </button>
+            </div>
+            <div className="space-y-0">
+              <InfoRow label="Driver" value={vehicle.driver?.name ?? "Unassigned"} />
+              <InfoRow label="Fleet Group" value={extras.fleetGroup} />
+              <InfoRow label="Operational Zone" value={vehicle.location.zone} />
             </div>
           </div>
         </div>
       </div>
+
+      <Sheet open={infoDrawerOpen} onOpenChange={setInfoDrawerOpen}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Edit Vehicle Information</SheetTitle>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={assignmentDrawerOpen} onOpenChange={setAssignmentDrawerOpen}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Edit Current Assignment</SheetTitle>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
 
       <div>
         <h2 className="text-xl font-bold mb-5">Current Status</h2>
