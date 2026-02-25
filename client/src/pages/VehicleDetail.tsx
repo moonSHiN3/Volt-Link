@@ -163,12 +163,12 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5">
-          <div className="card-with-corners overflow-hidden rounded-lg" style={{ aspectRatio: "16/9" }}>
+          <div className="card-with-corners rounded-lg p-2" style={{ aspectRatio: "16/9" }}>
             <div className="corner-accents" />
             <img
               src={extras.imageUrl}
               alt={`${vehicle.id} vehicle photo`}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover rounded-lg"
               loading="eager"
               data-testid="img-vehicle-detail-hero"
             />
