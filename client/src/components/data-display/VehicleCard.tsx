@@ -50,7 +50,7 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
         <div className="flex items-center gap-3">
           <div
             className={cn(
-              "w-16 h-10 rounded-lg overflow-hidden shrink-0",
+              "w-16 h-10 rounded-sm overflow-hidden shrink-0",
               vehicle.status === "charging" ? "ring-1 ring-eco-green-500/40" : ""
             )}
           >

@@ -86,7 +86,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5 font-semibold text-sm">
-          <div className="w-16 h-10 rounded-lg overflow-hidden shrink-0">
+          <div className="w-16 h-10 rounded-sm overflow-hidden shrink-0">
             <img
               src={getVehicleImageUrl(vehicle.id, vehicle.type)}
               alt={vehicle.id}
