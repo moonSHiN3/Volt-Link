@@ -168,7 +168,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <img
               src={extras.imageUrl}
               alt={`${vehicle.id} vehicle photo`}
-              className="w-full h-full object-cover rounded-lg"
+              className="w-full h-full object-cover rounded"
               loading="eager"
               data-testid="img-vehicle-detail-hero"
             />
