@@ -31,11 +31,7 @@ func Run(db *gorm.DB) {
                 seedFleets(db)
         }
 
-        var vehicleCount int64
-        db.Model(&models.Vehicle{}).Count(&vehicleCount)
-        if vehicleCount == 0 {
-                seedVehicles(db)
-        }
+        seedVehicles(db)
 
         var alertCount int64
         db.Model(&models.Alert{}).Count(&alertCount)
@@ -150,18 +146,16 @@ func seedVehicles(db *gorm.DB) {
         }
 
         for _, v := range vehicles {
-                // Try to find by ID, if exists, update it with coordinates/zone if they are missing
                 var existing models.Vehicle
                 if err := db.First(&existing, "id = ?", v.ID).Error; err == nil {
-                        if existing.Latitude == 0 {
-                                db.Model(&existing).Updates(map[string]interface{}{
-                                        "latitude":  v.Latitude,
-                                        "longitude": v.Longitude,
-                                        "zone":      v.Zone,
-                                        "type":      v.Type,
-                                        "driver_id": v.DriverID,
-                                })
-                        }
+                        db.Model(&existing).Updates(map[string]interface{}{
+                                "latitude":              v.Latitude,
+                                "longitude":             v.Longitude,
+                                "zone":                  v.Zone,
+                                "type":                  v.Type,
+                                "driver_id":             v.DriverID,
+                                "last_location_update":  v.LastLocationUpdate,
+                        })
                 } else {
                         db.Create(&v)
                 }
