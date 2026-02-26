@@ -275,7 +275,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             </div>
           </div>
 
-          <div className="flex flex-col gap-5">
+          <div className="grid grid-cols-2 gap-5">
             <div className="card-with-corners p-6">
               <div className="corner-accents" />
               <div className="flex items-start gap-3">
