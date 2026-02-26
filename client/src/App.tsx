@@ -19,6 +19,7 @@ import Charging from "@/pages/Charging";
 import Analytics from "@/pages/Analytics";
 import Alerts from "@/pages/Alerts";
 import Settings from "@/pages/Settings";
+import FleetLogs from "@/pages/FleetLogs";
 // DISCOM Manager Pages
 import DiscomDashboard from "@/pages/discom/DiscomDashboard";
 import DiscomPowerGeneration from "@/pages/discom/DiscomPowerGeneration";
@@ -50,6 +51,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={FleetStatus} />
+      <Route path="/fleet/logs" component={FleetLogs} />
       <Route path="/fleet/:vehicleId" component={VehicleDetail} />
       <Route path="/fleet" component={Fleet} />
       <Route path="/drivers" component={Drivers} />

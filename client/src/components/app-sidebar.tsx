@@ -8,6 +8,7 @@ import {
   MapPin,
   BatteryCharging,
   Users,
+  FileText,
 } from "lucide-react";
 import { Sliders as PhSliders } from "@phosphor-icons/react";
 import { useLocation, Link } from "wouter";
@@ -35,6 +36,7 @@ import { useRole } from "@/providers/RoleProvider";
 const mainNav = [
   { title: "Fleet Status", url: "/", icon: LayoutDashboard },
   { title: "Vehicle Management", url: "/fleet", icon: Car },
+  { title: "Fleet Logs", url: "/fleet/logs", icon: FileText },
   { title: "Drivers", url: "/drivers", icon: Users },
   { title: "Stations", url: "/stations", icon: MapPin },
   { title: "Charging", url: "/charging", icon: BatteryCharging },
