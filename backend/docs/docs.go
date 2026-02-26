@@ -15,6 +15,135 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/alerts": {
+            "get": {
+                "description": "Get alerts",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "alerts"
+                ],
+                "summary": "Get alerts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID to filter by",
+                        "name": "fleet_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.Alert"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/analytics/costs": {
+            "get": {
+                "description": "Get cost analytics data",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "analytics"
+                ],
+                "summary": "Get analytics costs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID to filter by",
+                        "name": "fleet_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.CostDataPoint"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/analytics/usage": {
+            "get": {
+                "description": "Get usage analytics data",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "analytics"
+                ],
+                "summary": "Get analytics usage",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID to filter by",
+                        "name": "fleet_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.UsageDataPoint"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/b2c/bookings/{id}/cancel": {
             "post": {
                 "description": "Cancel a booking and apply a penalty if within the penalty window",
@@ -3403,6 +3532,36 @@ const docTemplate = `{
                 }
             }
         },
+        "models.Alert": {
+            "type": "object",
+            "properties": {
+                "fleet_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRead": {
+                    "type": "boolean"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "timestamp": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "type": {
+                    "description": "critical, warning, info",
+                    "type": "string"
+                },
+                "vehicleId": {
+                    "type": "string"
+                }
+            }
+        },
         "models.Booking": {
             "type": "object",
             "properties": {
@@ -3614,6 +3773,26 @@ const docTemplate = `{
                 },
                 "updated_at": {
                     "type": "string"
+                }
+            }
+        },
+        "models.CostDataPoint": {
+            "type": "object",
+            "properties": {
+                "actual": {
+                    "type": "number"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "fleet_id": {
+                    "type": "string"
+                },
+                "predicted": {
+                    "type": "number"
+                },
+                "savings": {
+                    "type": "number"
                 }
             }
         },
@@ -4233,6 +4412,23 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.User"
                 },
                 "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.UsageDataPoint": {
+            "type": "object",
+            "properties": {
+                "fleet_id": {
+                    "type": "string"
+                },
+                "hour": {
+                    "type": "string"
+                },
+                "kwh": {
+                    "type": "number"
+                },
+                "vehicles": {
                     "type": "integer"
                 }
             }

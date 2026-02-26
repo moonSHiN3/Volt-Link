@@ -383,10 +383,10 @@ func seedCPOConsumption(db *gorm.DB) {
 func seedAlerts(db *gorm.DB) {
 	now := time.Now()
 	alerts := []models.Alert{
-		{ID: "ALT001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-B159 battery at 12% - immediate charging recommended", VehicleID: "VH001", Timestamp: now, IsRead: false},
-		{ID: "ALT002", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-D523 battery at 15% - immediate charging required", VehicleID: "VH002", Timestamp: now, IsRead: false},
-		{ID: "ALT003", Type: "warning", Title: "Peak Pricing Alert", Message: "Grid pricing entering peak window - consider delaying non-urgent charging", Timestamp: now.Add(-30 * time.Minute), IsRead: false},
-		{ID: "ALT004", Type: "info", Title: "Cost Optimization", Message: "Off-peak window starting in 2 hours - 3 vehicles queued for optimal charging", Timestamp: now.Add(-60 * time.Minute), IsRead: true},
+		{ID: "ALT001", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-B159 battery at 12% - immediate charging recommended", VehicleID: "VH001", Timestamp: now, IsRead: false},
+		{ID: "ALT002", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-D523 battery at 15% - immediate charging required", VehicleID: "VH002", Timestamp: now, IsRead: false},
+		{ID: "ALT003", FleetID: "FLEET001", Type: "warning", Title: "Peak Pricing Alert", Message: "Grid pricing entering peak window - consider delaying non-urgent charging", Timestamp: now.Add(-30 * time.Minute), IsRead: false},
+		{ID: "ALT004", FleetID: "FLEET001", Type: "info", Title: "Cost Optimization", Message: "Off-peak window starting in 2 hours - 3 vehicles queued for optimal charging", Timestamp: now.Add(-60 * time.Minute), IsRead: true},
 	}
 	if err := db.Create(&alerts).Error; err != nil {
 		log.Printf("Error seeding alerts: %v", err)
@@ -395,13 +395,13 @@ func seedAlerts(db *gorm.DB) {
 
 func seedCostData(db *gorm.DB) {
 	costs := []models.CostDataPoint{
-		{Date: "Mon", Actual: 1800, Predicted: 2200, Savings: 400},
-		{Date: "Tue", Actual: 2100, Predicted: 2600, Savings: 500},
-		{Date: "Wed", Actual: 1650, Predicted: 2100, Savings: 450},
-		{Date: "Thu", Actual: 1900, Predicted: 2400, Savings: 500},
-		{Date: "Fri", Actual: 2300, Predicted: 2800, Savings: 500},
-		{Date: "Sat", Actual: 1200, Predicted: 1500, Savings: 300},
-		{Date: "Sun", Actual: 980, Predicted: 1200, Savings: 220},
+		{FleetID: "FLEET001", Date: "Mon", Actual: 1800, Predicted: 2200, Savings: 400},
+		{FleetID: "FLEET001", Date: "Tue", Actual: 2100, Predicted: 2600, Savings: 500},
+		{FleetID: "FLEET001", Date: "Wed", Actual: 1650, Predicted: 2100, Savings: 450},
+		{FleetID: "FLEET001", Date: "Thu", Actual: 1900, Predicted: 2400, Savings: 500},
+		{FleetID: "FLEET001", Date: "Fri", Actual: 2300, Predicted: 2800, Savings: 500},
+		{FleetID: "FLEET001", Date: "Sat", Actual: 1200, Predicted: 1500, Savings: 300},
+		{FleetID: "FLEET001", Date: "Sun", Actual: 980, Predicted: 1200, Savings: 220},
 	}
 	if err := db.Create(&costs).Error; err != nil {
 		log.Printf("Error seeding cost data: %v", err)
@@ -410,15 +410,15 @@ func seedCostData(db *gorm.DB) {
 
 func seedUsageData(db *gorm.DB) {
 	usage := []models.UsageDataPoint{
-		{Hour: "6AM", Kwh: 45, Vehicles: 3},
-		{Hour: "8AM", Kwh: 120, Vehicles: 8},
-		{Hour: "10AM", Kwh: 85, Vehicles: 5},
-		{Hour: "12PM", Kwh: 65, Vehicles: 4},
-		{Hour: "2PM", Kwh: 95, Vehicles: 6},
-		{Hour: "4PM", Kwh: 140, Vehicles: 9},
-		{Hour: "6PM", Kwh: 180, Vehicles: 12},
-		{Hour: "8PM", Kwh: 110, Vehicles: 7},
-		{Hour: "10PM", Kwh: 55, Vehicles: 3},
+		{FleetID: "FLEET001", Hour: "6AM", Kwh: 45, Vehicles: 3},
+		{FleetID: "FLEET001", Hour: "8AM", Kwh: 120, Vehicles: 8},
+		{FleetID: "FLEET001", Hour: "10AM", Kwh: 85, Vehicles: 5},
+		{FleetID: "FLEET001", Hour: "12PM", Kwh: 65, Vehicles: 4},
+		{FleetID: "FLEET001", Hour: "2PM", Kwh: 95, Vehicles: 6},
+		{FleetID: "FLEET001", Hour: "4PM", Kwh: 140, Vehicles: 9},
+		{FleetID: "FLEET001", Hour: "6PM", Kwh: 180, Vehicles: 12},
+		{FleetID: "FLEET001", Hour: "8PM", Kwh: 110, Vehicles: 7},
+		{FleetID: "FLEET001", Hour: "10PM", Kwh: 55, Vehicles: 3},
 	}
 	if err := db.Create(&usage).Error; err != nil {
 		log.Printf("Error seeding usage data: %v", err)

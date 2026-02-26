@@ -54,21 +54,36 @@ export function useSessions() {
   });
 }
 
-export function useCosts() {
+export function useCosts(fleetId: string = 'FLEET001') {
   return useQuery<CostDataPoint[]>({
-    queryKey: ['/api/v1/analytics/costs'],
+    queryKey: ['/api/v1/analytics/costs', fleetId],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/analytics/costs?fleet_id=${fleetId}`);
+      if (!res.ok) throw new Error('Failed to fetch costs');
+      return res.json();
+    }
   });
 }
 
-export function useUsage() {
+export function useUsage(fleetId: string = 'FLEET001') {
   return useQuery<UsageDataPoint[]>({
-    queryKey: ['/api/v1/analytics/usage'],
+    queryKey: ['/api/v1/analytics/usage', fleetId],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/analytics/usage?fleet_id=${fleetId}`);
+      if (!res.ok) throw new Error('Failed to fetch usage');
+      return res.json();
+    }
   });
 }
 
-export function useAlerts() {
+export function useAlerts(fleetId: string = 'FLEET001') {
   return useQuery<Alert[]>({
-    queryKey: ['/api/v1/alerts'],
+    queryKey: ['/api/v1/alerts', fleetId],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/alerts?fleet_id=${fleetId}`);
+      if (!res.ok) throw new Error('Failed to fetch alerts');
+      return res.json();
+    }
   });
 }
 

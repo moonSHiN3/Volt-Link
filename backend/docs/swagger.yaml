@@ -201,6 +201,26 @@ definitions:
       vehicle_id:
         type: string
     type: object
+  models.Alert:
+    properties:
+      fleet_id:
+        type: string
+      id:
+        type: string
+      isRead:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: string
+      title:
+        type: string
+      type:
+        description: critical, warning, info
+        type: string
+      vehicleId:
+        type: string
+    type: object
   models.Booking:
     properties:
       booking_time:
@@ -341,6 +361,19 @@ definitions:
         type: string
       updated_at:
         type: string
+    type: object
+  models.CostDataPoint:
+    properties:
+      actual:
+        type: number
+      date:
+        type: string
+      fleet_id:
+        type: string
+      predicted:
+        type: number
+      savings:
+        type: number
     type: object
   models.DiscomDemandForecast:
     properties:
@@ -754,6 +787,17 @@ definitions:
       user_id:
         type: integer
     type: object
+  models.UsageDataPoint:
+    properties:
+      fleet_id:
+        type: string
+      hour:
+        type: string
+      kwh:
+        type: number
+      vehicles:
+        type: integer
+    type: object
   models.User:
     properties:
       ai_recommendations:
@@ -871,6 +915,90 @@ info:
   title: VoltLink API
   version: "1.0"
 paths:
+  /alerts:
+    get:
+      consumes:
+      - application/json
+      description: Get alerts
+      parameters:
+      - description: Fleet ID to filter by
+        in: query
+        name: fleet_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Alert'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get alerts
+      tags:
+      - alerts
+  /analytics/costs:
+    get:
+      consumes:
+      - application/json
+      description: Get cost analytics data
+      parameters:
+      - description: Fleet ID to filter by
+        in: query
+        name: fleet_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.CostDataPoint'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get analytics costs
+      tags:
+      - analytics
+  /analytics/usage:
+    get:
+      consumes:
+      - application/json
+      description: Get usage analytics data
+      parameters:
+      - description: Fleet ID to filter by
+        in: query
+        name: fleet_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.UsageDataPoint'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get analytics usage
+      tags:
+      - analytics
   /b2c/bookings/{id}/cancel:
     post:
       consumes:
