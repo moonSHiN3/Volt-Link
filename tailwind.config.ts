@@ -153,7 +153,7 @@ export default {
       fontFamily: {
         heading: ["Address Sans Pro", "Montserrat", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         sans: ["Montserrat", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
-        mono: ["Share Tech Mono", "SF Mono", "Consolas", "monospace"],
+        mono: ["Kode Mono", "SF Mono", "Consolas", "monospace"],
       },
       backgroundImage: {
         "gradient-primary": "linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%)",
