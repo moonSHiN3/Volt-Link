@@ -10,6 +10,17 @@ import (
 	"voltlink-backend/models"
 )
 
+// GetRecommendations godoc
+// @Summary Get all Recommendations
+// @Description Retrieve a list of all AI recommendations
+// @Tags recommendations
+// @Accept json
+// @Produce json
+// @Param status query string false "Filter by Status"
+// @Param vehicle_id query string false "Filter by Vehicle ID"
+// @Success 200 {array} models.AIRecommendation
+// @Failure 500 {object} map[string]interface{}
+// @Router /recommendations [get]
 func GetRecommendations(c *gin.Context) {
 	var recs []models.AIRecommendation
 	query := database.DB
@@ -28,6 +39,17 @@ func GetRecommendations(c *gin.Context) {
 	c.JSON(http.StatusOK, recs)
 }
 
+// GetRecommendation godoc
+// @Summary Get Recommendation by ID
+// @Description Retrieve a specific AI recommendation by its ID
+// @Tags recommendations
+// @Accept json
+// @Produce json
+// @Param id path string true "Recommendation ID"
+// @Success 200 {object} models.AIRecommendation
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /recommendations/{id} [get]
 func GetRecommendation(c *gin.Context) {
 	id := c.Param("id")
 
@@ -43,6 +65,17 @@ func GetRecommendation(c *gin.Context) {
 	c.JSON(http.StatusOK, rec)
 }
 
+// CreateRecommendation godoc
+// @Summary Create a Recommendation
+// @Description Create a new AI recommendation
+// @Tags recommendations
+// @Accept json
+// @Produce json
+// @Param recommendation body models.AIRecommendation true "AI Recommendation object"
+// @Success 201 {object} models.AIRecommendation
+// @Failure 400 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /recommendations [post]
 func CreateRecommendation(c *gin.Context) {
 	var rec models.AIRecommendation
 	if err := c.ShouldBindJSON(&rec); err != nil {
@@ -57,6 +90,19 @@ func CreateRecommendation(c *gin.Context) {
 	c.JSON(http.StatusCreated, rec)
 }
 
+// UpdateRecommendation godoc
+// @Summary Update a Recommendation
+// @Description Update an existing AI recommendation by ID
+// @Tags recommendations
+// @Accept json
+// @Produce json
+// @Param id path string true "Recommendation ID"
+// @Param recommendation body models.AIRecommendation true "Updated AI Recommendation object"
+// @Success 200 {object} models.AIRecommendation
+// @Failure 400 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /recommendations/{id} [put]
 func UpdateRecommendation(c *gin.Context) {
 	id := c.Param("id")
 
@@ -80,6 +126,16 @@ func UpdateRecommendation(c *gin.Context) {
 	c.JSON(http.StatusOK, rec)
 }
 
+// DeleteRecommendation godoc
+// @Summary Delete a Recommendation
+// @Description Delete a specific AI recommendation by ID
+// @Tags recommendations
+// @Accept json
+// @Produce json
+// @Param id path string true "Recommendation ID"
+// @Success 200 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /recommendations/{id} [delete]
 func DeleteRecommendation(c *gin.Context) {
 	id := c.Param("id")
 	if err := database.DB.Delete(&models.AIRecommendation{}, "id = ?", id).Error; err != nil {

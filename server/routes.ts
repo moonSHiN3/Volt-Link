@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { type Server } from "http";
-import { createProxyMiddleware } from "http-proxy-middleware";
+import { createProxyMiddleware, fixRequestBody } from "http-proxy-middleware";
 
 const GO_BACKEND_PORT = process.env.GO_API_PORT || "3001";
 const GO_BACKEND_URL = process.env.GO_BACKEND_URL || `http://127.0.0.1:${GO_BACKEND_PORT}`;
@@ -15,6 +15,9 @@ export async function registerRoutes(
       target: GO_BACKEND_URL,
       changeOrigin: true,
       pathRewrite: (path) => `/api${path}`,
+      on: {
+        proxyReq: fixRequestBody,
+      },
     })
   );
 

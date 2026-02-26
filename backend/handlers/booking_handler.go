@@ -10,6 +10,17 @@ import (
 	"voltlink-backend/models"
 )
 
+// GetBookings godoc
+// @Summary Get all Bookings
+// @Description Retrieve a list of all bookings
+// @Tags bookings
+// @Accept json
+// @Produce json
+// @Param status query string false "Filter by Status"
+// @Param user_id query string false "Filter by User ID"
+// @Success 200 {array} models.Booking
+// @Failure 500 {object} map[string]interface{}
+// @Router /bookings [get]
 func GetBookings(c *gin.Context) {
 	var bookings []models.Booking
 	query := database.DB
@@ -28,6 +39,17 @@ func GetBookings(c *gin.Context) {
 	c.JSON(http.StatusOK, bookings)
 }
 
+// GetBooking godoc
+// @Summary Get Booking by ID
+// @Description Retrieve a specific booking by its ID
+// @Tags bookings
+// @Accept json
+// @Produce json
+// @Param id path string true "Booking ID"
+// @Success 200 {object} models.Booking
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /bookings/{id} [get]
 func GetBooking(c *gin.Context) {
 	id := c.Param("id")
 
@@ -43,6 +65,17 @@ func GetBooking(c *gin.Context) {
 	c.JSON(http.StatusOK, booking)
 }
 
+// CreateBooking godoc
+// @Summary Create a Booking
+// @Description Create a new booking
+// @Tags bookings
+// @Accept json
+// @Produce json
+// @Param booking body models.Booking true "Booking object"
+// @Success 201 {object} models.Booking
+// @Failure 400 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /bookings [post]
 func CreateBooking(c *gin.Context) {
 	var booking models.Booking
 	if err := c.ShouldBindJSON(&booking); err != nil {
@@ -57,6 +90,19 @@ func CreateBooking(c *gin.Context) {
 	c.JSON(http.StatusCreated, booking)
 }
 
+// UpdateBooking godoc
+// @Summary Update a Booking
+// @Description Update an existing booking by ID
+// @Tags bookings
+// @Accept json
+// @Produce json
+// @Param id path string true "Booking ID"
+// @Param booking body models.Booking true "Updated Booking object"
+// @Success 200 {object} models.Booking
+// @Failure 400 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /bookings/{id} [put]
 func UpdateBooking(c *gin.Context) {
 	id := c.Param("id")
 
@@ -80,6 +126,16 @@ func UpdateBooking(c *gin.Context) {
 	c.JSON(http.StatusOK, booking)
 }
 
+// DeleteBooking godoc
+// @Summary Delete a Booking
+// @Description Delete a specific booking by ID
+// @Tags bookings
+// @Accept json
+// @Produce json
+// @Param id path string true "Booking ID"
+// @Success 200 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /bookings/{id} [delete]
 func DeleteBooking(c *gin.Context) {
 	id := c.Param("id")
 	if err := database.DB.Delete(&models.Booking{}, "id = ?", id).Error; err != nil {
@@ -89,6 +145,16 @@ func DeleteBooking(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Booking deleted"})
 }
 
+// GetDriverComplianceLogs godoc
+// @Summary Get Driver Compliance Logs
+// @Description Retrieve driver compliance logs
+// @Tags compliance
+// @Accept json
+// @Produce json
+// @Param user_id query string false "Filter by User ID"
+// @Success 200 {array} models.DriverComplianceLog
+// @Failure 500 {object} map[string]interface{}
+// @Router /driver-compliance-logs [get]
 func GetDriverComplianceLogs(c *gin.Context) {
 	var logs []models.DriverComplianceLog
 	query := database.DB.Preload("User").Preload("Vehicle")

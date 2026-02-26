@@ -1525,6 +1525,166 @@ paths:
       summary: Start a V2G session
       tags:
       - b2c
+  /bookings:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all bookings
+      parameters:
+      - description: Filter by Status
+        in: query
+        name: status
+        type: string
+      - description: Filter by User ID
+        in: query
+        name: user_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Booking'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get all Bookings
+      tags:
+      - bookings
+    post:
+      consumes:
+      - application/json
+      description: Create a new booking
+      parameters:
+      - description: Booking object
+        in: body
+        name: booking
+        required: true
+        schema:
+          $ref: '#/definitions/models.Booking'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Booking'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create a Booking
+      tags:
+      - bookings
+  /bookings/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a specific booking by ID
+      parameters:
+      - description: Booking ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete a Booking
+      tags:
+      - bookings
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific booking by its ID
+      parameters:
+      - description: Booking ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Booking'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Booking by ID
+      tags:
+      - bookings
+    put:
+      consumes:
+      - application/json
+      description: Update an existing booking by ID
+      parameters:
+      - description: Booking ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated Booking object
+        in: body
+        name: booking
+        required: true
+        schema:
+          $ref: '#/definitions/models.Booking'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Booking'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update a Booking
+      tags:
+      - bookings
   /charging-stations:
     get:
       consumes:
@@ -1886,6 +2046,33 @@ paths:
       summary: Rate a charging station
       tags:
       - charging-stations
+  /cpo-consumption:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve CPO consumption records
+      parameters:
+      - description: Filter by Location ID
+        in: query
+        name: location_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.CPOConsumption'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get CPO Consumption
+      tags:
+      - consumption
   /discom/consumption:
     get:
       consumes:
@@ -2093,6 +2280,175 @@ paths:
       summary: Get DISCOM Revenue
       tags:
       - discom
+  /driver-compliance-logs:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve driver compliance logs
+      parameters:
+      - description: Filter by User ID
+        in: query
+        name: user_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.DriverComplianceLog'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Driver Compliance Logs
+      tags:
+      - compliance
+  /energy-credit-accounts:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of energy credit accounts
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.EnergyCreditAccount'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Energy Credit Accounts
+      tags:
+      - energy-credits
+  /energy-credit-accounts/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific energy credit account by its ID
+      parameters:
+      - description: Energy Credit Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.EnergyCreditAccount'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Energy Credit Account by ID
+      tags:
+      - energy-credits
+  /energy-sources:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all energy sources
+      parameters:
+      - description: Filter by active status
+        in: query
+        name: active
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.EnergySource'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get all Energy Sources
+      tags:
+      - energy
+    post:
+      consumes:
+      - application/json
+      description: Create a new energy source
+      parameters:
+      - description: Energy Source object
+        in: body
+        name: source
+        required: true
+        schema:
+          $ref: '#/definitions/models.EnergySource'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.EnergySource'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create an Energy Source
+      tags:
+      - energy
+  /energy-sources/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific energy source by its ID
+      parameters:
+      - description: Energy Source ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.EnergySource'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Energy Source by ID
+      tags:
+      - energy
   /fleets:
     get:
       consumes:
@@ -2678,6 +3034,326 @@ paths:
       summary: Update a Grid Tariff
       tags:
       - grid
+  /recommendations:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all AI recommendations
+      parameters:
+      - description: Filter by Status
+        in: query
+        name: status
+        type: string
+      - description: Filter by Vehicle ID
+        in: query
+        name: vehicle_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.AIRecommendation'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get all Recommendations
+      tags:
+      - recommendations
+    post:
+      consumes:
+      - application/json
+      description: Create a new AI recommendation
+      parameters:
+      - description: AI Recommendation object
+        in: body
+        name: recommendation
+        required: true
+        schema:
+          $ref: '#/definitions/models.AIRecommendation'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.AIRecommendation'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create a Recommendation
+      tags:
+      - recommendations
+  /recommendations/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a specific AI recommendation by ID
+      parameters:
+      - description: Recommendation ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete a Recommendation
+      tags:
+      - recommendations
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific AI recommendation by its ID
+      parameters:
+      - description: Recommendation ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.AIRecommendation'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Recommendation by ID
+      tags:
+      - recommendations
+    put:
+      consumes:
+      - application/json
+      description: Update an existing AI recommendation by ID
+      parameters:
+      - description: Recommendation ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated AI Recommendation object
+        in: body
+        name: recommendation
+        required: true
+        schema:
+          $ref: '#/definitions/models.AIRecommendation'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.AIRecommendation'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update a Recommendation
+      tags:
+      - recommendations
+  /sessions:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all charging sessions
+      parameters:
+      - description: Filter by Status
+        in: query
+        name: status
+        type: string
+      - description: Filter by Fleet ID
+        in: query
+        name: fleet_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Session'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get all Sessions
+      tags:
+      - sessions
+    post:
+      consumes:
+      - application/json
+      description: Create a new charging session
+      parameters:
+      - description: Session object
+        in: body
+        name: session
+        required: true
+        schema:
+          $ref: '#/definitions/models.Session'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Session'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create a Session
+      tags:
+      - sessions
+  /sessions/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a specific charging session by ID
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete a Session
+      tags:
+      - sessions
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific charging session by its ID
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Session by ID
+      tags:
+      - sessions
+    put:
+      consumes:
+      - application/json
+      description: Update an existing charging session by ID
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated Session object
+        in: body
+        name: session
+        required: true
+        schema:
+          $ref: '#/definitions/models.Session'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update a Session
+      tags:
+      - sessions
   /users:
     get:
       consumes:
