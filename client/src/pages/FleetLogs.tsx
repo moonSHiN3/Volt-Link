@@ -204,7 +204,7 @@ function Pagination({
             key={page}
             onClick={() => onPageChange(page)}
             className={cn(
-              'min-w-[32px] h-8 px-3 rounded-xl text-sm font-semibold transition-all duration-150',
+              'min-w-[32px] h-8 px-3 rounded-lg text-sm font-semibold transition-all duration-150',
               page === currentPage
                 ? 'bg-background text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
