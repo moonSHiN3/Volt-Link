@@ -66,7 +66,7 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
             <p className="text-sm font-semibold font-mono tracking-wide" data-testid={`text-vehicle-id-${vehicle.id}`}>
               {vehicle.vehicleIdentifier}
             </p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">
+            <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
               {vehicle.batteryCapacityKwh} kWh
             </p>
           </div>

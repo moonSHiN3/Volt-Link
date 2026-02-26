@@ -122,7 +122,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
     <div className="card-with-corners p-6">
       <div className="corner-accents" />
       <div className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">{label}</div>
-      <div className="text-3xl font-black mb-2">{value}</div>
+      <div className="text-3xl font-black font-mono mb-2">{value}</div>
       {comparison !== undefined && (
         <div
           className={cn(
@@ -137,7 +137,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
           ) : (
             <Minus className="w-4 h-4" />
           )}
-          <span>
+          <span className="font-mono">
             {comparison > 0 ? "+" : ""}
             {comparison}%
           </span>
@@ -254,7 +254,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <span className="text-xs text-muted-foreground uppercase tracking-wide">Battery Level</span>
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <span className={cn("text-4xl font-black", batteryColors.value)}>
+                <span className={cn("text-4xl font-black font-mono", batteryColors.value)}>
                   {vehicle.battery.percentage}%
                 </span>
                 <span
@@ -558,7 +558,7 @@ export default function VehicleDetail() {
         <div className="flex items-center gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1 flex-wrap">
-              <h1 className="text-3xl font-black" data-testid="text-vehicle-id">
+              <h1 className="text-3xl font-black font-mono" data-testid="text-vehicle-id">
                 {vehicle.id}
               </h1>
               <span
