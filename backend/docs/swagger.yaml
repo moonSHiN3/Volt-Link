@@ -1,5 +1,133 @@
 basePath: /api/v1
 definitions:
+  handlers.B2CProfileResponse:
+    properties:
+      credit_account:
+        $ref: '#/definitions/models.EnergyCreditAccount'
+      family_members:
+        items:
+          $ref: '#/definitions/models.FamilyMember'
+        type: array
+      sustainability_score:
+        $ref: '#/definitions/models.SustainabilityScore'
+      user:
+        $ref: '#/definitions/models.User'
+      vehicles:
+        items:
+          $ref: '#/definitions/models.Vehicle'
+        type: array
+    type: object
+  handlers.CancelBookingRequest:
+    properties:
+      reason:
+        type: string
+    type: object
+  handlers.CreateIssueReportRequest:
+    properties:
+      description:
+        type: string
+      issue_type:
+        description: not_working, safety_hazard, billing_issue, other
+        type: string
+      user_id:
+        type: integer
+    required:
+    - description
+    - issue_type
+    - user_id
+    type: object
+  handlers.CreateRatingRequest:
+    properties:
+      comment:
+        type: string
+      rating:
+        maximum: 5
+        minimum: 1
+        type: integer
+      session_id:
+        type: string
+      user_id:
+        type: integer
+    required:
+    - rating
+    - user_id
+    type: object
+  handlers.CreateV2GSessionRequest:
+    properties:
+      connector_id:
+        type: string
+      kwh_to_sell:
+        type: number
+      station_name:
+        type: string
+      user_id:
+        type: integer
+      vehicle_id:
+        type: string
+    required:
+    - connector_id
+    - kwh_to_sell
+    - user_id
+    - vehicle_id
+    type: object
+  handlers.EarnCreditsRequest:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      session_id:
+        type: string
+      type:
+        description: ondc_credit, v2g_credit, green_credit, battery_credit
+        type: string
+    required:
+    - account_id
+    - amount
+    - session_id
+    - type
+    type: object
+  handlers.LiveRateResponse:
+    properties:
+      available_chargers:
+        type: integer
+      avg_rating:
+        type: number
+      distance_km:
+        type: number
+      energy_source:
+        type: string
+      grid_window:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      operator_id:
+        type: string
+      price_per_kwh:
+        type: number
+      rating_count:
+        type: integer
+      station_id:
+        type: integer
+      station_name:
+        type: string
+      total_chargers:
+        type: integer
+    type: object
+  handlers.SellCreditsRequest:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      description:
+        type: string
+    required:
+    - account_id
+    - amount
+    type: object
   handlers.StationResponse:
     properties:
       available_chargers:
@@ -26,6 +154,21 @@ definitions:
         type: number
       total_chargers:
         type: integer
+    type: object
+  handlers.TransferCreditsRequest:
+    properties:
+      amount:
+        type: number
+      description:
+        type: string
+      from_account_id:
+        type: string
+      to_account_id:
+        type: string
+    required:
+    - amount
+    - from_account_id
+    - to_account_id
     type: object
   models.AIRecommendation:
     properties:
@@ -62,12 +205,20 @@ definitions:
     properties:
       booking_time:
         type: string
+      cancellation_reason:
+        type: string
+      cancelled_at:
+        type: string
       connector:
         $ref: '#/definitions/models.Connector'
       connector_id:
         type: string
       id:
         type: string
+      missed_at:
+        type: string
+      penalty_amount:
+        type: number
       session:
         $ref: '#/definitions/models.Session'
       status:
@@ -310,6 +461,8 @@ definitions:
         type: string
       credit_amount:
         type: number
+      description:
+        type: string
       id:
         type: integer
       reference_session:
@@ -317,6 +470,8 @@ definitions:
       reference_session_id:
         type: string
       transaction_type:
+        description: ondc_credit, v2g_credit, battery_credit, green_credit, transfer,
+          sell
         type: string
     type: object
   models.EnergySource:
@@ -333,6 +488,26 @@ definitions:
         type: boolean
       name:
         type: string
+    type: object
+  models.FamilyMember:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      phone:
+        type: string
+      relation:
+        description: spouse, child, parent, sibling
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
     type: object
   models.Fleet:
     properties:
@@ -462,6 +637,8 @@ definitions:
         $ref: '#/definitions/models.Booking'
       booking_id:
         type: string
+      carbon_saved_kg:
+        type: number
       charging_rate_kw:
         type: number
       connector:
@@ -481,6 +658,7 @@ definitions:
       kwh:
         type: number
       session_type:
+        description: CHARGING or V2G
         type: string
       start_soc:
         type: integer
@@ -500,6 +678,77 @@ definitions:
         $ref: '#/definitions/models.Vehicle'
       vehicle_id:
         type: string
+    type: object
+  models.StationIssueReport:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      issue_type:
+        description: not_working, safety_hazard, billing_issue, other
+        type: string
+      station:
+        $ref: '#/definitions/models.CPOLocation'
+      station_id:
+        type: integer
+      status:
+        description: open, acknowledged, resolved
+        type: string
+      updated_at:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.StationRating:
+    properties:
+      comment:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      rating:
+        description: 1-5
+        type: integer
+      session_id:
+        type: string
+      station:
+        $ref: '#/definitions/models.CPOLocation'
+      station_id:
+        type: integer
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
+    type: object
+  models.SustainabilityScore:
+    properties:
+      carbon_rank:
+        description: rank among all B2C users
+        type: integer
+      carbon_saved_kg:
+        type: number
+      green_score:
+        description: 0-100
+        type: number
+      id:
+        type: integer
+      renewable_percent:
+        description: '% of sessions using renewable energy'
+        type: number
+      total_session_count:
+        type: integer
+      updated_at:
+        type: string
+      user:
+        $ref: '#/definitions/models.User'
+      user_id:
+        type: integer
     type: object
   models.User:
     properties:
@@ -527,6 +776,10 @@ definitions:
         items:
           $ref: '#/definitions/models.EnergyCreditAccount'
         type: array
+      family_members:
+        items:
+          $ref: '#/definitions/models.FamilyMember'
+        type: array
       fleets:
         items:
           $ref: '#/definitions/models.Fleet'
@@ -541,10 +794,24 @@ definitions:
         type: boolean
       name:
         type: string
+      phone:
+        type: string
       role:
         type: string
+      station_issues:
+        items:
+          $ref: '#/definitions/models.StationIssueReport'
+        type: array
+      station_ratings:
+        items:
+          $ref: '#/definitions/models.StationRating'
+        type: array
+      sustainability_score:
+        $ref: '#/definitions/models.SustainabilityScore'
       updated_at:
         type: string
+      v2g_enabled:
+        type: boolean
     type: object
   models.Vehicle:
     properties:
@@ -600,6 +867,720 @@ info:
   title: VoltLink API
   version: "1.0"
 paths:
+  /b2c/bookings/{id}/cancel:
+    post:
+      consumes:
+      - application/json
+      description: Cancel a booking and apply a penalty if within the penalty window
+      parameters:
+      - description: Booking ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Cancellation reason
+        in: body
+        name: cancel
+        schema:
+          $ref: '#/definitions/handlers.CancelBookingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Cancel a booking
+      tags:
+      - b2c-bookings
+  /b2c/credits/earn:
+    post:
+      consumes:
+      - application/json
+      description: Earn ONDC-style credits from a charging or V2G session
+      parameters:
+      - description: Earn details
+        in: body
+        name: earn
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.EarnCreditsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Earn credits from a session
+      tags:
+      - b2c-credits
+  /b2c/credits/sell:
+    post:
+      consumes:
+      - application/json
+      description: Sell energy credits and convert them to monetary value
+      parameters:
+      - description: Sell details
+        in: body
+        name: sell
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SellCreditsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Sell credits
+      tags:
+      - b2c-credits
+  /b2c/credits/transfer:
+    post:
+      consumes:
+      - application/json
+      description: Transfer energy credits from one account to another (e.g., to family
+        members)
+      parameters:
+      - description: Transfer details
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.TransferCreditsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Transfer credits
+      tags:
+      - b2c-credits
+  /b2c/live-rates:
+    get:
+      consumes:
+      - application/json
+      description: Get live charging rates sorted by distance from the given location
+      parameters:
+      - description: Latitude
+        in: query
+        name: lat
+        required: true
+        type: number
+      - description: Longitude
+        in: query
+        name: lng
+        required: true
+        type: number
+      - description: Search radius in km (default 50)
+        in: query
+        name: radius
+        type: number
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.LiveRateResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get live charging rates
+      tags:
+      - b2c
+  /b2c/stations/{id}/issues:
+    get:
+      consumes:
+      - application/json
+      description: Get open issue reports for a charging station
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Filter by status (open, acknowledged, resolved)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.StationIssueReport'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get station issues
+      tags:
+      - b2c-stations
+    post:
+      consumes:
+      - application/json
+      description: Mark a station as not working or report another issue
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Issue details
+        in: body
+        name: issue
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateIssueReportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.StationIssueReport'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Report station issue
+      tags:
+      - b2c-stations
+  /b2c/stations/{id}/rates:
+    get:
+      consumes:
+      - application/json
+      description: Get detailed live rate information for a specific charging station
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.LiveRateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get live rate detail for a station
+      tags:
+      - b2c
+  /b2c/stations/{id}/ratings:
+    get:
+      consumes:
+      - application/json
+      description: Get all ratings for a charging station
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get station ratings
+      tags:
+      - b2c-stations
+    post:
+      consumes:
+      - application/json
+      description: Add a rating for a CPO station after a charging session
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Rating details
+        in: body
+        name: rating
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateRatingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.StationRating'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Rate a charging station
+      tags:
+      - b2c-stations
+  /b2c/users/{id}/active-session:
+    get:
+      consumes:
+      - application/json
+      description: Get the currently active charging session for a B2C user (live
+        charging status)
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get active charging session
+      tags:
+      - b2c
+  /b2c/users/{id}/credits:
+    get:
+      consumes:
+      - application/json
+      description: Get energy credit account with full transaction history for a B2C
+        user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.EnergyCreditAccount'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user credit account
+      tags:
+      - b2c-credits
+  /b2c/users/{id}/family:
+    get:
+      consumes:
+      - application/json
+      description: Get all family members for a B2C user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.FamilyMember'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List family members
+      tags:
+      - b2c
+    post:
+      consumes:
+      - application/json
+      description: Add a new family member to a B2C user account
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Family member object
+        in: body
+        name: member
+        required: true
+        schema:
+          $ref: '#/definitions/models.FamilyMember'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.FamilyMember'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Add a family member
+      tags:
+      - b2c
+  /b2c/users/{id}/family/{fid}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a family member from a B2C user account
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Family Member ID
+        in: path
+        name: fid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Remove a family member
+      tags:
+      - b2c
+  /b2c/users/{id}/profile:
+    get:
+      consumes:
+      - application/json
+      description: Get full B2C customer profile including vehicles, family, credits
+        summary, and sustainability score
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.B2CProfileResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get B2C user profile
+      tags:
+      - b2c
+  /b2c/users/{id}/sustainability:
+    get:
+      consumes:
+      - application/json
+      description: Get the sustainability score and carbon ranking for a B2C user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SustainabilityScore'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get sustainability score
+      tags:
+      - b2c
+  /b2c/v2g/sessions:
+    post:
+      consumes:
+      - application/json
+      description: Start a Vehicle-to-Grid session to sell power back to the grid
+        and earn credits
+      parameters:
+      - description: V2G session details
+        in: body
+        name: session
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateV2GSessionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Session'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Start a V2G session
+      tags:
+      - b2c-v2g
   /charging-stations:
     get:
       consumes:
