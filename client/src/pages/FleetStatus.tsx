@@ -288,11 +288,13 @@ export default function FleetStatus() {
 
         <div className="status-cards-grid" data-testid="section-status-cards">
           <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
-            <div className="status-icon-minimal">
-              <WarningCircle className="w-5 h-5" weight="duotone" />
+            <div className="flex items-center justify-between">
+              <div className="status-label">Critical Vehicles</div>
+              <div className="status-icon-minimal">
+                <WarningCircle className="w-5 h-5" weight="duotone" />
+              </div>
             </div>
             <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
-            <div className="status-label">Vehicles need charging</div>
             <a href="#vehicles" className="status-action" data-testid="link-view-recommendations">
               View Recommendations
               <ArrowRight className="w-4 h-4" />
@@ -300,29 +302,35 @@ export default function FleetStatus() {
           </div>
 
           <div className="status-card-gradient variant-success" data-testid="card-status-online">
-            <div className="status-icon-minimal">
-              <PhCheckCircle className="w-5 h-5" weight="duotone" />
+            <div className="flex items-center justify-between">
+              <div className="status-label">Online Vehicles</div>
+              <div className="status-icon-minimal">
+                <PhCheckCircle className="w-5 h-5" weight="duotone" />
+              </div>
             </div>
             <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
-            <div className="status-label">Online Vehicles</div>
             <div className="status-meta" data-testid="text-availability">{availabilityPercent}% availability</div>
           </div>
 
           <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
-            <div className="status-icon-minimal">
-              <PhWrench className="w-5 h-5" weight="duotone" />
+            <div className="flex items-center justify-between">
+              <div className="status-label">Maintenance Due</div>
+              <div className="status-icon-minimal">
+                <PhWrench className="w-5 h-5" weight="duotone" />
+              </div>
             </div>
             <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
-            <div className="status-label">Maintenance Due</div>
             <div className="status-meta">Next 7 days</div>
           </div>
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
-            <div className="status-icon-minimal">
-              <Pulse className="w-5 h-5" weight="duotone" />
+            <div className="flex items-center justify-between">
+              <div className="status-label">Avg. Fuel Efficiency</div>
+              <div className="status-icon-minimal">
+                <Pulse className="w-5 h-5" weight="duotone" />
+              </div>
             </div>
             <div className="status-value" data-testid="text-efficiency-value">{avgEfficiency}</div>
-            <div className="status-label">Avg. Fuel Efficiency</div>
             <div className="status-meta">kWh per 100km</div>
           </div>
         </div>
