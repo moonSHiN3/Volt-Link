@@ -3,6 +3,7 @@ import { useParams, useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useExtendedVehicles } from "@/hooks/useApi";
 import { useSidebar } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   ChevronRight,
@@ -17,13 +18,20 @@ import {
   TrendingDown,
   Minus,
   Activity,
-  Users,
 } from "lucide-react";
 import {
   Car as PhCar,
   MapPin as PhMapPin,
   UserCircle as PhUserCircle,
+  PencilSimple,
 } from "@phosphor-icons/react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { getVehicleImageUrl } from "@/lib/vehicleImages";
 import type { ExtendedVehicle } from "@/shared/types";
 
 type TabType = "details" | "maintenance" | "logs" | "documents";
@@ -87,6 +95,7 @@ function deriveVehicleExtras(vehicle: ExtendedVehicle) {
       },
       distance: { value: 800 + (parseInt(idSuffix, 10) % 800), period: "This month" },
     },
+    imageUrl: getVehicleImageUrl(vehicle.id, vehicle.type),
   };
 }
 
@@ -156,27 +165,38 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
 
 function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: ReturnType<typeof deriveVehicleExtras> }) {
   const batteryColors = getBatteryColors(vehicle.battery.status);
+  const [infoDrawerOpen, setInfoDrawerOpen] = useState(false);
+  const [assignmentDrawerOpen, setAssignmentDrawerOpen] = useState(false);
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5">
-          <div className="card-with-corners overflow-hidden rounded-lg" style={{ aspectRatio: "16/9" }}>
-            <div className="corner-accents" />
-            <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/10 flex items-center justify-center">
-              <div className="text-center p-8">
-                <PhCar className="w-28 h-28 mx-auto mb-4 text-muted-foreground opacity-20" weight="duotone" />
-                <p className="text-sm text-muted-foreground">Vehicle Image</p>
-                <p className="text-xs text-muted-foreground mt-1">Image will be added when available</p>
-              </div>
-            </div>
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="card-with-corners rounded-lg p-2" style={{ aspectRatio: "16/9" }}>
+          <div className="corner-accents" />
+          <img
+            src={extras.imageUrl}
+            alt={`${vehicle.id} vehicle photo`}
+            className="w-full h-full object-cover rounded-md"
+            loading="eager"
+            data-testid="img-vehicle-detail-hero"
+          />
         </div>
 
-        <div className="lg:col-span-4">
-          <div className="card-with-corners p-6 h-full">
+        <div className="grid grid-cols-2 gap-6">
+          <div className="card-with-corners p-4">
             <div className="corner-accents" />
-            <h3 className="text-base font-bold mb-5">Vehicle Information</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-bold">Vehicle Information</h3>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setInfoDrawerOpen(true)}
+                className="bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground rounded-lg border-0"
+                data-testid="btn-edit-vehicle-info"
+              >
+                <PencilSimple className="w-4 h-4" weight="duotone" />
+              </Button>
+            </div>
             <div className="space-y-0">
               <InfoRow label="VIN" value={extras.vin} />
               <InfoRow label="Year" value={extras.year.toString()} />
@@ -186,44 +206,45 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
               <InfoRow label="Color" value={extras.color} />
             </div>
           </div>
-        </div>
 
-        <div className="lg:col-span-3">
-          <div className="card-with-corners p-6 h-full">
+          <div className="card-with-corners p-4">
             <div className="corner-accents" />
-            <h3 className="text-base font-bold mb-5">Current Assignment</h3>
-            <div className="space-y-5">
-              <div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1.5">Driver</div>
-                <div className="flex items-center gap-2">
-                  {vehicle.driver ? (
-                    <>
-                      <PhUserCircle className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                      <span className="text-sm font-semibold">{vehicle.driver.name}</span>
-                    </>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">Unassigned</span>
-                  )}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1.5">Fleet Group</div>
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-semibold">{extras.fleetGroup}</span>
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-1.5">Operational Zone</div>
-                <div className="flex items-center gap-2">
-                  <PhMapPin className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                  <span className="text-sm font-semibold">{vehicle.location.zone}</span>
-                </div>
-              </div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-bold">Current Assignment</h3>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setAssignmentDrawerOpen(true)}
+                className="bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground rounded-lg border-0"
+                data-testid="btn-edit-assignment"
+              >
+                <PencilSimple className="w-4 h-4" weight="duotone" />
+              </Button>
+            </div>
+            <div className="space-y-0">
+              <InfoRow label="Driver" value={vehicle.driver?.name ?? "Unassigned"} />
+              <InfoRow label="Fleet Group" value={extras.fleetGroup} />
+              <InfoRow label="Operational Zone" value={vehicle.location.zone} />
             </div>
           </div>
         </div>
       </div>
+
+      <Sheet open={infoDrawerOpen} onOpenChange={setInfoDrawerOpen}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Edit Vehicle Information</SheetTitle>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={assignmentDrawerOpen} onOpenChange={setAssignmentDrawerOpen}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Edit Current Assignment</SheetTitle>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
 
       <div>
         <h2 className="text-xl font-bold mb-5">Current Status</h2>
@@ -445,6 +466,14 @@ export default function VehicleDetail() {
             <span className="font-semibold truncate">{extras.licensePlate}</span>
             <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
             <span className="hidden sm:inline font-mono text-xs text-muted-foreground truncate">{vehicle.id}</span>
+            <span
+              className={cn(
+                "inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border shrink-0",
+                badgeStyleClass
+              )}
+            >
+              {badgeLabel}
+            </span>
           </div>
 
           {/* Right: icon-only action buttons */}
@@ -523,9 +552,6 @@ export default function VehicleDetail() {
 
       <header ref={headerRef} className="flex items-center justify-between mb-8 gap-4 flex-wrap">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center border border-white/10">
-            <PhCar className="w-6 h-6 text-muted-foreground" weight="duotone" />
-          </div>
           <div>
             <div className="flex items-center gap-3 mb-1 flex-wrap">
               <h1 className="text-3xl font-black" data-testid="text-vehicle-id">

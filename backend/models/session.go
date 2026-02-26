@@ -18,8 +18,9 @@ type Session struct {
 	CurrentSoc          int        `json:"current_soc" gorm:"type:integer"`
 	ChargingRateKw      float64    `json:"charging_rate_kw" gorm:"type:numeric"`
 	EstimatedCompletion string     `json:"estimated_completion" gorm:"type:text"`
-	SessionType         string     `json:"session_type" gorm:"type:text;default:'CHARGING'"`
+	SessionType         string     `json:"session_type" gorm:"type:text;default:'CHARGING'"` // CHARGING or V2G
 	Status              string     `json:"status" gorm:"type:text;default:'active'"`
+	CarbonSavedKg       float64    `json:"carbon_saved_kg" gorm:"type:numeric;default:0"`
 
 	Vehicle   *Vehicle   `json:"vehicle,omitempty" gorm:"foreignKey:VehicleID"`
 	Booking   *Booking   `json:"booking,omitempty" gorm:"foreignKey:BookingID;constraint:OnDelete:SET NULL"`

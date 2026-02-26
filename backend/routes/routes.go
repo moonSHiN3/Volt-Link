@@ -117,6 +117,44 @@ func SetupRouter() *gin.Engine {
 			discom.GET("/load-drill-down", handlers.GetDiscomLoadDrillDown)
 			discom.GET("/credits", handlers.GetDiscomCredits)
 		}
+
+		// B2C Customer APIs
+		b2c := v1.Group("/b2c")
+		{
+			// Profile & Family
+			b2c.GET("/users/:id/profile", handlers.GetB2CProfile)
+			b2c.GET("/users/:id/family", handlers.GetFamilyMembers)
+			b2c.POST("/users/:id/family", handlers.AddFamilyMember)
+			b2c.DELETE("/users/:id/family/:fid", handlers.DeleteFamilyMember)
+
+			// Sustainability
+			b2c.GET("/users/:id/sustainability", handlers.GetSustainabilityScore)
+
+			// Live Session
+			b2c.GET("/users/:id/active-session", handlers.GetActiveSession)
+
+			// Credits
+			b2c.GET("/users/:id/credits", handlers.GetUserCredits)
+			b2c.POST("/credits/transfer", handlers.TransferCredits)
+			b2c.POST("/credits/sell", handlers.SellCredits)
+			b2c.POST("/credits/earn", handlers.EarnCredits)
+
+			// Live Rates
+			b2c.GET("/live-rates", handlers.GetLiveRates)
+			b2c.GET("/stations/:id/rates", handlers.GetStationRates)
+
+			// Bookings
+			b2c.POST("/bookings/:id/cancel", handlers.CancelBooking)
+
+			// V2G
+			b2c.POST("/v2g/sessions", handlers.CreateV2GSession)
+
+			// Station Feedback
+			b2c.POST("/stations/:id/ratings", handlers.CreateStationRating)
+			b2c.GET("/stations/:id/ratings", handlers.GetStationRatings)
+			b2c.POST("/stations/:id/issues", handlers.ReportStationIssue)
+			b2c.GET("/stations/:id/issues", handlers.GetStationIssues)
+		}
 	}
 
 	return r
