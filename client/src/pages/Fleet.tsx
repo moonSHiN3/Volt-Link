@@ -178,7 +178,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
     >
       <td className="p-4 font-semibold text-sm">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0">
+          <div className="w-16 h-10 rounded-sm overflow-hidden shrink-0">
             <img
               src={getVehicleImageUrl(vehicle.id, vehicle.type)}
               alt={vehicle.id}
