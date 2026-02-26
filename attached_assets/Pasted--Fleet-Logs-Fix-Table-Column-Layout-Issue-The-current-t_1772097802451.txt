@@ -1,0 +1,322 @@
+# Fleet Logs - Fix Table Column Layout
+
+## Issue
+
+The current table implementation has the status badge placed below the station name, which looks cramped and inconsistent. The table is also missing a dedicated "Driver Response" column.
+
+## Required Changes
+
+### 1. Add Dedicated Status Column
+
+Add a new column between "Station" and "Energy (kWh)" called **"Driver Response"**
+
+### 2. Update Table Structure
+
+**Current (Wrong):**
+```
+| Vehicle ID | Driver | Station            | Energy | Cost | ... |
+|            |        | Tech Park Station  |        |      |     |
+|            |        | [Declined]         |        |      |     |
+```
+
+**Correct Layout:**
+```
+| Vehicle ID | Driver | Station           | Driver Response | Energy | Cost | ... |
+| VEH-001    | Rajesh | Central Plaza CS  | [Accepted]      | 42.5   | ₹8.50| ... |
+| VEH-012    | Priya  | Tech Park Station | [Declined] ⓘ    | 0.0    | ₹0.00| ... |
+```
+
+### 3. Status Column Specifications
+
+**Column Header:**
+```tsx
+<th className="text-left p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+  Driver Response
+</th>
+```
+
+**Column Content:**
+```tsx
+<td className="p-4">
+  <div className="flex items-center gap-2">
+    {/* Status Badge */}
+    <span className={`
+      inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide
+      border ${config.className}
+    `}>
+      {config.label}
+    </span>
+    
+    {/* Info icon for declined (shows tooltip on hover) */}
+    {log.status === 'declined' && log.declineReason && (
+      <div
+        ref={iconRef}
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+        className="cursor-help"
+      >
+        <Info className="w-4 h-4 text-red-500" />
+      </div>
+    )}
+  </div>
+</td>
+```
+
+### 4. Status Badge Styling
+
+Keep the existing status badge styles:
+```css
+/* Accepted */
+bg-green-500/15 text-green-500 border-green-500/30
+
+/* Pending */
+bg-yellow-500/15 text-yellow-500 border-yellow-500/30
+
+/* Declined */
+bg-red-500/15 text-red-500 border-red-500/30
+```
+
+### 5. Updated Table Column Order
+```
+1. Vehicle ID
+2. Driver
+3. Station
+4. Driver Response    ← NEW COLUMN (add this)
+5. Energy (kWh)
+6. Cost
+7. Potential Loss
+8. Date & Time
+```
+
+### 6. Station Column (Clean)
+
+The station column should ONLY show the station name, nothing else:
+```tsx
+<td className="p-4">
+  <span className="text-sm">{log.station}</span>
+</td>
+```
+
+**Remove the status badge from under the station name!**
+
+---
+
+## Complete Table Row Implementation
+
+Replace the existing table row with this corrected version:
+```tsx
+function LogTableRow({ log }: LogTableRowProps) {
+  const [showTooltip, setShowTooltip] = useState(false);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const iconRef = useRef<HTMLDivElement>(null);
+
+  // Position tooltip
+  useEffect(() => {
+    if (showTooltip && tooltipRef.current && iconRef.current) {
+      const iconRect = iconRef.current.getBoundingClientRect();
+      const tooltip = tooltipRef.current;
+      
+      tooltip.style.position = 'fixed';
+      tooltip.style.top = `${iconRect.top - tooltip.offsetHeight - 8}px`;
+      tooltip.style.left = `${iconRect.left - tooltip.offsetWidth / 2 + iconRect.width / 2}px`;
+    }
+  }, [showTooltip]);
+
+  const statusConfig = {
+    accepted: {
+      label: 'Accepted',
+      className: 'bg-green-500/15 text-green-500 border-green-500/30',
+    },
+    pending: {
+      label: 'Pending',
+      className: 'bg-yellow-500/15 text-yellow-500 border-yellow-500/30',
+    },
+    declined: {
+      label: 'Declined',
+      className: 'bg-red-500/15 text-red-500 border-red-500/30',
+    },
+  };
+
+  const config = statusConfig[log.status];
+
+  return (
+    <tr className="border-b border-white/5 hover:bg-white/5 transition-colors">
+      {/* Vehicle ID */}
+      <td className="p-4">
+        <span className="font-semibold">{log.vehicleId}</span>
+      </td>
+      
+      {/* Driver */}
+      <td className="p-4">
+        <span className="text-sm">{log.driver.name}</span>
+      </td>
+      
+      {/* Station - CLEAN (no badge here!) */}
+      <td className="p-4">
+        <span className="text-sm">{log.station}</span>
+      </td>
+      
+      {/* Driver Response - NEW COLUMN */}
+      <td className="p-4">
+        <div className="flex items-center gap-2">
+          {/* Status Badge */}
+          <span className={`
+            inline-flex px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide
+            border ${config.className}
+          `}>
+            {config.label}
+          </span>
+          
+          {/* Tooltip icon for declined logs */}
+          {log.status === 'declined' && log.declineReason && (
+            <div className="relative">
+              <div
+                ref={iconRef}
+                onMouseEnter={() => setShowTooltip(true)}
+                onMouseLeave={() => setShowTooltip(false)}
+                className="cursor-help flex-shrink-0"
+              >
+                <Info className="w-4 h-4 text-red-500" />
+              </div>
+
+              {/* Tooltip */}
+              {showTooltip && (
+                <div
+                  ref={tooltipRef}
+                  className="fixed z-[10000]"
+                >
+                  <div className="card-with-corners p-4 w-64">
+                    <div className="corner-accents" />
+                    <h4 className="text-sm font-bold mb-2">Decline Reason</h4>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {log.declineReason}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Declined {log.declinedAt}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </td>
+      
+      {/* Energy (kWh) */}
+      <td className="p-4 text-right">
+        <span className="font-semibold tabular-nums">
+          {log.energy.toFixed(1)}
+        </span>
+      </td>
+      
+      {/* Cost */}
+      <td className="p-4 text-right">
+        <span className="font-semibold tabular-nums">
+          {log.cost > 0 ? `₹${log.cost.toFixed(2)}` : 
+           <span className="text-muted-foreground">₹0.00</span>
+          }
+        </span>
+      </td>
+      
+      {/* Potential Loss */}
+      <td className="p-4 text-right">
+        {log.status === 'declined' && log.potentialLoss ? (
+          <span className="font-semibold text-red-500 tabular-nums">
+            ₹{log.potentialLoss.toFixed(2)}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">–</span>
+        )}
+      </td>
+      
+      {/* Date & Time */}
+      <td className="p-4 text-right">
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {new Date(log.timestamp).toLocaleString('en-IN', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })}
+        </span>
+      </td>
+    </tr>
+  );
+}
+```
+
+---
+
+## Update Table Header
+```tsx
+<thead>
+  <tr className="border-b border-white/10">
+    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Vehicle ID
+    </th>
+    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Driver
+    </th>
+    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Station
+    </th>
+    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Driver Response
+    </th>
+    <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Energy (kWh)
+    </th>
+    <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Cost
+    </th>
+    <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Potential Loss
+    </th>
+    <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      Date & Time
+    </th>
+  </tr>
+</thead>
+```
+
+---
+
+## Visual Result
+
+**Before (Wrong):**
+```
+| Vehicle | Driver | Station           | Energy | Cost |
+|         |        | Tech Park Station |        |      |
+|         |        | [Declined]        |        |      |  ← Cramped, looks bad
+```
+
+**After (Correct):**
+```
+| Vehicle | Driver | Station           | Driver Response | Energy | Cost |
+| VEH-012 | Priya  | Tech Park Station | [Declined] ⓘ    | 0.0    | ₹0.00|
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After this fix:
+
+- ✅ Table has 8 columns total (was missing status column)
+- ✅ "Driver Response" is column #4 (between Station and Energy)
+- ✅ Station column shows ONLY station name (clean, no badge)
+- ✅ Status badge is in its own dedicated column
+- ✅ Info icon (ⓘ) appears next to "Declined" status badge
+- ✅ Tooltip still works on hover of info icon
+- ✅ Badge styling unchanged (green/yellow/red)
+- ✅ Table looks clean, organized, professional
+- ✅ No cramped or stacked elements
+
+---
+
+CRITICAL: 
+- Remove status badge from Station column
+- Add new "Driver Response" column after Station
+- Keep info icon in the new Driver Response column (for declined logs only)
+- Maintain all existing styling and tooltip functionality

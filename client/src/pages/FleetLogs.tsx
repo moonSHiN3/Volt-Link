@@ -96,27 +96,22 @@ function LogTableRow({ log }: { log: ChargingLog }) {
       </td>
 
       <td className="p-4">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm">{log.station}</span>
-          <StatusBadge status={log.status} />
-        </div>
+        <span className="text-sm">{log.station}</span>
       </td>
 
-      <td className="p-4 text-right">
-        <div className="flex items-center justify-end gap-2">
-          <span className="font-semibold font-mono tabular-nums text-sm">
-            {log.energy > 0 ? log.energy.toFixed(1) : '—'}
-          </span>
+      <td className="p-4">
+        <div className="flex items-center gap-2">
+          <StatusBadge status={log.status} />
           {log.status === 'declined' && log.declineReason && (
             <div className="relative">
               <div
                 ref={iconRef}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={() => setShowTooltip(false)}
-                className="cursor-help"
+                className="cursor-help flex-shrink-0"
                 data-testid={`icon-decline-info-${log.id}`}
               >
-                <Info className="w-3.5 h-3.5 text-volt-warning-red" />
+                <Info className="w-4 h-4 text-volt-warning-red" />
               </div>
               {showTooltip && (
                 <div
@@ -138,6 +133,12 @@ function LogTableRow({ log }: { log: ChargingLog }) {
             </div>
           )}
         </div>
+      </td>
+
+      <td className="p-4 text-right">
+        <span className="font-semibold font-mono tabular-nums text-sm">
+          {log.energy > 0 ? log.energy.toFixed(1) : '—'}
+        </span>
       </td>
 
       <td className="p-4 text-right">
@@ -455,7 +456,10 @@ export default function FleetLogs() {
                       Driver
                     </th>
                     <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Station / Status
+                      Station
+                    </th>
+                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Driver Response
                     </th>
                     <th className="text-right p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Energy (kWh)
