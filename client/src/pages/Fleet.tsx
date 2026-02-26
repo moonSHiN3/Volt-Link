@@ -145,20 +145,17 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
               style={{
                 backgroundColor:
                   status === "maintenance" ? "#f97316"
-                  : status === "idle" ? "#94a3b8"
-                  : status === "charging" ? "#10a6de"
+                  : status === "offline" ? "#94a3b8"
                   : "#04eaaa",
               }}
             />
           </span>
           <span>
-            {status === "active"
-              ? "Active"
-              : status === "charging"
-                ? "Charging"
-                : status === "idle"
-                  ? "Idle"
-                  : "Maintenance"}
+            {status === "in-service"
+              ? "In Service"
+              : status === "offline"
+                ? "Offline"
+                : "Maintenance"}
           </span>
         </div>
       </div>
@@ -214,19 +211,16 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
             style={{
               backgroundColor:
                 status === "maintenance" ? "#f97316"
-                : status === "idle" ? "#94a3b8"
-                : status === "charging" ? "#10a6de"
+                : status === "offline" ? "#94a3b8"
                 : "#04eaaa",
             }}
           />
           <span className="text-muted-foreground">
-            {status === "active"
-              ? "Active"
-              : status === "charging"
-                ? "Charging"
-                : status === "idle"
-                  ? "Idle"
-                  : "Maintenance"}
+            {status === "in-service"
+              ? "In Service"
+              : status === "offline"
+                ? "Offline"
+                : "Maintenance"}
           </span>
         </div>
       </td>
