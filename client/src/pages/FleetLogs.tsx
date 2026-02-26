@@ -7,9 +7,8 @@ import {
   Calendar,
   Info,
   FileText,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
+import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
 import { mockChargingLogs, filterLogs, calculateStats, type ChargingLog } from '@/shared/mock-data-logs';
 import { exportToCSV, exportToExcel } from '@/utils/export';
@@ -168,63 +167,6 @@ function LogTableRow({ log }: { log: ChargingLog }) {
         </span>
       </td>
     </tr>
-  );
-}
-
-function Pagination({
-  currentPage,
-  totalPages,
-  onPageChange,
-}: {
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-}) {
-  const pages = Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
-    if (totalPages <= 7) return i + 1;
-    if (currentPage <= 4) return i + 1;
-    if (currentPage >= totalPages - 3) return totalPages - 6 + i;
-    return currentPage - 3 + i;
-  });
-
-  return (
-    <div className="flex items-center justify-center gap-3">
-      <button
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        data-testid="button-pagination-prev"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
-
-      <div className="flex items-center bg-muted rounded-[1.25rem] p-1 gap-0.5">
-        {pages.map(page => (
-          <button
-            key={page}
-            onClick={() => onPageChange(page)}
-            className={cn(
-              'min-w-[32px] h-8 px-3 rounded-lg text-sm font-semibold transition-all duration-150',
-              page === currentPage
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-            data-testid={`button-pagination-${page}`}
-          >
-            {page}
-          </button>
-        ))}
-      </div>
-
-      <button
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        data-testid="button-pagination-next"
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
-    </div>
   );
 }
 
@@ -489,7 +431,7 @@ export default function FleetLogs() {
                 </span>
               </div>
               {totalPages > 1 && (
-                <Pagination
+                <VehiclePagination
                   currentPage={currentPage}
                   totalPages={totalPages}
                   onPageChange={setCurrentPage}
