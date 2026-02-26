@@ -164,7 +164,7 @@ export const typography = {
   fonts: {
     heading: "'Address Sans Pro', 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif",
     body: "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    mono: "'JetBrains Mono', 'SF Mono', Consolas, monospace",
+    mono: "'Share Tech Mono', 'SF Mono', Consolas, monospace",
   },
   sizes: {
     xs: '0.75rem',
