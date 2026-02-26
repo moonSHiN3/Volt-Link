@@ -192,21 +192,21 @@ function Pagination({
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         data-testid="button-pagination-prev"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
 
-      <div className="flex items-center bg-muted rounded-[1.25rem] p-1.5 gap-1">
+      <div className="flex items-center bg-muted rounded-[1.25rem] p-1 gap-0.5">
         {pages.map(page => (
           <button
             key={page}
             onClick={() => onPageChange(page)}
             className={cn(
-              'w-10 h-10 rounded-[0.875rem] text-base font-semibold transition-all duration-150',
+              'min-w-[32px] h-8 px-3 rounded-xl text-sm font-semibold transition-all duration-150',
               page === currentPage
-                ? 'bg-background text-foreground shadow-md'
+                ? 'bg-background text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             data-testid={`button-pagination-${page}`}
@@ -219,7 +219,7 @@ function Pagination({
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         data-testid="button-pagination-next"
       >
         <ChevronRight className="w-4 h-4" />
