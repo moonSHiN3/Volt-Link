@@ -677,7 +677,7 @@
      ============================================ */
   .status-card-gradient {
     position: relative;
-    padding: 2rem;
+    padding: 1.5rem;
     border-radius: 1rem;
     min-height: 180px;
     display: flex;
