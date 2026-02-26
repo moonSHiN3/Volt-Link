@@ -248,55 +248,59 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
 
       <div>
         <h2 className="text-xl font-bold mb-5">Current Status</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="card-with-corners p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="card-with-corners p-6 flex flex-col justify-between gap-6">
             <div className="corner-accents" />
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs text-muted-foreground uppercase tracking-wide">Battery Level</span>
-              <span className={cn("text-2xl font-black", batteryColors.value)}>
-                {vehicle.battery.percentage}%
-              </span>
-            </div>
-            <div className="relative h-2.5 bg-white/10 rounded-full overflow-hidden mb-3">
-              <div
-                className={cn("absolute top-0 left-0 h-full transition-all duration-500 bg-gradient-to-r rounded-full", batteryColors.bar)}
-                style={{ width: `${vehicle.battery.percentage}%` }}
-              />
-            </div>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
-                batteryColors.badge
-              )}
-            >
-              {batteryColors.label}
-            </span>
-          </div>
-
-          <div className="card-with-corners p-6">
-            <div className="corner-accents" />
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-eco-blue-500/15 flex items-center justify-center flex-shrink-0">
-                <Zap className="w-5 h-5 text-eco-blue-500" />
+            <span className="text-xs text-muted-foreground uppercase tracking-wide">Battery Level</span>
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <span className={cn("text-4xl font-black", batteryColors.value)}>
+                  {vehicle.battery.percentage}%
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
+                    batteryColors.badge
+                  )}
+                >
+                  {batteryColors.label}
+                </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5">Last Charged</div>
-                <div className="font-bold text-base mb-1">{vehicle.battery.lastCharged}</div>
-                <div className="text-xs text-muted-foreground">at {extras.lastChargedLocation}</div>
+              <div className="relative h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div
+                  className={cn("absolute top-0 left-0 h-full transition-all duration-500 bg-gradient-to-r rounded-full", batteryColors.bar)}
+                  style={{ width: `${vehicle.battery.percentage}%` }}
+                />
               </div>
             </div>
           </div>
 
-          <div className="card-with-corners p-6">
-            <div className="corner-accents" />
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-volt-warning/15 flex items-center justify-center flex-shrink-0">
-                <Clock className="w-5 h-5 text-volt-warning" />
+          <div className="flex flex-col gap-5">
+            <div className="card-with-corners p-6">
+              <div className="corner-accents" />
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-lg bg-eco-blue-500/15 flex items-center justify-center flex-shrink-0">
+                  <Zap className="w-5 h-5 text-eco-blue-500" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5">Last Charged</div>
+                  <div className="font-bold text-base mb-1">{vehicle.battery.lastCharged}</div>
+                  <div className="text-xs text-muted-foreground">at {extras.lastChargedLocation}</div>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5">Next Service Due</div>
-                <div className="font-bold text-base mb-1">in {extras.nextServiceDistance} km</div>
-                <div className="text-xs text-muted-foreground">{extras.nextServiceType}</div>
+            </div>
+
+            <div className="card-with-corners p-6">
+              <div className="corner-accents" />
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-lg bg-volt-warning/15 flex items-center justify-center flex-shrink-0">
+                  <Clock className="w-5 h-5 text-volt-warning" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5">Next Service Due</div>
+                  <div className="font-bold text-base mb-1">in {extras.nextServiceDistance} km</div>
+                  <div className="text-xs text-muted-foreground">{extras.nextServiceType}</div>
+                </div>
               </div>
             </div>
           </div>
