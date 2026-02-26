@@ -198,15 +198,15 @@ function Pagination({
         <ChevronLeft className="w-4 h-4" />
       </button>
 
-      <div className="flex items-center bg-muted rounded-xl p-1 gap-0.5">
+      <div className="flex items-center bg-muted rounded-[1.25rem] p-1.5 gap-1">
         {pages.map(page => (
           <button
             key={page}
             onClick={() => onPageChange(page)}
             className={cn(
-              'min-w-[2rem] h-8 px-3 rounded-lg text-sm font-semibold transition-all duration-150',
+              'w-10 h-10 rounded-[0.875rem] text-base font-semibold transition-all duration-150',
               page === currentPage
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-background text-foreground shadow-md'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             data-testid={`button-pagination-${page}`}
