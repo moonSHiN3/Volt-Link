@@ -1,37 +1,99 @@
-import { useDiscomDashboard, useDiscomConsumption, useDiscomRevenue } from "@/hooks/useApi";
+import { useState } from "react";
+import { useDiscomDashboard, useDiscomConsumption, useDiscomRevenue, useEnergySources } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Zap, Activity, IndianRupee } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
-import { format } from "date-fns";
+import { Zap, Activity, IndianRupee, Filter } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from "recharts";
+import { format, subDays } from "date-fns";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 export default function DiscomDashboard() {
-    const { data: dashboardData, isLoading: dashboardLoading } = useDiscomDashboard();
-    const { data: consumptionData, isLoading: consumptionLoading } = useDiscomConsumption();
-    const { data: revenueData, isLoading: revenueLoading } = useDiscomRevenue();
+    const [sourceId, setSourceId] = useState<string>("all");
+    const [startDate, setStartDate] = useState<string>(format(subDays(new Date(), 7), 'yyyy-MM-dd'));
+    const [endDate, setEndDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
 
-    if (dashboardLoading || consumptionLoading || revenueLoading) {
+    const filters = {
+        source_id: sourceId !== "all" ? sourceId : undefined,
+        start_date: startDate,
+        end_date: endDate
+    };
+
+    const { data: dashboardData, isLoading: dashboardLoading } = useDiscomDashboard(filters);
+    const { data: consumptionData, isLoading: consumptionLoading } = useDiscomConsumption(filters);
+    const { data: revenueData, isLoading: revenueLoading } = useDiscomRevenue(filters);
+    const { data: sources, isLoading: sourcesLoading } = useEnergySources();
+
+    if (dashboardLoading || consumptionLoading || revenueLoading || sourcesLoading) {
         return <div className="p-6 flex items-center justify-center h-[50vh]"><p className="text-muted-foreground animate-pulse">Loading dashboard data...</p></div>;
     }
 
-    // format consumption data for chart
-    const consumptionChartData = (consumptionData || []).map(d => ({
-        date: format(new Date(d.date), "MMM dd"),
-        net_consumption: d.net_consumption
-    })).reverse();
+    // format consumption data for chart, group by Date and keep CPO locations as keys
+    const consumptionByDate: Record<string, any> = {};
+    (consumptionData || []).forEach(d => {
+        const dateStr = format(new Date(d.date), "MMM dd");
+        if (!consumptionByDate[dateStr]) consumptionByDate[dateStr] = { date: dateStr };
+        const cpoKey = d.cpo_location?.name || `CPO ${d.cpo_location_id}`;
+        consumptionByDate[dateStr][cpoKey] = (consumptionByDate[dateStr][cpoKey] || 0) + d.net_consumption;
+    });
+    const consumptionChartData = Object.values(consumptionByDate).reverse();
+
+    // extract unique CPOs for rendering dynamic bars
+    const cpoKeys = Array.from(new Set((consumptionData || []).map(d => d.cpo_location?.name || `CPO ${d.cpo_location_id}`)));
+    const colors = ["#10b981", "#3b82f6", "#f59e0b", "#6366f1", "#ec4899"];
 
     // format revenue data for chart
-    const revenueChartData = (revenueData || []).map(d => ({
-        date: format(new Date(d.date), "MMM dd"),
-        revenue: d.revenue
-    })).reverse();
+    const revenueByDate: Record<string, any> = {};
+    (revenueData || []).forEach(d => {
+        const dateStr = format(new Date(d.date), "MMM dd");
+        if (!revenueByDate[dateStr]) revenueByDate[dateStr] = { date: dateStr };
+        const cpoKey = d.cpo_name || `CPO ${d.cpo_location_id}`;
+        revenueByDate[dateStr][cpoKey] = (revenueByDate[dateStr][cpoKey] || 0) + d.revenue;
+    });
+    const revenueChartData = Object.values(revenueByDate).reverse();
+    const revCpoKeys = Array.from(new Set((revenueData || []).map(d => d.cpo_name || `CPO ${d.cpo_location_id}`)));
 
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-eco-green-400 to-eco-green-600">DISCOM Dashboard</h1>
-                <p className="text-muted-foreground mt-2">
-                    System-level consumption and generation insights.
-                </p>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 bg-card/40 p-4 rounded-xl border border-border/50">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-eco-green-400 to-eco-green-600">DISCOM Dashboard</h1>
+                    <p className="text-muted-foreground mt-2">
+                        System-level consumption and generation insights based on real Grid tariffs.
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-2 bg-background/50 backdrop-blur rounded-lg p-1">
+                        <Filter className="w-4 h-4 ml-2 text-muted-foreground" />
+                        <Select value={sourceId} onValueChange={setSourceId}>
+                            <SelectTrigger className="w-[180px] bg-transparent border-0 ring-0 focus:ring-0 shadow-none">
+                                <SelectValue placeholder="Energy Source" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All Sources</SelectItem>
+                                {sources?.map(s => (
+                                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <Input
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                            className="w-[140px] bg-background/50 backdrop-blur"
+                        />
+                        <span className="text-muted-foreground">to</span>
+                        <Input
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            className="w-[140px] bg-background/50 backdrop-blur"
+                        />
+                    </div>
+                </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -86,7 +148,10 @@ export default function DiscomDashboard() {
                                 <Tooltip
                                     contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff' }}
                                 />
-                                <Bar dataKey="net_consumption" fill="#10b981" radius={[4, 4, 0, 0]} name="Consumption (kW)" />
+                                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                                {cpoKeys.map((key, i) => (
+                                    <Bar key={key} dataKey={key} stackId="a" fill={colors[i % colors.length]} radius={i === cpoKeys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]} name={key} />
+                                ))}
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
@@ -107,7 +172,10 @@ export default function DiscomDashboard() {
                                     contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff' }}
                                     formatter={(value: number) => [`₹${value.toFixed(2)}`, 'Revenue']}
                                 />
-                                <Line type="monotone" dataKey="revenue" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4 }} name="Revenue" />
+                                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                                {revCpoKeys.map((key, i) => (
+                                    <Line key={key} type="monotone" dataKey={key} stroke={colors[i % colors.length]} strokeWidth={3} dot={{ r: 4 }} name={key} />
+                                ))}
                             </LineChart>
                         </ResponsiveContainer>
                     </CardContent>

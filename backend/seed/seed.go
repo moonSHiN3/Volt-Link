@@ -364,16 +364,16 @@ func seedEnergyCreditAccounts(db *gorm.DB) {
 func seedCPOConsumption(db *gorm.DB) {
 	now := time.Now()
 	consumption := []models.CPOConsumption{
-		{CPOLocationID: 1, Date: now.AddDate(0, 0, -6), ConsumptionRate: 85.5, NetConsumption: 420.0, ACConsumption: 180.0, DCConsumption: 240.0},
-		{CPOLocationID: 1, Date: now.AddDate(0, 0, -5), ConsumptionRate: 72.3, NetConsumption: 380.0, ACConsumption: 160.0, DCConsumption: 220.0},
-		{CPOLocationID: 1, Date: now.AddDate(0, 0, -4), ConsumptionRate: 90.1, NetConsumption: 450.0, ACConsumption: 200.0, DCConsumption: 250.0},
-		{CPOLocationID: 1, Date: now.AddDate(0, 0, -3), ConsumptionRate: 68.7, NetConsumption: 350.0, ACConsumption: 150.0, DCConsumption: 200.0},
-		{CPOLocationID: 1, Date: now.AddDate(0, 0, -2), ConsumptionRate: 95.2, NetConsumption: 480.0, ACConsumption: 210.0, DCConsumption: 270.0},
-		{CPOLocationID: 1, Date: now.AddDate(0, 0, -1), ConsumptionRate: 82.0, NetConsumption: 410.0, ACConsumption: 175.0, DCConsumption: 235.0},
-		{CPOLocationID: 1, Date: now, ConsumptionRate: 78.5, NetConsumption: 395.0, ACConsumption: 170.0, DCConsumption: 225.0},
-		{CPOLocationID: 2, Date: now.AddDate(0, 0, -6), ConsumptionRate: 60.2, NetConsumption: 310.0, ACConsumption: 130.0, DCConsumption: 180.0},
-		{CPOLocationID: 2, Date: now.AddDate(0, 0, -5), ConsumptionRate: 55.8, NetConsumption: 280.0, ACConsumption: 120.0, DCConsumption: 160.0},
-		{CPOLocationID: 2, Date: now, ConsumptionRate: 65.3, NetConsumption: 330.0, ACConsumption: 140.0, DCConsumption: 190.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 85.5, NetConsumption: 420.0, ACConsumption: 180.0, DCConsumption: 240.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 72.3, NetConsumption: 380.0, ACConsumption: 160.0, DCConsumption: 220.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 90.1, NetConsumption: 450.0, ACConsumption: 200.0, DCConsumption: 250.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 68.7, NetConsumption: 350.0, ACConsumption: 150.0, DCConsumption: 200.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 95.2, NetConsumption: 480.0, ACConsumption: 210.0, DCConsumption: 270.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -1), ConsumptionRate: 82.0, NetConsumption: 410.0, ACConsumption: 175.0, DCConsumption: 235.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now, ConsumptionRate: 78.5, NetConsumption: 395.0, ACConsumption: 170.0, DCConsumption: 225.0},
+		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 60.2, NetConsumption: 310.0, ACConsumption: 130.0, DCConsumption: 180.0},
+		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 55.8, NetConsumption: 280.0, ACConsumption: 120.0, DCConsumption: 160.0},
+		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now, ConsumptionRate: 65.3, NetConsumption: 330.0, ACConsumption: 140.0, DCConsumption: 190.0},
 	}
 	if err := db.Create(&consumption).Error; err != nil {
 		log.Printf("Error seeding CPO consumption: %v", err)

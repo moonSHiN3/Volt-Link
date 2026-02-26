@@ -246,6 +246,10 @@ definitions:
         type: string
       dc_consumption:
         type: number
+      energy_source:
+        $ref: '#/definitions/models.EnergySource'
+      energy_source_id:
+        type: string
       id:
         type: integer
       net_consumption:
@@ -1759,6 +1763,19 @@ paths:
       consumes:
       - application/json
       description: Gives historical vs real-time consumption patterns
+      parameters:
+      - description: Energy Source ID filter
+        in: query
+        name: source_id
+        type: string
+      - description: Start Date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End Date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
       produces:
       - application/json
       responses:
@@ -1804,6 +1821,19 @@ paths:
       consumes:
       - application/json
       description: Gives system-level consumption and generation insights
+      parameters:
+      - description: Energy Source ID filter
+        in: query
+        name: source_id
+        type: string
+      - description: Start Date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End Date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
       produces:
       - application/json
       responses:
@@ -1869,6 +1899,19 @@ paths:
       consumes:
       - application/json
       description: Gives power generation by source & time-to-grid metrics
+      parameters:
+      - description: Energy Source ID filter
+        in: query
+        name: source_id
+        type: string
+      - description: Start Date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End Date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
       produces:
       - application/json
       responses:
@@ -1891,6 +1934,19 @@ paths:
       consumes:
       - application/json
       description: Gives revenue overview by period and CPO
+      parameters:
+      - description: Energy Source ID filter
+        in: query
+        name: source_id
+        type: string
+      - description: Start Date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End Date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
       produces:
       - application/json
       responses:

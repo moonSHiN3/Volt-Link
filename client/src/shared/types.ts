@@ -145,7 +145,8 @@ export type ExtendedVehicle = {
 export interface DiscomDashboardInsights {
   total_generation_kw: number;
   total_consumption_kw: number;
-  date: string;
+  start_date: string;
+  end_date: string;
 }
 
 export interface DiscomPowerGeneration {
@@ -166,11 +167,17 @@ export interface CPOConsumption {
   date: string;
   cpo_location_id: number;
   net_consumption: number;
+  energy_source_id?: string;
+  cpo_location?: {
+    id: number;
+    name: string;
+  }
 }
 
 export interface DiscomRevenue {
   date: string;
   cpo_location_id: number;
+  cpo_name?: string;
   revenue: number;
 }
 
@@ -192,4 +199,13 @@ export interface DiscomHourlyLoad {
 export interface DiscomCreditSummary {
   transaction_type: string;
   total_amount: number;
+}
+
+export interface EnergySource {
+  id: string;
+  name: string;
+  category: string;
+  carbon_intensity: number;
+  is_active: boolean;
+  created_at: string;
 }

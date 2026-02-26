@@ -10,6 +10,8 @@ type CPOConsumption struct {
 	NetConsumption  float64   `json:"net_consumption" gorm:"type:numeric"`
 	ACConsumption   float64   `json:"ac_consumption" gorm:"type:numeric"`
 	DCConsumption   float64   `json:"dc_consumption" gorm:"type:numeric"`
+	EnergySourceID  string    `json:"energy_source_id" gorm:"type:text"`
 
-	CPOLocation CPOLocation `json:"cpo_location,omitempty" gorm:"foreignKey:CPOLocationID"`
+	CPOLocation  CPOLocation   `json:"cpo_location,omitempty" gorm:"foreignKey:CPOLocationID"`
+	EnergySource *EnergySource `json:"energy_source,omitempty" gorm:"foreignKey:EnergySourceID"`
 }

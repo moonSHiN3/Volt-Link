@@ -16,25 +16,51 @@ import (
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param source_id query string false "Energy Source ID filter"
+// @Param start_date query string false "Start Date (YYYY-MM-DD)"
+// @Param end_date query string false "End Date (YYYY-MM-DD)"
 // @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/dashboard [get]
 func GetDiscomDashboard(c *gin.Context) {
-	// For landing, we typically need today's aggregates.
-	// Since we're mock-driven or DB-driven, we just sum up generation and consumption for "today"
+	sourceID := c.Query("source_id")
+	startDateStr := c.Query("start_date")
+	endDateStr := c.Query("end_date")
+
 	now := time.Now()
 	startOfDay := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	endOfDay := startOfDay.Add(24 * time.Hour)
 
+	if startDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
+			startOfDay = parsed
+		}
+	}
+	if endDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", endDateStr); err == nil {
+			endOfDay = parsed.Add(24 * time.Hour)
+		}
+	}
+
+	genQuery := database.DB.Model(&models.DiscomPowerGeneration{}).Where("date >= ? AND date < ?", startOfDay, endOfDay)
+	if sourceID != "" && sourceID != "all" {
+		genQuery = genQuery.Where("energy_source_id = ?", sourceID)
+	}
 	var totalGenKw float64
-	database.DB.Model(&models.DiscomPowerGeneration{}).Where("date >= ?", startOfDay).Select("COALESCE(SUM(generation_kw), 0)").Scan(&totalGenKw)
+	genQuery.Select("COALESCE(SUM(generation_kw), 0)").Scan(&totalGenKw)
 
+	conQuery := database.DB.Model(&models.CPOConsumption{}).Where("date >= ? AND date < ?", startOfDay, endOfDay)
+	if sourceID != "" && sourceID != "all" {
+		conQuery = conQuery.Where("energy_source_id = ?", sourceID)
+	}
 	var totalConKw float64
-	database.DB.Model(&models.CPOConsumption{}).Where("date >= ?", startOfDay).Select("COALESCE(SUM(net_consumption), 0)").Scan(&totalConKw)
+	conQuery.Select("COALESCE(SUM(net_consumption), 0)").Scan(&totalConKw)
 
 	c.JSON(http.StatusOK, gin.H{
 		"total_generation_kw":  totalGenKw,
 		"total_consumption_kw": totalConKw,
-		"date":                 startOfDay,
+		"start_date":           startOfDay,
+		"end_date":             endOfDay,
 	})
 }
 
@@ -44,12 +70,35 @@ func GetDiscomDashboard(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param source_id query string false "Energy Source ID filter"
+// @Param start_date query string false "Start Date (YYYY-MM-DD)"
+// @Param end_date query string false "End Date (YYYY-MM-DD)"
 // @Success 200 {array} models.DiscomPowerGeneration
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/power-generation [get]
 func GetDiscomPowerGeneration(c *gin.Context) {
+	sourceID := c.Query("source_id")
+	startDateStr := c.Query("start_date")
+	endDateStr := c.Query("end_date")
+
+	query := database.DB.Preload("EnergySource").Order("date DESC")
+
+	if startDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
+			query = query.Where("date >= ?", parsed)
+		}
+	}
+	if endDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", endDateStr); err == nil {
+			query = query.Where("date <= ?", parsed.Add(24*time.Hour-time.Second))
+		}
+	}
+	if sourceID != "" && sourceID != "all" {
+		query = query.Where("energy_source_id = ?", sourceID)
+	}
+
 	var generations []models.DiscomPowerGeneration
-	if err := database.DB.Preload("EnergySource").Order("date DESC").Find(&generations).Error; err != nil {
+	if err := query.Find(&generations).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -62,12 +111,35 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param source_id query string false "Energy Source ID filter"
+// @Param start_date query string false "Start Date (YYYY-MM-DD)"
+// @Param end_date query string false "End Date (YYYY-MM-DD)"
 // @Success 200 {array} models.CPOConsumption
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/consumption [get]
 func GetDiscomConsumption(c *gin.Context) {
+	sourceID := c.Query("source_id")
+	startDateStr := c.Query("start_date")
+	endDateStr := c.Query("end_date")
+
+	query := database.DB.Preload("CPOLocation").Preload("EnergySource").Order("date DESC")
+
+	if startDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
+			query = query.Where("date >= ?", parsed)
+		}
+	}
+	if endDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", endDateStr); err == nil {
+			query = query.Where("date <= ?", parsed.Add(24*time.Hour-time.Second))
+		}
+	}
+	if sourceID != "" && sourceID != "all" {
+		query = query.Where("energy_source_id = ?", sourceID)
+	}
+
 	var consumption []models.CPOConsumption
-	if err := database.DB.Preload("CPOLocation").Order("date DESC").Find(&consumption).Error; err != nil {
+	if err := query.Find(&consumption).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -80,24 +152,52 @@ func GetDiscomConsumption(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param source_id query string false "Energy Source ID filter"
+// @Param start_date query string false "Start Date (YYYY-MM-DD)"
+// @Param end_date query string false "End Date (YYYY-MM-DD)"
 // @Success 200 {array} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/revenue [get]
 func GetDiscomRevenue(c *gin.Context) {
-	// Discom Revenue can be determined by CPOConsumption * GridTariff, or simply mock an aggregation here.
-	// We will simulate it by querying CPOConsumption and doing a basic calculation for simplicity.
+	sourceID := c.Query("source_id")
+	startDateStr := c.Query("start_date")
+	endDateStr := c.Query("end_date")
+
 	type RevenueResult struct {
 		Date          time.Time `json:"date"`
 		CPOLocationID int64     `json:"cpo_location_id"`
+		CPOName       string    `json:"cpo_name"`
 		Revenue       float64   `json:"revenue"`
 	}
 	var results []RevenueResult
 
-	// Using a static assumed grid rate of 6.5 INR per KwH to calculate revenue for the mock feature
-	database.DB.Model(&models.CPOConsumption{}).
-		Select("date, cpo_location_id, (net_consumption * 6.5) as revenue").
-		Order("date DESC").
-		Scan(&results)
+	query := database.DB.Table("cpo_consumptions c").
+		Select("c.date, c.cpo_location_id, loc.name as cpo_name, ROUND(COALESCE(SUM(c.net_consumption * t.base_price_per_kwh), 0)::numeric, 2) as revenue").
+		Joins("JOIN cpo_locations loc ON c.cpo_location_id = loc.id").
+		Joins("LEFT JOIN grid_tariffs t ON loc.grid_location_id = t.location_id AND c.energy_source_id = t.energy_source_id")
+
+	if startDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
+			query = query.Where("c.date >= ?", parsed)
+		}
+	}
+	if endDateStr != "" {
+		if parsed, err := time.Parse("2006-01-02", endDateStr); err == nil {
+			query = query.Where("c.date <= ?", parsed.Add(24*time.Hour-time.Second))
+		}
+	}
+	if sourceID != "" && sourceID != "all" {
+		query = query.Where("c.energy_source_id = ?", sourceID)
+	}
+
+	err := query.Group("c.date, c.cpo_location_id, loc.name").
+		Order("c.date DESC").
+		Scan(&results).Error
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
 	c.JSON(http.StatusOK, results)
 }

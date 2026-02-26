@@ -1359,6 +1359,26 @@ const docTemplate = `{
                     "discom"
                 ],
                 "summary": "Get DISCOM Consumption",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Energy Source ID filter",
+                        "name": "source_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start Date (YYYY-MM-DD)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End Date (YYYY-MM-DD)",
+                        "name": "end_date",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1426,6 +1446,26 @@ const docTemplate = `{
                     "discom"
                 ],
                 "summary": "Get DISCOM Dashboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Energy Source ID filter",
+                        "name": "source_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start Date (YYYY-MM-DD)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End Date (YYYY-MM-DD)",
+                        "name": "end_date",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1523,6 +1563,26 @@ const docTemplate = `{
                     "discom"
                 ],
                 "summary": "Get DISCOM Power Generation",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Energy Source ID filter",
+                        "name": "source_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start Date (YYYY-MM-DD)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End Date (YYYY-MM-DD)",
+                        "name": "end_date",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1556,6 +1616,26 @@ const docTemplate = `{
                     "discom"
                 ],
                 "summary": "Get DISCOM Revenue",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Energy Source ID filter",
+                        "name": "source_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start Date (YYYY-MM-DD)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End Date (YYYY-MM-DD)",
+                        "name": "end_date",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3390,6 +3470,12 @@ const docTemplate = `{
                 },
                 "dc_consumption": {
                     "type": "number"
+                },
+                "energy_source": {
+                    "$ref": "#/definitions/models.EnergySource"
+                },
+                "energy_source_id": {
+                    "type": "string"
                 },
                 "id": {
                     "type": "integer"

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession } from '@/lib/api';
 import type {
   Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle,
-  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecast, DiscomHourlyLoad, DiscomCreditSummary
+  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecast, DiscomHourlyLoad, DiscomCreditSummary, EnergySource
 } from '@/shared/types';
 
 export function useVehicles() {
@@ -78,27 +78,63 @@ export function useExtendedVehicles() {
   });
 }
 
-export function useDiscomDashboard() {
+export interface DiscomFilters {
+  source_id?: string;
+  start_date?: string;
+  end_date?: string;
+}
+
+const buildQueryString = (filters?: DiscomFilters) => {
+  if (!filters) return '';
+  const params = new URLSearchParams();
+  if (filters.source_id) params.append('source_id', filters.source_id);
+  if (filters.start_date) params.append('start_date', filters.start_date);
+  if (filters.end_date) params.append('end_date', filters.end_date);
+  const str = params.toString();
+  return str ? `?${str}` : '';
+}
+
+export function useDiscomDashboard(filters?: DiscomFilters) {
   return useQuery<DiscomDashboardInsights>({
-    queryKey: ['/api/v1/discom/dashboard'],
+    queryKey: ['/api/v1/discom/dashboard', filters],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/discom/dashboard${buildQueryString(filters)}`);
+      if (!res.ok) throw new Error('Failed to fetch dashboard');
+      return res.json();
+    }
   });
 }
 
-export function useDiscomPowerGeneration() {
+export function useDiscomPowerGeneration(filters?: DiscomFilters) {
   return useQuery<DiscomPowerGeneration[]>({
-    queryKey: ['/api/v1/discom/power-generation'],
+    queryKey: ['/api/v1/discom/power-generation', filters],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/discom/power-generation${buildQueryString(filters)}`);
+      if (!res.ok) throw new Error('Failed to fetch generation');
+      return res.json();
+    }
   });
 }
 
-export function useDiscomConsumption() {
+export function useDiscomConsumption(filters?: DiscomFilters) {
   return useQuery<CPOConsumption[]>({
-    queryKey: ['/api/v1/discom/consumption'],
+    queryKey: ['/api/v1/discom/consumption', filters],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/discom/consumption${buildQueryString(filters)}`);
+      if (!res.ok) throw new Error('Failed to fetch consumption');
+      return res.json();
+    }
   });
 }
 
-export function useDiscomRevenue() {
+export function useDiscomRevenue(filters?: DiscomFilters) {
   return useQuery<DiscomRevenue[]>({
-    queryKey: ['/api/v1/discom/revenue'],
+    queryKey: ['/api/v1/discom/revenue', filters],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/discom/revenue${buildQueryString(filters)}`);
+      if (!res.ok) throw new Error('Failed to fetch revenue');
+      return res.json();
+    }
   });
 }
 
@@ -117,5 +153,16 @@ export function useDiscomLoadDrillDown() {
 export function useDiscomCredits() {
   return useQuery<DiscomCreditSummary[]>({
     queryKey: ['/api/v1/discom/credits'],
+  });
+}
+
+export function useEnergySources() {
+  return useQuery<EnergySource[]>({
+    queryKey: ['/api/v1/energy-sources'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/energy-sources');
+      if (!res.ok) throw new Error('Failed to fetch energy sources');
+      return res.json();
+    }
   });
 }
