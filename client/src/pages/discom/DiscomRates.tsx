@@ -40,10 +40,10 @@ export default function DiscomRates() {
 
     // Group tariffs by grid location
     const groupedTariffs = useMemo(() => {
-        const acc: Record<string, { location: any, tariffs: any[] }> = {};
+        const acc: Record<string, { locationId: string | number, location: any, tariffs: any[] }> = {};
         (ratesData || []).forEach(row => {
-            const locId = row.location_id;
-            if (!acc[locId]) acc[locId] = { location: row.location, tariffs: [] };
+            const locId = row.location_id ?? "unknown";
+            if (!acc[locId]) acc[locId] = { locationId: locId, location: row.location, tariffs: [] };
             acc[locId].tariffs.push(row);
         });
         return Object.values(acc);
@@ -76,7 +76,7 @@ export default function DiscomRates() {
 
             <div className="space-y-6">
                 {groupedTariffs.map((group) => (
-                    <Card key={group.location?.id || "unknown-loc"} className="bg-card/50 backdrop-blur-sm border-border/50">
+                    <Card key={group.locationId} className="bg-card/50 backdrop-blur-sm border-border/50">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Zap className="h-5 w-5 text-eco-green-500" />
