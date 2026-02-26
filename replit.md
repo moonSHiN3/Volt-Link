@@ -4,6 +4,8 @@
 VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a stunning dark/light dual-theme UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards.
 
 ## Recent Changes
+- **Feb 2026**: UI polish on Vehicle Detail page — DetailsTab restructured as a 2-col outer grid (image | nested 2-col info cards). Current Assignment card icons removed; all fields now use consistent `Label → Value` InfoRow style. Edit buttons on both info cards use `Button ghost` with `bg-muted text-muted-foreground hover:text-foreground`, `rounded-lg`, opening blank Sheet drawers. Fleet Status metric card icons fully migrated from Lucide to Phosphor duotone (`WarningCircle`, `CheckCircle`, `Wrench`, `Pulse`). Row view vehicle thumbnail fixed to `w-16 h-10 rounded-sm` to match grid card proportions.
+- **Feb 2026**: Backend — Added **Discom** (Distribution Company) API module: dashboard, power generation, consumption, revenue, demand forecast, load drill-down, and credits endpoints under `/api/v1/discom/*`. Added **B2C** (Business-to-Consumer) API module: user profile, family members, sustainability score, active session, energy credits (transfer/sell/earn), live rates, station rates/bookings, V2G sessions, and station ratings/issues under `/api/v1/b2c/*`. New models: `FamilyMember`, `StationRating`, `StationIssueReport`, `SustainabilityScore`. Extended existing `User`, `Booking`, `Session`, `EnergyCreditTransaction` models with B2C fields. Full Swagger documentation regenerated.
 - **Feb 2026**: Added Vehicle Detail page (`/fleet/:vehicleId`) — breadcrumb + header with status badge, Actions dropdown, 4-tab layout (Details fully built; Maintenance/Logs/Documents "Coming Soon"). Details tab shows hero/info/assignment, current status (battery bar, last charged, next service), and monthly stats (4 stat cards). Vehicle cards in both Fleet and Fleet Status now navigate to this page on click. Added `.action-menu-item` and `.action-menu-item--danger` CSS utility classes.
 - **Feb 2026**: Unified sidebar, topbar, and main content background colors for a seamless/cohesive look. Sidebar border is now invisible (matches background). Topbar glassmorphism restored using semi-transparent `--background` with backdrop-blur, removing the old hardcoded rgba values.
 - **Feb 2026**: Fixed SVG fleet map marker glow bleed — replaced simple character-sum hash with FNV-1a hash for coordinate generation so all 24 vehicles have unique, spread-out Bangalore positions. Reduced critical marker glow radius to prevent visual overflow onto adjacent markers.
@@ -21,6 +23,7 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - **Styling**: Tailwind CSS with custom design tokens, dual dark/light theme
 - **Animations**: GSAP for entrance/metric animations
 - **Charts**: Recharts (AreaChart, BarChart, PieChart)
+- **Icons**: Phosphor Icons (duotone, 24px) as primary; Lucide React for legacy/utility icons
 - **Components**: shadcn/ui base components
 - **State**: React Context (theme), TanStack Query for server state management
 - **Data Fetching**: All data is fetched from `/api/v1/*` endpoints via `client/src/hooks/useApi.ts`
@@ -30,6 +33,7 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - **ORM**: GORM (PostgreSQL)
 - **API**: RESTful endpoints at `/api/v1/*`
 - **Seeding**: Native Go seeder in `backend/seed/seed.go`
+- **Docs**: Swagger/OpenAPI auto-generated docs
 
 ### Proxy & Static Server (server/)
 - **Framework**: Express.js
@@ -37,7 +41,8 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 
 ### Key Pages
 - `/` - Fleet Status (status cards, SVG map, charts, vehicle grid with search/pagination)
-- `/fleet` - Vehicle Management (vehicle list, search/filter, detail view)
+- `/fleet` - Vehicle Management (vehicle list with grid/row toggle, search/filter)
+- `/fleet/:vehicleId` - Vehicle Detail (4-tab: Details, Maintenance, Logs, Documents)
 - `/drivers` - Drivers (driver cards with status, search/filter, assignments)
 - `/stations` - Charging Stations (station list, grid window filtering)
 - `/charging` - Active/Recent Charging Sessions
@@ -52,37 +57,72 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - **Brand Gradient**: linear-gradient(-136.286deg, #04eaaa, #10a6de)
 - **Warning**: #f97316 (volt-warning) / #ef4444 (destructive red)
 - **Fonts**: Montserrat (body), Address Sans Pro (headings, pending client font), JetBrains Mono (mono)
-- **Small text (text-xs)**: 13px / 0.8125rem (updated from 12px) — used for sentence-case metadata, labels, and card details
+- **Small text (text-xs)**: 13px / 0.8125rem — used for sentence-case metadata, labels, and card details
 - **Dark mode**: Default, with light mode toggle
 - **Glass effects**: `.glass-panel` CSS class with backdrop-blur
+- **Border radius tiers**: `1rem` containers, `var(--radius)` (0.75rem) buttons/inputs, `0.5rem` small details, pill = `9999px`
+- **Vehicle thumbnails**: `w-16 h-10 rounded-sm` landscape rectangle — consistent across grid and row views
 - **WCAG 2.2 AA**: Dark uses #04eaaa/#10a6de for text; Light uses #028c66/#0a6486 for accessible contrast
 
 ### API Endpoints
-- `GET /api/v1/fleets/:fleetId/vehicles` - Fleet vehicles
+
+#### Core (B2B Fleet)
+- `GET /api/v1/fleets/:id/vehicles` - Fleet vehicles
+- `GET /api/v1/vehicles/extended` - All vehicles with extended driver/location data
 - `GET /api/v1/vehicles/:id` - Single vehicle
 - `GET /api/v1/vehicles/:id/recommendations` - Vehicle charging recommendations
 - `GET /api/v1/charging-stations` - All stations
 - `GET /api/v1/charging-stations/:id` - Single station
-- `GET /api/v1/fleets/:fleetId/analytics` - Fleet analytics
-- `GET /api/v1/fleets/:fleetId/sessions` - Charging sessions
+- `GET /api/v1/fleets/:id/analytics` - Fleet analytics
+- `GET /api/v1/fleets/:id/sessions` - Charging sessions
+- `GET /api/v1/analytics/costs` - Cost data points
+- `GET /api/v1/analytics/usage` - Usage data points
+- `GET /api/v1/alerts` - System alerts
+- `GET /api/v1/drivers` - All drivers
+
+#### Discom (Distribution Company)
+- `GET /api/v1/discom/dashboard` - Discom overview dashboard
+- `GET /api/v1/discom/power-generation` - Power generation data
+- `GET /api/v1/discom/consumption` - Consumption data
+- `GET /api/v1/discom/revenue` - Revenue data
+- `GET /api/v1/discom/demand-forecast` - Demand forecasts
+- `GET /api/v1/discom/load-drill-down` - Hourly load drill-down
+- `GET /api/v1/discom/credits` - Energy credits
+
+#### B2C (Business-to-Consumer)
+- `GET /api/v1/b2c/users/:id/profile` - B2C user profile
+- `GET/POST /api/v1/b2c/users/:id/family` - Family members
+- `DELETE /api/v1/b2c/users/:id/family/:fid` - Remove family member
+- `GET /api/v1/b2c/users/:id/sustainability` - Sustainability score
+- `GET /api/v1/b2c/users/:id/active-session` - Active charging session
+- `GET /api/v1/b2c/users/:id/credits` - User energy credits
+- `POST /api/v1/b2c/credits/transfer|sell|earn` - Credit operations
+- `GET /api/v1/b2c/live-rates` - Live charging rates
+- `GET /api/v1/b2c/stations/:id/rates` - Station-specific rates
+- `POST /api/v1/b2c/bookings/:id/cancel` - Cancel booking
+- `POST /api/v1/b2c/v2g/sessions` - Create V2G session
+- `GET/POST /api/v1/b2c/stations/:id/ratings` - Station ratings
+- `GET/POST /api/v1/b2c/stations/:id/issues` - Station issue reports
 
 ## Development Workflow
 
 ### Adding a New Backend Model & API
-1.  **Define Model**: Add `models/filename.go`. Include JSON tags.
-2.  **Migrate**: Add to `AutoMigrate` list in `database/database.go`.
-3.  **Seed**: Add a seed function in `seed/seed.go` and call it in `Run`.
-4.  **Handler**: Create a handler in `handlers/` and use `database.DB` to fetch data.
-5.  **Route**: Add the endpoint to `routes/routes.go`.
-6.  **Swagger**: Update Swagger comments if you want the docs to sync.
+1. **Define Model**: Add `models/filename.go`. Include JSON tags.
+2. **Migrate**: Add to `AutoMigrate` list in `database/database.go`.
+3. **Seed**: Add a seed function in `seed/seed.go` and call it in `Run`.
+4. **Handler**: Create a handler in `handlers/` and use `database.DB` to fetch data.
+5. **Route**: Add the endpoint to `routes/routes.go`.
+6. **Swagger**: Update Swagger comments if you want the docs to sync.
 
 ### Integrating in Frontend
-1.  **Type**: Define the interface in `client/src/shared/types.ts`.
-2.  **Hook**: Add a `useYourFeature` hook in `client/src/hooks/useApi.ts`.
-3.  **Component**: Import and call the hook in your React component.
+1. **Type**: Define the interface in `client/src/shared/types.ts`.
+2. **Hook**: Add a `useYourFeature` hook in `client/src/hooks/useApi.ts`.
+3. **Component**: Import and call the hook in your React component.
 
 ## User Preferences
 - Dark mode as default theme
 - Swedish minimalism design approach
 - WCAG 2.2 AA accessibility compliance
 - Keyboard navigation support
+- Phosphor icons (duotone weight) as the standard icon library
+- Button interaction style: `bg-muted text-muted-foreground hover:text-foreground` for subtle icon buttons
