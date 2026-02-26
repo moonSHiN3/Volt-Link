@@ -9,6 +9,7 @@ import {
   BatteryCharging,
   Users,
 } from "lucide-react";
+import { Sliders as PhSliders } from "@phosphor-icons/react";
 import { useLocation, Link } from "wouter";
 import {
   Sidebar,
@@ -55,7 +56,7 @@ const discomMainNav = [
 ];
 
 const discomInsightNav = [
-  { title: "Rate Config", url: "/discom/rates", icon: Settings },
+  { title: "Rate Config", url: "/discom/rates", icon: PhSliders },
   { title: "Credits", url: "/discom/credits", icon: BatteryCharging },
 ];
 
