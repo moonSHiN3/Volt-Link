@@ -425,22 +425,23 @@ export default function FleetLogs() {
             </div>
 
             <div className="p-4 border-t border-border/40">
-              <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
                   Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredLogs.length)} of {filteredLogs.length} logs
                 </span>
               </div>
-              {totalPages > 1 && (
-                <VehiclePagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
-                />
-              )}
             </div>
           </>
         )}
       </div>
+
+      {totalPages > 1 && (
+        <VehiclePagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 }
