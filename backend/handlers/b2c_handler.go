@@ -363,7 +363,7 @@ func GetLiveRates(c *gin.Context) {
 // GetStationRates godoc
 // @Summary Get live rate detail for a station
 // @Description Get detailed live rate information for a specific charging station
-// @Tags b2c
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -371,7 +371,7 @@ func GetLiveRates(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/stations/{id}/rates [get]
+// @Router /charging-stations/{id}/rates [get]
 func GetStationRates(c *gin.Context) {
 	stationID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {

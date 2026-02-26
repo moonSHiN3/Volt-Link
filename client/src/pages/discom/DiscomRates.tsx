@@ -1,88 +1,233 @@
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useQuery } from "@tanstack/react-query";
-import { ShieldAlert, Zap } from "lucide-react";
-import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ShieldAlert, Zap, Edit2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DiscomRates() {
-    // We'll re-use the GET /api/v1/grid-tariffs endpoint which we know exists and has peak rate fields
+    const queryClient = useQueryClient();
+    const { toast } = useToast();
+    const [editingTariff, setEditingTariff] = useState<any>(null);
+
     const { data: ratesData, isLoading } = useQuery<any[]>({
         queryKey: ['/api/v1/grid-tariffs'],
     });
 
+    const updateMutation = useMutation({
+        mutationFn: async (updatedTariff: any) => {
+            const res = await fetch(`/api/v1/grid-tariffs/${updatedTariff.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedTariff),
+            });
+            if (!res.ok) throw new Error("Failed to update tariff");
+            return res.json();
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['/api/v1/grid-tariffs'] });
+            toast({ title: "Tariff Updated", description: "Pricing and windows updated successfully." });
+            setEditingTariff(null);
+        },
+        onError: (err: any) => {
+            toast({ title: "Update Failed", description: err.message, variant: "destructive" });
+        }
+    });
+
+    // Group tariffs by grid location
+    const groupedTariffs = useMemo(() => {
+        const acc: Record<string, { location: any, tariffs: any[] }> = {};
+        (ratesData || []).forEach(row => {
+            const locId = row.location_id;
+            if (!acc[locId]) acc[locId] = { location: row.location, tariffs: [] };
+            acc[locId].tariffs.push(row);
+        });
+        return Object.values(acc);
+    }, [ratesData]);
+
     if (isLoading) {
         return <div className="p-6 flex items-center justify-center h-[50vh]"><p className="text-muted-foreground animate-pulse">Loading rate configuration...</p></div>;
     }
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        updateMutation.mutate({
+            ...editingTariff,
+            base_price_per_kwh: parseFloat(formData.get("basePrice") as string) || 0,
+            peak_price_per_kwh: parseFloat(formData.get("peakPrice") as string) || 0,
+            peak_start_time: formData.get("peakStart") as string,
+            peak_end_time: formData.get("peakEnd") as string,
+        });
+    };
 
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-eco-green-400 to-eco-green-600">Rate Configuration</h1>
                 <p className="text-muted-foreground mt-2">
-                    View active Time-of-Day (ToD) tariffs and pricing slabs set for grid locations.
+                    Configure peak, off-peak hours, and pricing slabs per generating source for each grid.
                 </p>
             </div>
 
-            <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Zap className="h-5 w-5 text-eco-green-500" />
-                        Grid Tariffs & ToD Configuration
-                    </CardTitle>
-                    <CardDescription>Current base rates and peak pricing windows</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Location</TableHead>
-                                <TableHead>Energy Source</TableHead>
-                                <TableHead className="text-right">Base Price (₹/kWh)</TableHead>
-                                <TableHead className="text-right">Peak Price (₹/kWh)</TableHead>
-                                <TableHead className="text-center">Peak Window</TableHead>
-                                <TableHead className="text-right">Effective Date</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {(ratesData || []).map((row) => (
-                                <TableRow key={row.id}>
-                                    <TableCell className="font-medium">{row.location?.name || row.location_id}</TableCell>
-                                    <TableCell>
-                                        {row.energy_source ? (
-                                            <span className="capitalize px-2 py-1 rounded-full bg-secondary text-xs">
-                                                {row.energy_source.type}
-                                            </span>
-                                        ) : (
-                                            <span className="text-muted-foreground">Mixed/Grid</span>
-                                        )}
-                                    </TableCell>
-                                    <TableCell className="text-right font-medium">₹{row.base_price_per_kwh?.toFixed(2)}</TableCell>
-                                    <TableCell className="text-right text-volt-warning-red font-bold">
-                                        {row.peak_price_per_kwh ? `₹${row.peak_price_per_kwh.toFixed(2)}` : "-"}
-                                    </TableCell>
-                                    <TableCell className="text-center text-muted-foreground">
-                                        {row.peak_start_time && row.peak_end_time
-                                            ? `${row.peak_start_time} - ${row.peak_end_time}`
-                                            : "-"}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        {row.start_date ? format(new Date(row.start_date), "MMM dd, yyyy") : "N/A"}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+            <div className="space-y-6">
+                {groupedTariffs.map((group) => (
+                    <Card key={group.location?.id || "unknown-loc"} className="bg-card/50 backdrop-blur-sm border-border/50">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Zap className="h-5 w-5 text-eco-green-500" />
+                                {group.location?.name || group.tariffs[0]?.location_id || "Unknown Grid"}
+                            </CardTitle>
+                            <CardDescription>
+                                Configure prices differently for each energy source feeding into this grid.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Energy Source</TableHead>
+                                        <TableHead className="text-right">Base Price (₹/kWh)</TableHead>
+                                        <TableHead className="text-right">Peak Price (₹/kWh)</TableHead>
+                                        <TableHead className="text-center">Peak Window</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {group.tariffs.map((row) => (
+                                        <TableRow key={row.id}>
+                                            <TableCell className="font-medium">
+                                                {row.energy_source ? (
+                                                    <div className="flex flex-col">
+                                                        <span>{row.energy_source.name}</span>
+                                                        <span className="text-xs text-muted-foreground capitalize">{row.energy_source.type}</span>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-muted-foreground">Mixed/Grid</span>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="text-right font-medium">₹{row.base_price_per_kwh?.toFixed(2)}</TableCell>
+                                            <TableCell className="text-right text-volt-warning-red font-bold">
+                                                {row.peak_price_per_kwh ? `₹${row.peak_price_per_kwh.toFixed(2)}` : "-"}
+                                            </TableCell>
+                                            <TableCell className="text-center text-muted-foreground">
+                                                {row.peak_start_time || row.peak_end_time
+                                                    ? `${row.peak_start_time || "--:--"} to ${row.peak_end_time || "--:--"}`
+                                                    : "Not Set"}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => setEditingTariff(row)}
+                                                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                                                    title="Edit Pricing & Hours"
+                                                >
+                                                    <Edit2 className="h-4 w-4" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
 
             <Card className="bg-volt-warning-red/10 border-volt-warning-red/20">
                 <CardContent className="flex items-center gap-4 p-4 text-sm">
-                    <ShieldAlert className="h-8 w-8 text-volt-warning-red" />
+                    <ShieldAlert className="h-8 w-8 text-volt-warning-red shrink-0" />
                     <p className="text-muted-foreground">
-                        <strong className="text-foreground">Administrator Notice:</strong> Editing grid tariffs requires approval from the Central Electricity Regulatory Commission (CERC). Pending changes will be reflected in the change logs once approved.
+                        <strong className="text-foreground">Notice:</strong> Individual source pricing directly models CPO consumption and drives automated ToD (Time-of-Day) rates exposed across your mapped zones.
                     </p>
                 </CardContent>
             </Card>
+
+            <Dialog open={!!editingTariff} onOpenChange={(open) => !open && setEditingTariff(null)}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Configure Pricing Rules</DialogTitle>
+                        <DialogDescription>
+                            Set the base pricing and peak window for{" "}
+                            {editingTariff?.energy_source?.name || "this source"} at{" "}
+                            {editingTariff?.location?.name || "this grid"}.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="basePrice" className="text-right">
+                                Base Rate (₹)
+                            </Label>
+                            <Input
+                                id="basePrice"
+                                name="basePrice"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                defaultValue={editingTariff?.base_price_per_kwh || ""}
+                                className="col-span-3"
+                                placeholder="e.g. 5.50"
+                                required
+                            />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="peakPrice" className="text-right">
+                                Peak Rate (₹)
+                            </Label>
+                            <Input
+                                id="peakPrice"
+                                name="peakPrice"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                defaultValue={editingTariff?.peak_price_per_kwh || ""}
+                                className="col-span-3"
+                                placeholder="e.g. 15.50"
+                                required
+                            />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="peakStart" className="text-right">
+                                Start Time
+                            </Label>
+                            <Input
+                                id="peakStart"
+                                name="peakStart"
+                                type="time"
+                                defaultValue={editingTariff?.peak_start_time || ""}
+                                className="col-span-3"
+                                required
+                            />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="peakEnd" className="text-right">
+                                End Time
+                            </Label>
+                            <Input
+                                id="peakEnd"
+                                name="peakEnd"
+                                type="time"
+                                defaultValue={editingTariff?.peak_end_time || ""}
+                                className="col-span-3"
+                                required
+                            />
+                        </div>
+                        <DialogFooter className="pt-4">
+                            <Button type="button" variant="outline" onClick={() => setEditingTariff(null)}>
+                                Cancel
+                            </Button>
+                            <Button type="submit" disabled={updateMutation.isPending}>
+                                {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

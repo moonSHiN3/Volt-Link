@@ -29,7 +29,7 @@ type CreateV2GSessionRequest struct {
 // CancelBooking godoc
 // @Summary Cancel a booking
 // @Description Cancel a booking and apply a penalty if within the penalty window
-// @Tags b2c-bookings
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"
@@ -93,7 +93,7 @@ func CancelBooking(c *gin.Context) {
 // CreateV2GSession godoc
 // @Summary Start a V2G session
 // @Description Start a Vehicle-to-Grid session to sell power back to the grid and earn credits
-// @Tags b2c-v2g
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param session body CreateV2GSessionRequest true "V2G session details"

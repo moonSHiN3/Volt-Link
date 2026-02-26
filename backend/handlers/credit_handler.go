@@ -36,7 +36,7 @@ type EarnCreditsRequest struct {
 // GetUserCredits godoc
 // @Summary Get user credit account
 // @Description Get energy credit account with full transaction history for a B2C user
-// @Tags b2c-credits
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -63,7 +63,7 @@ func GetUserCredits(c *gin.Context) {
 // TransferCredits godoc
 // @Summary Transfer credits
 // @Description Transfer energy credits from one account to another (e.g., to family members)
-// @Tags b2c-credits
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param transfer body TransferCreditsRequest true "Transfer details"
@@ -141,7 +141,7 @@ func TransferCredits(c *gin.Context) {
 // SellCredits godoc
 // @Summary Sell credits
 // @Description Sell energy credits and convert them to monetary value
-// @Tags b2c-credits
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param sell body SellCreditsRequest true "Sell details"
@@ -195,7 +195,7 @@ func SellCredits(c *gin.Context) {
 // EarnCredits godoc
 // @Summary Earn credits from a session
 // @Description Earn ONDC-style credits from a charging or V2G session
-// @Tags b2c-credits
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param earn body EarnCreditsRequest true "Earn details"

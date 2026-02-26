@@ -28,7 +28,7 @@ type CreateIssueReportRequest struct {
 // CreateStationRating godoc
 // @Summary Rate a charging station
 // @Description Add a rating for a CPO station after a charging session
-// @Tags b2c-stations
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -36,7 +36,7 @@ type CreateIssueReportRequest struct {
 // @Success 201 {object} models.StationRating
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/stations/{id}/ratings [post]
+// @Router /charging-stations/{id}/ratings [post]
 func CreateStationRating(c *gin.Context) {
 	stationID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -68,14 +68,14 @@ func CreateStationRating(c *gin.Context) {
 // GetStationRatings godoc
 // @Summary Get station ratings
 // @Description Get all ratings for a charging station
-// @Tags b2c-stations
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
 // @Success 200 {object} map[string]interface{}
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/stations/{id}/ratings [get]
+// @Router /charging-stations/{id}/ratings [get]
 func GetStationRatings(c *gin.Context) {
 	stationID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -110,7 +110,7 @@ func GetStationRatings(c *gin.Context) {
 // ReportStationIssue godoc
 // @Summary Report station issue
 // @Description Mark a station as not working or report another issue
-// @Tags b2c-stations
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -118,7 +118,7 @@ func GetStationRatings(c *gin.Context) {
 // @Success 201 {object} models.StationIssueReport
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/stations/{id}/issues [post]
+// @Router /charging-stations/{id}/issues [post]
 func ReportStationIssue(c *gin.Context) {
 	stationID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -150,7 +150,7 @@ func ReportStationIssue(c *gin.Context) {
 // GetStationIssues godoc
 // @Summary Get station issues
 // @Description Get open issue reports for a charging station
-// @Tags b2c-stations
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -158,7 +158,7 @@ func ReportStationIssue(c *gin.Context) {
 // @Success 200 {array} models.StationIssueReport
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/stations/{id}/issues [get]
+// @Router /charging-stations/{id}/issues [get]
 func GetStationIssues(c *gin.Context) {
 	stationID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {

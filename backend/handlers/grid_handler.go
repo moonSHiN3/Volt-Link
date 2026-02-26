@@ -10,6 +10,15 @@ import (
 	"voltlink-backend/models"
 )
 
+// GetGridLocations godoc
+// @Summary Get all Grid Locations
+// @Description Retrieve a list of all grid locations
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Success 200 {array} models.GridLocation
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-locations [get]
 func GetGridLocations(c *gin.Context) {
 	var locations []models.GridLocation
 	if err := database.DB.Preload("Manager").Find(&locations).Error; err != nil {
@@ -19,6 +28,17 @@ func GetGridLocations(c *gin.Context) {
 	c.JSON(http.StatusOK, locations)
 }
 
+// GetGridLocation godoc
+// @Summary Get Grid Location by ID
+// @Description Retrieve a specific grid location by its ID
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param id path string true "Grid Location ID"
+// @Success 200 {object} models.GridLocation
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-locations/{id} [get]
 func GetGridLocation(c *gin.Context) {
 	id := c.Param("id")
 
@@ -34,6 +54,17 @@ func GetGridLocation(c *gin.Context) {
 	c.JSON(http.StatusOK, location)
 }
 
+// CreateGridLocation godoc
+// @Summary Create a Grid Location
+// @Description Create a new grid location
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param location body models.GridLocation true "Grid Location object"
+// @Success 201 {object} models.GridLocation
+// @Failure 400 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-locations [post]
 func CreateGridLocation(c *gin.Context) {
 	var location models.GridLocation
 	if err := c.ShouldBindJSON(&location); err != nil {
@@ -48,6 +79,19 @@ func CreateGridLocation(c *gin.Context) {
 	c.JSON(http.StatusCreated, location)
 }
 
+// UpdateGridLocation godoc
+// @Summary Update a Grid Location
+// @Description Update an existing grid location by ID
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param id path string true "Grid Location ID"
+// @Param location body models.GridLocation true "Updated Grid Location object"
+// @Success 200 {object} models.GridLocation
+// @Failure 400 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-locations/{id} [put]
 func UpdateGridLocation(c *gin.Context) {
 	id := c.Param("id")
 
@@ -71,6 +115,16 @@ func UpdateGridLocation(c *gin.Context) {
 	c.JSON(http.StatusOK, location)
 }
 
+// DeleteGridLocation godoc
+// @Summary Delete a Grid Location
+// @Description Delete a specific grid location by ID
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param id path string true "Grid Location ID"
+// @Success 200 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-locations/{id} [delete]
 func DeleteGridLocation(c *gin.Context) {
 	id := c.Param("id")
 	if err := database.DB.Delete(&models.GridLocation{}, "id = ?", id).Error; err != nil {
@@ -80,6 +134,16 @@ func DeleteGridLocation(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Grid location deleted"})
 }
 
+// GetGridTariffs godoc
+// @Summary Get all Grid Tariffs
+// @Description Retrieve a list of all grid tariffs
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param location_id query string false "Filter by Location ID"
+// @Success 200 {array} models.GridTariff
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-tariffs [get]
 func GetGridTariffs(c *gin.Context) {
 	var tariffs []models.GridTariff
 	query := database.DB.Preload("EnergySource")
@@ -95,6 +159,17 @@ func GetGridTariffs(c *gin.Context) {
 	c.JSON(http.StatusOK, tariffs)
 }
 
+// GetGridTariff godoc
+// @Summary Get Grid Tariff by ID
+// @Description Retrieve a specific grid tariff by its ID
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param id path string true "Grid Tariff ID"
+// @Success 200 {object} models.GridTariff
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-tariffs/{id} [get]
 func GetGridTariff(c *gin.Context) {
 	id := c.Param("id")
 
@@ -110,6 +185,17 @@ func GetGridTariff(c *gin.Context) {
 	c.JSON(http.StatusOK, tariff)
 }
 
+// CreateGridTariff godoc
+// @Summary Create a Grid Tariff
+// @Description Create a new grid tariff
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param tariff body models.GridTariff true "Grid Tariff object"
+// @Success 201 {object} models.GridTariff
+// @Failure 400 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-tariffs [post]
 func CreateGridTariff(c *gin.Context) {
 	var tariff models.GridTariff
 	if err := c.ShouldBindJSON(&tariff); err != nil {
@@ -124,6 +210,19 @@ func CreateGridTariff(c *gin.Context) {
 	c.JSON(http.StatusCreated, tariff)
 }
 
+// UpdateGridTariff godoc
+// @Summary Update a Grid Tariff
+// @Description Update an existing grid tariff by ID
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param id path string true "Grid Tariff ID"
+// @Param tariff body models.GridTariff true "Updated Grid Tariff object"
+// @Success 200 {object} models.GridTariff
+// @Failure 400 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-tariffs/{id} [put]
 func UpdateGridTariff(c *gin.Context) {
 	id := c.Param("id")
 
@@ -147,6 +246,16 @@ func UpdateGridTariff(c *gin.Context) {
 	c.JSON(http.StatusOK, tariff)
 }
 
+// DeleteGridTariff godoc
+// @Summary Delete a Grid Tariff
+// @Description Delete a specific grid tariff by ID
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param id path string true "Grid Tariff ID"
+// @Success 200 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-tariffs/{id} [delete]
 func DeleteGridTariff(c *gin.Context) {
 	id := c.Param("id")
 	if err := database.DB.Delete(&models.GridTariff{}, "id = ?", id).Error; err != nil {
@@ -156,6 +265,16 @@ func DeleteGridTariff(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Grid tariff deleted"})
 }
 
+// GetGridPricingChangeLogs godoc
+// @Summary Get Grid Pricing Change Logs
+// @Description Retrieve a list of grid pricing change logs
+// @Tags grid
+// @Accept json
+// @Produce json
+// @Param tariff_id query string false "Filter by Tariff ID"
+// @Success 200 {array} models.GridPricingChangeLog
+// @Failure 500 {object} map[string]interface{}
+// @Router /grid-pricing-change-logs [get]
 func GetGridPricingChangeLogs(c *gin.Context) {
 	var logs []models.GridPricingChangeLog
 	query := database.DB.Preload("ChangedBy")

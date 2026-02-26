@@ -60,6 +60,11 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/charging-stations", handlers.CreateStation)
 		v1.PUT("/charging-stations/:id", handlers.UpdateStation)
 		v1.DELETE("/charging-stations/:id", handlers.DeleteStation)
+		v1.POST("/charging-stations/:id/ratings", handlers.CreateStationRating)
+		v1.GET("/charging-stations/:id/ratings", handlers.GetStationRatings)
+		v1.POST("/charging-stations/:id/issues", handlers.ReportStationIssue)
+		v1.GET("/charging-stations/:id/issues", handlers.GetStationIssues)
+		v1.GET("/charging-stations/:id/rates", handlers.GetStationRates)
 
 		v1.GET("/sessions", handlers.GetSessions)
 		v1.GET("/sessions/:id", handlers.GetSession)
@@ -141,7 +146,6 @@ func SetupRouter() *gin.Engine {
 
 			// Live Rates
 			b2c.GET("/live-rates", handlers.GetLiveRates)
-			b2c.GET("/stations/:id/rates", handlers.GetStationRates)
 
 			// Bookings
 			b2c.POST("/bookings/:id/cancel", handlers.CancelBooking)
@@ -149,11 +153,6 @@ func SetupRouter() *gin.Engine {
 			// V2G
 			b2c.POST("/v2g/sessions", handlers.CreateV2GSession)
 
-			// Station Feedback
-			b2c.POST("/stations/:id/ratings", handlers.CreateStationRating)
-			b2c.GET("/stations/:id/ratings", handlers.GetStationRatings)
-			b2c.POST("/stations/:id/issues", handlers.ReportStationIssue)
-			b2c.GET("/stations/:id/issues", handlers.GetStationIssues)
 		}
 	}
 
