@@ -134,13 +134,13 @@ function LogTableRow({ log }: { log: ChargingLog }) {
         </div>
       </td>
 
-      <td className="p-4 text-right">
+      <td className="p-4">
         <span className="font-semibold font-mono tabular-nums text-sm">
           {log.energy > 0 ? log.energy.toFixed(1) : '—'}
         </span>
       </td>
 
-      <td className="p-4 text-right">
+      <td className="p-4">
         <span className="font-semibold font-mono tabular-nums text-sm">
           {log.cost > 0 ? `₹${log.cost.toFixed(2)}` : (
             <span className="text-muted-foreground">—</span>
@@ -148,7 +148,7 @@ function LogTableRow({ log }: { log: ChargingLog }) {
         </span>
       </td>
 
-      <td className="p-4 text-right">
+      <td className="p-4">
         {log.status === 'declined' && log.potentialLoss ? (
           <span className="font-semibold font-mono tabular-nums text-sm text-volt-warning-red">
             ₹{log.potentialLoss.toFixed(2)}
@@ -158,7 +158,7 @@ function LogTableRow({ log }: { log: ChargingLog }) {
         )}
       </td>
 
-      <td className="p-4 text-right">
+      <td className="p-4">
         <span className="text-xs text-muted-foreground font-mono tabular-nums">
           {new Date(log.timestamp).toLocaleString('en-IN', {
             month: 'short', day: 'numeric', year: 'numeric',
@@ -402,16 +402,16 @@ export default function FleetLogs() {
                     <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Driver Response
                     </th>
-                    <th className="text-right p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Energy (kWh)
                     </th>
-                    <th className="text-right p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Cost
                     </th>
-                    <th className="text-right p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Potential Loss
                     </th>
-                    <th className="text-right p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Date &amp; Time
                     </th>
                   </tr>
