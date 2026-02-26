@@ -688,12 +688,12 @@
   }
 
   /* ============================================
-     ICON WITH COLORED BACKGROUND (CIRCULAR)
+     ICON WITH COLORED BACKGROUND (ROUNDED RECT)
      ============================================ */
   .status-icon-minimal {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: var(--radius);
     display: flex;
     align-items: center;
     justify-content: center;
