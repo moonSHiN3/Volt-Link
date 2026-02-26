@@ -141,3 +141,55 @@ export type ExtendedVehicle = {
   status: 'in-service' | 'maintenance' | 'offline';
   lastUpdate: string;
 };
+
+export interface DiscomDashboardInsights {
+  total_generation_kw: number;
+  total_consumption_kw: number;
+  date: string;
+}
+
+export interface DiscomPowerGeneration {
+  id: number;
+  date: string;
+  energy_source_id: string;
+  generation_kw: number;
+  time_to_grid_mins: number;
+  energy_source?: {
+    id: string;
+    name: string;
+    type: string;
+  };
+}
+
+export interface CPOConsumption {
+  id: number;
+  date: string;
+  cpo_location_id: number;
+  net_consumption: number;
+}
+
+export interface DiscomRevenue {
+  date: string;
+  cpo_location_id: number;
+  revenue: number;
+}
+
+export interface DiscomDemandForecast {
+  id: number;
+  date: string;
+  grid_location_id: string;
+  forecast_kw: number;
+}
+
+export interface DiscomHourlyLoad {
+  id: number;
+  date: string;
+  hour: number;
+  grid_location_id: string;
+  total_load_kw: number;
+}
+
+export interface DiscomCreditSummary {
+  transaction_type: string;
+  total_amount: number;
+}

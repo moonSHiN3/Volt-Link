@@ -22,6 +22,14 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronUp } from "lucide-react";
+import { useRole } from "@/providers/RoleProvider";
 
 const mainNav = [
   { title: "Fleet Status", url: "/", icon: LayoutDashboard },
@@ -40,8 +48,23 @@ const settingsNav = [
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
+const discomMainNav = [
+  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Power Generation", url: "/discom/power", icon: Zap },
+  { title: "Demand & Load", url: "/discom/demand", icon: BarChart3 },
+];
+
+const discomInsightNav = [
+  { title: "Rate Config", url: "/discom/rates", icon: Settings },
+  { title: "Credits", url: "/discom/credits", icon: BatteryCharging },
+];
+
 export function AppSidebar() {
   const [location] = useLocation();
+  const { role, setRole } = useRole();
+
+  const currentMainNav = role === "DISCOM_MANAGER" ? discomMainNav : mainNav;
+  const currentInsightNav = role === "DISCOM_MANAGER" ? discomInsightNav : insightNav;
 
   return (
     <Sidebar collapsible="icon">
@@ -67,7 +90,7 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainNav.map((item) => (
+              {currentMainNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
@@ -89,7 +112,7 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {insightNav.map((item) => (
+              {currentInsightNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
@@ -125,16 +148,35 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-5 group-data-[collapsible=icon]:p-2">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 shrink-0 rounded-lg bg-muted flex items-center justify-center">
-            <span className="text-xs font-semibold text-muted-foreground">FM</span>
-          </div>
-          <div className="flex flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
-            <span className="text-xs font-medium whitespace-nowrap">Fleet Manager</span>
-            <span className="text-[10px] text-muted-foreground font-mono whitespace-nowrap">FLEET001</span>
-          </div>
-        </div>
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <div className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
+              <div className="w-9 h-9 shrink-0 rounded-lg bg-muted flex items-center justify-center">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {role === "DISCOM_MANAGER" ? "DM" : "FM"}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
+                <span className="text-xs font-medium whitespace-nowrap">
+                  {role === "DISCOM_MANAGER" ? "DISCOM Manager" : "Fleet Manager"}
+                </span>
+                <span className="text-[10px] text-muted-foreground font-mono whitespace-nowrap">
+                  {role === "DISCOM_MANAGER" ? "DISCOM001" : "FLEET001"}
+                </span>
+              </div>
+              <ChevronUp className="w-4 h-4 text-muted-foreground ml-auto group-data-[collapsible=icon]:hidden" />
+            </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-[200px]">
+            <DropdownMenuItem onClick={() => setRole("FLEET_MANAGER")}>
+              Fleet Manager
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setRole("DISCOM_MANAGER")}>
+              DISCOM Manager
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </SidebarFooter>
     </Sidebar>
   );

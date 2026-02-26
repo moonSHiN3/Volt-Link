@@ -7,7 +7,9 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ThemeProvider } from "@/providers/ThemeProvider";
+import { RoleProvider, useRole } from "@/providers/RoleProvider";
 import NotFound from "@/pages/not-found";
+// Fleet Manager Pages
 import FleetStatus from "@/pages/FleetStatus";
 import Fleet from "@/pages/Fleet";
 import VehicleDetail from "@/pages/VehicleDetail";
@@ -17,10 +19,34 @@ import Charging from "@/pages/Charging";
 import Analytics from "@/pages/Analytics";
 import Alerts from "@/pages/Alerts";
 import Settings from "@/pages/Settings";
+// DISCOM Manager Pages
+import DiscomDashboard from "@/pages/discom/DiscomDashboard";
+import DiscomPowerGeneration from "@/pages/discom/DiscomPowerGeneration";
+import DiscomDemand from "@/pages/discom/DiscomDemand";
+import DiscomRates from "@/pages/discom/DiscomRates";
+import DiscomCredits from "@/pages/discom/DiscomCredits";
+
 import { Button } from "@/components/ui/button";
 import { Bell, Zap } from "lucide-react";
 
 function Router() {
+  const { role } = useRole();
+
+  if (role === "DISCOM_MANAGER") {
+    return (
+      <Switch>
+        <Route path="/" component={DiscomDashboard} />
+        <Route path="/discom/power" component={DiscomPowerGeneration} />
+        <Route path="/discom/demand" component={DiscomDemand} />
+        <Route path="/discom/rates" component={DiscomRates} />
+        <Route path="/discom/credits" component={DiscomCredits} />
+        <Route path="/settings" component={Settings} />
+        <Route component={NotFound} />
+      </Switch>
+    );
+  }
+
+  // Default to FLEET_MANAGER
   return (
     <Switch>
       <Route path="/" component={FleetStatus} />
@@ -36,7 +62,6 @@ function Router() {
     </Switch>
   );
 }
-
 const sidebarStyle = {
   "--sidebar-width": "14rem",
   "--sidebar-width-icon": "3rem",
@@ -46,37 +71,39 @@ function App() {
   return (
     <ThemeProvider defaultTheme="dark">
       <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-            <div className="flex h-screen w-full">
-              <AppSidebar />
-              <div className="flex flex-col flex-1 min-w-0 overflow-y-auto">
-                <header className="page-header flex items-center justify-between gap-2 px-6 py-3">
-                  <div className="flex items-center gap-3">
-                    <SidebarTrigger data-testid="button-sidebar-toggle" />
-                    <div className="hidden sm:flex items-center gap-2 text-muted-foreground">
-                      <Zap className="w-3 h-3 text-eco-green-500" />
-                      <span className="text-[10px] font-medium uppercase tracking-[0.2em]">
-                        Grid-Aware Intelligence
-                      </span>
+        <RoleProvider>
+          <TooltipProvider>
+            <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+              <div className="flex h-screen w-full">
+                <AppSidebar />
+                <div className="flex flex-col flex-1 min-w-0 overflow-y-auto">
+                  <header className="page-header flex items-center justify-between gap-2 px-6 py-3">
+                    <div className="flex items-center gap-3">
+                      <SidebarTrigger data-testid="button-sidebar-toggle" />
+                      <div className="hidden sm:flex items-center gap-2 text-muted-foreground">
+                        <Zap className="w-3 h-3 text-eco-green-500" />
+                        <span className="text-[10px] font-medium uppercase tracking-[0.2em]">
+                          Grid-Aware Intelligence
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="icon" className="relative rounded-xl" data-testid="button-notifications">
-                      <Bell className="w-4 h-4 text-muted-foreground" />
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-volt-warning-red rounded-full" />
-                    </Button>
-                    <ThemeToggle />
-                  </div>
-                </header>
-                <main className="flex-1">
-                  <Router />
-                </main>
+                    <div className="flex items-center gap-3">
+                      <Button variant="ghost" size="icon" className="relative rounded-xl" data-testid="button-notifications">
+                        <Bell className="w-4 h-4 text-muted-foreground" />
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-volt-warning-red rounded-full" />
+                      </Button>
+                      <ThemeToggle />
+                    </div>
+                  </header>
+                  <main className="flex-1">
+                    <Router />
+                  </main>
+                </div>
               </div>
-            </div>
-          </SidebarProvider>
-          <Toaster />
-        </TooltipProvider>
+            </SidebarProvider>
+            <Toaster />
+          </TooltipProvider>
+        </RoleProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

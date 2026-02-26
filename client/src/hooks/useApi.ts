@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession } from '@/lib/api';
-import type { Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle } from '@/shared/types';
+import type {
+  Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle,
+  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecast, DiscomHourlyLoad, DiscomCreditSummary
+} from '@/shared/types';
 
 export function useVehicles() {
   return useQuery<Vehicle[]>({
@@ -75,3 +78,44 @@ export function useExtendedVehicles() {
   });
 }
 
+export function useDiscomDashboard() {
+  return useQuery<DiscomDashboardInsights>({
+    queryKey: ['/api/v1/discom/dashboard'],
+  });
+}
+
+export function useDiscomPowerGeneration() {
+  return useQuery<DiscomPowerGeneration[]>({
+    queryKey: ['/api/v1/discom/power-generation'],
+  });
+}
+
+export function useDiscomConsumption() {
+  return useQuery<CPOConsumption[]>({
+    queryKey: ['/api/v1/discom/consumption'],
+  });
+}
+
+export function useDiscomRevenue() {
+  return useQuery<DiscomRevenue[]>({
+    queryKey: ['/api/v1/discom/revenue'],
+  });
+}
+
+export function useDiscomDemandForecast() {
+  return useQuery<DiscomDemandForecast[]>({
+    queryKey: ['/api/v1/discom/demand-forecast'],
+  });
+}
+
+export function useDiscomLoadDrillDown() {
+  return useQuery<DiscomHourlyLoad[]>({
+    queryKey: ['/api/v1/discom/load-drill-down'],
+  });
+}
+
+export function useDiscomCredits() {
+  return useQuery<DiscomCreditSummary[]>({
+    queryKey: ['/api/v1/discom/credits'],
+  });
+}
