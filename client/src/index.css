@@ -762,7 +762,8 @@
     font-size: 3rem;
     font-weight: 900;
     line-height: 1;
-    font-family: var(--font-mono);
+    font-family: 'Address Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "tnum";
   }
 
   .status-label {
