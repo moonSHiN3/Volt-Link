@@ -287,7 +287,7 @@ export default function FleetLogs() {
             data-testid="button-filter-status"
           >
             <span className="text-sm">{STATUS_LABELS[statusFilter]}</span>
-            <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+            <CaretDown className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
           </button>
           {showStatusMenu && (
             <>
@@ -321,7 +321,7 @@ export default function FleetLogs() {
               <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />
               {DATE_LABELS[dateFilter]}
             </span>
-            <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+            <CaretDown className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
           </button>
           {showDateMenu && (
             <>
