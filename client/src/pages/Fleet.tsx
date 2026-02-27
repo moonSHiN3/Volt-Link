@@ -4,6 +4,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { FilterDropdown } from "@/components/ui/FilterDropdown";
 import { VehiclePagination } from "@/components/ui/VehiclePagination";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Search,
@@ -310,15 +311,15 @@ export default function Fleet() {
             </button>
           </div>
 
-          <button className="btn-secondary min-h-10 px-8" data-testid="button-import">
+          <Button variant="outline" data-testid="button-import">
             <Upload className="w-4 h-4" />
             Import
-          </button>
+          </Button>
 
-          <button className="btn-primary min-h-10 px-8" data-testid="button-add-vehicle">
+          <Button data-testid="button-add-vehicle">
             <Plus className="w-4 h-4" />
             Add Vehicle
-          </button>
+          </Button>
         </div>
       </div>
 
