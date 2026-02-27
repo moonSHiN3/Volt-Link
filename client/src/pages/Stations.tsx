@@ -49,7 +49,7 @@ export default function Stations() {
     <div>
       <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-stations-title">
+          <h1 className="text-heading-2xl font-heading font-semibold tracking-tight" data-testid="text-stations-title">
             Charging Stations
           </h1>
           <p className="text-sm text-muted-foreground mt-2">

@@ -558,7 +558,7 @@ export default function VehicleDetail() {
         <div className="flex items-center gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1 flex-wrap">
-              <h1 className="text-3xl font-black font-mono" data-testid="text-vehicle-id">
+              <h1 className="text-heading-2xl font-heading font-semibold" data-testid="text-vehicle-id">
                 {vehicle.id}
               </h1>
               <span

@@ -68,7 +68,7 @@ export default function DiscomDemand() {
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
             <header className="flex flex-col gap-1 mb-2">
-                <h1 className="text-2xl font-heading font-semibold tracking-tight">Demand & Load</h1>
+                <h1 className="text-heading-2xl font-heading font-semibold tracking-tight">Demand & Load</h1>
                 <p className="text-sm text-muted-foreground">
                     Forecasted demand horizons and location-based load drill-downs.
                 </p>

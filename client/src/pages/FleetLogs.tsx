@@ -209,7 +209,7 @@ export default function FleetLogs() {
     <div className="page-container">
       <header className="flex items-center justify-between mb-8 gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-black tracking-tight" data-testid="text-page-title">
+          <h1 className="text-heading-2xl font-heading font-semibold tracking-tight" data-testid="text-page-title">
             Fleet Logs
           </h1>
           <p className="text-sm text-muted-foreground mt-1">

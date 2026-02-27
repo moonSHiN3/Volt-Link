@@ -17,7 +17,7 @@ export default function Settings() {
     <div>
       <div className="p-8 space-y-8 max-w-[900px] mx-auto">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight" data-testid="text-settings-title">
+          <h1 className="text-heading-2xl font-heading font-semibold tracking-tight" data-testid="text-settings-title">
             Settings
           </h1>
           <p className="text-sm text-muted-foreground mt-2">

@@ -261,7 +261,7 @@ export default function Fleet() {
   return (
     <div className="page-container">
       <header className="mb-8">
-        <h1 className="text-4xl font-black mb-2" data-testid="text-fleet-title">
+        <h1 className="text-heading-2xl font-heading font-semibold mb-2" data-testid="text-fleet-title">
           Vehicle Management
         </h1>
         <p className="text-sm text-muted-foreground">
