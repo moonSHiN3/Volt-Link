@@ -169,8 +169,9 @@ export default {
         "body-xs": ["0.688rem", { lineHeight: "1.4" }],
       },
       fontFamily: {
-        heading: ["Address Sans Pro", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        heading: ["Montserrat", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
         sans: ["Montserrat", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
+        display: ["Address Sans Pro", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["Kode Mono", "SF Mono", "Consolas", "monospace"],
       },
       backgroundImage: {

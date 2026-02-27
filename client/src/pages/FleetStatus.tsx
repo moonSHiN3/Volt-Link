@@ -190,7 +190,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
         <div ref={mapContainer} className="w-full h-full" />
         <div className="absolute bottom-4 right-4 z-[1000]">
           <div className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-heading tabular-nums font-semibold",
+            "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
             isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
           )}>
             <PhCar className="w-3 h-3" weight="duotone" />
@@ -350,7 +350,7 @@ export default function FleetStatus() {
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <h2 className="text-lg font-semibold" data-testid="text-vehicles-title">
               Vehicles
-              <span className="text-sm text-muted-foreground font-heading tabular-nums ml-2">
+              <span className="text-sm text-muted-foreground font-display tabular-nums ml-2">
                 ({extendedVehicles.length})
               </span>
             </h2>

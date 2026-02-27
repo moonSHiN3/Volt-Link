@@ -66,7 +66,7 @@ export function RecommendationCard({
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-1.5">
           <IndianRupee className="w-3 h-3 text-muted-foreground" />
-          <span className="text-sm font-bold font-heading tabular-nums">
+          <span className="text-sm font-bold font-display tabular-nums">
             Rs.{recommendation.predictedCost}
           </span>
         </div>

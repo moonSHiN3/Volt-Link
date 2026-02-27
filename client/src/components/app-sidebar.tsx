@@ -164,7 +164,7 @@ export function AppSidebar() {
                 <span className="text-xs font-medium whitespace-nowrap">
                   {role === "DISCOM_MANAGER" ? "DISCOM Manager" : "Fleet Manager"}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-heading whitespace-nowrap">
+                <span className="text-[10px] text-muted-foreground font-display whitespace-nowrap">
                   {role === "DISCOM_MANAGER" ? "DISCOM001" : "FLEET001"}
                 </span>
               </div>

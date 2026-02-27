@@ -137,7 +137,7 @@ export default function Stations() {
                       <Plug className="w-3 h-3 text-muted-foreground" />
                       <span className="text-xs text-muted-foreground">Chargers</span>
                     </div>
-                    <span className="text-xs font-heading tabular-nums">
+                    <span className="text-xs font-display tabular-nums">
                       {selectedStation.availableChargers}/{selectedStation.totalChargers} available
                     </span>
                   </div>
@@ -146,7 +146,7 @@ export default function Stations() {
                       <IndianRupee className="w-3 h-3 text-muted-foreground" />
                       <span className="text-xs text-muted-foreground">Price</span>
                     </div>
-                    <span className="text-xs font-heading tabular-nums font-semibold">
+                    <span className="text-xs font-display tabular-nums font-semibold">
                       Rs.{selectedStation.pricePerKwh}/kWh
                     </span>
                   </div>
@@ -156,7 +156,7 @@ export default function Stations() {
                   </div>
                   <div className="flex items-center gap-1.5 pt-2 border-t border-border/30">
                     <Navigation className="w-3 h-3 text-muted-foreground" />
-                    <span className="text-[10px] text-muted-foreground font-heading tabular-nums">
+                    <span className="text-[10px] text-muted-foreground font-display tabular-nums">
                       {selectedStation.latitude.toFixed(4)}, {selectedStation.longitude.toFixed(4)}
                     </span>
                   </div>
