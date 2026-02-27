@@ -282,14 +282,24 @@ export default function Fleet() {
         </div>
       </header>
 
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <div className="flex items-center gap-3">
-          <div className="relative w-96 max-w-full">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+        <div className="flex items-center gap-2">
+          <PhCar className="w-5 h-5 text-muted-foreground" weight="duotone" />
+          <span className="text-lg font-bold" data-testid="text-vehicle-count">
+            {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? "s" : ""}
+          </span>
+          {activeFilter !== "all" && (
+            <span className="text-sm text-muted-foreground">({activeFilter})</span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="relative w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
             <input
               type="search"
               placeholder="Search vehicles..."
-              className="search-input w-full"
+              className="search-input w-full h-[34px] text-sm"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               data-testid="input-search-vehicles"
@@ -300,10 +310,9 @@ export default function Fleet() {
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
             counts={filterCounts}
+            iconOnly
           />
-        </div>
 
-        <div className="flex items-center gap-3">
           <div className="tab-group">
             <button
               className={cn("tab-button icon-only", viewMode === "grid" && "active")}
@@ -323,16 +332,6 @@ export default function Fleet() {
             </button>
           </div>
         </div>
-      </div>
-
-      <div className="flex items-center gap-2 mb-6">
-        <PhCar className="w-5 h-5 text-muted-foreground" weight="duotone" />
-        <span className="text-lg font-bold" data-testid="text-vehicle-count">
-          {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? "s" : ""}
-        </span>
-        {activeFilter !== "all" && (
-          <span className="text-sm text-muted-foreground">({activeFilter})</span>
-        )}
       </div>
 
       {viewMode === "grid" ? (

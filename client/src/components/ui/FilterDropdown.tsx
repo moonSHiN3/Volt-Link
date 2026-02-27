@@ -10,9 +10,11 @@ interface FilterDropdownProps {
     low: number;
     healthy: number;
   };
+  iconOnly?: boolean;
+  className?: string;
 }
 
-export function FilterDropdown({ activeFilter, onFilterChange, counts }: FilterDropdownProps) {
+export function FilterDropdown({ activeFilter, onFilterChange, counts, iconOnly, className }: FilterDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -38,14 +40,20 @@ export function FilterDropdown({ activeFilter, onFilterChange, counts }: FilterD
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="btn-secondary flex items-center gap-2"
+        className={iconOnly
+          ? `tab-button icon-only relative ${className || ''}`
+          : `btn-secondary flex items-center gap-2 ${className || ''}`
+        }
         data-testid="button-filter"
       >
-        <Filter className="w-4 h-4" />
-        Filter
+        <Filter className={iconOnly ? "w-[18px] h-[18px]" : "w-4 h-4"} />
+        {!iconOnly && 'Filter'}
         {activeFilter !== 'all' && (
-          <span className="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-black/10 dark:bg-white/10">
-            1
+          <span className={iconOnly
+            ? "absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500"
+            : "ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-black/10 dark:bg-white/10"
+          }>
+            {!iconOnly && '1'}
           </span>
         )}
       </button>
