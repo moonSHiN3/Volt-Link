@@ -1,13 +1,13 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import { Search, Calendar } from 'lucide-react';
 import {
-  Download,
-  RefreshCw,
-  Search,
-  ChevronDown,
-  Calendar,
-  Info,
-  FileText,
-} from 'lucide-react';
+  DownloadSimple,
+  ArrowsClockwise,
+  CaretDown,
+  Info as PhInfo,
+  FileText as PhFileText,
+} from '@phosphor-icons/react';
+import { Button } from '@/components/ui/button';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
 import { mockChargingLogs, filterLogs, calculateStats, type ChargingLog } from '@/shared/mock-data-logs';
@@ -110,7 +110,7 @@ function LogTableRow({ log }: { log: ChargingLog }) {
                 className="cursor-help flex-shrink-0"
                 data-testid={`icon-decline-info-${log.id}`}
               >
-                <Info className="w-4 h-4 text-volt-warning-red" />
+                <PhInfo className="w-4 h-4 text-volt-warning-red" weight="duotone" />
               </div>
               {showTooltip && (
                 <div
@@ -219,15 +219,15 @@ export default function FleetLogs() {
 
         <div className="flex items-center gap-3">
           <div className="relative">
-            <button
-              className="btn-secondary"
+            <Button
+              variant="outline"
               onClick={() => setShowExportMenu(v => !v)}
               data-testid="button-export"
             >
-              <Download className="w-4 h-4" />
+              <DownloadSimple className="w-4 h-4" weight="bold" />
               Export
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
+              <CaretDown className="w-3.5 h-3.5" weight="bold" />
+            </Button>
             {showExportMenu && (
               <>
                 <div className="fixed inset-0 z-[999]" onClick={() => setShowExportMenu(false)} />
@@ -239,7 +239,7 @@ export default function FleetLogs() {
                       onClick={() => { exportToCSV(filteredLogs, 'fleet-logs'); setShowExportMenu(false); }}
                       data-testid="button-export-csv"
                     >
-                      <Download className="w-4 h-4" />
+                      <DownloadSimple className="w-4 h-4" weight="bold" />
                       Export as CSV
                     </button>
                     <button
@@ -247,7 +247,7 @@ export default function FleetLogs() {
                       onClick={() => { exportToExcel(filteredLogs, 'fleet-logs'); setShowExportMenu(false); }}
                       data-testid="button-export-excel"
                     >
-                      <Download className="w-4 h-4" />
+                      <DownloadSimple className="w-4 h-4" weight="bold" />
                       Export as Excel
                     </button>
                   </div>
@@ -256,15 +256,14 @@ export default function FleetLogs() {
             )}
           </div>
 
-          <button
-            className="btn-primary"
+          <Button
             onClick={handleRefresh}
             disabled={isLoading}
             data-testid="button-refresh"
           >
-            <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
+            <ArrowsClockwise className={cn('w-4 h-4', isLoading && 'animate-spin')} weight="bold" />
             Refresh
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -371,12 +370,12 @@ export default function FleetLogs() {
 
         {isLoading ? (
           <div className="p-16 text-center">
-            <RefreshCw className="w-10 h-10 mx-auto mb-4 text-muted-foreground animate-spin" />
+            <ArrowsClockwise className="w-10 h-10 mx-auto mb-4 text-muted-foreground animate-spin" weight="duotone" />
             <p className="text-sm text-muted-foreground">Loading logs…</p>
           </div>
         ) : filteredLogs.length === 0 ? (
           <div className="p-16 text-center">
-            <FileText className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-40" />
+            <PhFileText className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-40" weight="duotone" />
             <h3 className="text-lg font-bold mb-2">No Logs Found</h3>
             <p className="text-sm text-muted-foreground">
               {searchQuery
