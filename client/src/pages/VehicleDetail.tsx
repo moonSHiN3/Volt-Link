@@ -571,7 +571,7 @@ export default function VehicleDetail() {
                 {badgeLabel}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground tracking-[0.02em]">
               {extras.year} · {extras.licensePlate} · {extras.color}
             </p>
           </div>

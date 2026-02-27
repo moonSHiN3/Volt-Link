@@ -264,7 +264,7 @@ export default function Fleet() {
         <h1 className="text-heading-2xl font-heading mb-2" data-testid="text-fleet-title">
           Vehicle Management
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground tracking-[0.02em]">
           Manage fleet vehicles, assignments, and maintenance
         </p>
       </header>

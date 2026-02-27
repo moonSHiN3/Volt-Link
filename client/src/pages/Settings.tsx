@@ -20,7 +20,7 @@ export default function Settings() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-settings-title">
             Settings
           </h1>
-          <p className="text-sm text-muted-foreground mt-2">
+          <p className="text-sm text-muted-foreground mt-2 tracking-[0.02em]">
             Configure your VoltLink preferences
           </p>
         </div>

@@ -269,7 +269,7 @@ export default function FleetStatus() {
             <h1 className="text-heading-2xl font-heading" data-testid="text-dashboard-title">
               Fleet Status
             </h1>
-            <p className="text-sm text-muted-foreground mt-2">
+            <p className="text-sm text-muted-foreground mt-2 tracking-[0.02em]">
               Manage vehicles and charging schedules
             </p>
           </div>

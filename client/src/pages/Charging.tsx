@@ -30,7 +30,7 @@ export default function Charging() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
             Charging Sessions
           </h1>
-          <p className="text-sm text-muted-foreground mt-2">
+          <p className="text-sm text-muted-foreground mt-2 tracking-[0.02em]">
             Monitor active and recent charging sessions
           </p>
         </div>

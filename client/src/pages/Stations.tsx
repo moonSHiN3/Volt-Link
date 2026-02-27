@@ -52,7 +52,7 @@ export default function Stations() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-stations-title">
             Charging Stations
           </h1>
-          <p className="text-sm text-muted-foreground mt-2">
+          <p className="text-sm text-muted-foreground mt-2 tracking-[0.02em]">
             Discover and monitor charging infrastructure
           </p>
         </div>
