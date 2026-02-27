@@ -2,6 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Address Sans Pro';
+  src: url('/fonts/address-sans-pro/AddressSansPro-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Address Sans Pro';
+  src: url('/fonts/address-sans-pro/AddressSansPro-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Address Sans Pro';
+  src: url('/fonts/address-sans-pro/AddressSansPro-SemiBold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Address Sans Pro';
+  src: url('/fonts/address-sans-pro/AddressSansPro-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Address Sans Pro';
+  src: url('/fonts/address-sans-pro/AddressSansPro-ExtraBold.otf') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* LIGHT MODE - warm gray palette */
 :root {
   --button-outline: rgba(0,0,0, .10);
