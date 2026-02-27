@@ -78,7 +78,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
             <Plug className="w-3 h-3 text-muted-foreground" />
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Chargers</span>
           </div>
-          <span className="text-xs font-mono">
+          <span className="text-xs font-heading tabular-nums">
             <span className={cn(
               "font-semibold",
               station.availableChargers > 0 ? "text-eco-green-500" : "text-volt-warning-red"
@@ -94,7 +94,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
             <IndianRupee className="w-3 h-3 text-muted-foreground" />
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Price</span>
           </div>
-          <span className="text-xs font-mono font-semibold">
+          <span className="text-xs font-heading tabular-nums font-semibold">
             Rs.{station.pricePerKwh}/kWh
           </span>
         </div>

@@ -52,7 +52,7 @@ export function BatteryIndicator({
       {showLabel && (
         <span
           className={cn(
-            "text-xs font-mono font-medium tabular-nums",
+            "text-xs font-heading font-medium tabular-nums",
             soc <= 20 ? "text-volt-warning-red" : "text-muted-foreground"
           )}
         >

@@ -49,7 +49,7 @@ export function AlertBanner({ alert, onDismiss }: AlertBannerProps) {
             {alert.message}
           </p>
         </div>
-        <span className="text-[10px] text-muted-foreground font-mono shrink-0">
+        <span className="text-[10px] text-muted-foreground font-heading tabular-nums shrink-0">
           {new Date(alert.timestamp).toLocaleTimeString()}
         </span>
       </div>

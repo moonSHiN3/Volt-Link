@@ -122,7 +122,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
     <div className="card-with-corners p-6">
       <div className="corner-accents" />
       <div className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">{label}</div>
-      <div className="text-3xl font-black font-mono mb-2">{value}</div>
+      <div className="text-3xl font-black font-heading tabular-nums mb-2">{value}</div>
       {comparison !== undefined && (
         <div
           className={cn(
@@ -137,7 +137,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
           ) : (
             <Minus className="w-4 h-4" />
           )}
-          <span className="font-mono">
+          <span className="font-heading tabular-nums">
             {comparison > 0 ? "+" : ""}
             {comparison}%
           </span>
@@ -254,7 +254,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <span className="text-xs text-muted-foreground uppercase tracking-wide">Battery Level</span>
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <span className={cn("text-4xl font-black font-mono", batteryColors.value)}>
+                <span className={cn("text-4xl font-black font-heading tabular-nums", batteryColors.value)}>
                   {vehicle.battery.percentage}%
                 </span>
                 <span
@@ -412,7 +412,7 @@ export default function VehicleDetail() {
           <PhCar className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-30" weight="duotone" />
           <h2 className="text-2xl font-bold mb-2">Vehicle Not Found</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            The vehicle <span className="font-mono font-semibold">{vehicleId}</span> could not be found in the fleet.
+            The vehicle <span className="font-heading font-semibold">{vehicleId}</span> could not be found in the fleet.
           </p>
           <button className="btn-primary" onClick={() => navigate("/fleet")}>
             Back to Vehicle Management
@@ -469,7 +469,7 @@ export default function VehicleDetail() {
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="font-semibold truncate">{extras.licensePlate}</span>
             <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
-            <span className="hidden sm:inline font-mono text-xs text-muted-foreground truncate">{vehicle.id}</span>
+            <span className="hidden sm:inline font-heading text-xs text-muted-foreground truncate">{vehicle.id}</span>
             <span
               className={cn(
                 "inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border shrink-0",

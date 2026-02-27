@@ -152,7 +152,7 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2.5">
                   <Car className="w-4 h-4 text-muted-foreground" />
                   <h2 className="text-base font-semibold">Fleet Vehicles</h2>
-                  <span className="text-[10px] text-muted-foreground font-mono">
+                  <span className="text-[10px] text-muted-foreground font-heading tabular-nums">
                     ({vehicles.length})
                   </span>
                 </div>
@@ -209,7 +209,7 @@ export default function Dashboard() {
                       data-testid={`low-battery-${v.id}`}
                     >
                       <div>
-                        <p className="text-xs font-semibold font-mono">{v.vehicleIdentifier}</p>
+                        <p className="text-xs font-semibold font-heading tabular-nums">{v.vehicleIdentifier}</p>
                         <p className="text-[10px] text-muted-foreground mt-0.5">Needs immediate charging</p>
                       </div>
                       <BatteryIndicator soc={v.currentSoc} size="sm" />

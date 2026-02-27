@@ -111,7 +111,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
       <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
         <span className="text-xs text-muted-foreground">Battery</span>
         <span
-          className="text-2xl font-black font-mono"
+          className="text-2xl font-black font-heading tabular-nums"
           style={{ color: getBatteryColor(battery.percentage) }}
           data-testid={`text-battery-${vehicle.id}`}
         >
@@ -195,11 +195,11 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
         </span>
       </td>
       <td className="p-4">
-        <span className="font-bold font-mono" style={{ color: getBatteryColor(battery.percentage) }}>
+        <span className="font-bold font-heading tabular-nums" style={{ color: getBatteryColor(battery.percentage) }}>
           {battery.percentage}%
         </span>
       </td>
-      <td className="p-4 text-muted-foreground text-xs font-mono">
+      <td className="p-4 text-muted-foreground text-xs font-heading tabular-nums">
         ~{range.estimated} {range.unit}
       </td>
       <td className="p-4 text-muted-foreground text-xs">{location.zone}</td>

@@ -48,7 +48,7 @@ export default function DiscomCredits() {
                                 <Icon className="h-4 w-4" style={{ color: config.color }} />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold font-mono">{credit.total_amount.toFixed(2)} CR</div>
+                                <div className="text-2xl font-bold font-heading tabular-nums">{credit.total_amount.toFixed(2)} CR</div>
                             </CardContent>
                         </Card>
                     );

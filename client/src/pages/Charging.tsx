@@ -97,7 +97,7 @@ export default function Charging() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2.5">
-                            <span className="text-sm font-semibold font-mono">
+                            <span className="text-sm font-semibold font-heading tabular-nums">
                               {session.vehicleIdentifier}
                             </span>
                             <Badge
@@ -127,7 +127,7 @@ export default function Charging() {
                             SoC
                           </p>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-muted-foreground font-mono">
+                            <span className="text-[10px] text-muted-foreground font-heading tabular-nums">
                               {session.startSoc}%
                             </span>
                             <span className="text-[10px] text-muted-foreground">→</span>
@@ -140,7 +140,7 @@ export default function Charging() {
                             <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                               Rate
                             </p>
-                            <span className="text-xs font-mono font-semibold">
+                            <span className="text-xs font-heading tabular-nums font-semibold">
                               {session.chargingRateKw} kW
                             </span>
                           </div>
@@ -150,7 +150,7 @@ export default function Charging() {
                           <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                             ETA
                           </p>
-                          <span className="text-xs font-mono font-semibold">
+                          <span className="text-xs font-heading tabular-nums font-semibold">
                             {session.estimatedCompletion}
                           </span>
                         </div>
@@ -159,7 +159,7 @@ export default function Charging() {
                           <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
                             Cost
                           </p>
-                          <span className="text-xs font-mono font-semibold">
+                          <span className="text-xs font-heading tabular-nums font-semibold">
                             Rs.{session.cost}
                           </span>
                         </div>
