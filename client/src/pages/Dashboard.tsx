@@ -78,7 +78,7 @@ export default function Dashboard() {
     <div>
       <div className="p-8 max-w-[1600px] mx-auto">
         <div ref={headerRef} className="mb-8">
-          <h1 className="text-heading-2xl font-heading font-semibold tracking-tight" data-testid="text-dashboard-title">
+          <h1 className="text-heading-2xl font-heading tracking-tight" data-testid="text-dashboard-title">
             Fleet Dashboard
           </h1>
           <p className="text-sm text-muted-foreground mt-2">

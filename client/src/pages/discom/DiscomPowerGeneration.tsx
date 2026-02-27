@@ -36,7 +36,7 @@ export default function DiscomPowerGeneration() {
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
             <header className="flex flex-col gap-1 mb-2">
-                <h1 className="text-heading-2xl font-heading font-semibold tracking-tight">Power Generation</h1>
+                <h1 className="text-heading-2xl font-heading tracking-tight">Power Generation</h1>
                 <p className="text-sm text-muted-foreground">
                     Power generation from different sources and time-to-grid metrics.
                 </p>

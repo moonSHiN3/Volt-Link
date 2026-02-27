@@ -61,7 +61,7 @@ export default function Analytics() {
     <div>
       <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
         <div>
-          <h1 className="text-heading-2xl font-heading font-semibold tracking-tight" data-testid="text-analytics-title">
+          <h1 className="text-heading-2xl font-heading tracking-tight" data-testid="text-analytics-title">
             Analytics
           </h1>
           <p className="text-sm text-muted-foreground mt-2">

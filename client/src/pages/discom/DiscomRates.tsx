@@ -68,7 +68,7 @@ export default function DiscomRates() {
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
             <div>
-                <h1 className="text-heading-2xl font-heading font-semibold tracking-tight">Rate Configuration</h1>
+                <h1 className="text-heading-2xl font-heading tracking-tight">Rate Configuration</h1>
                 <p className="text-muted-foreground mt-2">
                     Configure peak, off-peak hours, and pricing slabs per generating source for each grid.
                 </p>
