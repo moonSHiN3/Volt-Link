@@ -57,8 +57,9 @@ VoltLink is a B2B grid-aware EV charging decision intelligence platform designed
 - **Accent**: EcoTeal (#207071 / eco-teal-500)
 - **Brand Gradient**: linear-gradient(-136.286deg, #04eaaa, #10a6de)
 - **Warning**: #f97316 (volt-warning) / #ef4444 (destructive red)
-- **Fonts**: Montserrat (body), Address Sans Pro (headings, pending client font), Kode Mono (mono)
-- **Small text (text-xs)**: 13px / 0.8125rem — used for sentence-case metadata, labels, and card details
+- **Fonts**: Montserrat (body/`font-sans`), Address Sans Pro (headings/`font-heading`, installed locally as OTF), Kode Mono (mono/`font-mono`)
+- **Address Sans Pro type scale** (Scale 1.309, Base 16): `text-heading-5xl` 80px/5rem, `text-heading-4xl` 61px/3.813rem, `text-heading-3xl` 47px/2.938rem, `text-heading-2xl` 36px/2.25rem, `text-heading-xl` 27px/1.688rem, `text-heading-lg` 21px/1.313rem, `text-heading-base` 16px/1rem, `text-heading-sm` 12px/0.75rem, `text-heading-xs` 9px/0.563rem
+- **Montserrat type scale** (Scale 1.2, Base 16): `text-body-3xl` 48px/3rem, `text-body-2xl` 40px/2.5rem, `text-body-xl` 33px/2.063rem, `text-body-lg` 28px/1.75rem, `text-body-md` 23px/1.438rem, `text-body-base` 19px/1.188rem, `text-body-sm` 16px/1rem, `text-xs` 13px/0.813rem, `text-body-xs` 11px/0.688rem
 - **Dark mode**: Default, with light mode toggle
 - **Glass effects**: `.glass-panel` CSS class with backdrop-blur
 - **Border radius tiers**: `1rem` containers, `var(--radius)` (0.75rem) buttons/inputs, `0.5rem` small details, pill = `9999px`
