@@ -66,7 +66,9 @@ const cpoMainNav = [
   { title: "Stations", url: "/", icon: MapPin },
 ];
 
-const cpoInsightNav: typeof insightNav = [];
+const cpoInsightNav = [
+  { title: "Performance", url: "/performance", icon: BarChart3 },
+];
 
 export function AppSidebar() {
   const [location, navigate] = useLocation();

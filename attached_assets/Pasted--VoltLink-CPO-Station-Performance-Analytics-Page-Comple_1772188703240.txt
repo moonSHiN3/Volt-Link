@@ -1,0 +1,685 @@
+# VoltLink - CPO: Station Performance & Analytics Page (Complete Implementation)
+
+## Context
+
+Implement the Station Performance & Analytics page that provides CPO operators with comprehensive insights into their charging station network's operational performance. This page shows real-time traffic, booking patterns, historical trends, and green credits tracking.
+
+**CRITICAL DESIGN CONSISTENCY:**
+- ✅ Use 100% EXISTING components from the established design system
+- ✅ Use existing `card-with-corners` class with `<div className="corner-accents" />` for ALL cards
+- ✅ Use existing button styles
+- ✅ Use existing `search-input` styling for filters
+- ✅ Use established color palette
+- ✅ Use existing typography and spacing
+- ✅ Maintain corner accent treatment on all card components
+- ✅ Follow all visual refinements
+- ✅ Match Fleet Manager analytics pages design language
+
+**DO NOT create new component styles - reuse existing design system components!**
+
+---
+
+## Page Structure
+```
+Route: /cpo/performance
+
+Layout:
+├─ Page Header (title + subtitle + refresh button)
+├─ Filters Row (date range + station selector + booking type)
+├─ Summary Cards (4 metrics - update based on filters)
+├─ Charts Section
+│  ├─ Traffic Inflow Chart (line/area chart)
+│  └─ Booking Distribution (pie/donut chart)
+├─ Historical Trends Table
+└─ Green Credits Tracker
+```
+
+---
+
+## Part 1: Main Page Component
+
+**File:** `src/pages/CPO/StationPerformance.tsx`
+```tsx
+import { useState, useMemo } from 'react';
+import { 
+  RefreshCw,
+  TrendingUp,
+  Users,
+  Zap,
+  Leaf,
+  Calendar,
+  ChevronDown
+} from 'lucide-react';
+import { mockPerformanceData, filterPerformanceData, calculatePerformanceStats } from '@/shared/mock-data-performance';
+
+type DateRangeFilter = 'today' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time';
+type BookingTypeFilter = 'all' | 'fleet' | 'b2c';
+
+export function StationPerformance() {
+  const [dateRange, setDateRange] = useState<DateRangeFilter>('last-7-days');
+  const [selectedStation, setSelectedStation] = useState('all');
+  const [bookingType, setBookingType] = useState<BookingTypeFilter>('all');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showDateMenu, setShowDateMenu] = useState(false);
+  const [showStationMenu, setShowStationMenu] = useState(false);
+  const [showBookingMenu, setShowBookingMenu] = useState(false);
+
+  // Filter data based on selections
+  const filteredData = useMemo(() => {
+    return filterPerformanceData(mockPerformanceData, {
+      dateRange,
+      station: selectedStation,
+      bookingType,
+    });
+  }, [dateRange, selectedStation, bookingType]);
+
+  // Calculate summary stats from filtered data
+  const stats = useMemo(() => {
+    return calculatePerformanceStats(filteredData);
+  }, [filteredData]);
+
+  // Refresh data
+  const handleRefresh = async () => {
+    setIsLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setIsLoading(false);
+  };
+
+  // Get unique stations for filter
+  const stations = ['all', 'Tech Park Station', 'Mall Road Charging Hub', 'Airport Road CS', 'Central Plaza CS'];
+
+  return (
+    <div className="page-container">
+      {/* Page Header */}
+      <header className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-4xl font-black mb-2">Station Performance</h1>
+          <p className="text-sm text-muted-foreground">
+            Real-time traffic, booking analytics, and performance insights
+          </p>
+        </div>
+
+        {/* Refresh Button */}
+        <button 
+          className="btn-primary"
+          onClick={handleRefresh}
+          disabled={isLoading}
+        >
+          <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </header>
+
+      {/* Filters Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        {/* Date Range Filter */}
+        <div className="relative">
+          <button
+            className="w-full search-input text-left flex items-center justify-between"
+            onClick={() => setShowDateMenu(!showDateMenu)}
+          >
+            <span className="text-sm flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-muted-foreground" />
+              {dateRange === 'today' ? 'Today' :
+               dateRange === 'last-7-days' ? 'Last 7 days' :
+               dateRange === 'last-30-days' ? 'Last 30 days' :
+               dateRange === 'last-90-days' ? 'Last 90 days' : 'All time'}
+            </span>
+            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+          </button>
+
+          {showDateMenu && (
+            <>
+              <div 
+                className="fixed inset-0 z-[999]" 
+                onClick={() => setShowDateMenu(false)}
+              />
+              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                <div className="card-with-corners p-2">
+                  <div className="corner-accents" />
+                  {['today', 'last-7-days', 'last-30-days', 'last-90-days', 'all-time'].map((range) => (
+                    <button
+                      key={range}
+                      className={`action-menu-item ${dateRange === range ? 'bg-white/10' : ''}`}
+                      onClick={() => {
+                        setDateRange(range as DateRangeFilter);
+                        setShowDateMenu(false);
+                      }}
+                    >
+                      {range === 'today' ? 'Today' :
+                       range === 'last-7-days' ? 'Last 7 days' :
+                       range === 'last-30-days' ? 'Last 30 days' :
+                       range === 'last-90-days' ? 'Last 90 days' : 'All time'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Station Filter */}
+        <div className="relative">
+          <button
+            className="w-full search-input text-left flex items-center justify-between"
+            onClick={() => setShowStationMenu(!showStationMenu)}
+          >
+            <span className="text-sm">
+              Station: {selectedStation === 'all' ? 'All Stations' : selectedStation}
+            </span>
+            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+          </button>
+
+          {showStationMenu && (
+            <>
+              <div 
+                className="fixed inset-0 z-[999]" 
+                onClick={() => setShowStationMenu(false)}
+              />
+              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                <div className="card-with-corners p-2">
+                  <div className="corner-accents" />
+                  {stations.map((station) => (
+                    <button
+                      key={station}
+                      className={`action-menu-item ${selectedStation === station ? 'bg-white/10' : ''}`}
+                      onClick={() => {
+                        setSelectedStation(station);
+                        setShowStationMenu(false);
+                      }}
+                    >
+                      {station === 'all' ? 'All Stations' : station}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Booking Type Filter */}
+        <div className="relative">
+          <button
+            className="w-full search-input text-left flex items-center justify-between"
+            onClick={() => setShowBookingMenu(!showBookingMenu)}
+          >
+            <span className="text-sm">
+              Type: {bookingType === 'all' ? 'All Bookings' : 
+                     bookingType === 'fleet' ? 'Fleet (B2B)' : 'Consumer (B2C)'}
+            </span>
+            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+          </button>
+
+          {showBookingMenu && (
+            <>
+              <div 
+                className="fixed inset-0 z-[999]" 
+                onClick={() => setShowBookingMenu(false)}
+              />
+              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                <div className="card-with-corners p-2">
+                  <div className="corner-accents" />
+                  {['all', 'fleet', 'b2c'].map((type) => (
+                    <button
+                      key={type}
+                      className={`action-menu-item ${bookingType === type ? 'bg-white/10' : ''}`}
+                      onClick={() => {
+                        setBookingType(type as BookingTypeFilter);
+                        setShowBookingMenu(false);
+                      }}
+                    >
+                      {type === 'all' ? 'All Bookings' :
+                       type === 'fleet' ? 'Fleet (B2B)' : 'Consumer (B2C)'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Summary Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <StatCard
+          icon={Users}
+          label="Total Sessions"
+          value={stats.totalSessions.toLocaleString()}
+          trend={stats.sessionsTrend}
+          trendLabel="vs previous period"
+        />
+        <StatCard
+          icon={Zap}
+          label="Energy Dispensed"
+          value={`${stats.energyDispensed.toLocaleString()} kWh`}
+          trend={stats.energyTrend}
+          trendLabel="vs previous period"
+        />
+        <StatCard
+          icon={TrendingUp}
+          label="Avg. Utilization"
+          value={`${stats.avgUtilization}%`}
+          subtitle="Across all stations"
+        />
+        <StatCard
+          icon={Leaf}
+          label="Green Credits"
+          value={stats.greenCredits.toLocaleString()}
+          subtitle="Carbon offset (kg CO₂)"
+        />
+      </div>
+
+      {/* Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        {/* Traffic Inflow Chart */}
+        <div className="card-with-corners p-6">
+          <div className="corner-accents" />
+          <h3 className="text-lg font-bold mb-6">Real-Time Traffic Inflow</h3>
+          
+          {/* Placeholder for chart */}
+          <div className="h-64 flex items-center justify-center bg-white/5 rounded-lg border border-white/10">
+            <div className="text-center">
+              <TrendingUp className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+              <p className="text-sm text-muted-foreground">
+                Traffic inflow chart will be displayed here
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Shows hourly/daily charging session patterns
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Booking Distribution */}
+        <div className="card-with-corners p-6">
+          <div className="corner-accents" />
+          <h3 className="text-lg font-bold mb-6">Booking Distribution</h3>
+          
+          {/* Placeholder for chart */}
+          <div className="h-64 flex items-center justify-center">
+            <div className="text-center">
+              {/* Simple visual representation */}
+              <div className="flex items-center justify-center gap-8 mb-6">
+                <div className="text-center">
+                  <div className="w-24 h-24 rounded-full bg-blue-500/20 border-4 border-blue-500 flex items-center justify-center mb-2">
+                    <span className="text-2xl font-black">{stats.fleetBookings}%</span>
+                  </div>
+                  <p className="text-sm font-semibold">Fleet (B2B)</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-24 h-24 rounded-full bg-green-500/20 border-4 border-green-500 flex items-center justify-center mb-2">
+                    <span className="text-2xl font-black">{stats.b2cBookings}%</span>
+                  </div>
+                  <p className="text-sm font-semibold">Consumer (B2C)</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Fleet vs Consumer booking distribution
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Historical Trends Table */}
+      <div className="card-with-corners mb-8">
+        <div className="corner-accents" />
+        
+        <div className="p-6 border-b border-white/10">
+          <h3 className="text-lg font-bold">Historical Trends</h3>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-white/10">
+                <th className="text-left p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Date
+                </th>
+                <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Sessions
+                </th>
+                <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Energy (kWh)
+                </th>
+                <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Avg. Utilization
+                </th>
+                <th className="text-right p-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Peak Hour
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredData.historicalTrends.map((trend: any, index: number) => (
+                <tr key={index} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                  <td className="p-4">
+                    <span className="text-sm font-semibold">{trend.date}</span>
+                  </td>
+                  <td className="p-4 text-right">
+                    <span className="font-semibold tabular-nums">{trend.sessions}</span>
+                  </td>
+                  <td className="p-4 text-right">
+                    <span className="font-semibold tabular-nums">{trend.energy.toFixed(1)}</span>
+                  </td>
+                  <td className="p-4 text-right">
+                    <span className="font-semibold tabular-nums">{trend.utilization}%</span>
+                  </td>
+                  <td className="p-4 text-right">
+                    <span className="text-sm text-muted-foreground">{trend.peakHour}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Green Credits Tracker */}
+      <div className="card-with-corners p-6">
+        <div className="corner-accents" />
+        
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-lg font-bold mb-1">Green Credits Tracker</h3>
+            <p className="text-sm text-muted-foreground">
+              Environmental impact from renewable energy charging
+            </p>
+          </div>
+          <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
+            <Leaf className="w-8 h-8 text-green-500" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+              Total Credits Earned
+            </div>
+            <div className="text-3xl font-black mb-1">{stats.greenCredits.toLocaleString()}</div>
+            <div className="text-sm text-muted-foreground">kg CO₂ offset</div>
+          </div>
+
+          <div>
+            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+              Renewable Energy %
+            </div>
+            <div className="text-3xl font-black mb-1">{stats.renewablePercent}%</div>
+            <div className="text-sm text-muted-foreground">of total energy</div>
+          </div>
+
+          <div>
+            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+              Trees Equivalent
+            </div>
+            <div className="text-3xl font-black mb-1">{Math.round(stats.greenCredits / 21)}</div>
+            <div className="text-sm text-muted-foreground">trees planted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Stat Card Component
+interface StatCardProps {
+  icon: any;
+  label: string;
+  value: string;
+  trend?: number;
+  trendLabel?: string;
+  subtitle?: string;
+}
+
+function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: StatCardProps) {
+  return (
+    <div className="card-with-corners p-6">
+      <div className="corner-accents" />
+      
+      <div className="flex items-start justify-between mb-4">
+        <div className="text-sm text-muted-foreground">{label}</div>
+        <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+          <Icon className="w-5 h-5 text-muted-foreground" />
+        </div>
+      </div>
+
+      <div className="text-3xl font-black mb-2">{value}</div>
+
+      {trend !== undefined && trendLabel && (
+        <div className={`
+          flex items-center gap-1 text-sm font-semibold
+          ${trend > 0 ? 'text-green-500' : trend < 0 ? 'text-red-500' : 'text-muted-foreground'}
+        `}>
+          {trend > 0 ? (
+            <TrendingUp className="w-4 h-4" />
+          ) : trend < 0 ? (
+            <TrendingUp className="w-4 h-4 rotate-180" />
+          ) : null}
+          <span>{trend > 0 ? '+' : ''}{trend}%</span>
+          <span className="text-muted-foreground ml-1">{trendLabel}</span>
+        </div>
+      )}
+
+      {subtitle && (
+        <div className="text-sm text-muted-foreground">{subtitle}</div>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## Part 2: Mock Performance Data
+
+**File:** `src/shared/mock-data-performance.ts`
+```typescript
+export interface PerformanceData {
+  totalSessions: number;
+  energyDispensed: number;
+  avgUtilization: number;
+  greenCredits: number;
+  sessionsTrend: number;
+  energyTrend: number;
+  fleetBookings: number;
+  b2cBookings: number;
+  renewablePercent: number;
+  historicalTrends: Array<{
+    date: string;
+    sessions: number;
+    energy: number;
+    utilization: number;
+    peakHour: string;
+  }>;
+}
+
+export const mockPerformanceData: PerformanceData = {
+  totalSessions: 1847,
+  energyDispensed: 12485,
+  avgUtilization: 68,
+  greenCredits: 3745,
+  sessionsTrend: 12,
+  energyTrend: 8,
+  fleetBookings: 65,
+  b2cBookings: 35,
+  renewablePercent: 28,
+  historicalTrends: [
+    {
+      date: 'Feb 26, 2026',
+      sessions: 156,
+      energy: 1024.5,
+      utilization: 72,
+      peakHour: '6:00 PM - 8:00 PM',
+    },
+    {
+      date: 'Feb 25, 2026',
+      sessions: 142,
+      energy: 956.8,
+      utilization: 68,
+      peakHour: '5:00 PM - 7:00 PM',
+    },
+    {
+      date: 'Feb 24, 2026',
+      sessions: 138,
+      energy: 891.2,
+      utilization: 65,
+      peakHour: '6:00 PM - 8:00 PM',
+    },
+    {
+      date: 'Feb 23, 2026',
+      sessions: 125,
+      energy: 812.3,
+      utilization: 61,
+      peakHour: '12:00 PM - 2:00 PM',
+    },
+    {
+      date: 'Feb 22, 2026',
+      sessions: 118,
+      energy: 767.4,
+      utilization: 58,
+      peakHour: '11:00 AM - 1:00 PM',
+    },
+    {
+      date: 'Feb 21, 2026',
+      sessions: 145,
+      energy: 945.6,
+      utilization: 70,
+      peakHour: '5:00 PM - 7:00 PM',
+    },
+    {
+      date: 'Feb 20, 2026',
+      sessions: 152,
+      energy: 998.7,
+      utilization: 73,
+      peakHour: '6:00 PM - 8:00 PM',
+    },
+  ],
+};
+
+export function filterPerformanceData(
+  data: PerformanceData,
+  filters: {
+    dateRange: string;
+    station: string;
+    bookingType: string;
+  }
+): PerformanceData {
+  // For now, return mock data
+  // In production, this would filter based on actual criteria
+  
+  // Adjust data based on filters (simplified)
+  let adjustedData = { ...data };
+
+  if (filters.station !== 'all') {
+    // Reduce numbers to show station-specific data
+    adjustedData.totalSessions = Math.round(data.totalSessions * 0.25);
+    adjustedData.energyDispensed = Math.round(data.energyDispensed * 0.25);
+  }
+
+  if (filters.bookingType === 'fleet') {
+    adjustedData.totalSessions = Math.round(data.totalSessions * 0.65);
+    adjustedData.energyDispensed = Math.round(data.energyDispensed * 0.65);
+  } else if (filters.bookingType === 'b2c') {
+    adjustedData.totalSessions = Math.round(data.totalSessions * 0.35);
+    adjustedData.energyDispensed = Math.round(data.energyDispensed * 0.35);
+  }
+
+  return adjustedData;
+}
+
+export function calculatePerformanceStats(data: PerformanceData) {
+  return {
+    totalSessions: data.totalSessions,
+    energyDispensed: data.energyDispensed,
+    avgUtilization: data.avgUtilization,
+    greenCredits: data.greenCredits,
+    sessionsTrend: data.sessionsTrend,
+    energyTrend: data.energyTrend,
+    fleetBookings: data.fleetBookings,
+    b2cBookings: data.b2cBookings,
+    renewablePercent: data.renewablePercent,
+  };
+}
+```
+
+---
+
+## Part 3: Update Routing
+
+**File:** Already added in previous prompts, ensure route exists:
+```tsx
+<Route path="/cpo/performance" element={<StationPerformance />} />
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Visual Consistency:
+- ✅ Uses existing `card-with-corners` with corner accents on ALL cards
+- ✅ Uses existing button styles (`btn-primary`)
+- ✅ Uses existing `search-input` styling for filter dropdowns
+- ✅ Uses existing `action-menu-item` for dropdown menus
+- ✅ Matches Fleet Manager analytics pages design
+- ✅ Status colors and typography consistent
+- ✅ All spacing and sizing matches platform
+
+### Functionality:
+- ✅ Date range filter (Today, Last 7/30/90 days, All time)
+- ✅ Station filter (All stations or specific station)
+- ✅ Booking type filter (All, Fleet B2B, Consumer B2C)
+- ✅ Summary stats update based on active filters
+- ✅ Refresh button shows loading state
+- ✅ Historical trends table displays data
+- ✅ Green credits tracker shows environmental impact
+
+### Content Structure:
+- ✅ 4 summary stat cards at top
+- ✅ Traffic inflow chart placeholder
+- ✅ Booking distribution visualization
+- ✅ Historical trends table (7 days of data)
+- ✅ Green credits section with 3 metrics
+- ✅ All data displays from mock data
+- ✅ Responsive grid layout
+
+### Data:
+- ✅ Mock performance data with realistic numbers
+- ✅ Historical trends for past 7 days
+- ✅ Fleet vs B2C booking split
+- ✅ Green credits calculation (CO₂ offset)
+- ✅ Trend indicators (up/down percentages)
+
+### Design System Usage:
+- ✅ NO new component styles created
+- ✅ ALL styling uses existing design system classes
+- ✅ Consistent with other CPO and Fleet Manager pages
+- ✅ Corner accents applied correctly
+
+---
+
+## IMPORTANT NOTES
+
+1. **CHARTS PLACEHOLDER:** Traffic inflow and booking distribution charts are placeholders for now. In production, you would integrate a charting library like Recharts, Chart.js, or similar.
+
+2. **FILTER LOGIC:** Filters apply to summary stats and data display. The filtering is simplified in mock data - will be more sophisticated with real API.
+
+3. **GREEN CREDITS:** Formula used: 1 kWh from renewable energy = ~0.5 kg CO₂ offset. Trees equivalent: 1 tree = ~21 kg CO₂/year.
+
+4. **HISTORICAL TRENDS:** Shows last 7 days. In production, this would adjust based on date range filter.
+
+5. **CORNER ACCENTS:** Every card component must have corner accent treatment.
+
+6. **RESPONSIVE:** Grid should stack on mobile, tables should be scrollable.
+
+---
+
+IMPLEMENT STATION PERFORMANCE & ANALYTICS PAGE.
+USE 100% EXISTING DESIGN SYSTEM COMPONENTS.
+APPLY CORNER ACCENTS TO ALL CARDS.
+CREATE FILTER DROPDOWNS WITH EXISTING STYLES.
+SHOW SUMMARY STATS THAT UPDATE WITH FILTERS.
+INCLUDE CHART PLACEHOLDERS FOR FUTURE INTEGRATION.
+DISPLAY HISTORICAL TRENDS TABLE.
+TRACK GREEN CREDITS WITH ENVIRONMENTAL METRICS.
