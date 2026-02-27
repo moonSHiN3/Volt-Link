@@ -7,6 +7,7 @@ Key capabilities include:
 - **CPO Revenue & Utilization**: Insights into station performance, revenue trends, utilization, and grid pricing intelligence with AI recommendations.
 - **CPO Station Performance**: Tracking total sessions, energy dispensed, utilization, and green credits.
 - **CPO Station Management**: Overview and detailed views of charging stations, including status, charging points, and amenities.
+- **CPO Pricing Management**: Bulk and per-station pricing configuration with DISCOM rate integration, guardrails, real-time preview, and CSV upload.
 - **Fleet Management**: Tracking and managing vehicle fleets, including detailed vehicle information, logs, and charging recommendations.
 - **DISCOM Management**: Dashboards for power generation, consumption, revenue, demand forecasting, and load drill-down.
 - **B2C Features**: User profiles, sustainability scores, active sessions, energy credit management, and station ratings/issues.

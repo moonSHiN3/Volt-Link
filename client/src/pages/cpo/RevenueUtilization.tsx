@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
@@ -90,6 +91,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
 }
 
 export default function RevenueUtilization() {
+  const [, navigate] = useLocation();
   const { actualTheme } = useTheme();
   const isDark = actualTheme === "dark";
 
@@ -150,7 +152,7 @@ export default function RevenueUtilization() {
             <ArrowsClockwise className={cn("w-4 h-4", isLoading && "animate-spin")} weight="bold" />
             Refresh
           </Button>
-          <Button data-testid="button-update-pricing">
+          <Button data-testid="button-update-pricing" onClick={() => navigate("/pricing")}>
             Update Pricing
             <CaretRight className="w-4 h-4" weight="bold" />
           </Button>
@@ -521,7 +523,7 @@ export default function RevenueUtilization() {
                 Based on current DISCOM rates and demand forecast, consider increasing peak-hour rates by 15%
                 to optimize revenue during high-demand periods.
               </p>
-              <Button size="sm" data-testid="button-update-pricing-cta">
+              <Button size="sm" data-testid="button-update-pricing-cta" onClick={() => navigate("/pricing")}>
                 Update Pricing
                 <CaretRight className="w-4 h-4" weight="bold" />
               </Button>
