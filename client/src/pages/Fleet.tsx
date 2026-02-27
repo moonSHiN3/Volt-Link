@@ -261,13 +261,25 @@ export default function Fleet() {
 
   return (
     <div className="page-container">
-      <header className="mb-8">
-        <h1 className="text-heading-2xl font-heading mb-2" data-testid="text-fleet-title">
-          Vehicle Management
-        </h1>
-        <p className="text-sm text-muted-foreground tracking-[0.02em]">
-          Manage fleet vehicles, assignments, and maintenance
-        </p>
+      <header className="flex items-start justify-between mb-8 gap-4 flex-wrap">
+        <div>
+          <h1 className="text-heading-2xl font-heading mb-2" data-testid="text-fleet-title">
+            Vehicle Management
+          </h1>
+          <p className="text-sm text-muted-foreground tracking-[0.02em]">
+            Manage fleet vehicles, assignments, and maintenance
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" data-testid="button-import">
+            <UploadSimple className="w-4 h-4" weight="bold" />
+            Import
+          </Button>
+          <Button data-testid="button-add-vehicle">
+            <PhPlus className="w-4 h-4" weight="bold" />
+            Add Vehicle
+          </Button>
+        </div>
       </header>
 
       <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
@@ -310,16 +322,6 @@ export default function Fleet() {
               <List className="w-[18px] h-[18px]" />
             </button>
           </div>
-
-          <Button variant="outline" data-testid="button-import">
-            <UploadSimple className="w-4 h-4" weight="bold" />
-            Import
-          </Button>
-
-          <Button data-testid="button-add-vehicle">
-            <PhPlus className="w-4 h-4" weight="bold" />
-            Add Vehicle
-          </Button>
         </div>
       </div>
 
