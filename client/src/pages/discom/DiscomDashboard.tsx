@@ -31,30 +31,44 @@ export default function DiscomDashboard() {
         return <div className="p-6 flex items-center justify-center h-[50vh]"><p className="text-muted-foreground animate-pulse">Loading dashboard data...</p></div>;
     }
 
-    // format consumption data for chart, group by Date and keep CPO locations as keys
+    // format consumption data for chart, group by Date and CPO / charging station
     const consumptionByDate: Record<string, any> = {};
     (consumptionData || []).forEach(d => {
         const dateStr = format(new Date(d.date), "MMM dd");
         if (!consumptionByDate[dateStr]) consumptionByDate[dateStr] = { date: dateStr };
+
         const cpoKey = d.cpo_location?.name || `CPO ${d.cpo_location_id}`;
         consumptionByDate[dateStr][cpoKey] = (consumptionByDate[dateStr][cpoKey] || 0) + d.net_consumption;
     });
     const consumptionChartData = Object.values(consumptionByDate).reverse();
 
-    // extract unique CPOs for rendering dynamic bars
-    const cpoKeys = Array.from(new Set((consumptionData || []).map(d => d.cpo_location?.name || `CPO ${d.cpo_location_id}`)));
+    // extract unique CPO series keys for rendering dynamic bars
+    const cpoKeys = Array.from(
+        new Set(
+            (consumptionData || []).map(d => {
+                return d.cpo_location?.name || `CPO ${d.cpo_location_id}`;
+            })
+        )
+    );
     const colors = ["#10b981", "#3b82f6", "#f59e0b", "#6366f1", "#ec4899"];
 
-    // format revenue data for chart
+    // format revenue data for chart, keyed by Grid (derived from CPO/location tariffs)
     const revenueByDate: Record<string, any> = {};
     (revenueData || []).forEach(d => {
         const dateStr = format(new Date(d.date), "MMM dd");
         if (!revenueByDate[dateStr]) revenueByDate[dateStr] = { date: dateStr };
-        const cpoKey = d.cpo_name || `CPO ${d.cpo_location_id}`;
-        revenueByDate[dateStr][cpoKey] = (revenueByDate[dateStr][cpoKey] || 0) + d.revenue;
+
+        const gridKey = d.grid_name || (d.grid_location_id ? `Grid ${d.grid_location_id}` : d.cpo_name || `CPO ${d.cpo_location_id}`);
+        revenueByDate[dateStr][gridKey] = (revenueByDate[dateStr][gridKey] || 0) + d.revenue;
     });
     const revenueChartData = Object.values(revenueByDate).reverse();
-    const revCpoKeys = Array.from(new Set((revenueData || []).map(d => d.cpo_name || `CPO ${d.cpo_location_id}`)));
+    const revCpoKeys = Array.from(
+        new Set(
+            (revenueData || []).map(d => {
+                return d.grid_name || (d.grid_location_id ? `Grid ${d.grid_location_id}` : d.cpo_name || `CPO ${d.cpo_location_id}`);
+            })
+        )
+    );
 
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">

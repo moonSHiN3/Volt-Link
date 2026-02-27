@@ -171,13 +171,20 @@ export interface CPOConsumption {
   cpo_location?: {
     id: number;
     name: string;
-  }
+     grid_location_id?: string;
+     grid_location?: {
+      id: string;
+      name: string;
+     };
+  };
 }
 
 export interface DiscomRevenue {
   date: string;
   cpo_location_id: number;
   cpo_name?: string;
+  grid_location_id: string;
+  grid_name?: string;
   revenue: number;
 }
 

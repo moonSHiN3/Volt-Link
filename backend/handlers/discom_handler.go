@@ -124,7 +124,7 @@ func GetDiscomConsumption(c *gin.Context) {
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
 
-	query := database.DB.Preload("CPOLocation").Preload("EnergySource").Order("date DESC")
+	query := database.DB.Preload("CPOLocation").Preload("CPOLocation.GridLocation").Preload("EnergySource").Order("date DESC")
 
 	if startDateStr != "" {
 		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
@@ -166,16 +166,24 @@ func GetDiscomRevenue(c *gin.Context) {
 	endDateStr := c.Query("end_date")
 
 	type RevenueResult struct {
-		Date          time.Time `json:"date"`
-		CPOLocationID int64     `json:"cpo_location_id"`
-		CPOName       string    `json:"cpo_name"`
-		Revenue       float64   `json:"revenue"`
+		Date           time.Time `json:"date"`
+		CPOLocationID  int64     `json:"cpo_location_id"`
+		CPOName        string    `json:"cpo_name"`
+		GridLocationID string    `json:"grid_location_id"`
+		GridName       string    `json:"grid_name"`
+		Revenue        float64   `json:"revenue"`
 	}
 	var results []RevenueResult
 
 	query := database.DB.Table("cpo_consumptions c").
-		Select("c.date, c.cpo_location_id, loc.name as cpo_name, ROUND(COALESCE(SUM(c.net_consumption * t.base_price_per_kwh), 0)::numeric, 2) as revenue").
+		Select(`c.date,
+			c.cpo_location_id,
+			loc.name as cpo_name,
+			loc.grid_location_id as grid_location_id,
+			g.name as grid_name,
+			ROUND(COALESCE(SUM(c.net_consumption * t.base_price_per_kwh), 0)::numeric, 2) as revenue`).
 		Joins("JOIN cpo_locations loc ON c.cpo_location_id = loc.id").
+		Joins("JOIN grid_locations g ON loc.grid_location_id = g.id").
 		Joins("LEFT JOIN grid_tariffs t ON loc.grid_location_id = t.location_id AND c.energy_source_id = t.energy_source_id")
 
 	if startDateStr != "" {
@@ -192,7 +200,7 @@ func GetDiscomRevenue(c *gin.Context) {
 		query = query.Where("c.energy_source_id = ?", sourceID)
 	}
 
-	err := query.Group("c.date, c.cpo_location_id, loc.name").
+	err := query.Group("c.date, c.cpo_location_id, loc.name, loc.grid_location_id, g.name").
 		Order("c.date DESC").
 		Scan(&results).Error
 
