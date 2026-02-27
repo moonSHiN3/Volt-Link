@@ -19,7 +19,7 @@ import {
   Loader2,
 } from "lucide-react";
 import gsap from "gsap";
-import { useVehicles, useChargingStations, useRecommendations, useFleetAnalytics, useCosts, useUsage, useAlerts } from "@/hooks/useApi";
+import { useVehicles, useChargingStations, useRecommendations, useFleetAnalytics, useCosts, useUsage, useAlerts, useMarkAlertRead } from "@/hooks/useApi";
 import type { Alert } from "@/shared/types";
 
 export default function Dashboard() {
@@ -35,6 +35,7 @@ export default function Dashboard() {
   const { data: costs = [] } = useCosts();
   const { data: usage = [] } = useUsage();
   const { data: initialAlerts = [] } = useAlerts();
+  const markAlertRead = useMarkAlertRead();
 
   useEffect(() => {
     if (initialAlerts.length > 0 && alerts.length === 0) {
@@ -52,7 +53,8 @@ export default function Dashboard() {
   }, []);
 
   const dismissAlert = (id: string) => {
-    setAlerts((prev) => prev.filter((a) => a.id !== id));
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, isRead: true } : a)));
+    markAlertRead.mutate(id);
   };
 
   const lowBatteryVehicles = vehicles.filter((v) => v.currentSoc <= 20);

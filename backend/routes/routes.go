@@ -112,6 +112,8 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/analytics/costs", handlers.GetAnalyticsCosts)
 		v1.GET("/analytics/usage", handlers.GetAnalyticsUsage)
 		v1.GET("/alerts", handlers.GetAlerts)
+		v1.PATCH("/alerts/:id/read", handlers.MarkAlertRead)
+		v1.PATCH("/alerts/read-all", handlers.MarkAllAlertsRead)
 
 		discom := v1.Group("/discom")
 		{

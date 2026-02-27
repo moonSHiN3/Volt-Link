@@ -63,7 +63,7 @@ const discomInsightNav = [
 ];
 
 export function AppSidebar() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const { role, setRole } = useRole();
 
   const currentMainNav = role === "DISCOM_MANAGER" ? discomMainNav : mainNav;
@@ -172,10 +172,20 @@ export function AppSidebar() {
             </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-[200px]">
-            <DropdownMenuItem onClick={() => setRole("FLEET_MANAGER")}>
+            <DropdownMenuItem
+              onClick={() => {
+                setRole("FLEET_MANAGER");
+                navigate("/");
+              }}
+            >
               Fleet Manager
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setRole("DISCOM_MANAGER")}>
+            <DropdownMenuItem
+              onClick={() => {
+                setRole("DISCOM_MANAGER");
+                navigate("/");
+              }}
+            >
               DISCOM Manager
             </DropdownMenuItem>
           </DropdownMenuContent>

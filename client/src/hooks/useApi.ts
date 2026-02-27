@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession } from '@/lib/api';
 import type {
   Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle,
@@ -84,6 +84,49 @@ export function useAlerts(fleetId: string = 'FLEET001') {
       if (!res.ok) throw new Error('Failed to fetch alerts');
       return res.json();
     }
+  });
+}
+
+export function useMarkAlertRead(fleetId: string = 'FLEET001') {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/v1/alerts/${id}/read`, {
+        method: 'PATCH',
+      });
+      if (!res.ok) throw new Error('Failed to mark alert read');
+      // response body is not critical; may be empty
+      try {
+        return await res.json();
+      } catch {
+        return null;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/v1/alerts', fleetId] });
+    },
+  });
+}
+
+export function useMarkAllAlertsRead(fleetId: string = 'FLEET001') {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/v1/alerts/read-all?fleet_id=${fleetId}`, {
+        method: 'PATCH',
+      });
+      if (!res.ok) throw new Error('Failed to mark all alerts read');
+      try {
+        return await res.json();
+      } catch {
+        return null;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/v1/alerts', fleetId] });
+    },
   });
 }
 

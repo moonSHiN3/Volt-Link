@@ -5,6 +5,7 @@ import type { Alert } from "@/shared/types";
 interface AlertBannerProps {
   alert: Alert;
   onDismiss?: (id: string) => void;
+  onMarkRead?: (id: string) => void;
 }
 
 const alertStyles = {
@@ -28,7 +29,7 @@ const alertStyles = {
   },
 };
 
-export function AlertBanner({ alert, onDismiss }: AlertBannerProps) {
+export function AlertBanner({ alert, onDismiss, onMarkRead }: AlertBannerProps) {
   const style = alertStyles[alert.type];
   const Icon = style.IconComponent;
 
@@ -40,6 +41,7 @@ export function AlertBanner({ alert, onDismiss }: AlertBannerProps) {
         alert.isRead && "opacity-50"
       )}
       data-testid={`alert-${alert.id}`}
+      onClick={() => onMarkRead?.(alert.id)}
     >
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <Icon className={cn("w-5 h-5 shrink-0", style.icon)} />
@@ -55,7 +57,10 @@ export function AlertBanner({ alert, onDismiss }: AlertBannerProps) {
       </div>
       {onDismiss && (
         <button
-          onClick={() => onDismiss(alert.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDismiss(alert.id);
+          }}
           className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-muted/50"
           data-testid={`button-dismiss-alert-${alert.id}`}
         >

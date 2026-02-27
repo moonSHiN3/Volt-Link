@@ -925,6 +925,67 @@ paths:
       summary: Get alerts
       tags:
       - alerts
+  /alerts/{id}/read:
+    patch:
+      consumes:
+      - application/json
+      description: Mark a single alert as read
+      parameters:
+      - description: Alert ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Mark alert as read
+      tags:
+      - alerts
+  /alerts/read-all:
+    patch:
+      consumes:
+      - application/json
+      description: Mark all alerts as read, optionally filtered by fleet_id
+      parameters:
+      - description: Fleet ID to filter by
+        in: query
+        name: fleet_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Mark all alerts as read
+      tags:
+      - alerts
   /analytics/costs:
     get:
       consumes:

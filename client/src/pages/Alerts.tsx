@@ -4,12 +4,14 @@ import { AlertBanner } from "@/components/data-display/AlertBanner";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Bell, CheckCheck } from "lucide-react";
-import { useAlerts } from "@/hooks/useApi";
+import { useAlerts, useMarkAlertRead, useMarkAllAlertsRead } from "@/hooks/useApi";
 import type { Alert } from "@/shared/types";
 
 export default function Alerts() {
   useDocumentTitle("Alerts");
   const { data: initialAlerts = [] } = useAlerts();
+  const markAlertRead = useMarkAlertRead();
+  const markAllAlertsRead = useMarkAllAlertsRead();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [filter, setFilter] = useState<string>("all");
 
@@ -28,12 +30,14 @@ export default function Alerts() {
 
   const unreadCount = alerts.filter((a) => !a.isRead).length;
 
-  const dismissAlert = (id: string) => {
-    setAlerts((prev) => prev.filter((a) => a.id !== id));
+  const handleMarkRead = (id: string) => {
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, isRead: true } : a)));
+    markAlertRead.mutate(id);
   };
 
   const markAllRead = () => {
     setAlerts((prev) => prev.map((a) => ({ ...a, isRead: true })));
+    markAllAlertsRead.mutate();
   };
 
   return (
@@ -86,7 +90,7 @@ export default function Alerts() {
               <AlertBanner
                 key={alert.id}
                 alert={alert}
-                onDismiss={dismissAlert}
+                onMarkRead={handleMarkRead}
               />
             ))}
           </div>
