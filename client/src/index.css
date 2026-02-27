@@ -758,6 +758,26 @@
     transform: scale(1.1);
   }
 
+  .text-overline {
+    font-family: 'Address Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.625rem;
+    font-weight: 500;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .text-caption {
+    font-family: 'Address Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.625rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    font-feature-settings: "tnum";
+    color: hsl(var(--muted-foreground));
+  }
+
   .status-value {
     font-size: 3rem;
     font-weight: 700;
