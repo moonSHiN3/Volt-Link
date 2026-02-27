@@ -8,8 +8,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Search,
-  Upload,
-  Plus,
   LayoutGrid,
   List,
 } from "lucide-react";
@@ -18,6 +16,8 @@ import {
   MapTrifold,
   Lightning,
   UserCircle as PhUserCircle,
+  UploadSimple,
+  Plus as PhPlus,
 } from "@phosphor-icons/react";
 import { getVehicleImageUrl } from "@/lib/vehicleImages";
 import { useExtendedVehicles } from "@/hooks/useApi";
@@ -312,12 +312,12 @@ export default function Fleet() {
           </div>
 
           <Button variant="outline" data-testid="button-import">
-            <Upload className="w-4 h-4" />
+            <UploadSimple className="w-4 h-4" weight="duotone" />
             Import
           </Button>
 
           <Button data-testid="button-add-vehicle">
-            <Plus className="w-4 h-4" />
+            <PhPlus className="w-4 h-4" weight="duotone" />
             Add Vehicle
           </Button>
         </div>
