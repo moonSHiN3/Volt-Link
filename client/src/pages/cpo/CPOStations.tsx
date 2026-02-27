@@ -61,7 +61,8 @@ export default function CPOStations() {
     setCurrentPage(1);
   }, [searchQuery, statusFilter, locationFilter]);
 
-  const handleStationClick = (_stationId: string) => {
+  const handleStationClick = (stationId: string) => {
+    navigate(`/stations/${stationId}`);
   };
 
   return (

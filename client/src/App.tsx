@@ -28,6 +28,7 @@ import DiscomRates from "@/pages/discom/DiscomRates";
 import DiscomCredits from "@/pages/discom/DiscomCredits";
 // CPO Pages
 import CPOStations from "@/pages/cpo/CPOStations";
+import StationDetail from "@/pages/cpo/StationDetail";
 
 import { Button } from "@/components/ui/button";
 import { Bell, Zap } from "lucide-react";
@@ -38,6 +39,7 @@ function Router() {
   if (role === "CPO") {
     return (
       <Switch>
+        <Route path="/stations/:stationId" component={StationDetail} />
         <Route path="/" component={CPOStations} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
