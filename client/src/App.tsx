@@ -26,12 +26,24 @@ import DiscomPowerGeneration from "@/pages/discom/DiscomPowerGeneration";
 import DiscomDemand from "@/pages/discom/DiscomDemand";
 import DiscomRates from "@/pages/discom/DiscomRates";
 import DiscomCredits from "@/pages/discom/DiscomCredits";
+// CPO Pages
+import CPOStations from "@/pages/cpo/CPOStations";
 
 import { Button } from "@/components/ui/button";
 import { Bell, Zap } from "lucide-react";
 
 function Router() {
   const { role } = useRole();
+
+  if (role === "CPO") {
+    return (
+      <Switch>
+        <Route path="/" component={CPOStations} />
+        <Route path="/settings" component={Settings} />
+        <Route component={NotFound} />
+      </Switch>
+    );
+  }
 
   if (role === "DISCOM_MANAGER") {
     return (

@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
-export type Role = "FLEET_MANAGER" | "DISCOM_MANAGER";
+export type Role = "FLEET_MANAGER" | "DISCOM_MANAGER" | "CPO";
+
+const VALID_ROLES: Role[] = ["FLEET_MANAGER", "DISCOM_MANAGER", "CPO"];
 
 interface RoleContextType {
     role: Role;
@@ -14,7 +16,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         const savedRole = localStorage.getItem("voltlink-role") as Role;
-        if (savedRole && (savedRole === "FLEET_MANAGER" || savedRole === "DISCOM_MANAGER")) {
+        if (savedRole && VALID_ROLES.includes(savedRole)) {
             setRoleState(savedRole);
         }
     }, []);

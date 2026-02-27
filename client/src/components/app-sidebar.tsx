@@ -62,12 +62,18 @@ const discomInsightNav = [
   { title: "Credits", url: "/discom/credits", icon: BatteryCharging },
 ];
 
+const cpoMainNav = [
+  { title: "Stations", url: "/", icon: MapPin },
+];
+
+const cpoInsightNav: typeof insightNav = [];
+
 export function AppSidebar() {
   const [location, navigate] = useLocation();
   const { role, setRole } = useRole();
 
-  const currentMainNav = role === "DISCOM_MANAGER" ? discomMainNav : mainNav;
-  const currentInsightNav = role === "DISCOM_MANAGER" ? discomInsightNav : insightNav;
+  const currentMainNav = role === "DISCOM_MANAGER" ? discomMainNav : role === "CPO" ? cpoMainNav : mainNav;
+  const currentInsightNav = role === "DISCOM_MANAGER" ? discomInsightNav : role === "CPO" ? cpoInsightNav : insightNav;
 
   return (
     <Sidebar collapsible="icon">
@@ -109,28 +115,30 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            Insights
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {currentInsightNav.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location === item.url}
-                  >
-                    <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                      <item.icon className="w-4 h-4" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {currentInsightNav.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              Insights
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {currentInsightNav.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={location === item.url}
+                    >
+                      <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
+                        <item.icon className="w-4 h-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -157,15 +165,15 @@ export function AppSidebar() {
             <div className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
               <div className="w-9 h-9 shrink-0 rounded-lg bg-muted flex items-center justify-center">
                 <span className="text-xs font-semibold text-muted-foreground">
-                  {role === "DISCOM_MANAGER" ? "DM" : "FM"}
+                  {role === "CPO" ? "CPO" : role === "DISCOM_MANAGER" ? "DM" : "FM"}
                 </span>
               </div>
               <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
                 <span className="text-xs font-medium whitespace-nowrap">
-                  {role === "DISCOM_MANAGER" ? "DISCOM Manager" : "Fleet Manager"}
+                  {role === "CPO" ? "CPO" : role === "DISCOM_MANAGER" ? "DISCOM Manager" : "Fleet Manager"}
                 </span>
                 <span className="text-[10px] text-muted-foreground font-display whitespace-nowrap">
-                  {role === "DISCOM_MANAGER" ? "DISCOM001" : "FLEET001"}
+                  {role === "CPO" ? "CPO001" : role === "DISCOM_MANAGER" ? "DISCOM001" : "FLEET001"}
                 </span>
               </div>
               <ChevronUp className="w-4 h-4 text-muted-foreground ml-auto group-data-[collapsible=icon]:hidden" />
@@ -187,6 +195,14 @@ export function AppSidebar() {
               }}
             >
               DISCOM Manager
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setRole("CPO");
+                navigate("/");
+              }}
+            >
+              CPO
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
