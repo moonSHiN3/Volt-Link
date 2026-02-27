@@ -129,28 +129,3 @@ func GetEnergyCreditAccount(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, account)
 }
-
-// GetCPOConsumption godoc
-// @Summary Get CPO Consumption
-// @Description Retrieve CPO consumption records
-// @Tags consumption
-// @Accept json
-// @Produce json
-// @Param location_id query string false "Filter by Location ID"
-// @Success 200 {array} models.CPOConsumption
-// @Failure 500 {object} map[string]interface{}
-// @Router /cpo-consumption [get]
-func GetCPOConsumption(c *gin.Context) {
-	var consumption []models.CPOConsumption
-	query := database.DB
-
-	if locationId := c.Query("location_id"); locationId != "" {
-		query = query.Where("cpo_location_id = ?", locationId)
-	}
-
-	if err := query.Order("date DESC").Find(&consumption).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, consumption)
-}

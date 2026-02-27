@@ -35,7 +35,7 @@ export function useFleetAnalytics(fleetId: string = 'FLEET001') {
 
 export function useDrivers() {
   return useQuery<any[]>({
-    queryKey: ['/api/v1/drivers'],
+    queryKey: ['/api/v1/users?role=DRIVER'],
     select: (data: any) =>
       (data || []).map((d: any) => ({
         id: d.id,
@@ -47,29 +47,48 @@ export function useDrivers() {
   });
 }
 
-export function useSessions() {
+export function useSessions(fleetId: string = 'FLEET001') {
   return useQuery<any[]>({
-    queryKey: ['/api/v1/sessions'],
+    queryKey: ['/api/v1/fleets', fleetId, 'sessions'],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/sessions`);
+      if (!res.ok) throw new Error('Failed to fetch sessions');
+      return res.json();
+    },
     select: (data: any) => (data || []).map(mapSession),
   });
 }
 
-export function useCosts(fleetId: string = 'FLEET001') {
+export function useCosts(fleetId: string = 'FLEET001', filters?: { startDate?: string, endDate?: string }) {
   return useQuery<CostDataPoint[]>({
-    queryKey: ['/api/v1/analytics/costs', fleetId],
+    queryKey: ['/api/v1/fleets', fleetId, 'costs', filters],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/analytics/costs?fleet_id=${fleetId}`);
+      let url = `/api/v1/fleets/${fleetId}/costs`;
+      const params = new URLSearchParams();
+      if (filters?.startDate) params.append('start_date', filters.startDate);
+      if (filters?.endDate) params.append('end_date', filters.endDate);
+      const str = params.toString();
+      if (str) url += `?${str}`;
+
+      const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch costs');
       return res.json();
     }
   });
 }
 
-export function useUsage(fleetId: string = 'FLEET001') {
+export function useUsage(fleetId: string = 'FLEET001', filters?: { startDate?: string, endDate?: string }) {
   return useQuery<UsageDataPoint[]>({
-    queryKey: ['/api/v1/analytics/usage', fleetId],
+    queryKey: ['/api/v1/fleets', fleetId, 'usage', filters],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/analytics/usage?fleet_id=${fleetId}`);
+      let url = `/api/v1/fleets/${fleetId}/usage`;
+      const params = new URLSearchParams();
+      if (filters?.startDate) params.append('start_date', filters.startDate);
+      if (filters?.endDate) params.append('end_date', filters.endDate);
+      const str = params.toString();
+      if (str) url += `?${str}`;
+
+      const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch usage');
       return res.json();
     }
@@ -138,6 +157,8 @@ export function useExtendedVehicles() {
 
 export interface DiscomFilters {
   source_id?: string;
+  grid_id?: string;
+  cpo_id?: string;
   start_date?: string;
   end_date?: string;
 }
@@ -146,6 +167,8 @@ const buildQueryString = (filters?: DiscomFilters) => {
   if (!filters) return '';
   const params = new URLSearchParams();
   if (filters.source_id) params.append('source_id', filters.source_id);
+  if (filters.grid_id) params.append('grid_id', filters.grid_id);
+  if (filters.cpo_id) params.append('cpo_id', filters.cpo_id);
   if (filters.start_date) params.append('start_date', filters.start_date);
   if (filters.end_date) params.append('end_date', filters.end_date);
   const str = params.toString();

@@ -147,47 +147,6 @@ func DeleteVehicle(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Vehicle deleted"})
 }
 
-// GetVehicleRecommendations godoc
-// @Summary Get vehicle recommendations
-// @Description Get AI recommendations for a vehicle
-// @Tags vehicles
-// @Accept json
-// @Produce json
-// @Param id path string true "Vehicle ID"
-// @Success 200 {array} map[string]interface{}
-// @Failure 500 {object} map[string]string
-// @Router /vehicles/{id}/recommendations [get]
-func GetVehicleRecommendations(c *gin.Context) {
-	vehicleId := c.Param("id")
-
-	var recs []models.AIRecommendation
-	if err := database.DB.Where("vehicle_id = ?", vehicleId).Preload("EVSE").Find(&recs).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	type RecResponse struct {
-		models.AIRecommendation
-		StationName string `json:"station_name"`
-		StationID   string `json:"station_id"`
-	}
-
-	var response []RecResponse
-	for _, rec := range recs {
-		r := RecResponse{AIRecommendation: rec}
-		if rec.EVSE != nil {
-			var cpoLoc models.CPOLocation
-			if err := database.DB.First(&cpoLoc, "id = ?", rec.EVSE.LocationID).Error; err == nil {
-				r.StationName = cpoLoc.Name
-				r.StationID = "STN" + rec.EVSE.LocationID
-			}
-		}
-		response = append(response, r)
-	}
-
-	c.JSON(http.StatusOK, response)
-}
-
 // GetExtendedVehicles returns the complex ExtendedVehicle view
 func GetExtendedVehicles(c *gin.Context) {
 	var dbVehicles []models.Vehicle

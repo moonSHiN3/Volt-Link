@@ -36,7 +36,6 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/users", handlers.CreateUser)
 		v1.PUT("/users/:id", handlers.UpdateUser)
 		v1.DELETE("/users/:id", handlers.DeleteUser)
-		v1.GET("/drivers", handlers.GetDrivers)
 
 		v1.GET("/fleets", handlers.GetFleets)
 		v1.GET("/fleets/:id", handlers.GetFleet)
@@ -46,6 +45,8 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/fleets/:id/vehicles", handlers.GetFleetVehicles)
 		v1.GET("/fleets/:id/analytics", handlers.GetFleetAnalytics)
 		v1.GET("/fleets/:id/sessions", handlers.GetFleetSessions)
+		v1.GET("/fleets/:id/costs", handlers.GetFleetCosts)
+		v1.GET("/fleets/:id/usage", handlers.GetFleetUsage)
 
 		v1.GET("/vehicles", handlers.GetVehicles)
 		v1.GET("/vehicles/extended", handlers.GetExtendedVehicles)
@@ -53,7 +54,6 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/vehicles", handlers.CreateVehicle)
 		v1.PUT("/vehicles/:id", handlers.UpdateVehicle)
 		v1.DELETE("/vehicles/:id", handlers.DeleteVehicle)
-		v1.GET("/vehicles/:id/recommendations", handlers.GetVehicleRecommendations)
 
 		v1.GET("/charging-stations", handlers.GetChargingStations)
 		v1.GET("/charging-stations/:id", handlers.GetChargingStation)
@@ -66,12 +66,6 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/charging-stations/:id/issues", handlers.GetStationIssues)
 		v1.GET("/charging-stations/:id/rates", handlers.GetStationRates)
 		v1.GET("/charging-stations/:id/forecast", handlers.GetStationForecast)
-
-		v1.GET("/sessions", handlers.GetSessions)
-		v1.GET("/sessions/:id", handlers.GetSession)
-		v1.POST("/sessions", handlers.CreateSession)
-		v1.PUT("/sessions/:id", handlers.UpdateSession)
-		v1.DELETE("/sessions/:id", handlers.DeleteSession)
 
 		v1.GET("/recommendations", handlers.GetRecommendations)
 		v1.GET("/recommendations/:id", handlers.GetRecommendation)
@@ -105,12 +99,8 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/energy-credit-accounts", handlers.GetEnergyCreditAccounts)
 		v1.GET("/energy-credit-accounts/:id", handlers.GetEnergyCreditAccount)
 
-		v1.GET("/cpo-consumption", handlers.GetCPOConsumption)
-
 		v1.GET("/driver-compliance-logs", handlers.GetDriverComplianceLogs)
 
-		v1.GET("/analytics/costs", handlers.GetAnalyticsCosts)
-		v1.GET("/analytics/usage", handlers.GetAnalyticsUsage)
 		v1.GET("/alerts", handlers.GetAlerts)
 		v1.PATCH("/alerts/:id/read", handlers.MarkAlertRead)
 		v1.PATCH("/alerts/read-all", handlers.MarkAllAlertsRead)

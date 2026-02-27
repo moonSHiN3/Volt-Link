@@ -223,7 +223,7 @@ func GetFleetSessions(c *gin.Context) {
 	fleetId := c.Param("id")
 
 	var sessions []models.Session
-	query := database.DB.Where("fleet_id = ?", fleetId)
+	query := database.DB.Preload("Vehicle").Where("fleet_id = ?", fleetId)
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
@@ -234,4 +234,74 @@ func GetFleetSessions(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, sessions)
+}
+
+// GetFleetCosts godoc
+// @Summary Get fleet costs
+// @Description Get cost analytics data for a specific fleet
+// @Tags fleets
+// @Accept json
+// @Produce json
+// @Param id path string true "Fleet ID"
+// @Param start_date query string false "Start Date (YYYY-MM-DD)"
+// @Param end_date query string false "End Date (YYYY-MM-DD)"
+// @Success 200 {array} models.CostDataPoint
+// @Failure 500 {object} map[string]string
+// @Router /fleets/{id}/costs [get]
+func GetFleetCosts(c *gin.Context) {
+	fleetID := c.Param("id")
+	startDate := c.Query("start_date")
+	endDate := c.Query("end_date")
+
+	var costs []models.CostDataPoint
+	query := database.DB.Where("fleet_id = ?", fleetID)
+
+	if startDate != "" {
+		query = query.Where("date >= ?", startDate)
+	}
+	if endDate != "" {
+		query = query.Where("date <= ?", endDate)
+	}
+
+	if err := query.Find(&costs).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, costs)
+}
+
+// GetFleetUsage godoc
+// @Summary Get fleet usage
+// @Description Get usage analytics data for a specific fleet
+// @Tags fleets
+// @Accept json
+// @Produce json
+// @Param id path string true "Fleet ID"
+// @Param start_date query string false "Start Date (YYYY-MM-DD)"
+// @Param end_date query string false "End Date (YYYY-MM-DD)"
+// @Success 200 {array} models.UsageDataPoint
+// @Failure 500 {object} map[string]string
+// @Router /fleets/{id}/usage [get]
+func GetFleetUsage(c *gin.Context) {
+	fleetID := c.Param("id")
+	// Usage is hourly, but filtering by date is common
+	startDate := c.Query("start_date")
+	endDate := c.Query("end_date")
+
+	var usage []models.UsageDataPoint
+	query := database.DB.Where("fleet_id = ?", fleetID)
+
+	if startDate != "" {
+		// Assuming date is in standard format and comparison handles substrings effectively.
+		query = query.Where("date >= ?", startDate)
+	}
+	if endDate != "" {
+		query = query.Where("date <= ?", endDate)
+	}
+
+	if err := query.Find(&usage).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, usage)
 }

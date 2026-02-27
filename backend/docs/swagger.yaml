@@ -986,62 +986,6 @@ paths:
       summary: Mark all alerts as read
       tags:
       - alerts
-  /analytics/costs:
-    get:
-      consumes:
-      - application/json
-      description: Get cost analytics data
-      parameters:
-      - description: Fleet ID to filter by
-        in: query
-        name: fleet_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.CostDataPoint'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get analytics costs
-      tags:
-      - analytics
-  /analytics/usage:
-    get:
-      consumes:
-      - application/json
-      description: Get usage analytics data
-      parameters:
-      - description: Fleet ID to filter by
-        in: query
-        name: fleet_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.UsageDataPoint'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get analytics usage
-      tags:
-      - analytics
   /b2c/bookings/{id}/cancel:
     post:
       consumes:
@@ -2129,33 +2073,6 @@ paths:
       summary: Rate a charging station
       tags:
       - charging-stations
-  /cpo-consumption:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve CPO consumption records
-      parameters:
-      - description: Filter by Location ID
-        in: query
-        name: location_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.CPOConsumption'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get CPO Consumption
-      tags:
-      - consumption
   /discom/consumption:
     get:
       consumes:
@@ -2165,6 +2082,14 @@ paths:
       - description: Energy Source ID filter
         in: query
         name: source_id
+        type: string
+      - description: Grid Location ID filter
+        in: query
+        name: grid_id
+        type: string
+      - description: CPO Location ID filter
+        in: query
+        name: cpo_id
         type: string
       - description: Start Date (YYYY-MM-DD)
         in: query
@@ -2704,6 +2629,43 @@ paths:
       summary: Get fleet analytics
       tags:
       - fleets
+  /fleets/{id}/costs:
+    get:
+      consumes:
+      - application/json
+      description: Get cost analytics data for a specific fleet
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Start Date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End Date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.CostDataPoint'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get fleet costs
+      tags:
+      - fleets
   /fleets/{id}/sessions:
     get:
       consumes:
@@ -2735,6 +2697,43 @@ paths:
               type: string
             type: object
       summary: List fleet sessions
+      tags:
+      - fleets
+  /fleets/{id}/usage:
+    get:
+      consumes:
+      - application/json
+      description: Get usage analytics data for a specific fleet
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Start Date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End Date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.UsageDataPoint'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get fleet usage
       tags:
       - fleets
   /fleets/{id}/vehicles:
@@ -3121,7 +3120,8 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/models.AIRecommendation'
+              additionalProperties: true
+              type: object
             type: array
         "500":
           description: Internal Server Error
@@ -3260,166 +3260,6 @@ paths:
       summary: Update a Recommendation
       tags:
       - recommendations
-  /sessions:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a list of all charging sessions
-      parameters:
-      - description: Filter by Status
-        in: query
-        name: status
-        type: string
-      - description: Filter by Fleet ID
-        in: query
-        name: fleet_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.Session'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get all Sessions
-      tags:
-      - sessions
-    post:
-      consumes:
-      - application/json
-      description: Create a new charging session
-      parameters:
-      - description: Session object
-        in: body
-        name: session
-        required: true
-        schema:
-          $ref: '#/definitions/models.Session'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/models.Session'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Create a Session
-      tags:
-      - sessions
-  /sessions/{id}:
-    delete:
-      consumes:
-      - application/json
-      description: Delete a specific charging session by ID
-      parameters:
-      - description: Session ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Delete a Session
-      tags:
-      - sessions
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a specific charging session by its ID
-      parameters:
-      - description: Session ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.Session'
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Session by ID
-      tags:
-      - sessions
-    put:
-      consumes:
-      - application/json
-      description: Update an existing charging session by ID
-      parameters:
-      - description: Session ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Updated Session object
-        in: body
-        name: session
-        required: true
-        schema:
-          $ref: '#/definitions/models.Session'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.Session'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties: true
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Update a Session
-      tags:
-      - sessions
   /users:
     get:
       consumes:
@@ -3766,36 +3606,6 @@ paths:
               type: string
             type: object
       summary: Update a vehicle
-      tags:
-      - vehicles
-  /vehicles/{id}/recommendations:
-    get:
-      consumes:
-      - application/json
-      description: Get AI recommendations for a vehicle
-      parameters:
-      - description: Vehicle ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              additionalProperties: true
-              type: object
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get vehicle recommendations
       tags:
       - vehicles
 swagger: "2.0"

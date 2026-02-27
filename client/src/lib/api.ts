@@ -139,8 +139,8 @@ export function mapRecommendation(apiData: any): Recommendation {
   return {
     id: converted.id,
     vehicleId: converted.vehicleId,
-    stationId: converted.evseId,
-    stationName: `Station ${converted.evseId}`,
+    stationId: converted.stationId || String(converted.evseId),
+    stationName: converted.stationName || `Station ${converted.evseId}`,
     type: type,
     reasonSummary: converted.reasonSummary,
     predictedCost: converted.predictedCost,

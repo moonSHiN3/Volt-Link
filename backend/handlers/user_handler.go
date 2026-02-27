@@ -156,12 +156,3 @@ func DeleteUser(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "User deleted"})
 }
-
-func GetDrivers(c *gin.Context) {
-	var drivers []models.User
-	if err := database.DB.Where("role = ?", "DRIVER").Find(&drivers).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, drivers)
-}

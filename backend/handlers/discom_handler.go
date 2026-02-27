@@ -114,6 +114,8 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param source_id query string false "Energy Source ID filter"
+// @Param grid_id query string false "Grid Location ID filter"
+// @Param cpo_id query string false "CPO Location ID filter"
 // @Param start_date query string false "Start Date (YYYY-MM-DD)"
 // @Param end_date query string false "End Date (YYYY-MM-DD)"
 // @Success 200 {array} models.CPOConsumption
@@ -121,23 +123,36 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 // @Router /discom/consumption [get]
 func GetDiscomConsumption(c *gin.Context) {
 	sourceID := c.Query("source_id")
+	gridID := c.Query("grid_id")
+	cpoID := c.Query("cpo_id")
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
 
 	query := database.DB.Preload("CPOLocation").Preload("CPOLocation.GridLocation").Preload("EnergySource").Order("date DESC")
 
+	if gridID != "" && gridID != "all" {
+		query = query.Joins("JOIN cpo_locations ON cpo_consumptions.cpo_location_id = cpo_locations.id").
+			Where("cpo_locations.grid_location_id = ?", gridID)
+	}
+
 	if startDateStr != "" {
 		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
-			query = query.Where("date >= ?", parsed)
+			query = query.Where("cpo_consumptions.date >= ?", parsed)
 		}
 	}
 	if endDateStr != "" {
 		if parsed, err := time.Parse("2006-01-02", endDateStr); err == nil {
-			query = query.Where("date <= ?", parsed.Add(24*time.Hour-time.Second))
+			query = query.Where("cpo_consumptions.date <= ?", parsed.Add(24*time.Hour-time.Second))
 		}
 	}
 	if sourceID != "" && sourceID != "all" {
-		query = query.Where("energy_source_id = ?", sourceID)
+		query = query.Where("cpo_consumptions.energy_source_id = ?", sourceID)
+	}
+	if cpoID != "" && cpoID != "all" {
+		// handle cpo_id filtering
+		if parsedCpoId, err := strconv.ParseInt(cpoID, 10, 64); err == nil {
+			query = query.Where("cpo_consumptions.cpo_location_id = ?", parsedCpoId)
+		}
 	}
 
 	var consumption []models.CPOConsumption
@@ -213,8 +228,8 @@ func GetDiscomRevenue(c *gin.Context) {
 }
 
 type CPOForecastWithGrid struct {
-	CPOLocationID int64     `json:"cpo_location_id"`
-	GridLocationID string   `json:"grid_location_id"`
+	CPOLocationID  int64     `json:"cpo_location_id"`
+	GridLocationID string    `json:"grid_location_id"`
 	Date           time.Time `json:"date"`
 	ForecastKw     float64   `json:"forecast_kw"`
 	CPOName        string    `json:"cpo_name,omitempty"`
@@ -272,7 +287,7 @@ func GetDiscomDemandForecast(c *gin.Context) {
 			aggregated[k] += p.ForecastKw
 
 			cpoForecasts = append(cpoForecasts, CPOForecastWithGrid{
-				CPOLocationID: s.ID,
+				CPOLocationID:  s.ID,
 				GridLocationID: s.GridLocationID,
 				Date:           day,
 				ForecastKw:     p.ForecastKw,
