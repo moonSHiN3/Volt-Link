@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Filter } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface FilterDropdownProps {
   activeFilter: 'all' | 'critical' | 'low' | 'healthy';
@@ -38,25 +39,34 @@ export function FilterDropdown({ activeFilter, onFilterChange, counts, iconOnly,
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={iconOnly
-          ? `tab-button icon-only relative ${className || ''}`
-          : `btn-secondary flex items-center gap-2 ${className || ''}`
-        }
-        data-testid="button-filter"
-      >
-        <Filter className={iconOnly ? "w-[18px] h-[18px]" : "w-4 h-4"} />
-        {!iconOnly && 'Filter'}
-        {activeFilter !== 'all' && (
-          <span className={iconOnly
-            ? "absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500"
-            : "ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-black/10 dark:bg-white/10"
-          }>
-            {!iconOnly && '1'}
-          </span>
-        )}
-      </button>
+      {iconOnly ? (
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setIsOpen(!isOpen)}
+          className={`relative ${className || ''}`}
+          data-testid="button-filter"
+        >
+          <Filter className="h-4 w-4" />
+          {activeFilter !== 'all' && (
+            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500" />
+          )}
+        </Button>
+      ) : (
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className={`btn-secondary flex items-center gap-2 ${className || ''}`}
+          data-testid="button-filter"
+        >
+          <Filter className="w-4 h-4" />
+          Filter
+          {activeFilter !== 'all' && (
+            <span className="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-black/10 dark:bg-white/10">
+              1
+            </span>
+          )}
+        </button>
+      )}
 
       {isOpen && (
         <div className="absolute top-full mt-2 right-0 w-64 rounded-lg overflow-hidden z-[1000]">
