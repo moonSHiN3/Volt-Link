@@ -310,12 +310,12 @@ export default function Fleet() {
             </button>
           </div>
 
-          <button className="btn-secondary" data-testid="button-import">
+          <button className="btn-secondary min-h-10 px-8" data-testid="button-import">
             <Upload className="w-4 h-4" />
             Import
           </button>
 
-          <button className="btn-primary" data-testid="button-add-vehicle">
+          <button className="btn-primary min-h-10 px-8" data-testid="button-add-vehicle">
             <Plus className="w-4 h-4" />
             Add Vehicle
           </button>
