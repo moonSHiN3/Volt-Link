@@ -93,7 +93,7 @@ export default function DiscomPowerGeneration() {
                                         <TableCell className="font-medium">{row.energy_source?.name || "N/A"}</TableCell>
                                         <TableCell>
                                             <span className="capitalize px-2 py-1 rounded-full bg-secondary text-xs">
-                                                {row.energy_source?.type || "N/A"}
+                                                {row.energy_source?.category || "N/A"}
                                             </span>
                                         </TableCell>
                                         <TableCell className="text-right">{row.generation_kw.toFixed(2)}</TableCell>

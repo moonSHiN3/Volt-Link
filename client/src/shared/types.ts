@@ -188,12 +188,28 @@ export interface DiscomDemandForecast {
   forecast_kw: number;
 }
 
-export interface DiscomHourlyLoad {
+export interface CPODemandForecast {
   id: number;
   date: string;
-  hour: number;
+  cpo_location_id: number;
+  forecast_kw: number;
+  cpo_location?: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface CPOForecastWithGrid {
+  cpo_location_id: number;
   grid_location_id: string;
-  total_load_kw: number;
+  date: string;
+  forecast_kw: number;
+  cpo_name?: string;
+}
+
+export interface DiscomDemandForecastResponse {
+  grid: DiscomDemandForecast[];
+  cpos: CPOForecastWithGrid[];
 }
 
 export interface DiscomCreditSummary {

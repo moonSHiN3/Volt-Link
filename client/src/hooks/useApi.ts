@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession } from '@/lib/api';
 import type {
   Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle,
-  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecast, DiscomHourlyLoad, DiscomCreditSummary, EnergySource
+  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecastResponse, CPODemandForecast, DiscomCreditSummary, EnergySource
 } from '@/shared/types';
 
 export function useVehicles() {
@@ -154,14 +154,25 @@ export function useDiscomRevenue(filters?: DiscomFilters) {
 }
 
 export function useDiscomDemandForecast() {
-  return useQuery<DiscomDemandForecast[]>({
+  return useQuery<DiscomDemandForecastResponse>({
     queryKey: ['/api/v1/discom/demand-forecast'],
   });
 }
 
-export function useDiscomLoadDrillDown() {
-  return useQuery<DiscomHourlyLoad[]>({
-    queryKey: ['/api/v1/discom/load-drill-down'],
+export function useStationForecast(
+  stationId?: number,
+  horizon: '7d' | '30d' | '3m' = '7d',
+) {
+  const horizonDays = horizon === '7d' ? 7 : horizon === '30d' ? 30 : 90;
+
+  return useQuery<CPODemandForecast[]>({
+    queryKey: ['/api/v1/charging-stations', stationId, 'forecast', horizon],
+    enabled: !!stationId,
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/charging-stations/${stationId}/forecast?horizon_days=${horizonDays}`);
+      if (!res.ok) throw new Error('Failed to fetch station forecast');
+      return res.json();
+    },
   });
 }
 

@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"net/http"
+	"sort"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -202,40 +204,96 @@ func GetDiscomRevenue(c *gin.Context) {
 	c.JSON(http.StatusOK, results)
 }
 
+type CPOForecastWithGrid struct {
+	CPOLocationID int64     `json:"cpo_location_id"`
+	GridLocationID string   `json:"grid_location_id"`
+	Date           time.Time `json:"date"`
+	ForecastKw     float64   `json:"forecast_kw"`
+	CPOName        string    `json:"cpo_name,omitempty"`
+}
+
+type DiscomDemandForecastResponse struct {
+	Grid []models.DiscomDemandForecast `json:"grid"`
+	CPOs []CPOForecastWithGrid         `json:"cpos"`
+}
+
 // GetDiscomDemandForecast godoc
 // @Summary Get DISCOM Demand Forecast
-// @Description Gives forecasted demand data
+// @Description Gives forecasted demand data at grid level, aggregated from charging stations, with per-CPO breakdown
 // @Tags discom
 // @Accept json
 // @Produce json
-// @Success 200 {array} models.DiscomDemandForecast
+// @Param horizon_days query int false "Forecast horizon in days (default 90)"
+// @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/demand-forecast [get]
 func GetDiscomDemandForecast(c *gin.Context) {
-	var forecasts []models.DiscomDemandForecast
-	if err := database.DB.Preload("GridLocation").Order("date ASC").Find(&forecasts).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+	// Optional horizon override, defaults to 90 days to support 7/30/90 filters on the frontend.
+	horizonDays := 90
+	if hStr := c.Query("horizon_days"); hStr != "" {
+		if parsed, err := strconv.Atoi(hStr); err == nil && parsed > 0 && parsed <= 365 {
+			horizonDays = parsed
+		}
 	}
-	c.JSON(http.StatusOK, forecasts)
-}
 
-// GetDiscomLoadDrillDown godoc
-// @Summary Get DISCOM Load Drill Down
-// @Description Gives load by location and time-of-day
-// @Tags discom
-// @Accept json
-// @Produce json
-// @Success 200 {array} models.DiscomHourlyLoad
-// @Failure 500 {object} map[string]interface{}
-// @Router /discom/load-drill-down [get]
-func GetDiscomLoadDrillDown(c *gin.Context) {
-	var loads []models.DiscomHourlyLoad
-	if err := database.DB.Preload("GridLocation").Order("date DESC, hour ASC").Find(&loads).Error; err != nil {
+	// Load all charging stations that belong to a grid.
+	var stations []models.CPOLocation
+	if err := database.DB.Where("grid_location_id IS NOT NULL AND grid_location_id <> ''").Find(&stations).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, loads)
+
+	type gridKey struct {
+		GridID string
+		Date   time.Time
+	}
+
+	aggregated := make(map[gridKey]float64)
+	var cpoForecasts []CPOForecastWithGrid
+
+	for _, s := range stations {
+		points, err := computeStationForecast(s.ID, horizonDays)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		for _, p := range points {
+			day := p.Date.Truncate(24 * time.Hour)
+			k := gridKey{GridID: s.GridLocationID, Date: day}
+			aggregated[k] += p.ForecastKw
+
+			cpoForecasts = append(cpoForecasts, CPOForecastWithGrid{
+				CPOLocationID: s.ID,
+				GridLocationID: s.GridLocationID,
+				Date:           day,
+				ForecastKw:     p.ForecastKw,
+				CPOName:        s.Name,
+			})
+		}
+	}
+
+	forecasts := make([]models.DiscomDemandForecast, 0, len(aggregated))
+	for k, v := range aggregated {
+		forecasts = append(forecasts, models.DiscomDemandForecast{
+			Date:           k.Date,
+			GridLocationID: k.GridID,
+			ForecastKw:     v,
+		})
+	}
+
+	// Sort by date ASC then grid_location_id for consistent output.
+	sort.Slice(forecasts, func(i, j int) bool {
+		if !forecasts[i].Date.Equal(forecasts[j].Date) {
+			return forecasts[i].Date.Before(forecasts[j].Date)
+		}
+		return forecasts[i].GridLocationID < forecasts[j].GridLocationID
+	})
+
+	c.JSON(http.StatusOK, DiscomDemandForecastResponse{
+		Grid: forecasts,
+		CPOs: cpoForecasts,
+	})
 }
 
 // GetDiscomCredits godoc

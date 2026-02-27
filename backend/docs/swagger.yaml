@@ -275,6 +275,21 @@ definitions:
       net_consumption:
         type: number
     type: object
+  models.CPODemandForecast:
+    properties:
+      cpo_location:
+        $ref: '#/definitions/models.CPOLocation'
+      cpo_location_id:
+        type: integer
+      created_at:
+        type: string
+      date:
+        type: string
+      forecast_kw:
+        type: number
+      id:
+        type: integer
+    type: object
   models.CPOLocation:
     properties:
       city:
@@ -373,39 +388,6 @@ definitions:
       predicted:
         type: number
       savings:
-        type: number
-    type: object
-  models.DiscomDemandForecast:
-    properties:
-      created_at:
-        type: string
-      date:
-        type: string
-      forecast_kw:
-        type: number
-      grid_location:
-        $ref: '#/definitions/models.GridLocation'
-      grid_location_id:
-        type: string
-      id:
-        type: integer
-    type: object
-  models.DiscomHourlyLoad:
-    properties:
-      created_at:
-        type: string
-      date:
-        type: string
-      grid_location:
-        $ref: '#/definitions/models.GridLocation'
-      grid_location_id:
-        type: string
-      hour:
-        description: 0-23
-        type: integer
-      id:
-        type: integer
-      total_load_kw:
         type: number
     type: object
   models.DiscomPowerGeneration:
@@ -1858,6 +1840,46 @@ paths:
       summary: Update a charging station
       tags:
       - charging-stations
+  /charging-stations/{id}/forecast:
+    get:
+      consumes:
+      - application/json
+      description: Get forecasted demand for a charging station derived from its historical
+        consumption
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Forecast horizon in days (default 90)
+        in: query
+        name: horizon_days
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.CPODemandForecast'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get charging station demand forecast
+      tags:
+      - charging-stations
   /charging-stations/{id}/issues:
     get:
       consumes:
@@ -2169,44 +2191,27 @@ paths:
     get:
       consumes:
       - application/json
-      description: Gives forecasted demand data
+      description: Gives forecasted demand data at grid level, aggregated from charging
+        stations, with per-CPO breakdown
+      parameters:
+      - description: Forecast horizon in days (default 90)
+        in: query
+        name: horizon_days
+        type: integer
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/models.DiscomDemandForecast'
-            type: array
+            additionalProperties: true
+            type: object
         "500":
           description: Internal Server Error
           schema:
             additionalProperties: true
             type: object
       summary: Get DISCOM Demand Forecast
-      tags:
-      - discom
-  /discom/load-drill-down:
-    get:
-      consumes:
-      - application/json
-      description: Gives load by location and time-of-day
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.DiscomHourlyLoad'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get DISCOM Load Drill Down
       tags:
       - discom
   /discom/power-generation:

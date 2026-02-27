@@ -83,10 +83,10 @@ func Run(db *gorm.DB) {
 		seedDiscomDemandForecast(db)
 	}
 
-	var discomHourlyLoadCount int64
-	db.Model(&models.DiscomHourlyLoad{}).Count(&discomHourlyLoadCount)
-	if discomHourlyLoadCount == 0 {
-		seedDiscomHourlyLoad(db)
+	var cpoDemandForecastCount int64
+	db.Model(&models.CPODemandForecast{}).Count(&cpoDemandForecastCount)
+	if cpoDemandForecastCount == 0 {
+		seedCPODemandForecast(db)
 	}
 
 	// B2C features seeding
@@ -126,8 +126,8 @@ func seedEnergySources(db *gorm.DB) {
 	sources := []models.EnergySource{
 		{ID: "ES001", Name: "Solar", Category: "renewable", CarbonIntensity: 0.05, IsActive: true},
 		{ID: "ES002", Name: "Wind", Category: "renewable", CarbonIntensity: 0.03, IsActive: true},
-		{ID: "ES003", Name: "Grid (Coal)", Category: "fossil", CarbonIntensity: 0.95, IsActive: true},
-		{ID: "ES004", Name: "Grid (Natural Gas)", Category: "fossil", CarbonIntensity: 0.55, IsActive: true},
+		{ID: "ES003", Name: "Grid (Coal)", Category: "non-renewable", CarbonIntensity: 0.95, IsActive: true},
+		{ID: "ES004", Name: "Grid (Natural Gas)", Category: "non-renewable", CarbonIntensity: 0.55, IsActive: true},
 		{ID: "ES005", Name: "Hydro", Category: "renewable", CarbonIntensity: 0.02, IsActive: true},
 	}
 	if err := db.Create(&sources).Error; err != nil {
@@ -463,22 +463,44 @@ func seedDiscomDemandForecast(db *gorm.DB) {
 	}
 }
 
-func seedDiscomHourlyLoad(db *gorm.DB) {
+func seedCPODemandForecast(db *gorm.DB) {
 	now := time.Now()
-	loads := []models.DiscomHourlyLoad{
-		{Date: now, Hour: 0, GridLocationID: "GRID001", TotalLoadKw: 65000},
-		{Date: now, Hour: 4, GridLocationID: "GRID001", TotalLoadKw: 58000},
-		{Date: now, Hour: 8, GridLocationID: "GRID001", TotalLoadKw: 95000},
-		{Date: now, Hour: 12, GridLocationID: "GRID001", TotalLoadKw: 110000},
-		{Date: now, Hour: 16, GridLocationID: "GRID001", TotalLoadKw: 125000},
-		{Date: now, Hour: 20, GridLocationID: "GRID001", TotalLoadKw: 105000},
 
-		{Date: now.AddDate(0, 0, -1), Hour: 8, GridLocationID: "GRID001", TotalLoadKw: 90000},
-		{Date: now.AddDate(0, 0, -1), Hour: 12, GridLocationID: "GRID001", TotalLoadKw: 105000},
-		{Date: now.AddDate(0, 0, -1), Hour: 16, GridLocationID: "GRID001", TotalLoadKw: 120000},
+	// Simple illustrative forecasts for each CPO location over the next 7 days.
+	var cpoLocations []models.CPOLocation
+	if err := db.Find(&cpoLocations).Error; err != nil {
+		log.Printf("Error fetching CPO locations for demand forecast seeding: %v", err)
+		return
 	}
-	if err := db.Create(&loads).Error; err != nil {
-		log.Printf("Error seeding hourly load: %v", err)
+	if len(cpoLocations) == 0 {
+		return
+	}
+
+	var forecasts []models.CPODemandForecast
+	for _, loc := range cpoLocations {
+		for i := 1; i <= 7; i++ {
+			day := now.AddDate(0, 0, i)
+			base := 15000.0
+			switch loc.ID {
+			case 1:
+				base = 22000.0
+			case 2:
+				base = 18000.0
+			case 3:
+				base = 14000.0
+			case 4:
+				base = 12000.0
+			}
+			forecasts = append(forecasts, models.CPODemandForecast{
+				Date:          day,
+				CPOLocationID: loc.ID,
+				ForecastKw:    base + float64(i*500),
+			})
+		}
+	}
+
+	if err := db.Create(&forecasts).Error; err != nil {
+		log.Printf("Error seeding CPO demand forecast: %v", err)
 	}
 }
 

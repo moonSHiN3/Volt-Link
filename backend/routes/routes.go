@@ -65,6 +65,7 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/charging-stations/:id/issues", handlers.ReportStationIssue)
 		v1.GET("/charging-stations/:id/issues", handlers.GetStationIssues)
 		v1.GET("/charging-stations/:id/rates", handlers.GetStationRates)
+		v1.GET("/charging-stations/:id/forecast", handlers.GetStationForecast)
 
 		v1.GET("/sessions", handlers.GetSessions)
 		v1.GET("/sessions/:id", handlers.GetSession)
@@ -119,7 +120,6 @@ func SetupRouter() *gin.Engine {
 			discom.GET("/consumption", handlers.GetDiscomConsumption)
 			discom.GET("/revenue", handlers.GetDiscomRevenue)
 			discom.GET("/demand-forecast", handlers.GetDiscomDemandForecast)
-			discom.GET("/load-drill-down", handlers.GetDiscomLoadDrillDown)
 			discom.GET("/credits", handlers.GetDiscomCredits)
 		}
 

@@ -49,7 +49,7 @@ func Migrate() {
 		&models.UsageDataPoint{},
 		&models.DiscomPowerGeneration{},
 		&models.DiscomDemandForecast{},
-		&models.DiscomHourlyLoad{},
+		&models.CPODemandForecast{},
 		&models.FamilyMember{},
 		&models.StationRating{},
 		&models.StationIssueReport{},

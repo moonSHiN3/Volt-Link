@@ -11,7 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, MapPin, Filter, Plug, IndianRupee, Navigation, Loader2 } from "lucide-react";
-import { useChargingStations } from "@/hooks/useApi";
+import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts";
+import { useChargingStations, useStationForecast } from "@/hooks/useApi";
 import type { ChargingStation } from "@/shared/types";
 
 export default function Stations() {
@@ -19,8 +20,15 @@ export default function Stations() {
   const [searchQuery, setSearchQuery] = useState("");
   const [gridFilter, setGridFilter] = useState<string>("all");
   const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
+  const [forecastHorizon, setForecastHorizon] = useState<"7d" | "30d" | "3m">("7d");
 
   const { data: stations = [], isLoading } = useChargingStations();
+
+  const selectedStationId = selectedStation ? Number(selectedStation.id) : undefined;
+  const {
+    data: stationForecast = [],
+    isLoading: forecastLoading,
+  } = useStationForecast(selectedStationId, forecastHorizon);
 
   const filteredStations = stations.filter((s) => {
     const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -151,6 +159,69 @@ export default function Stations() {
                     <span className="text-[10px] text-muted-foreground font-mono">
                       {selectedStation.latitude.toFixed(4)}, {selectedStation.longitude.toFixed(4)}
                     </span>
+                  </div>
+
+                  <div className="pt-4 space-y-3 border-t border-border/30">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">Demand Forecast</span>
+                      <Select value={forecastHorizon} onValueChange={(v) => setForecastHorizon(v as "7d" | "30d" | "3m")}>
+                        <SelectTrigger className="w-[130px] h-7 rounded-md">
+                          <SelectValue placeholder="Range" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="7d">Next 7 days</SelectItem>
+                          <SelectItem value="30d">Next 30 days</SelectItem>
+                          <SelectItem value="3m">Next 3 months</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="h-[140px]">
+                      {forecastLoading ? (
+                        <div className="flex items-center justify-center h-full">
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : stationForecast.length === 0 ? (
+                        <p className="text-[10px] text-muted-foreground text-center">
+                          Not enough data to forecast demand for this station yet.
+                        </p>
+                      ) : (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart
+                            data={stationForecast.map((f) => ({
+                              date: new Date(f.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+                              forecast_kw: f.forecast_kw,
+                            }))}
+                          >
+                            <defs>
+                              <linearGradient id="stationForecast" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
+                                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                              </linearGradient>
+                            </defs>
+                            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                            <XAxis dataKey="date" hide />
+                            <YAxis className="text-[10px]" />
+                            <Tooltip
+                              contentStyle={{
+                                backgroundColor: "rgba(0,0,0,0.8)",
+                                border: "none",
+                                borderRadius: "8px",
+                                color: "#fff",
+                              }}
+                              formatter={(value: number) => [`${value.toFixed(0)} kW`, "Forecast"]}
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="forecast_kw"
+                              stroke="#10b981"
+                              fillOpacity={1}
+                              fill="url(#stationForecast)"
+                              name="Forecasted Demand (kW)"
+                            />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      )}
+                    </div>
                   </div>
                 </div>
               </Card>

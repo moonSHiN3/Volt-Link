@@ -1429,6 +1429,65 @@ const docTemplate = `{
                 }
             }
         },
+        "/charging-stations/{id}/forecast": {
+            "get": {
+                "description": "Get forecasted demand for a charging station derived from its historical consumption",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "charging-stations"
+                ],
+                "summary": "Get charging station demand forecast",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Station ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Forecast horizon in days (default 90)",
+                        "name": "horizon_days",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.CPODemandForecast"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/charging-stations/{id}/issues": {
             "get": {
                 "description": "Get open issue reports for a charging station",
@@ -1893,7 +1952,7 @@ const docTemplate = `{
         },
         "/discom/demand-forecast": {
             "get": {
-                "description": "Gives forecasted demand data",
+                "description": "Gives forecasted demand data at grid level, aggregated from charging stations, with per-CPO breakdown",
                 "consumes": [
                     "application/json"
                 ],
@@ -1904,47 +1963,20 @@ const docTemplate = `{
                     "discom"
                 ],
                 "summary": "Get DISCOM Demand Forecast",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Forecast horizon in days (default 90)",
+                        "name": "horizon_days",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.DiscomDemandForecast"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
                         "schema": {
                             "type": "object",
                             "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/discom/load-drill-down": {
-            "get": {
-                "description": "Gives load by location and time-of-day",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "discom"
-                ],
-                "summary": "Get DISCOM Load Drill Down",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.DiscomHourlyLoad"
-                            }
                         }
                     },
                     "500": {
@@ -4649,6 +4681,29 @@ const docTemplate = `{
                 }
             }
         },
+        "models.CPODemandForecast": {
+            "type": "object",
+            "properties": {
+                "cpo_location": {
+                    "$ref": "#/definitions/models.CPOLocation"
+                },
+                "cpo_location_id": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "forecast_kw": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "integer"
+                }
+            }
+        },
         "models.CPOLocation": {
             "type": "object",
             "properties": {
@@ -4797,56 +4852,6 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "savings": {
-                    "type": "number"
-                }
-            }
-        },
-        "models.DiscomDemandForecast": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "date": {
-                    "type": "string"
-                },
-                "forecast_kw": {
-                    "type": "number"
-                },
-                "grid_location": {
-                    "$ref": "#/definitions/models.GridLocation"
-                },
-                "grid_location_id": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                }
-            }
-        },
-        "models.DiscomHourlyLoad": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "date": {
-                    "type": "string"
-                },
-                "grid_location": {
-                    "$ref": "#/definitions/models.GridLocation"
-                },
-                "grid_location_id": {
-                    "type": "string"
-                },
-                "hour": {
-                    "description": "0-23",
-                    "type": "integer"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "total_load_kw": {
                     "type": "number"
                 }
             }

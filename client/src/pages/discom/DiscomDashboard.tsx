@@ -104,7 +104,6 @@ export default function DiscomDashboard() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-mono">{dashboardData?.total_generation_kw?.toFixed(2) || "0.00"} kW</div>
-                        <p className="text-xs text-muted-foreground mt-1">Generated today</p>
                     </CardContent>
                 </Card>
 
@@ -115,7 +114,6 @@ export default function DiscomDashboard() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-mono">{dashboardData?.total_consumption_kw?.toFixed(2) || "0.00"} kW</div>
-                        <p className="text-xs text-muted-foreground mt-1">Consumed today</p>
                     </CardContent>
                 </Card>
 

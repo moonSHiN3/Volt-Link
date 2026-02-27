@@ -202,3 +202,49 @@ func DeleteStation(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Station deleted"})
 }
+
+// GetStationForecast godoc
+// @Summary Get charging station demand forecast
+// @Description Get forecasted demand for a charging station derived from its historical consumption
+// @Tags charging-stations
+// @Accept json
+// @Produce json
+// @Param id path int true "Station ID"
+// @Param horizon_days query int false "Forecast horizon in days (default 90)"
+// @Success 200 {array} models.CPODemandForecast
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /charging-stations/{id}/forecast [get]
+func GetStationForecast(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid station ID"})
+		return
+	}
+
+	// Optional horizon override, defaults to 90 days to support 7/30/90 filters on the frontend.
+	horizonDays := 90
+	if hStr := c.Query("horizon_days"); hStr != "" {
+		if parsed, err := strconv.Atoi(hStr); err == nil && parsed > 0 && parsed <= 365 {
+			horizonDays = parsed
+		}
+	}
+
+	points, err := computeStationForecast(id, horizonDays)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	forecasts := make([]models.CPODemandForecast, 0, len(points))
+	for _, p := range points {
+		forecasts = append(forecasts, models.CPODemandForecast{
+			Date:          p.Date,
+			CPOLocationID: id,
+			ForecastKw:    p.ForecastKw,
+		})
+	}
+
+	c.JSON(http.StatusOK, forecasts)
+}
+
