@@ -30,6 +30,7 @@ import DiscomCredits from "@/pages/discom/DiscomCredits";
 import CPOStations from "@/pages/cpo/CPOStations";
 import StationDetail from "@/pages/cpo/StationDetail";
 import StationPerformance from "@/pages/cpo/StationPerformance";
+import RevenueUtilization from "@/pages/cpo/RevenueUtilization";
 
 import { Button } from "@/components/ui/button";
 import { Bell, Zap } from "lucide-react";
@@ -42,6 +43,7 @@ function Router() {
       <Switch>
         <Route path="/stations/:stationId" component={StationDetail} />
         <Route path="/performance" component={StationPerformance} />
+        <Route path="/revenue" component={RevenueUtilization} />
         <Route path="/" component={CPOStations} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />

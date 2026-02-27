@@ -1,0 +1,721 @@
+# VoltLink - CPO: Revenue & Utilization Page (Complete Implementation)
+
+## Context
+
+Implement the Revenue & Utilization page that provides CPO operators with comprehensive financial analytics, utilization metrics, grid pricing intelligence, and demand forecasts. This page helps CPOs make strategic pricing decisions and optimize revenue.
+
+**CRITICAL DESIGN CONSISTENCY:**
+- ✅ Use 100% EXISTING components from the established design system
+- ✅ Use existing `card-with-corners` class with `<div className="corner-accents" />` for ALL cards
+- ✅ Use existing button styles
+- ✅ Use existing `search-input` styling for filters
+- ✅ Use established color palette
+- ✅ Use existing typography and spacing
+- ✅ Maintain corner accent treatment on all card components
+- ✅ Follow all visual refinements
+- ✅ Match Fleet Manager and CPO Performance pages design language
+
+**DO NOT create new component styles - reuse existing design system components!**
+
+---
+
+## Page Structure
+```
+Route: /cpo/revenue
+
+Layout:
+├─ Page Header (title + subtitle + actions)
+├─ Filters Row (date range + station selector)
+├─ Summary Cards (4 financial metrics)
+├─ Revenue Charts Section
+│  ├─ Revenue Trend Chart (line chart)
+│  └─ Revenue by Station (bar chart)
+├─ Utilization Section
+│  ├─ Utilization Heatmap (placeholder)
+│  └─ Peak vs Off-Peak Usage Stats
+├─ Grid Pricing Intelligence
+│  ├─ Current DISCOM Rates Table
+│  ├─ Time-of-Use Windows
+│  └─ Demand Forecast (next 7 days)
+└─ Action: Update Pricing Button
+```
+
+---
+
+## Part 1: Main Page Component
+
+**File:** `src/pages/CPO/RevenueUtilization.tsx`
+```tsx
+import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  RefreshCw,
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  Zap,
+  BarChart3,
+  Calendar,
+  ChevronDown,
+  ArrowRight,
+  Sun,
+  Moon,
+  Activity
+} from 'lucide-react';
+import { mockRevenueData, filterRevenueData, calculateRevenueStats } from '@/shared/mock-data-revenue';
+
+type DateRangeFilter = 'this-month' | 'last-month' | 'last-3-months' | 'last-6-months' | 'this-year';
+
+export function RevenueUtilization() {
+  const navigate = useNavigate();
+  const [dateRange, setDateRange] = useState<DateRangeFilter>('this-month');
+  const [selectedStation, setSelectedStation] = useState('all');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showDateMenu, setShowDateMenu] = useState(false);
+  const [showStationMenu, setShowStationMenu] = useState(false);
+
+  // Filter data based on selections
+  const filteredData = useMemo(() => {
+    return filterRevenueData(mockRevenueData, {
+      dateRange,
+      station: selectedStation,
+    });
+  }, [dateRange, selectedStation]);
+
+  // Calculate summary stats from filtered data
+  const stats = useMemo(() => {
+    return calculateRevenueStats(filteredData);
+  }, [filteredData]);
+
+  // Refresh data
+  const handleRefresh = async () => {
+    setIsLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setIsLoading(false);
+  };
+
+  // Get unique stations for filter
+  const stations = ['all', 'Tech Park Station', 'Mall Road Charging Hub', 'Airport Road CS', 'Central Plaza CS'];
+
+  return (
+    <div className="page-container">
+      {/* Page Header */}
+      <header className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-4xl font-black mb-2">Revenue & Utilization</h1>
+          <p className="text-sm text-muted-foreground">
+            Financial analytics, grid pricing intelligence, and demand forecasts
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center gap-3">
+          <button 
+            className="btn-secondary"
+            onClick={handleRefresh}
+            disabled={isLoading}
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+
+          <button 
+            className="btn-primary"
+            onClick={() => navigate('/cpo/pricing')}
+          >
+            Update Pricing
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Filters Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        {/* Date Range Filter */}
+        <div className="relative">
+          <button
+            className="w-full search-input text-left flex items-center justify-between"
+            onClick={() => setShowDateMenu(!showDateMenu)}
+          >
+            <span className="text-sm flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-muted-foreground" />
+              {dateRange === 'this-month' ? 'This Month' :
+               dateRange === 'last-month' ? 'Last Month' :
+               dateRange === 'last-3-months' ? 'Last 3 Months' :
+               dateRange === 'last-6-months' ? 'Last 6 Months' : 'This Year'}
+            </span>
+            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+          </button>
+
+          {showDateMenu && (
+            <>
+              <div 
+                className="fixed inset-0 z-[999]" 
+                onClick={() => setShowDateMenu(false)}
+              />
+              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                <div className="card-with-corners p-2">
+                  <div className="corner-accents" />
+                  {['this-month', 'last-month', 'last-3-months', 'last-6-months', 'this-year'].map((range) => (
+                    <button
+                      key={range}
+                      className={`action-menu-item ${dateRange === range ? 'bg-white/10' : ''}`}
+                      onClick={() => {
+                        setDateRange(range as DateRangeFilter);
+                        setShowDateMenu(false);
+                      }}
+                    >
+                      {range === 'this-month' ? 'This Month' :
+                       range === 'last-month' ? 'Last Month' :
+                       range === 'last-3-months' ? 'Last 3 Months' :
+                       range === 'last-6-months' ? 'Last 6 Months' : 'This Year'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Station Filter */}
+        <div className="relative">
+          <button
+            className="w-full search-input text-left flex items-center justify-between"
+            onClick={() => setShowStationMenu(!showStationMenu)}
+          >
+            <span className="text-sm">
+              Station: {selectedStation === 'all' ? 'All Stations' : selectedStation}
+            </span>
+            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+          </button>
+
+          {showStationMenu && (
+            <>
+              <div 
+                className="fixed inset-0 z-[999]" 
+                onClick={() => setShowStationMenu(false)}
+              />
+              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                <div className="card-with-corners p-2">
+                  <div className="corner-accents" />
+                  {stations.map((station) => (
+                    <button
+                      key={station}
+                      className={`action-menu-item ${selectedStation === station ? 'bg-white/10' : ''}`}
+                      onClick={() => {
+                        setSelectedStation(station);
+                        setShowStationMenu(false);
+                      }}
+                    >
+                      {station === 'all' ? 'All Stations' : station}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Summary Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <StatCard
+          icon={DollarSign}
+          label="Total Revenue"
+          value={`₹${stats.totalRevenue.toLocaleString()}`}
+          trend={stats.revenueTrend}
+          trendLabel="vs previous period"
+        />
+        <StatCard
+          icon={BarChart3}
+          label="Avg. Utilization"
+          value={`${stats.avgUtilization}%`}
+          subtitle="Across all stations"
+        />
+        <StatCard
+          icon={Zap}
+          label="Energy Sold"
+          value={`${stats.energySold.toLocaleString()} kWh`}
+          trend={stats.energyTrend}
+          trendLabel="vs previous period"
+        />
+        <StatCard
+          icon={TrendingUp}
+          label="Avg. Rate"
+          value={`₹${stats.avgRate}/kWh`}
+          subtitle="Weighted average"
+        />
+      </div>
+
+      {/* Revenue Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        {/* Revenue Trend */}
+        <div className="card-with-corners p-6">
+          <div className="corner-accents" />
+          <h3 className="text-lg font-bold mb-6">Revenue Trend</h3>
+          
+          {/* Placeholder for line chart */}
+          <div className="h-64 flex items-center justify-center bg-white/5 rounded-lg border border-white/10">
+            <div className="text-center">
+              <TrendingUp className="w-12 h-12 mx-auto mb-3 text-green-500 opacity-50" />
+              <p className="text-sm text-muted-foreground">
+                Revenue trend chart will be displayed here
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Shows daily/monthly revenue progression
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Revenue by Station */}
+        <div className="card-with-corners p-6">
+          <div className="corner-accents" />
+          <h3 className="text-lg font-bold mb-6">Top Stations by Revenue</h3>
+          
+          {/* Simple bar visualization */}
+          <div className="space-y-4">
+            {filteredData.topStations.map((station: any, index: number) => (
+              <div key={index}>
+                <div className="flex items-center justify-between text-sm mb-2">
+                  <span className="font-semibold">{station.name}</span>
+                  <span className="text-muted-foreground">₹{station.revenue.toLocaleString()}</span>
+                </div>
+                <div className="relative h-3 bg-white/10 rounded-full overflow-hidden">
+                  <div 
+                    className="absolute top-0 left-0 h-full bg-gradient-primary transition-all duration-500"
+                    style={{ width: `${(station.revenue / stats.totalRevenue) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Utilization Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        {/* Utilization Heatmap Placeholder */}
+        <div className="card-with-corners p-6">
+          <div className="corner-accents" />
+          <h3 className="text-lg font-bold mb-6">Utilization Heatmap</h3>
+          
+          <div className="h-64 flex items-center justify-center bg-white/5 rounded-lg border border-white/10">
+            <div className="text-center">
+              <Activity className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+              <p className="text-sm text-muted-foreground">
+                Station utilization heatmap
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Shows busiest times by station and hour
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Peak vs Off-Peak */}
+        <div className="card-with-corners p-6">
+          <div className="corner-accents" />
+          <h3 className="text-lg font-bold mb-6">Peak vs Off-Peak Usage</h3>
+          
+          <div className="space-y-6">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Sun className="w-5 h-5 text-orange-500" />
+                  <span className="font-semibold">Peak Hours</span>
+                </div>
+                <span className="text-sm text-muted-foreground">6 PM - 10 PM</span>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Sessions</span>
+                  <span className="font-semibold">{stats.peakSessions}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Revenue</span>
+                  <span className="font-semibold">₹{stats.peakRevenue.toLocaleString()}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Avg. Rate</span>
+                  <span className="font-semibold">₹{stats.peakRate}/kWh</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="h-px bg-white/10" />
+
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Moon className="w-5 h-5 text-blue-500" />
+                  <span className="font-semibold">Off-Peak Hours</span>
+                </div>
+                <span className="text-sm text-muted-foreground">10 PM - 6 AM</span>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Sessions</span>
+                  <span className="font-semibold">{stats.offPeakSessions}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Revenue</span>
+                  <span className="font-semibold">₹{stats.offPeakRevenue.toLocaleString()}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Avg. Rate</span>
+                  <span className="font-semibold">₹{stats.offPeakRate}/kWh</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Grid Pricing Intelligence */}
+      <div className="card-with-corners mb-8">
+        <div className="corner-accents" />
+        
+        <div className="p-6 border-b border-white/10">
+          <h3 className="text-lg font-bold">Grid Pricing Intelligence</h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            Current DISCOM rates, time-of-use windows, and demand forecasts
+          </p>
+        </div>
+
+        <div className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Current DISCOM Rates */}
+            <div>
+              <h4 className="text-sm font-semibold mb-4">Current DISCOM Rates</h4>
+              
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-white/5">
+                  <div>
+                    <div className="text-sm font-semibold">Base Rate (Grid)</div>
+                    <div className="text-xs text-muted-foreground">Non-renewable energy</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-lg font-black">₹6.50</div>
+                    <div className="text-xs text-muted-foreground">/kWh</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-green-500/10 border border-green-500/30">
+                  <div>
+                    <div className="text-sm font-semibold text-green-500">RE Rate (Solar)</div>
+                    <div className="text-xs text-muted-foreground">Renewable energy</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-lg font-black text-green-500">₹5.20</div>
+                    <div className="text-xs text-muted-foreground">/kWh</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                  <div>
+                    <div className="text-sm font-semibold text-orange-500">Peak Surcharge</div>
+                    <div className="text-xs text-muted-foreground">6 PM - 10 PM</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-lg font-black text-orange-500">+₹2.00</div>
+                    <div className="text-xs text-muted-foreground">/kWh</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Demand Forecast */}
+            <div>
+              <h4 className="text-sm font-semibold mb-4">Demand Forecast (Next 7 Days)</h4>
+              
+              <div className="space-y-2">
+                {filteredData.demandForecast.map((forecast: any, index: number) => (
+                  <div 
+                    key={index}
+                    className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="text-sm font-semibold min-w-[80px]">{forecast.date}</div>
+                      <div className="text-xs text-muted-foreground">{forecast.day}</div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <div className="text-sm font-semibold">{forecast.sessions}</div>
+                        <div className="text-xs text-muted-foreground">sessions</div>
+                      </div>
+                      <div className={`
+                        px-2 py-1 rounded text-xs font-semibold
+                        ${forecast.demand === 'High' ? 'bg-red-500/15 text-red-500' :
+                          forecast.demand === 'Medium' ? 'bg-yellow-500/15 text-yellow-500' :
+                          'bg-green-500/15 text-green-500'}
+                      `}>
+                        {forecast.demand}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Pricing Recommendations */}
+        <div className="p-6 border-t border-white/10 bg-blue-500/5">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+              <TrendingUp className="w-5 h-5 text-blue-500" />
+            </div>
+            <div className="flex-1">
+              <h4 className="text-sm font-semibold mb-1">AI Pricing Recommendation</h4>
+              <p className="text-sm text-muted-foreground mb-3">
+                Based on current DISCOM rates and demand forecast, consider increasing peak-hour rates by 15% 
+                to optimize revenue during high-demand periods.
+              </p>
+              <button 
+                className="btn-primary text-sm"
+                onClick={() => navigate('/cpo/pricing')}
+              >
+                Update Pricing
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Stat Card Component
+interface StatCardProps {
+  icon: any;
+  label: string;
+  value: string;
+  trend?: number;
+  trendLabel?: string;
+  subtitle?: string;
+}
+
+function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: StatCardProps) {
+  return (
+    <div className="card-with-corners p-6">
+      <div className="corner-accents" />
+      
+      <div className="flex items-start justify-between mb-4">
+        <div className="text-sm text-muted-foreground">{label}</div>
+        <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+          <Icon className="w-5 h-5 text-muted-foreground" />
+        </div>
+      </div>
+
+      <div className="text-3xl font-black mb-2">{value}</div>
+
+      {trend !== undefined && trendLabel && (
+        <div className={`
+          flex items-center gap-1 text-sm font-semibold
+          ${trend > 0 ? 'text-green-500' : trend < 0 ? 'text-red-500' : 'text-muted-foreground'}
+        `}>
+          {trend > 0 ? (
+            <TrendingUp className="w-4 h-4" />
+          ) : trend < 0 ? (
+            <TrendingDown className="w-4 h-4" />
+          ) : null}
+          <span>{trend > 0 ? '+' : ''}{trend}%</span>
+          <span className="text-muted-foreground ml-1">{trendLabel}</span>
+        </div>
+      )}
+
+      {subtitle && (
+        <div className="text-sm text-muted-foreground">{subtitle}</div>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## Part 2: Mock Revenue Data
+
+**File:** `src/shared/mock-data-revenue.ts`
+```typescript
+export interface RevenueData {
+  totalRevenue: number;
+  avgUtilization: number;
+  energySold: number;
+  avgRate: number;
+  revenueTrend: number;
+  energyTrend: number;
+  peakSessions: number;
+  peakRevenue: number;
+  peakRate: number;
+  offPeakSessions: number;
+  offPeakRevenue: number;
+  offPeakRate: number;
+  topStations: Array<{
+    name: string;
+    revenue: number;
+  }>;
+  demandForecast: Array<{
+    date: string;
+    day: string;
+    sessions: number;
+    demand: 'Low' | 'Medium' | 'High';
+  }>;
+}
+
+export const mockRevenueData: RevenueData = {
+  totalRevenue: 2847560,
+  avgUtilization: 68,
+  energySold: 284756,
+  avgRate: 10.0,
+  revenueTrend: 15,
+  energyTrend: 12,
+  peakSessions: 845,
+  peakRevenue: 1520000,
+  peakRate: 12.5,
+  offPeakSessions: 432,
+  offPeakRevenue: 745000,
+  offPeakRate: 8.5,
+  topStations: [
+    { name: 'Tech Park Station', revenue: 845000 },
+    { name: 'Mall Road Charging Hub', revenue: 720000 },
+    { name: 'Airport Road CS', revenue: 658000 },
+    { name: 'Central Plaza CS', revenue: 524560 },
+  ],
+  demandForecast: [
+    { date: 'Feb 27', day: 'Thursday', sessions: 165, demand: 'High' },
+    { date: 'Feb 28', day: 'Friday', sessions: 178, demand: 'High' },
+    { date: 'Mar 01', day: 'Saturday', sessions: 142, demand: 'Medium' },
+    { date: 'Mar 02', day: 'Sunday', sessions: 125, demand: 'Low' },
+    { date: 'Mar 03', day: 'Monday', sessions: 158, demand: 'Medium' },
+    { date: 'Mar 04', day: 'Tuesday', sessions: 162, demand: 'Medium' },
+    { date: 'Mar 05', day: 'Wednesday', sessions: 170, demand: 'High' },
+  ],
+};
+
+export function filterRevenueData(
+  data: RevenueData,
+  filters: {
+    dateRange: string;
+    station: string;
+  }
+): RevenueData {
+  // For now, return mock data
+  // In production, this would filter based on actual criteria
+  
+  let adjustedData = { ...data };
+
+  if (filters.station !== 'all') {
+    // Reduce numbers to show station-specific data
+    adjustedData.totalRevenue = Math.round(data.totalRevenue * 0.3);
+    adjustedData.energySold = Math.round(data.energySold * 0.3);
+    adjustedData.peakRevenue = Math.round(data.peakRevenue * 0.3);
+    adjustedData.offPeakRevenue = Math.round(data.offPeakRevenue * 0.3);
+  }
+
+  return adjustedData;
+}
+
+export function calculateRevenueStats(data: RevenueData) {
+  return {
+    totalRevenue: data.totalRevenue,
+    avgUtilization: data.avgUtilization,
+    energySold: data.energySold,
+    avgRate: data.avgRate,
+    revenueTrend: data.revenueTrend,
+    energyTrend: data.energyTrend,
+    peakSessions: data.peakSessions,
+    peakRevenue: data.peakRevenue,
+    peakRate: data.peakRate,
+    offPeakSessions: data.offPeakSessions,
+    offPeakRevenue: data.offPeakRevenue,
+    offPeakRate: data.offPeakRate,
+  };
+}
+```
+
+---
+
+## Part 3: Update Routing
+
+**File:** Already added in previous prompts, ensure route exists:
+```tsx
+<Route path="/cpo/revenue" element={<RevenueUtilization />} />
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Visual Consistency:
+- ✅ Uses existing `card-with-corners` with corner accents on ALL cards
+- ✅ Uses existing button styles (`btn-primary`, `btn-secondary`)
+- ✅ Uses existing `search-input` styling for filter dropdowns
+- ✅ Uses existing `action-menu-item` for dropdown menus
+- ✅ Matches other CPO and Fleet Manager pages design
+- ✅ All typography, spacing, colors consistent
+
+### Functionality:
+- ✅ Date range filter (This Month, Last Month, etc.)
+- ✅ Station filter (All stations or specific)
+- ✅ Summary stats update based on filters
+- ✅ Refresh button with loading state
+- ✅ "Update Pricing" button navigates to pricing page
+- ✅ DISCOM rates display correctly
+- ✅ Demand forecast shows next 7 days
+
+### Content Structure:
+- ✅ 4 summary stat cards (Revenue, Utilization, Energy Sold, Avg Rate)
+- ✅ Revenue trend chart placeholder
+- ✅ Top stations by revenue (bar visualization)
+- ✅ Utilization heatmap placeholder
+- ✅ Peak vs Off-Peak comparison
+- ✅ Grid pricing intelligence section
+- ✅ DISCOM rates table (Grid, RE, Peak surcharge)
+- ✅ Demand forecast for next 7 days
+- ✅ AI pricing recommendation callout
+
+### Data:
+- ✅ Mock revenue data with realistic numbers
+- ✅ Top 4 stations by revenue
+- ✅ Peak vs Off-Peak breakdown
+- ✅ DISCOM rates (Grid ₹6.50, RE ₹5.20, Peak +₹2.00)
+- ✅ 7-day demand forecast with High/Medium/Low indicators
+- ✅ Trend percentages for revenue and energy
+
+### Design System Usage:
+- ✅ NO new component styles created
+- ✅ ALL styling uses existing design system classes
+- ✅ Corner accents applied correctly
+- ✅ Consistent with entire platform
+
+---
+
+## IMPORTANT NOTES
+
+1. **CHART PLACEHOLDERS:** Revenue trend and utilization heatmap are placeholders. In production, integrate charting library.
+
+2. **DISCOM RATES:** These are mock values. In production, fetch live rates from DISCOM API.
+
+3. **DEMAND FORECAST:** AI-powered forecast would come from backend analytics service.
+
+4. **PRICING RECOMMENDATION:** Mock recommendation. Real system would use ML model based on historical data.
+
+5. **UPDATE PRICING BUTTON:** Navigates to `/cpo/pricing` page (next prompt).
+
+6. **PEAK/OFF-PEAK WINDOWS:** Hardcoded for now. In production, these would be configurable.
+
+---
+
+IMPLEMENT REVENUE & UTILIZATION PAGE.
+USE 100% EXISTING DESIGN SYSTEM COMPONENTS.
+APPLY CORNER ACCENTS TO ALL CARDS.
+SHOW FINANCIAL METRICS AND TRENDS.
+DISPLAY GRID PRICING INTELLIGENCE.
+INCLUDE DEMAND FORECAST TABLE.
+ADD AI PRICING RECOMMENDATION CALLOUT.
+LINK TO PRICING MANAGEMENT PAGE.

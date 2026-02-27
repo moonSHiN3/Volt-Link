@@ -68,6 +68,7 @@ const cpoMainNav = [
 
 const cpoInsightNav = [
   { title: "Performance", url: "/performance", icon: BarChart3 },
+  { title: "Revenue", url: "/revenue", icon: Zap },
 ];
 
 export function AppSidebar() {
