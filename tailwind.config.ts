@@ -151,7 +151,7 @@ export default {
         "heading-5xl": ["5rem", { lineHeight: "1.1" }],
         "heading-4xl": ["3.813rem", { lineHeight: "1.1" }],
         "heading-3xl": ["2.938rem", { lineHeight: "1.15" }],
-        "heading-2xl": ["2.25rem", { lineHeight: "1.2", fontWeight: "600", letterSpacing: "0.02em" }],
+        "heading-2xl": ["2.25rem", { lineHeight: "1.2", fontWeight: "700", letterSpacing: "0.02em" }],
         "heading-xl": ["1.688rem", { lineHeight: "1.25" }],
         "heading-lg": ["1.313rem", { lineHeight: "1.3" }],
         "heading-base": ["1rem", { lineHeight: "1.4" }],
