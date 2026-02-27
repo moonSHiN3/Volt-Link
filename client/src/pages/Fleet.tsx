@@ -261,23 +261,45 @@ export default function Fleet() {
 
   return (
     <div className="page-container">
-      <header className="mb-8">
-        <h1 className="text-heading-2xl font-heading mb-2" data-testid="text-fleet-title">
-          Vehicle Management
-        </h1>
-        <p className="text-sm text-muted-foreground tracking-[0.02em]">
-          Manage fleet vehicles, assignments, and maintenance
-        </p>
+      <header className="flex items-start justify-between mb-8 gap-4 flex-wrap">
+        <div>
+          <h1 className="text-heading-2xl font-heading mb-2" data-testid="text-fleet-title">
+            Vehicle Management
+          </h1>
+          <p className="text-sm text-muted-foreground tracking-[0.02em]">
+            Manage fleet vehicles, assignments, and maintenance
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" data-testid="button-import">
+            <UploadSimple className="w-4 h-4" weight="bold" />
+            Import
+          </Button>
+          <Button data-testid="button-add-vehicle">
+            <PhPlus className="w-4 h-4" weight="bold" />
+            Add Vehicle
+          </Button>
+        </div>
       </header>
 
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <div className="flex items-center gap-3">
-          <div className="relative w-96 max-w-full">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+        <div className="flex items-center gap-2">
+          <PhCar className="w-5 h-5 text-muted-foreground" weight="duotone" />
+          <span className="text-lg font-bold" data-testid="text-vehicle-count">
+            {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? "s" : ""}
+          </span>
+          {activeFilter !== "all" && (
+            <span className="text-sm text-muted-foreground">({activeFilter})</span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="relative w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
             <input
               type="search"
               placeholder="Search vehicles..."
-              className="search-input w-full"
+              className="search-input w-full h-[34px] text-sm"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               data-testid="input-search-vehicles"
@@ -288,10 +310,9 @@ export default function Fleet() {
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
             counts={filterCounts}
+            iconOnly
           />
-        </div>
 
-        <div className="flex items-center gap-3">
           <div className="tab-group">
             <button
               className={cn("tab-button icon-only", viewMode === "grid" && "active")}
@@ -310,27 +331,7 @@ export default function Fleet() {
               <List className="w-[18px] h-[18px]" />
             </button>
           </div>
-
-          <Button variant="outline" data-testid="button-import">
-            <UploadSimple className="w-4 h-4" weight="bold" />
-            Import
-          </Button>
-
-          <Button data-testid="button-add-vehicle">
-            <PhPlus className="w-4 h-4" weight="bold" />
-            Add Vehicle
-          </Button>
         </div>
-      </div>
-
-      <div className="flex items-center gap-2 mb-6">
-        <PhCar className="w-5 h-5 text-muted-foreground" weight="duotone" />
-        <span className="text-lg font-bold" data-testid="text-vehicle-count">
-          {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? "s" : ""}
-        </span>
-        {activeFilter !== "all" && (
-          <span className="text-sm text-muted-foreground">({activeFilter})</span>
-        )}
       </div>
 
       {viewMode === "grid" ? (

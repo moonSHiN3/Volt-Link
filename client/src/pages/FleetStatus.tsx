@@ -8,8 +8,6 @@ import { Link, useLocation } from "wouter";
 
 import { cn } from "@/lib/utils";
 import {
-  Upload,
-  Plus,
   MapPin,
   ArrowRight,
   Loader2,
@@ -272,17 +270,6 @@ export default function FleetStatus() {
             <p className="text-sm text-muted-foreground mt-2 tracking-[0.02em]">
               Manage vehicles and charging schedules
             </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button className="btn-secondary" data-testid="button-import-data">
-              <Upload className="w-4 h-4" />
-              <span>Import Data</span>
-            </button>
-            <button className="btn-primary" data-testid="button-add-vehicle">
-              <span className="shimmer-overlay" />
-              <Plus className="w-4 h-4" />
-              <span>Add Vehicle</span>
-            </button>
           </div>
         </div>
 
