@@ -312,12 +312,12 @@ export default function Fleet() {
           </div>
 
           <Button variant="outline" data-testid="button-import">
-            <UploadSimple className="w-4 h-4" weight="duotone" />
+            <UploadSimple className="w-4 h-4" weight="bold" />
             Import
           </Button>
 
           <Button data-testid="button-add-vehicle">
-            <PhPlus className="w-4 h-4" weight="duotone" />
+            <PhPlus className="w-4 h-4" weight="bold" />
             Add Vehicle
           </Button>
         </div>
