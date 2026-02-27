@@ -59,7 +59,7 @@ export default function DiscomDashboard() {
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
             <header className="flex flex-col gap-1 mb-2">
-                <h1 className="text-heading-2xl font-heading tracking-tight">DISCOM Dashboard</h1>
+                <h1 className="text-heading-2xl font-heading">DISCOM Dashboard</h1>
                 <p className="text-sm text-muted-foreground">
                     System-level consumption and generation insights based on real Grid tariffs.
                 </p>

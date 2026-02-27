@@ -42,7 +42,7 @@ export default function Alerts() {
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-heading-2xl font-heading tracking-tight" data-testid="text-alerts-title">
+              <h1 className="text-heading-2xl font-heading" data-testid="text-alerts-title">
                 Alerts
               </h1>
               {unreadCount > 0 && (

@@ -266,7 +266,7 @@ export default function FleetStatus() {
       <div className="p-8 max-w-[1600px] mx-auto space-y-8">
         <div ref={headerRef} className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-heading-2xl font-heading tracking-tight" data-testid="text-dashboard-title">
+            <h1 className="text-heading-2xl font-heading" data-testid="text-dashboard-title">
               Fleet Status
             </h1>
             <p className="text-sm text-muted-foreground mt-2">
