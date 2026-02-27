@@ -3,14 +3,17 @@ import { useDiscomDemandForecast } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
 import { format } from "date-fns";
-import { Activity, MapPin } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Activity, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function DiscomDemand() {
     const { data: forecastData, isLoading: forecastLoading } = useDiscomDemandForecast();
 
     const [selectedCPO, setSelectedCPO] = useState<string>("all");
+    const [showCPOMenu, setShowCPOMenu] = useState(false);
     const [horizon, setHorizon] = useState<"7d" | "30d" | "3m">("7d");
+    const [showHorizonMenu, setShowHorizonMenu] = useState(false);
+    const horizonLabels: Record<string, string> = { "7d": "Next 7 days", "30d": "Next 30 days", "3m": "Next 3 months" };
 
     if (forecastLoading) {
         return <div className="p-6 flex items-center justify-center h-[50vh]"><p className="text-muted-foreground animate-pulse">Loading demand data...</p></div>;
@@ -64,39 +67,81 @@ export default function DiscomDemand() {
 
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-eco-green-400 to-eco-green-600">Demand & Load</h1>
-                    <p className="text-muted-foreground mt-2">
-                        Forecasted demand horizons and location-based load drill-downs.
-                    </p>
+            <header className="flex flex-col gap-1 mb-2">
+                <h1 className="text-2xl font-heading font-semibold tracking-tight">Demand & Load</h1>
+                <p className="text-sm text-muted-foreground">
+                    Forecasted demand horizons and location-based load drill-downs.
+                </p>
+            </header>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2">
+                <div className="relative">
+                    <button
+                        className="w-full search-input text-left flex items-center justify-between !pl-4"
+                        onClick={() => setShowCPOMenu(v => !v)}
+                        data-testid="button-filter-cpo"
+                    >
+                        <span className="text-sm truncate">{selectedCPO === 'all' ? 'All CPOs' : selectedCPO}</span>
+                        <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </button>
+                    {showCPOMenu && (
+                        <>
+                            <div className="fixed inset-0 z-[999]" onClick={() => setShowCPOMenu(false)} />
+                            <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                                <div className="card-with-corners p-2">
+                                    <div className="corner-accents" />
+                                    <button
+                                        className={cn('action-menu-item', selectedCPO === 'all' && 'bg-white/10')}
+                                        onClick={() => { setSelectedCPO('all'); setShowCPOMenu(false); }}
+                                        data-testid="option-cpo-all"
+                                    >
+                                        All CPOs
+                                    </button>
+                                    {allCpoKeys.map(key => (
+                                        <button
+                                            key={key}
+                                            className={cn('action-menu-item', selectedCPO === key && 'bg-white/10')}
+                                            onClick={() => { setSelectedCPO(key); setShowCPOMenu(false); }}
+                                            data-testid={`option-cpo-${key}`}
+                                        >
+                                            {key}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <Select value={selectedCPO} onValueChange={setSelectedCPO}>
-                        <SelectTrigger className="w-[200px] bg-background/50 backdrop-blur">
-                            <SelectValue placeholder="Filter by CPO" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All CPOs</SelectItem>
-                            {allCpoKeys.map(key => (
-                                <SelectItem key={key} value={key}>
-                                    {key}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-
-                    <Select value={horizon} onValueChange={(v) => setHorizon(v as "7d" | "30d" | "3m")}>
-                        <SelectTrigger className="w-[160px] bg-background/50 backdrop-blur">
-                            <SelectValue placeholder="Forecast range" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="7d">Next 7 days</SelectItem>
-                            <SelectItem value="30d">Next 30 days</SelectItem>
-                            <SelectItem value="3m">Next 3 months</SelectItem>
-                        </SelectContent>
-                    </Select>
+                <div className="relative">
+                    <button
+                        className="w-full search-input text-left flex items-center justify-between !pl-4"
+                        onClick={() => setShowHorizonMenu(v => !v)}
+                        data-testid="button-filter-horizon"
+                    >
+                        <span className="text-sm truncate">{horizonLabels[horizon]}</span>
+                        <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </button>
+                    {showHorizonMenu && (
+                        <>
+                            <div className="fixed inset-0 z-[999]" onClick={() => setShowHorizonMenu(false)} />
+                            <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                                <div className="card-with-corners p-2">
+                                    <div className="corner-accents" />
+                                    {(["7d", "30d", "3m"] as const).map(h => (
+                                        <button
+                                            key={h}
+                                            className={cn('action-menu-item', horizon === h && 'bg-white/10')}
+                                            onClick={() => { setHorizon(h); setShowHorizonMenu(false); }}
+                                            data-testid={`option-horizon-${h}`}
+                                        >
+                                            {horizonLabels[h]}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
 

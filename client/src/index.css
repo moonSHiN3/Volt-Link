@@ -610,6 +610,20 @@
     box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08) !important;
   }
 
+  input[type="date"].search-input {
+    color-scheme: light;
+  }
+  .dark input[type="date"].search-input {
+    color-scheme: dark;
+  }
+  input[type="date"].search-input::-webkit-calendar-picker-indicator {
+    opacity: 0.5;
+    cursor: pointer;
+  }
+  input[type="date"].search-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 0.8;
+  }
+
   /* ============================================
      SHIMMER EFFECT (PLATFORM-WIDE)
      ============================================ */

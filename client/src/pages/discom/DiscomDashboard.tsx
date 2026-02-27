@@ -1,16 +1,20 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useDiscomDashboard, useDiscomConsumption, useDiscomRevenue, useEnergySources } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Zap, Activity, IndianRupee, Filter } from "lucide-react";
+import { Zap, Activity, IndianRupee, ChevronDown, Calendar } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from "recharts";
 import { format, subDays } from "date-fns";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 export default function DiscomDashboard() {
     const [sourceId, setSourceId] = useState<string>("all");
+    const [showSourceMenu, setShowSourceMenu] = useState(false);
     const [startDate, setStartDate] = useState<string>(format(subDays(new Date(), 7), 'yyyy-MM-dd'));
     const [endDate, setEndDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+    const [draftStart, setDraftStart] = useState(startDate);
+    const [draftEnd, setDraftEnd] = useState(endDate);
+    const startRef = useRef<HTMLInputElement>(null);
+    const endRef = useRef<HTMLInputElement>(null);
 
     const filters = {
         source_id: sourceId !== "all" ? sourceId : undefined,
@@ -54,45 +58,80 @@ export default function DiscomDashboard() {
 
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 bg-card/40 p-4 rounded-xl border border-border/50">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-eco-green-400 to-eco-green-600">DISCOM Dashboard</h1>
-                    <p className="text-muted-foreground mt-2">
-                        System-level consumption and generation insights based on real Grid tariffs.
-                    </p>
+            <header className="flex flex-col gap-1 mb-2">
+                <h1 className="text-2xl font-heading font-semibold tracking-tight">DISCOM Dashboard</h1>
+                <p className="text-sm text-muted-foreground">
+                    System-level consumption and generation insights based on real Grid tariffs.
+                </p>
+            </header>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-2">
+                <div className="relative">
+                    <button
+                        className="w-full search-input text-left flex items-center justify-between !pl-4"
+                        onClick={() => setShowSourceMenu(v => !v)}
+                        data-testid="button-filter-source"
+                    >
+                        <span className="text-sm truncate">
+                            {sourceId === 'all' ? 'All Sources' : (sources?.find(s => s.id === sourceId)?.name || sourceId)}
+                        </span>
+                        <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </button>
+                    {showSourceMenu && (
+                        <>
+                            <div className="fixed inset-0 z-[999]" onClick={() => setShowSourceMenu(false)} />
+                            <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                                <div className="card-with-corners p-2">
+                                    <div className="corner-accents" />
+                                    <button
+                                        className={cn('action-menu-item', sourceId === 'all' && 'bg-white/10')}
+                                        onClick={() => { setSourceId('all'); setShowSourceMenu(false); }}
+                                        data-testid="option-source-all"
+                                    >
+                                        All Sources
+                                    </button>
+                                    {sources?.map(s => (
+                                        <button
+                                            key={s.id}
+                                            className={cn('action-menu-item', sourceId === s.id && 'bg-white/10')}
+                                            onClick={() => { setSourceId(s.id); setShowSourceMenu(false); }}
+                                            data-testid={`option-source-${s.id}`}
+                                        >
+                                            {s.name}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2 bg-background/50 backdrop-blur rounded-lg p-1">
-                        <Filter className="w-4 h-4 ml-2 text-muted-foreground" />
-                        <Select value={sourceId} onValueChange={setSourceId}>
-                            <SelectTrigger className="w-[180px] bg-transparent border-0 ring-0 focus:ring-0 shadow-none">
-                                <SelectValue placeholder="Energy Source" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Sources</SelectItem>
-                                {sources?.map(s => (
-                                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                <div className="relative">
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <input
+                        ref={startRef}
+                        type="date"
+                        value={draftStart}
+                        onChange={e => setDraftStart(e.target.value)}
+                        onBlur={() => { if (draftStart) setStartDate(draftStart); }}
+                        onKeyDown={e => { if (e.key === 'Enter') { if (draftStart) setStartDate(draftStart); startRef.current?.blur(); } }}
+                        className="search-input w-full !pl-9 font-mono text-sm"
+                        data-testid="input-start-date"
+                    />
+                </div>
 
-                    <div className="flex items-center gap-2">
-                        <Input
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            className="w-[140px] bg-background/50 backdrop-blur"
-                        />
-                        <span className="text-muted-foreground">to</span>
-                        <Input
-                            type="date"
-                            value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
-                            className="w-[140px] bg-background/50 backdrop-blur"
-                        />
-                    </div>
+                <div className="relative">
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <input
+                        ref={endRef}
+                        type="date"
+                        value={draftEnd}
+                        onChange={e => setDraftEnd(e.target.value)}
+                        onBlur={() => { if (draftEnd) setEndDate(draftEnd); }}
+                        onKeyDown={e => { if (e.key === 'Enter') { if (draftEnd) setEndDate(draftEnd); endRef.current?.blur(); } }}
+                        className="search-input w-full !pl-9 font-mono text-sm"
+                        data-testid="input-end-date"
+                    />
                 </div>
             </div>
 
