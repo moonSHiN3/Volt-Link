@@ -1632,3 +1632,63 @@
     inset: -1px;
   }
 }
+
+/* ─── Tremor Chart Dark Mode Overrides ─── */
+.dark [data-tremor-id] text,
+.dark .tremor-AreaChart text,
+.dark .tremor-BarChart text,
+.dark .tremor-LineChart text,
+.dark .tremor-DonutChart text,
+.dark .recharts-text {
+  fill: rgba(255, 255, 255, 0.5) !important;
+  font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
+  font-size: 11px !important;
+}
+
+.dark .recharts-cartesian-grid line,
+.dark .recharts-cartesian-grid-horizontal line,
+.dark .recharts-cartesian-grid-vertical line {
+  stroke: rgba(255, 255, 255, 0.05) !important;
+}
+
+.dark .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background-color: rgba(10, 10, 10, 0.95) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .recharts-tooltip-wrapper .recharts-default-tooltip .recharts-tooltip-label {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.dark .recharts-tooltip-wrapper .recharts-default-tooltip .recharts-tooltip-item {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.dark .recharts-legend-item-text {
+  color: rgba(255, 255, 255, 0.7) !important;
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 12px !important;
+}
+
+:root .recharts-text,
+.recharts-text {
+  font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
+  font-size: 11px !important;
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(0, 0, 0, 0.06) !important;
+}
+
+.dark .recharts-cartesian-axis-line,
+.dark .recharts-cartesian-axis-tick-line {
+  stroke: rgba(255, 255, 255, 0.1) !important;
+}
+
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: rgba(0, 0, 0, 0.1) !important;
+}

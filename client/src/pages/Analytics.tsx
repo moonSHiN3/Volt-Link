@@ -18,11 +18,11 @@ import { DonutChart } from "@tremor/react";
 const statusColorMap: Record<string, string> = {
   Active: "bg-emerald-500",
   Charging: "bg-cyan-500",
-  Idle: "bg-gray-500",
+  Idle: "bg-amber-500",
   Maintenance: "bg-slate-500",
 };
 
-const tremorColors = ["emerald", "cyan", "gray", "slate"];
+const tremorColors = ["emerald", "cyan", "amber", "slate"];
 
 export default function Analytics() {
   useDocumentTitle("Analytics");

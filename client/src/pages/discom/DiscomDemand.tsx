@@ -48,7 +48,7 @@ export default function DiscomDemand() {
 
     const allCpoKeys = Array.from(cpoSeriesKeys);
     const visibleCpoKeys = selectedCPO === "all" ? allCpoKeys : allCpoKeys.filter(key => key === selectedCPO);
-    const tremorColors = ["emerald", "blue", "amber", "indigo", "pink", "green"];
+    const tremorColors = ["emerald", "cyan", "amber", "teal", "blue", "green"];
 
     const now = new Date();
     const horizonDays = horizon === "7d" ? 7 : horizon === "30d" ? 30 : 90;

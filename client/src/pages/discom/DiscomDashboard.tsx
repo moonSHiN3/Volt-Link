@@ -50,7 +50,7 @@ export default function DiscomDashboard() {
             })
         )
     );
-    const tremorColors = ["emerald", "blue", "amber", "indigo", "pink"];
+    const tremorColors = ["emerald", "cyan", "amber", "teal", "blue"];
 
     // format revenue data for chart, keyed by Grid (derived from CPO/location tariffs)
     const revenueByDate: Record<string, any> = {};

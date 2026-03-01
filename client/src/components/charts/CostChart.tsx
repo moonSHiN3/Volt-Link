@@ -34,7 +34,7 @@ export function CostChart({ data }: CostChartProps) {
           data={data}
           index="date"
           categories={["actual", "predicted"]}
-          colors={["emerald", "gray"]}
+          colors={["emerald", "slate"]}
           curveType="natural"
           valueFormatter={(v) => `Rs.${v}`}
           showLegend={true}

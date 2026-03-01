@@ -66,7 +66,7 @@ export default function DiscomCredits() {
                             data={chartData}
                             category="value"
                             index="name"
-                            colors={["blue", "emerald", "amber", "violet"]}
+                            colors={["emerald", "cyan", "amber", "violet"]}
                             valueFormatter={(v) => `${v.toFixed(2)} CR`}
                             className="h-full"
                         />

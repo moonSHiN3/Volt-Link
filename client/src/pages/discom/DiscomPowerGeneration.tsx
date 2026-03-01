@@ -55,7 +55,7 @@ export default function DiscomPowerGeneration() {
                             data={chartData}
                             index="date"
                             categories={sources}
-                            colors={["emerald", "blue", "amber", "red", "violet"]}
+                            colors={["emerald", "cyan", "amber", "teal", "violet"]}
                             stack={true}
                             className="h-full"
                         />

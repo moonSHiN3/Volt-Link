@@ -1,0 +1,470 @@
+# VoltLink - Fix Tremor Chart Colors (Brand Consistency)
+
+## Issue
+
+The Tremor charts are displaying with incorrect colors that don't match VoltLink's brand identity. Charts should use the EcoGreen gradient (#04eaaa → #10a6de) and follow the established dark glassmorphism aesthetic.
+
+## Required Color Scheme
+
+### **VoltLink Brand Colors:**
+- Primary: `#04eaaa` (EcoGreen)
+- Secondary: `#10a6de` (Blue)
+- Dark Background: `#0a0a0a`
+- Muted Text: `rgba(255,255,255,0.5)`
+- Subtle Grid: `rgba(255,255,255,0.05)`
+
+### **Current Problem:**
+Charts are using default Tremor colors (likely gray/blue) instead of VoltLink's EcoGreen brand colors.
+
+---
+
+## Solution: Custom Tremor Theme
+
+### **Step 1: Update Tailwind Config**
+
+**File:** `tailwind.config.js`
+
+Replace or update the Tremor theme configuration:
+```javascript
+module.exports = {
+  darkMode: 'class',
+  content: [
+    './src/**/*.{js,ts,jsx,tsx}',
+    './node_modules/@tremor/**/*.{js,ts,jsx,tsx}',
+  ],
+  theme: {
+    transparent: 'transparent',
+    current: 'currentColor',
+    extend: {
+      colors: {
+        // VoltLink brand colors
+        brand: {
+          green: '#04eaaa',
+          blue: '#10a6de',
+        },
+        
+        // Tremor custom theme for VoltLink
+        tremor: {
+          brand: {
+            faint: '#04eaaa0D',        // 5% opacity
+            muted: '#04eaaa3D',        // 24% opacity  
+            subtle: '#04eaaa80',       // 50% opacity
+            DEFAULT: '#04eaaa',        // 100% - EcoGreen
+            emphasis: '#10a6de',       // Secondary blue
+            inverted: '#ffffff',
+          },
+          background: {
+            muted: '#0a0a0a',          // Dark background
+            subtle: '#131313',         // Slightly lighter
+            DEFAULT: '#0a0a0a',        // Main background
+            emphasis: '#1a1a1a',       // Cards/elevated
+          },
+          border: {
+            DEFAULT: 'rgba(255,255,255,0.1)',
+          },
+          ring: {
+            DEFAULT: '#04eaaa',
+          },
+          content: {
+            subtle: 'rgba(255,255,255,0.4)',
+            DEFAULT: 'rgba(255,255,255,0.7)',
+            emphasis: 'rgba(255,255,255,0.9)',
+            strong: '#ffffff',
+            inverted: '#0a0a0a',
+          },
+        },
+      },
+      boxShadow: {
+        // Tremor custom shadows
+        'tremor-input': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        'tremor-card': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)',
+        'tremor-dropdown': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)',
+      },
+      borderRadius: {
+        'tremor-small': '0.375rem',
+        'tremor-default': '0.5rem',
+        'tremor-full': '9999px',
+      },
+      fontSize: {
+        'tremor-label': ['0.75rem', { lineHeight: '1rem' }],
+        'tremor-default': ['0.875rem', { lineHeight: '1.25rem' }],
+        'tremor-title': ['1.125rem', { lineHeight: '1.75rem' }],
+        'tremor-metric': ['1.875rem', { lineHeight: '2.25rem' }],
+      },
+    },
+  },
+  safelist: [
+    {
+      pattern:
+        /^(bg-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950))$/,
+      variants: ['hover', 'ui-selected'],
+    },
+    {
+      pattern:
+        /^(text-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950))$/,
+      variants: ['hover', 'ui-selected'],
+    },
+    {
+      pattern:
+        /^(border-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950))$/,
+      variants: ['hover', 'ui-selected'],
+    },
+    {
+      pattern:
+        /^(ring-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950))$/,
+    },
+    {
+      pattern:
+        /^(stroke-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950))$/,
+    },
+    {
+      pattern:
+        /^(fill-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950))$/,
+    },
+  ],
+  plugins: [require('@headlessui/tailwindcss')],
+};
+```
+
+---
+
+### **Step 2: Update All Chart Components**
+
+**Find all Tremor chart components and update their props:**
+
+#### **For AreaChart (Revenue Trends, Energy Usage, etc.):**
+
+**BEFORE (Wrong colors):**
+```tsx
+<AreaChart
+  className="h-64"
+  data={data}
+  index="date"
+  categories={["actual", "predicted"]}
+  colors={["blue", "gray"]}  // ❌ Wrong colors
+/>
+```
+
+**AFTER (Correct VoltLink colors):**
+```tsx
+<AreaChart
+  className="h-64"
+  data={data}
+  index="date"
+  categories={["actual", "predicted"]}
+  colors={["emerald", "slate"]}  // ✅ EcoGreen (emerald) for actual
+  valueFormatter={(value) => `₹${value.toLocaleString()}`}
+  showAnimation={true}
+  showLegend={true}
+  showGridLines={true}
+  showXAxis={true}
+  showYAxis={true}
+  yAxisWidth={80}
+  curveType="natural"
+  // Custom styling for dark mode
+  customTooltip={({ payload, active }) => {
+    if (!active || !payload) return null;
+    return (
+      <div className="rounded-lg border border-white/10 bg-[#0a0a0a]/95 backdrop-blur-sm p-3 shadow-lg">
+        {payload.map((entry, index) => (
+          <div key={index} className="flex items-center gap-2 text-sm">
+            <div 
+              className="w-3 h-3 rounded-full" 
+              style={{ backgroundColor: entry.color }}
+            />
+            <span className="text-muted-foreground">{entry.name}:</span>
+            <span className="font-semibold">{entry.value}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }}
+/>
+```
+
+---
+
+#### **For BarChart (Energy Consumption by Hour, Top Stations, etc.):**
+
+**BEFORE (Wrong colors):**
+```tsx
+<BarChart
+  className="h-64"
+  data={data}
+  index="hour"
+  categories={["kwh"]}
+  colors={["blue"]}  // ❌ Wrong color
+/>
+```
+
+**AFTER (Correct VoltLink colors):**
+```tsx
+<BarChart
+  className="h-64"
+  data={data}
+  index="hour"
+  categories={["kwh"]}
+  colors={["emerald"]}  // ✅ EcoGreen
+  valueFormatter={(value) => `${value} kWh`}
+  showAnimation={true}
+  showLegend={false}
+  showGridLines={true}
+  yAxisWidth={80}
+  layout="vertical"  // If horizontal bars needed
+/>
+```
+
+---
+
+#### **For DonutChart (Booking Distribution, Energy Sources, etc.):**
+
+**BEFORE (Wrong colors):**
+```tsx
+<DonutChart
+  className="h-64"
+  data={data}
+  category="percentage"
+  index="type"
+  colors={["blue", "cyan", "indigo"]}  // ❌ Wrong colors
+/>
+```
+
+**AFTER (Correct VoltLink colors):**
+```tsx
+<DonutChart
+  className="h-64"
+  data={data}
+  category="percentage"
+  index="type"
+  colors={["emerald", "cyan", "slate"]}  // ✅ EcoGreen primary
+  valueFormatter={(value) => `${value}%`}
+  showAnimation={true}
+  showTooltip={true}
+  showLabel={true}
+/>
+```
+
+---
+
+### **Step 3: Standardized Color Palette**
+
+**Use these Tremor color names consistently across all charts:**
+```typescript
+// PRIMARY COLORS (Use for main data series)
+"emerald"  // ✅ Primary brand color (EcoGreen #04eaaa)
+"cyan"     // ✅ Secondary brand color (Blue #10a6de)
+
+// SUPPORTING COLORS (Use for additional data series)
+"teal"     // ✅ Accent color
+"blue"     // ✅ Alternate accent
+"slate"    // ✅ Muted/predicted data
+
+// STATUS COLORS (Use for status indicators)
+"green"    // ✅ Success/Healthy
+"amber"    // ✅ Warning/Low  
+"red"      // ✅ Critical/Error
+"violet"   // ✅ Special highlight
+
+// ❌ AVOID THESE (Don't match VoltLink aesthetic)
+"gray"     // Too dull
+"indigo"   // Wrong blue tone
+"sky"      // Too bright
+"lime"     // Wrong green tone
+```
+
+---
+
+### **Step 4: Common Chart Patterns**
+
+#### **Pattern 1: Single Series Chart (Revenue, Utilization)**
+```tsx
+<AreaChart
+  // ... other props
+  categories={["revenue"]}
+  colors={["emerald"]}  // Single EcoGreen color
+/>
+```
+
+#### **Pattern 2: Comparison Chart (Actual vs Predicted)**
+```tsx
+<AreaChart
+  // ... other props
+  categories={["actual", "predicted"]}
+  colors={["emerald", "slate"]}  // Green for actual, muted for predicted
+/>
+```
+
+#### **Pattern 3: Multiple Categories (AC vs DC Charging)**
+```tsx
+<BarChart
+  // ... other props
+  categories={["ac", "dc"]}
+  colors={["emerald", "cyan"]}  // Brand gradient colors
+/>
+```
+
+#### **Pattern 4: Status-Based (Critical, Low, Healthy)**
+```tsx
+<DonutChart
+  // ... other props
+  categories={["critical", "low", "healthy"]}
+  colors={["red", "amber", "emerald"]}  // Status colors
+/>
+```
+
+---
+
+### **Step 5: Fix Specific Charts**
+
+**Search for these patterns and update:**
+
+#### **Charging Cost Analysis (Left chart in screenshot):**
+```tsx
+<AreaChart
+  className="h-64"
+  data={costData}
+  index="day"
+  categories={["actual", "predicted"]}
+  colors={["emerald", "slate"]}  // ✅ Green for actual, muted for predicted
+  valueFormatter={(value) => `₹${value.toLocaleString()}`}
+  showAnimation={true}
+  showLegend={true}
+  showGridLines={true}
+  curveType="natural"
+/>
+```
+
+#### **Energy Usage Pattern (Right chart in screenshot):**
+```tsx
+<BarChart
+  className="h-64"
+  data={energyData}
+  index="hour"
+  categories={["kwh"]}
+  colors={["emerald"]}  // ✅ EcoGreen for energy bars
+  valueFormatter={(value) => `${value} kWh`}
+  showAnimation={true}
+  showLegend={true}
+  showGridLines={true}
+  yAxisWidth={80}
+/>
+```
+
+---
+
+### **Step 6: Add Dark Mode Support**
+
+**Ensure all chart containers have proper dark mode styling:**
+```tsx
+<div className="card-with-corners p-6 dark:bg-[#0a0a0a]">
+  <div className="corner-accents" />
+  
+  <div className="mb-6">
+    <h3 className="text-lg font-bold dark:text-white">Chart Title</h3>
+    <p className="text-sm text-muted-foreground dark:text-white/50">
+      Subtitle text
+    </p>
+  </div>
+  
+  <AreaChart
+    // ... props
+    colors={["emerald"]}
+  />
+</div>
+```
+
+---
+
+### **Step 7: Custom Legend (If Needed)**
+
+For charts with legends, ensure they use brand colors:
+```tsx
+<div className="flex items-center gap-6 mb-4">
+  <div className="flex items-center gap-2">
+    <div className="w-3 h-3 rounded-full bg-brand-green" />
+    <span className="text-sm text-muted-foreground">Actual</span>
+  </div>
+  <div className="flex items-center gap-2">
+    <div className="w-3 h-3 rounded-full bg-slate-500" />
+    <span className="text-sm text-muted-foreground">Predicted</span>
+  </div>
+</div>
+
+<AreaChart
+  // ... props
+  showLegend={false}  // Use custom legend instead
+/>
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Visual Appearance:
+- ✅ Primary data series use `"emerald"` (EcoGreen)
+- ✅ Secondary data series use `"cyan"` (Blue) or `"slate"` (muted)
+- ✅ Charts integrate with dark glassmorphism aesthetic
+- ✅ Grid lines are subtle (not overpowering)
+- ✅ Axis labels are readable but muted
+- ✅ Tooltips match card styling
+- ✅ Legends use brand colors
+
+### Color Usage:
+- ✅ All charts consistently use VoltLink brand palette
+- ✅ Status colors (red/amber/green) used appropriately
+- ✅ No default blue/gray Tremor colors visible
+- ✅ Color contrast meets WCAG standards
+
+### Dark Mode:
+- ✅ All charts readable in dark mode
+- ✅ Background transparent or matches card color
+- ✅ Text legible against dark backgrounds
+- ✅ Grid lines visible but subtle
+
+---
+
+## CRITICAL NOTES
+
+1. **Always use `"emerald"` for primary brand color** - This maps to VoltLink's EcoGreen (#04eaaa)
+
+2. **Use `"slate"` for muted/predicted data** - Not gray, which is too dull
+
+3. **Status colors are specific:**
+   - Critical/Error: `"red"`
+   - Warning/Low: `"amber"`
+   - Success/Healthy: `"emerald"` or `"green"`
+
+4. **Multi-series charts should use:** `["emerald", "cyan", "teal", "blue"]` in that order
+
+5. **Update Tailwind config FIRST** - This ensures Tremor has access to brand colors
+
+6. **Test in both light and dark mode** - Colors should work in both
+
+---
+
+## SEARCH AND REPLACE GUIDE
+
+**Find all instances of these and replace:**
+```typescript
+// ❌ WRONG - Replace these
+colors={["blue"]}
+colors={["gray"]}
+colors={["indigo"]}
+colors={["sky"]}
+
+// ✅ CORRECT - Use these instead
+colors={["emerald"]}        // Single series
+colors={["emerald", "cyan"]} // Two series
+colors={["emerald", "cyan", "teal"]} // Three series
+```
+
+---
+
+APPLY VOLTLINK BRAND COLORS TO ALL TREMOR CHARTS.
+UPDATE TAILWIND CONFIG WITH CUSTOM TREMOR THEME.
+USE "emerald" FOR PRIMARY DATA SERIES.
+USE "slate" FOR MUTED/PREDICTED DATA.
+ENSURE DARK MODE COMPATIBILITY.
+TEST ALL CHARTS AFTER UPDATE.
