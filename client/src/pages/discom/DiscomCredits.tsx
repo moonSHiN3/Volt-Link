@@ -1,6 +1,6 @@
 import { useDiscomCredits } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { DonutChart } from "@tremor/react";
 import { BatteryCharging, ShieldCheck, Zap, Leaf } from "lucide-react";
 
 export default function DiscomCredits() {
@@ -62,28 +62,14 @@ export default function DiscomCredits() {
                         <CardDescription>Total Aggregate: {totalCredits.toFixed(2)} CR</CardDescription>
                     </CardHeader>
                     <CardContent className="h-[350px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={chartData}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={80}
-                                    outerRadius={120}
-                                    paddingAngle={5}
-                                    dataKey="value"
-                                >
-                                    {chartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.color} />
-                                    ))}
-                                </Pie>
-                                <Tooltip
-                                    contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff' }}
-                                    formatter={(value: number) => [`${value.toFixed(2)} CR`, 'Amount']}
-                                />
-                                <Legend />
-                            </PieChart>
-                        </ResponsiveContainer>
+                        <DonutChart
+                            data={chartData}
+                            category="value"
+                            index="name"
+                            colors={["blue", "emerald", "amber", "violet"]}
+                            valueFormatter={(v) => `${v.toFixed(2)} CR`}
+                            className="h-full"
+                        />
                     </CardContent>
                 </Card>
 

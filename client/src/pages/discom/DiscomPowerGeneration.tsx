@@ -1,7 +1,7 @@
 import { useDiscomPowerGeneration } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { BarChart } from "@tremor/react";
 import { format } from "date-fns";
 import { Zap, Timer } from "lucide-react";
 
@@ -31,7 +31,6 @@ export default function DiscomPowerGeneration() {
 
     // Get unique source names for the chart bars
     const sources = Array.from(new Set((generationData || []).map(d => d.energy_source?.name || "Unknown")));
-    const colors = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"];
 
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
@@ -52,18 +51,14 @@ export default function DiscomPowerGeneration() {
                         <CardDescription>Daily power generation broken down by energy source</CardDescription>
                     </CardHeader>
                     <CardContent className="h-[400px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={chartData}>
-                                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                                <XAxis dataKey="date" className="text-xs" />
-                                <YAxis className="text-xs" />
-                                <Tooltip contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff' }} />
-                                <Legend />
-                                {sources.map((source, index) => (
-                                    <Bar key={source} dataKey={source} stackId="a" fill={colors[index % colors.length]} radius={index === sources.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]} />
-                                ))}
-                            </BarChart>
-                        </ResponsiveContainer>
+                        <BarChart
+                            data={chartData}
+                            index="date"
+                            categories={sources}
+                            colors={["emerald", "blue", "amber", "red", "violet"]}
+                            stack={true}
+                            className="h-full"
+                        />
                     </CardContent>
                 </Card>
 

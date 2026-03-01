@@ -15,18 +15,7 @@ import {
   Moon,
   Pulse,
 } from "@phosphor-icons/react";
-import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-import { useTheme } from "@/providers/ThemeProvider";
+import { AreaChart, BarChart } from "@tremor/react";
 import { mockCPOStations } from "@/shared/mock-data-stations";
 import {
   mockRevenueData,
@@ -92,8 +81,6 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
 
 export default function RevenueUtilization() {
   const [, navigate] = useLocation();
-  const { actualTheme } = useTheme();
-  const isDark = actualTheme === "dark";
 
   const [dateRange, setDateRange] = useState<DateRangeFilter>("this-month");
   const [selectedStation, setSelectedStation] = useState("all");
@@ -125,16 +112,14 @@ export default function RevenueUtilization() {
     setShowStationMenu(false);
   };
 
-  const maxStationRevenue = Math.max(...filteredData.topStations.map((s) => s.revenue));
+  const utilizationData = useMemo(() => {
+    return filteredData.topStations.map((s) => ({
+      name: s.name.length > 16 ? s.name.substring(0, 16) + "\u2026" : s.name,
+      utilization: Math.round(55 + Math.random() * 25),
+    }));
+  }, [filteredData.topStations]);
 
-  const chartTooltipStyle = {
-    backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
-    border: `1px solid ${isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.08)"}`,
-    borderRadius: "0.75rem",
-    fontSize: "12px",
-    color: isDark ? "#fff" : "#111",
-    padding: "12px 16px",
-  };
+  const maxStationRevenue = Math.max(...filteredData.topStations.map((s) => s.revenue));
 
   return (
     <div className="page-container">
@@ -261,43 +246,16 @@ export default function RevenueUtilization() {
         <div className="card-with-corners p-6" data-testid="chart-revenue-trend">
           <div className="corner-accents" />
           <h3 className="text-base font-bold mb-6">Revenue Trend</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={filteredData.revenueTrendData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={isDark ? "#04eaaa" : "#028c66"} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={isDark ? "#04eaaa" : "#028c66"} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"} />
-                <XAxis
-                  dataKey="day"
-                  tick={{ fontSize: 11, fill: isDark ? "#888" : "#666" }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: isDark ? "#888" : "#666" }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}K`}
-                />
-                <Tooltip
-                  contentStyle={chartTooltipStyle}
-                  formatter={(value: number) => [`₹${value.toLocaleString("en-IN")}`, "Revenue"]}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke={isDark ? "#04eaaa" : "#028c66"}
-                  strokeWidth={2}
-                  fill="url(#revenueGradient)"
-                  animationDuration={1200}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          <AreaChart
+            className="h-64"
+            data={filteredData.revenueTrendData}
+            index="day"
+            categories={["revenue"]}
+            colors={["emerald"]}
+            valueFormatter={(v) => `₹${(v / 1000).toFixed(0)}K`}
+            showLegend={false}
+            curveType="monotone"
+          />
         </div>
 
         <div className="card-with-corners p-6" data-testid="chart-top-stations">
@@ -331,42 +289,15 @@ export default function RevenueUtilization() {
         <div className="card-with-corners p-6" data-testid="chart-utilization">
           <div className="corner-accents" />
           <h3 className="text-base font-bold mb-6">Utilization by Station</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={filteredData.topStations.map((s) => ({
-                  name: s.name.length > 16 ? s.name.substring(0, 16) + "…" : s.name,
-                  utilization: Math.round(55 + Math.random() * 25),
-                }))}
-                margin={{ top: 5, right: 10, left: -10, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"} />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 10, fill: isDark ? "#888" : "#666" }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: isDark ? "#888" : "#666" }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v) => `${v}%`}
-                  domain={[0, 100]}
-                />
-                <Tooltip
-                  contentStyle={chartTooltipStyle}
-                  formatter={(value: number) => [`${value}%`, "Utilization"]}
-                />
-                <Bar
-                  dataKey="utilization"
-                  fill={isDark ? "#10a6de" : "#0a6486"}
-                  radius={[4, 4, 0, 0]}
-                  animationDuration={1200}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <BarChart
+            className="h-64"
+            data={utilizationData}
+            index="name"
+            categories={["utilization"]}
+            colors={["cyan"]}
+            valueFormatter={(v) => `${v}%`}
+            showLegend={false}
+          />
         </div>
 
         <div className="card-with-corners p-6" data-testid="section-peak-offpeak">

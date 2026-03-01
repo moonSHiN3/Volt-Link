@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useDiscomDashboard, useDiscomConsumption, useDiscomRevenue, useEnergySources } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Zap, Activity, IndianRupee, ChevronDown, Calendar } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from "recharts";
+import { BarChart, LineChart } from "@tremor/react";
 import { format, subDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ export default function DiscomDashboard() {
             })
         )
     );
-    const colors = ["#10b981", "#3b82f6", "#f59e0b", "#6366f1", "#ec4899"];
+    const tremorColors = ["emerald", "blue", "amber", "indigo", "pink"];
 
     // format revenue data for chart, keyed by Grid (derived from CPO/location tariffs)
     const revenueByDate: Record<string, any> = {};
@@ -191,20 +191,15 @@ export default function DiscomDashboard() {
                         <CardDescription>Net consumption trends across CPOs</CardDescription>
                     </CardHeader>
                     <CardContent className="h-[300px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={consumptionChartData}>
-                                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                                <XAxis dataKey="date" className="text-xs" />
-                                <YAxis className="text-xs" />
-                                <Tooltip
-                                    contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff' }}
-                                />
-                                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                                {cpoKeys.map((key, i) => (
-                                    <Bar key={key} dataKey={key} stackId="a" fill={colors[i % colors.length]} radius={i === cpoKeys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]} name={key} />
-                                ))}
-                            </BarChart>
-                        </ResponsiveContainer>
+                        <BarChart
+                            data={consumptionChartData}
+                            index="date"
+                            categories={cpoKeys}
+                            colors={tremorColors.slice(0, cpoKeys.length)}
+                            stack={true}
+                            showLegend={true}
+                            className="h-full"
+                        />
                     </CardContent>
                 </Card>
 
@@ -214,21 +209,15 @@ export default function DiscomDashboard() {
                         <CardDescription>Projected revenue from EV charging loads</CardDescription>
                     </CardHeader>
                     <CardContent className="h-[300px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={revenueChartData}>
-                                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                                <XAxis dataKey="date" className="text-xs" />
-                                <YAxis className="text-xs" width={60} tickFormatter={(val) => `₹${val}`} />
-                                <Tooltip
-                                    contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff' }}
-                                    formatter={(value: number) => [`₹${value.toFixed(2)}`, 'Revenue']}
-                                />
-                                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                                {revCpoKeys.map((key, i) => (
-                                    <Line key={key} type="monotone" dataKey={key} stroke={colors[i % colors.length]} strokeWidth={3} dot={{ r: 4 }} name={key} />
-                                ))}
-                            </LineChart>
-                        </ResponsiveContainer>
+                        <LineChart
+                            data={revenueChartData}
+                            index="date"
+                            categories={revCpoKeys}
+                            colors={tremorColors.slice(0, revCpoKeys.length)}
+                            showLegend={true}
+                            valueFormatter={(v) => `₹${v.toFixed(2)}`}
+                            className="h-full"
+                        />
                     </CardContent>
                 </Card>
             </div>

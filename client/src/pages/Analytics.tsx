@@ -13,31 +13,33 @@ import {
   Loader2,
 } from "lucide-react";
 import { useVehicles, useFleetAnalytics, useCosts, useUsage } from "@/hooks/useApi";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
-import { useTheme } from "@/providers/ThemeProvider";
+import { DonutChart } from "@tremor/react";
+
+const statusColorMap: Record<string, string> = {
+  Active: "bg-emerald-500",
+  Charging: "bg-cyan-500",
+  Idle: "bg-gray-500",
+  Maintenance: "bg-slate-500",
+};
+
+const tremorColors = ["emerald", "cyan", "gray", "slate"];
 
 export default function Analytics() {
   useDocumentTitle("Analytics");
-  const { actualTheme } = useTheme();
-  const isDark = actualTheme === "dark";
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics();
   const { data: mockCostData = [] } = useCosts();
   const { data: mockUsageData = [] } = useUsage();
 
-  const statusData = [
-    { name: "Active", value: vehicles.filter((v) => v.status === "active").length, color: isDark ? "#04eaaa" : "#028c66" },
-    { name: "Charging", value: vehicles.filter((v) => v.status === "charging").length, color: isDark ? "#10a6de" : "#0a6486" },
-    { name: "Idle", value: vehicles.filter((v) => v.status === "idle").length, color: "#4b5563" },
-    { name: "Maintenance", value: vehicles.filter((v) => v.status === "maintenance").length, color: "#6b7280" },
-  ].filter((d) => d.value > 0);
+  const allStatusData = [
+    { name: "Active", value: vehicles.filter((v) => v.status === "active").length },
+    { name: "Charging", value: vehicles.filter((v) => v.status === "charging").length },
+    { name: "Idle", value: vehicles.filter((v) => v.status === "idle").length },
+    { name: "Maintenance", value: vehicles.filter((v) => v.status === "maintenance").length },
+  ];
+  const statusData = allStatusData.filter((d) => d.value > 0);
+  const activeColors = tremorColors.filter((_, i) => allStatusData[i].value > 0);
 
   const avgSoc = vehicles.length > 0
     ? Math.round(vehicles.reduce((acc, v) => acc + v.currentSoc, 0) / vehicles.length)
@@ -122,42 +124,24 @@ export default function Analytics() {
               </div>
               <div className="flex items-center gap-8">
                 <div className="h-[200px] w-[200px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={statusData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={55}
-                        outerRadius={85}
-                        paddingAngle={3}
-                        dataKey="value"
-                        animationDuration={1200}
-                      >
-                        {statusData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
-                          border: `1px solid ${isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.08)"}`,
-                          borderRadius: "0.75rem",
-                          fontSize: "12px",
-                          color: isDark ? "#fff" : "#111",
-                          padding: "12px 16px",
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <DonutChart
+                    data={statusData}
+                    category="value"
+                    index="name"
+                    colors={activeColors}
+                    showAnimation={true}
+                    animationDuration={1200}
+                    showTooltip={true}
+                    showLabel={false}
+                    className="h-[200px] w-[200px]"
+                  />
                 </div>
                 <div className="space-y-4 flex-1">
                   {statusData.map((item) => (
                     <div key={item.name} className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <div
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: item.color }}
+                          className={`w-2.5 h-2.5 rounded-full ${statusColorMap[item.name] ?? "bg-gray-500"}`}
                         />
                         <span className="text-xs text-muted-foreground">{item.name}</span>
                       </div>

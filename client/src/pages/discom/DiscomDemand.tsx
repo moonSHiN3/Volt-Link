@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDiscomDemandForecast } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts";
+import { AreaChart } from "@tremor/react";
 import { format } from "date-fns";
 import { Activity, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export default function DiscomDemand() {
 
     const allCpoKeys = Array.from(cpoSeriesKeys);
     const visibleCpoKeys = selectedCPO === "all" ? allCpoKeys : allCpoKeys.filter(key => key === selectedCPO);
-    const cpoColors = ["#3b82f6", "#f59e0b", "#6366f1", "#ec4899", "#22c55e"];
+    const tremorColors = ["emerald", "blue", "amber", "indigo", "pink", "green"];
 
     const now = new Date();
     const horizonDays = horizon === "7d" ? 7 : horizon === "30d" ? 30 : 90;
@@ -155,39 +155,13 @@ export default function DiscomDemand() {
                         <CardDescription>Predicted grid demand aggregated from charging stations with CPO breakdown</CardDescription>
                     </CardHeader>
                     <CardContent className="h-[350px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={forecastChartData}>
-                                <defs>
-                                    <linearGradient id="colorForecast" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
-                                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                                <XAxis dataKey="date" className="text-xs" />
-                                <YAxis className="text-xs" />
-                                <Tooltip contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff' }} />
-                                <Area
-                                    type="monotone"
-                                    dataKey="grid_forecast_kw"
-                                    stroke="#10b981"
-                                    fillOpacity={1}
-                                    fill="url(#colorForecast)"
-                                    name="Grid Forecast (kW)"
-                                />
-                                {visibleCpoKeys.map((key, index) => (
-                                    <Area
-                                        key={key}
-                                        type="monotone"
-                                        dataKey={key}
-                                        stroke={cpoColors[index % cpoColors.length]}
-                                        fillOpacity={0.15}
-                                        fill={cpoColors[index % cpoColors.length]}
-                                        name={`${key} Forecast (kW)`}
-                                    />
-                                ))}
-                            </AreaChart>
-                        </ResponsiveContainer>
+                        <AreaChart
+                            data={forecastChartData}
+                            index="date"
+                            categories={["grid_forecast_kw", ...visibleCpoKeys]}
+                            colors={tremorColors.slice(0, 1 + visibleCpoKeys.length)}
+                            className="h-full"
+                        />
                     </CardContent>
                 </Card>
             </div>

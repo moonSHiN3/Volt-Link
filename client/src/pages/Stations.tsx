@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, MapPin, Filter, Plug, IndianRupee, Navigation, Loader2 } from "lucide-react";
-import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts";
+import { AreaChart } from "@tremor/react";
 import { useChargingStations, useStationForecast } from "@/hooks/useApi";
 import type { ChargingStation } from "@/shared/types";
 
@@ -185,41 +185,20 @@ export default function Stations() {
                           Not enough data to forecast demand for this station yet.
                         </p>
                       ) : (
-                        <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart
-                            data={stationForecast.map((f) => ({
-                              date: new Date(f.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-                              forecast_kw: f.forecast_kw,
-                            }))}
-                          >
-                            <defs>
-                              <linearGradient id="stationForecast" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
-                                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                              </linearGradient>
-                            </defs>
-                            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                            <XAxis dataKey="date" hide />
-                            <YAxis className="text-[10px]" />
-                            <Tooltip
-                              contentStyle={{
-                                backgroundColor: "rgba(0,0,0,0.8)",
-                                border: "none",
-                                borderRadius: "8px",
-                                color: "#fff",
-                              }}
-                              formatter={(value: number) => [`${value.toFixed(0)} kW`, "Forecast"]}
-                            />
-                            <Area
-                              type="monotone"
-                              dataKey="forecast_kw"
-                              stroke="#10b981"
-                              fillOpacity={1}
-                              fill="url(#stationForecast)"
-                              name="Forecasted Demand (kW)"
-                            />
-                          </AreaChart>
-                        </ResponsiveContainer>
+                        <AreaChart
+                          className="h-[140px]"
+                          data={stationForecast.map((f) => ({
+                            date: new Date(f.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+                            forecast_kw: f.forecast_kw,
+                          }))}
+                          index="date"
+                          categories={["forecast_kw"]}
+                          colors={["emerald"]}
+                          valueFormatter={(v) => `${v.toFixed(0)} kW`}
+                          showLegend={false}
+                          showXAxis={false}
+                          curveType="natural"
+                        />
                       )}
                     </div>
                   </div>

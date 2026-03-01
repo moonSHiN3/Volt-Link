@@ -1,0 +1,501 @@
+# VoltLink - Replace Recharts with Tremor (Platform-Wide Migration)
+
+## Context
+
+Replace ALL instances of Recharts across the entire VoltLink platform with Tremor charts. Tremor provides modern, elegant, Tailwind-based charts that integrate seamlessly with our design system. This migration must preserve all existing data and functionality while upgrading the visual presentation.
+
+**CRITICAL REQUIREMENTS:**
+- ✅ Replace ALL Recharts components with Tremor equivalents
+- ✅ Preserve ALL existing data and data structures
+- ✅ Maintain ALL chart functionality (tooltips, animations, interactions)
+- ✅ Update design system documentation to reference Tremor
+- ✅ Keep ALL existing card styling (corner accents, glassmorphism)
+- ✅ DO NOT change any data fetching, filtering, or calculation logic
+- ✅ Only change chart rendering components
+
+---
+
+## Step 1: Install Tremor
+
+**Run this command:**
+```bash
+npm install @tremor/react
+```
+
+**Also ensure Tailwind CSS is properly configured** (it should already be installed).
+
+---
+
+## Step 2: Configure Tremor Theme in Tailwind
+
+**File:** `tailwind.config.js`
+
+Add Tremor's custom color configuration to match VoltLink's brand:
+```javascript
+module.exports = {
+  content: [
+    // ... existing content paths
+    "./node_modules/@tremor/**/*.{js,ts,jsx,tsx}", // Add this for Tremor
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Tremor color customization for VoltLink brand
+        tremor: {
+          brand: {
+            faint: 'rgba(4,234,170,0.1)',   // Very subtle brand color
+            muted: 'rgba(4,234,170,0.3)',   // Muted brand color
+            subtle: 'rgba(4,234,170,0.5)',  // Subtle brand color
+            DEFAULT: '#04eaaa',             // Primary brand color (EcoGreen)
+            emphasis: '#10a6de',            // Secondary brand color (Blue)
+            inverted: '#0a0a0a',            // Inverted (dark background)
+          },
+          content: {
+            subtle: 'rgba(255,255,255,0.3)',
+            DEFAULT: 'rgba(255,255,255,0.7)',
+            emphasis: 'rgba(255,255,255,0.9)',
+            strong: '#ffffff',
+            inverted: '#0a0a0a',
+          },
+        },
+      },
+    },
+  },
+  // ... rest of config
+};
+```
+
+---
+
+## Step 3: Find and Replace ALL Recharts Components
+
+### **Recharts → Tremor Component Mapping:**
+
+| Recharts Component | Tremor Replacement |
+|-------------------|-------------------|
+| `<LineChart>` | `<AreaChart>` or `<LineChart>` |
+| `<BarChart>` | `<BarChart>` |
+| `<AreaChart>` | `<AreaChart>` |
+| `<PieChart>` | `<DonutChart>` |
+| `<ResponsiveContainer>` | Built-in (not needed) |
+| `<CartesianGrid>` | Built-in (`showGridLines` prop) |
+| `<XAxis>` | Built-in (`showXAxis` prop) |
+| `<YAxis>` | Built-in (`showYAxis` prop) |
+| `<Tooltip>` | Built-in (`showTooltip` prop) |
+| `<Legend>` | Built-in (`showLegend` prop) |
+
+---
+
+## Step 4: Search All Files for Recharts Imports
+
+**Search for these import patterns across the entire codebase:**
+```typescript
+// Find all of these:
+import { LineChart, Line, XAxis, YAxis, ... } from 'recharts';
+import { BarChart, Bar, ... } from 'recharts';
+import { AreaChart, Area, ... } from 'recharts';
+import { PieChart, Pie, ... } from 'recharts';
+```
+
+**Replace with:**
+```typescript
+import { AreaChart, BarChart, DonutChart, LineChart } from '@tremor/react';
+```
+
+---
+
+## Step 5: Migration Examples
+
+### **Example 1: Line/Area Chart Migration**
+
+**BEFORE (Recharts):**
+```tsx
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+<div className="h-64">
+  <ResponsiveContainer width="100%" height="100%">
+    <LineChart data={data}>
+      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+      <XAxis 
+        dataKey="month" 
+        stroke="rgba(255,255,255,0.5)"
+      />
+      <YAxis stroke="rgba(255,255,255,0.5)" />
+      <Tooltip 
+        contentStyle={{ 
+          backgroundColor: '#1a1a1a', 
+          border: '1px solid rgba(255,255,255,0.1)' 
+        }}
+      />
+      <Line 
+        type="monotone" 
+        dataKey="revenue" 
+        stroke="#04eaaa" 
+        strokeWidth={2}
+      />
+    </LineChart>
+  </ResponsiveContainer>
+</div>
+```
+
+**AFTER (Tremor):**
+```tsx
+import { AreaChart } from '@tremor/react';
+
+<AreaChart
+  className="h-64"
+  data={data}
+  index="month"
+  categories={["revenue"]}
+  colors={["emerald"]}
+  valueFormatter={(value) => `₹${value.toLocaleString()}`}
+  showAnimation={true}
+  showLegend={false}
+  showGridLines={true}
+  showXAxis={true}
+  showYAxis={true}
+  yAxisWidth={60}
+  curveType="natural"
+/>
+```
+
+---
+
+### **Example 2: Bar Chart Migration**
+
+**BEFORE (Recharts):**
+```tsx
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from 'recharts';
+
+<ResponsiveContainer width="100%" height={300}>
+  <BarChart data={data}>
+    <XAxis dataKey="station" />
+    <YAxis />
+    <Bar dataKey="revenue" fill="#04eaaa" />
+  </BarChart>
+</ResponsiveContainer>
+```
+
+**AFTER (Tremor):**
+```tsx
+import { BarChart } from '@tremor/react';
+
+<BarChart
+  className="h-[300px]"
+  data={data}
+  index="station"
+  categories={["revenue"]}
+  colors={["emerald"]}
+  valueFormatter={(value) => `₹${value.toLocaleString()}`}
+  showAnimation={true}
+  showLegend={false}
+  yAxisWidth={60}
+/>
+```
+
+---
+
+### **Example 3: Pie/Donut Chart Migration**
+
+**BEFORE (Recharts):**
+```tsx
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+
+<ResponsiveContainer width="100%" height={300}>
+  <PieChart>
+    <Pie
+      data={data}
+      dataKey="value"
+      nameKey="name"
+      cx="50%"
+      cy="50%"
+      outerRadius={80}
+    >
+      {data.map((entry, index) => (
+        <Cell key={`cell-${index}`} fill={COLORS[index]} />
+      ))}
+    </Pie>
+  </PieChart>
+</ResponsiveContainer>
+```
+
+**AFTER (Tremor):**
+```tsx
+import { DonutChart } from '@tremor/react';
+
+<DonutChart
+  className="h-[300px]"
+  data={data}
+  category="value"
+  index="name"
+  colors={["emerald", "cyan", "blue", "violet"]}
+  valueFormatter={(value) => `${value}%`}
+  showAnimation={true}
+  showTooltip={true}
+  showLabel={true}
+/>
+```
+
+---
+
+## Step 6: Specific File Migrations
+
+### **Find all chart usages in these locations:**
+
+**Fleet Manager Pages:**
+- `src/pages/FleetManager/FleetStatus.tsx` - Dashboard charts
+- `src/pages/FleetManager/Analytics.tsx` (if exists) - Analytics charts
+- Any other Fleet Manager pages with charts
+
+**CPO Pages:**
+- `src/pages/CPO/StationPerformance.tsx` - Traffic inflow chart, booking distribution
+- `src/pages/CPO/RevenueUtilization.tsx` - Revenue trend, top stations, utilization
+- Any other CPO pages with chart placeholders
+
+**DISCOM Pages:**
+- Search for any Recharts usage in DISCOM-related files
+
+**Shared Components:**
+- `src/components/charts/*` (if exists)
+- Any reusable chart components
+
+---
+
+## Step 7: Data Structure Preservation
+
+**CRITICAL: Do NOT change data structures. Only change rendering.**
+
+**Example - Keep data exactly as is:**
+```typescript
+// BEFORE and AFTER - Data stays the same
+const chartData = [
+  { month: 'Jan', revenue: 2890 },
+  { month: 'Feb', revenue: 2756 },
+  { month: 'Mar', revenue: 3322 },
+  // ... more data
+];
+
+// Only the component changes, data is unchanged
+```
+
+---
+
+## Step 8: Update Design System Documentation
+
+**File:** `src/shared/design-tokens.ts` or design system docs
+
+**Add Tremor Chart Guidelines:**
+```typescript
+/**
+ * CHART COMPONENTS
+ * 
+ * VoltLink uses Tremor for all charts and data visualizations.
+ * Tremor provides modern, accessible charts that integrate with our Tailwind-based design system.
+ * 
+ * Installation:
+ * npm install @tremor/react
+ * 
+ * Available Charts:
+ * - AreaChart: For trends over time (revenue, utilization, traffic)
+ * - BarChart: For comparisons (top stations, category breakdown)
+ * - DonutChart: For proportions (booking types, energy sources)
+ * - LineChart: For time series without fill
+ * 
+ * Standard Props:
+ * - className: "h-64" or "h-[400px]" for height
+ * - colors: ["emerald", "cyan", "blue", "violet"] for brand colors
+ * - showAnimation: true (always enabled)
+ * - showLegend: false (usually, unless needed)
+ * - showGridLines: true (for better readability)
+ * - valueFormatter: For currency, percentages, etc.
+ * 
+ * Example Usage:
+ * 
+ * import { AreaChart } from '@tremor/react';
+ * 
+ * <div className="card-with-corners p-6">
+ *   <div className="corner-accents" />
+ *   <h3 className="text-lg font-bold mb-6">Chart Title</h3>
+ *   
+ *   <AreaChart
+ *     className="h-64"
+ *     data={data}
+ *     index="date"
+ *     categories={["value"]}
+ *     colors={["emerald"]}
+ *     valueFormatter={(val) => `₹${val.toLocaleString()}`}
+ *     showAnimation={true}
+ *   />
+ * </div>
+ */
+
+// Tremor Color Palette (matches VoltLink brand)
+export const TREMOR_COLORS = {
+  primary: 'emerald',      // Maps to #04eaaa (EcoGreen)
+  secondary: 'cyan',       // Maps to #10a6de (Blue)
+  accent: 'blue',
+  highlight: 'violet',
+  // Status colors
+  success: 'emerald',
+  warning: 'amber',
+  error: 'red',
+  info: 'blue',
+};
+
+// Standard Tremor value formatters
+export const TREMOR_FORMATTERS = {
+  currency: (value: number) => `₹${value.toLocaleString()}`,
+  percentage: (value: number) => `${value}%`,
+  energy: (value: number) => `${value.toLocaleString()} kWh`,
+  number: (value: number) => value.toLocaleString(),
+};
+```
+
+---
+
+## Step 9: Common Tremor Props Reference
+
+**Standard configuration for all Tremor charts:**
+```typescript
+// Area Chart (for trends)
+<AreaChart
+  className="h-64"                    // Height (can be h-48, h-64, h-80, etc.)
+  data={data}                         // Chart data array
+  index="date"                        // X-axis key (usually date/month)
+  categories={["revenue"]}            // Y-axis keys (can be multiple)
+  colors={["emerald"]}                // Brand colors
+  valueFormatter={(val) => `₹${val}`} // Format Y-axis values
+  showAnimation={true}                // Enable smooth animations
+  showLegend={false}                  // Hide legend (usually)
+  showGridLines={true}                // Show horizontal grid lines
+  showXAxis={true}                    // Show X-axis
+  showYAxis={true}                    // Show Y-axis
+  yAxisWidth={60}                     // Width for Y-axis labels
+  curveType="natural"                 // Smooth curve ('natural' or 'linear')
+/>
+
+// Bar Chart (for comparisons)
+<BarChart
+  className="h-64"
+  data={data}
+  index="station"                     // Category name
+  categories={["revenue"]}            // Values to show
+  colors={["emerald"]}
+  valueFormatter={(val) => `₹${val}`}
+  showAnimation={true}
+  showLegend={false}
+  layout="vertical"                   // 'vertical' for horizontal bars
+  yAxisWidth={60}
+/>
+
+// Donut Chart (for proportions)
+<DonutChart
+  className="h-64"
+  data={data}
+  category="percentage"               // Value key
+  index="name"                        // Label key
+  colors={["emerald", "cyan", "blue", "violet"]}
+  valueFormatter={(val) => `${val}%`}
+  showAnimation={true}
+  showTooltip={true}
+  showLabel={true}                    // Show center label
+/>
+```
+
+---
+
+## Step 10: Uninstall Recharts (After Migration)
+
+**Once migration is complete and tested:**
+```bash
+npm uninstall recharts
+```
+
+**Then search codebase to ensure no Recharts imports remain:**
+```bash
+grep -r "from 'recharts'" src/
+grep -r "from \"recharts\"" src/
+```
+
+Should return 0 results.
+
+---
+
+## Step 11: Testing Checklist
+
+After migration, verify:
+
+- ✅ All charts render correctly
+- ✅ All data displays accurately (same numbers as before)
+- ✅ Tooltips work on hover
+- ✅ Animations are smooth
+- ✅ Charts are responsive (resize window to test)
+- ✅ Dark mode styling is correct
+- ✅ No console errors
+- ✅ No Recharts imports remain in codebase
+- ✅ Corner accents still present on chart containers
+- ✅ Chart cards match design system
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Code Changes:
+- ✅ ALL Recharts imports removed
+- ✅ ALL charts using Tremor components
+- ✅ Tremor installed and configured in Tailwind
+- ✅ Design system docs updated
+
+### Visual Consistency:
+- ✅ Charts match VoltLink brand colors (EcoGreen gradient)
+- ✅ Dark mode works perfectly
+- ✅ Animations are smooth and elegant
+- ✅ Grid lines subtle (rgba(255,255,255,0.05))
+- ✅ Axis labels readable (rgba(255,255,255,0.5))
+- ✅ Charts integrate with card-with-corners
+
+### Data Integrity:
+- ✅ ALL existing data preserved
+- ✅ ALL calculations unchanged
+- ✅ ALL filters work the same
+- ✅ ALL value formatting preserved
+- ✅ No data loss or corruption
+
+### Functionality:
+- ✅ Tooltips show on hover
+- ✅ Animations smooth and professional
+- ✅ Charts responsive to screen size
+- ✅ No performance degradation
+- ✅ No console errors or warnings
+
+---
+
+## IMPORTANT NOTES
+
+1. **DO NOT CHANGE DATA:** Only change how charts are rendered, not the data itself.
+
+2. **PRESERVE CONTAINERS:** Keep all `card-with-corners` and `corner-accents` exactly as they are.
+
+3. **VALUE FORMATTERS:** Ensure currency (₹), percentages (%), and other formats are preserved.
+
+4. **COLOR CONSISTENCY:** Use 'emerald' for primary brand color (maps to #04eaaa).
+
+5. **ANIMATIONS:** Tremor has built-in animations - always set `showAnimation={true}`.
+
+6. **DARK MODE:** Tremor automatically adapts to dark mode via Tailwind's `dark:` classes.
+
+7. **SEARCH THOROUGHLY:** Use file search to find ALL Recharts imports across the codebase.
+
+8. **TEST EACH PAGE:** After migration, manually test every page that had charts.
+
+---
+
+MIGRATE ALL RECHARTS TO TREMOR.
+PRESERVE ALL DATA AND FUNCTIONALITY.
+UPDATE DESIGN SYSTEM DOCUMENTATION.
+MAINTAIN VISUAL CONSISTENCY.
+ENSURE SMOOTH ANIMATIONS.
+TEST THOROUGHLY AFTER MIGRATION.
+UNINSTALL RECHARTS WHEN COMPLETE.

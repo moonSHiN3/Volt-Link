@@ -29,7 +29,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Routing**: wouter
 - **Styling**: Tailwind CSS with custom design tokens, dual dark/light theme
 - **Animations**: GSAP for entrance/metric animations
-- **Charts**: Recharts (AreaChart, BarChart, PieChart)
+- **Charts**: Tremor (@tremor/react) — AreaChart, BarChart, LineChart, DonutChart with 'emerald' brand color
 - **Icons**: Phosphor Icons (duotone, 24px) as primary; Lucide React for legacy/utility icons
 - **Components**: shadcn/ui base components
 - **State**: React Context (theme), TanStack Query for server state management

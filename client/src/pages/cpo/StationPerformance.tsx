@@ -11,19 +11,7 @@ import {
   CalendarBlank,
   CaretDown,
 } from "@phosphor-icons/react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
-import { useTheme } from "@/providers/ThemeProvider";
+import { AreaChart, DonutChart } from "@tremor/react";
 import { mockCPOStations } from "@/shared/mock-data-stations";
 import {
   mockPerformanceData,
@@ -95,9 +83,6 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
 }
 
 export default function StationPerformance() {
-  const { actualTheme } = useTheme();
-  const isDark = actualTheme === "dark";
-
   const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
   const [selectedStation, setSelectedStation] = useState("all");
   const [bookingType, setBookingType] = useState<BookingTypeFilter>("all");
@@ -130,18 +115,9 @@ export default function StationPerformance() {
   };
 
   const pieData = [
-    { name: "Fleet (B2B)", value: stats.fleetBookings, color: isDark ? "#10a6de" : "#0a6486" },
-    { name: "Consumer (B2C)", value: stats.b2cBookings, color: isDark ? "#04eaaa" : "#028c66" },
+    { name: "Fleet (B2B)", value: stats.fleetBookings },
+    { name: "Consumer (B2C)", value: stats.b2cBookings },
   ];
-
-  const chartTooltipStyle = {
-    backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
-    border: `1px solid ${isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.08)"}`,
-    borderRadius: "0.75rem",
-    fontSize: "12px",
-    color: isDark ? "#fff" : "#111",
-    padding: "12px 16px",
-  };
 
   const closeAllMenus = () => {
     setShowDateMenu(false);
@@ -319,72 +295,34 @@ export default function StationPerformance() {
         <div className="card-with-corners p-6" data-testid="chart-traffic-inflow">
           <div className="corner-accents" />
           <h3 className="text-base font-bold mb-6">Real-Time Traffic Inflow</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={filteredData.trafficData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="trafficGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={isDark ? "#04eaaa" : "#028c66"} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={isDark ? "#04eaaa" : "#028c66"} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"} />
-                <XAxis
-                  dataKey="hour"
-                  tick={{ fontSize: 11, fill: isDark ? "#888" : "#666" }}
-                  tickLine={false}
-                  axisLine={false}
-                  interval={2}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: isDark ? "#888" : "#666" }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <Tooltip contentStyle={chartTooltipStyle} />
-                <Area
-                  type="monotone"
-                  dataKey="sessions"
-                  stroke={isDark ? "#04eaaa" : "#028c66"}
-                  strokeWidth={2}
-                  fill="url(#trafficGradient)"
-                  animationDuration={1200}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          <AreaChart
+            className="h-64"
+            data={filteredData.trafficData}
+            index="hour"
+            categories={["sessions"]}
+            colors={["emerald"]}
+            curveType="monotone"
+            showLegend={false}
+          />
         </div>
 
         <div className="card-with-corners p-6" data-testid="chart-booking-distribution">
           <div className="corner-accents" />
           <h3 className="text-base font-bold mb-6">Booking Distribution</h3>
-          <div className="h-64 flex items-center">
-            <div className="h-[200px] w-[200px] mx-auto">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={55}
-                    outerRadius={85}
-                    paddingAngle={3}
-                    dataKey="value"
-                    animationDuration={1200}
-                  >
-                    {pieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={chartTooltipStyle} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
+          <div className="h-64 flex items-center justify-center">
+            <DonutChart
+              className="h-[200px] w-[200px]"
+              data={pieData}
+              category="value"
+              index="name"
+              colors={["emerald", "cyan"]}
+              showLabel={false}
+            />
             <div className="space-y-4 flex-1">
-              {pieData.map((item) => (
+              {pieData.map((item, idx) => (
                 <div key={item.name} className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                    <div className={cn("w-2.5 h-2.5 rounded-full", idx === 0 ? "bg-emerald-500" : "bg-cyan-500")} />
                     <span className="text-xs text-muted-foreground">{item.name}</span>
                   </div>
                   <span className="text-xs font-display tabular-nums font-semibold">{item.value}%</span>
