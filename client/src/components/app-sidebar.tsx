@@ -38,12 +38,11 @@ const mainNav = [
   { title: "Vehicle Management", url: "/fleet", icon: Car },
   { title: "Fleet Logs", url: "/fleet/logs", icon: FileText },
   { title: "Drivers", url: "/drivers", icon: Users },
-  { title: "Stations", url: "/stations", icon: MapPin },
-  { title: "Charging", url: "/charging", icon: BatteryCharging },
 ];
 
 const insightNav = [
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
+  { title: "Charging", url: "/charging", icon: BatteryCharging },
   { title: "Alerts", url: "/alerts", icon: Bell },
 ];
 
