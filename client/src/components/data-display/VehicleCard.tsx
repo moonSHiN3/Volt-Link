@@ -66,7 +66,7 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
             <p className="text-sm font-semibold font-display tabular-nums tracking-wide" data-testid={`text-vehicle-id-${vehicle.id}`}>
               {vehicle.vehicleIdentifier}
             </p>
-            <p className="text-[10px] text-muted-foreground font-display tabular-nums mt-0.5">
+            <p className="text-[10px] text-neutral-teal-300 font-display tabular-nums mt-0.5">
               {vehicle.batteryCapacityKwh} kWh
             </p>
           </div>
@@ -76,21 +76,21 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
 
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Battery</span>
+          <span className="text-[10px] text-neutral-teal-300 uppercase tracking-wider">Battery</span>
           <BatteryIndicator soc={vehicle.currentSoc} size="sm" />
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Range</span>
-          <span className="text-xs font-display tabular-nums text-muted-foreground">
+          <span className="text-[10px] text-neutral-teal-300 uppercase tracking-wider">Range</span>
+          <span className="text-xs font-display tabular-nums text-neutral-teal-300">
             ~{Math.round(vehicle.currentSoc / 100 * vehicle.batteryCapacityKwh * vehicle.efficiencyKmPerKwh)} km
           </span>
         </div>
 
         {vehicle.latitude && vehicle.longitude && (
           <div className="flex items-center gap-1.5 pt-1 border-t border-border/30">
-            <Navigation className="w-3 h-3 text-muted-foreground" />
-            <span className="text-[10px] text-muted-foreground font-display tabular-nums">
+            <Navigation className="w-3 h-3 text-neutral-teal-300" />
+            <span className="text-[10px] text-neutral-teal-300 font-display tabular-nums">
               {vehicle.latitude.toFixed(4)}, {vehicle.longitude.toFixed(4)}
             </span>
           </div>
