@@ -191,7 +191,7 @@ export default function PricingManagement() {
             Pricing Management
           </h1>
         </div>
-        <p className="text-base text-muted-foreground tracking-[0.02em]">
+        <p className="text-base text-neutral-teal-300 tracking-[0.02em]">
           Set and update charging rates based on DISCOM pricing, connector types, and customer segments
         </p>
       </header>

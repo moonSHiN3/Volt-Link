@@ -66,7 +66,7 @@ export default function Analytics() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-analytics-title">
             Analytics
           </h1>
-          <p className="text-base text-muted-foreground mt-2 tracking-[0.02em]">
+          <p className="text-base text-neutral-teal-300 mt-2 tracking-[0.02em]">
             Fleet performance metrics and cost analysis
           </p>
         </div>

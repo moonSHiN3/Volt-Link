@@ -72,7 +72,7 @@ export default function CPOStations() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
             Stations
           </h1>
-          <p className="text-base text-muted-foreground mt-1 tracking-[0.02em]">
+          <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
             Manage and monitor all charging stations
           </p>
         </div>

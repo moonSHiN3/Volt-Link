@@ -132,7 +132,7 @@ export default function StationPerformance() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
             Station Performance
           </h1>
-          <p className="text-base text-muted-foreground mt-1 tracking-[0.02em]">
+          <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
             Real-time traffic, booking analytics, and performance insights
           </p>
         </div>
