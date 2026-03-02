@@ -127,41 +127,41 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
-/* DARK MODE - branded teal-blue palette (#040C10 base) */
+/* DARK MODE - neutral-teal palette (#040C10 base, desaturated grays) */
 .dark {
-  --button-outline: rgba(240, 244, 248, .10);
-  --badge-outline: rgba(240, 244, 248, .05);
+  --button-outline: rgba(242, 245, 247, .10);
+  --badge-outline: rgba(242, 245, 247, .05);
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(4, 234, 170, .04);
   --elevate-2: rgba(4, 234, 170, .09);
   --background: 200 60% 4%;
-  --foreground: 210 36% 96%;
-  --border: 203 36% 16%;
+  --foreground: 200 6% 95%;
+  --border: 200 30% 12%;
   --card: 200 43% 7%;
-  --card-foreground: 210 36% 96%;
-  --card-border: 201 40% 10%;
+  --card-foreground: 200 6% 95%;
+  --card-border: 200 40% 8%;
   --sidebar: 200 60% 4%;
-  --sidebar-foreground: 210 36% 96%;
-  --sidebar-border: 201 40% 10%;
+  --sidebar-foreground: 200 6% 95%;
+  --sidebar-border: 200 40% 8%;
   --sidebar-primary: 165 97% 46%;
   --sidebar-primary-foreground: 200 60% 4%;
-  --sidebar-accent: 203 35% 19%;
-  --sidebar-accent-foreground: 210 36% 96%;
+  --sidebar-accent: 200 25% 16%;
+  --sidebar-accent-foreground: 200 6% 95%;
   --sidebar-ring: 165 97% 46%;
-  --popover: 201 40% 10%;
-  --popover-foreground: 210 36% 96%;
-  --popover-border: 203 36% 16%;
+  --popover: 200 35% 10%;
+  --popover-foreground: 200 6% 95%;
+  --popover-border: 200 30% 12%;
   --primary: 165 97% 46%;
   --primary-foreground: 200 60% 4%;
   --secondary: 197 88% 47%;
   --secondary-foreground: 200 60% 4%;
-  --muted: 203 35% 19%;
-  --muted-foreground: 209 13% 54%;
-  --accent: 203 36% 13%;
-  --accent-foreground: 210 36% 96%;
+  --muted: 200 25% 16%;
+  --muted-foreground: 200 15% 40%;
+  --accent: 200 30% 12%;
+  --accent-foreground: 200 6% 95%;
   --destructive: 0 84% 35%;
-  --destructive-foreground: 210 36% 96%;
-  --input: 203 36% 16%;
+  --destructive-foreground: 200 6% 95%;
+  --input: 200 30% 12%;
   --ring: 165 97% 46%;
   --chart-1: 165 97% 60%;
   --chart-2: 197 88% 60%;
@@ -599,17 +599,17 @@
   }
 
   .dark .search-input {
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: rgba(255, 255, 255, 0.9) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: rgba(242, 245, 247, 0.06) !important;
+    color: #E5EAED !important;
+    border: 1px solid rgba(242, 245, 247, 0.08) !important;
   }
 
   .dark .search-input::placeholder {
-    color: rgba(255, 255, 255, 0.4) !important;
+    color: #7A8D9A !important;
   }
 
   .dark .search-input:focus {
-    background: rgba(255, 255, 255, 0.12) !important;
+    background: rgba(242, 245, 247, 0.1) !important;
     border-color: rgba(4, 234, 170, 0.4) !important;
     box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08) !important;
   }
@@ -663,7 +663,7 @@
   }
 
   .dark .shadcn-card {
-    --_ca: rgba(255, 255, 255, 0.35);
+    --_ca: rgba(242, 245, 247, 0.25);
   }
 
   .shadcn-card::after {
@@ -1049,7 +1049,7 @@
       rgba(16, 166, 222, 0.02),
       transparent 70%
     );
-    background-color: rgba(10, 10, 10, 0.5);
+    background-color: rgba(4, 12, 16, 0.5);
     backdrop-filter: blur(12px);
   }
 
@@ -1070,16 +1070,16 @@
       rgba(16, 166, 222, 0.03),
       transparent 70%
     );
-    background-color: rgba(10, 10, 10, 0.6);
+    background-color: rgba(4, 12, 16, 0.6);
   }
 
   .dark .status-card-gradient:hover::before {
     filter: drop-shadow(0 0 16px rgba(4, 234, 170, 0.2));
   }
 
-  .dark .status-value { color: rgba(255, 255, 255, 0.95); }
-  .dark .status-label { color: rgba(255, 255, 255, 0.5); }
-  .dark .status-meta { color: rgba(255, 255, 255, 0.4); }
+  .dark .status-value { color: #F2F5F7; }
+  .dark .status-label { color: #A8B8C2; }
+  .dark .status-meta { color: #7A8D9A; }
 
   .dark .status-action { color: #10a6de; }
   .dark .status-action:hover { color: #04eaaa; }
@@ -1123,7 +1123,7 @@
       rgba(249, 115, 22, 0.015),
       transparent 70%
     );
-    background-color: rgba(10, 10, 10, 0.5);
+    background-color: rgba(4, 12, 16, 0.5);
   }
 
   .dark .status-card-gradient.variant-success::before {
@@ -1156,19 +1156,19 @@
       rgba(234, 179, 8, 0.015),
       transparent 70%
     );
-    background-color: rgba(10, 10, 10, 0.5);
+    background-color: rgba(4, 12, 16, 0.5);
   }
 
   .dark .status-card-gradient.variant-neutral::before {
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      rgba(255, 255, 255, 0.1) 100%
+      rgba(203, 213, 219, 0.15) 0%,
+      rgba(203, 213, 219, 0.08) 100%
     );
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.1));
+    filter: drop-shadow(0 0 8px rgba(203, 213, 219, 0.08));
   }
   .dark .status-card-gradient.variant-neutral:hover::before {
-    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.15));
+    filter: drop-shadow(0 0 16px rgba(203, 213, 219, 0.12));
   }
 
   .gradient-border-card {
@@ -1201,7 +1201,7 @@
       rgba(16, 166, 222, 0.02),
       transparent 70%
     );
-    background-color: hsl(0 0% 14%);
+    background-color: #0A1419;
     backdrop-filter: blur(12px);
   }
   .gradient-border-card > * {
@@ -1216,7 +1216,7 @@
   }
 
   .dark .fleet-map-wrapper {
-    background: linear-gradient(145deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+    background: linear-gradient(145deg, #040C10 0%, #0F1C23 50%, #040C10 100%);
   }
 
   :root .fleet-map-wrapper,
@@ -1283,7 +1283,7 @@
   }
 
   .dark .card-with-corners > .corner-accents {
-    border-color: rgba(255, 255, 255, 0.35);
+    border-color: rgba(242, 245, 247, 0.25);
   }
 
   .hover-accent-card {
@@ -1372,7 +1372,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #1a1a1a;
+    background: #152128;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -1400,7 +1400,7 @@
   .fleet-station-icon {
     width: 32px;
     height: 32px;
-    background: #1a1a1a;
+    background: #152128;
     border-radius: 50%;
     border: 2px solid rgba(16, 166, 222, 0.5);
     cursor: pointer;
@@ -1420,7 +1420,7 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
   }
   .dark .leaflet-popup-content-wrapper {
-    background: #242424 !important;
+    background: #152128 !important;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
   }
   .leaflet-popup-content {
@@ -1445,7 +1445,7 @@
     border-bottom: 1px solid rgba(0,0,0,0.1);
   }
   .dark .fleet-popup-header {
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(242,245,247,0.1);
   }
   .fleet-popup-header strong {
     font-weight: 700;
@@ -1455,7 +1455,7 @@
     color: #1a1a1a;
   }
   .dark .fleet-popup-header strong {
-    color: rgba(255,255,255,0.95);
+    color: #F2F5F7;
   }
   .fleet-popup-badge {
     padding: 0.25rem 0.5rem;
@@ -1489,7 +1489,7 @@
     color: rgba(26,26,26,0.6);
   }
   .dark .fleet-popup-row span:first-child {
-    color: rgba(255,255,255,0.5);
+    color: #A8B8C2;
   }
   .light .fleet-popup-row span:last-child {
     font-weight: 600;
@@ -1497,7 +1497,7 @@
   }
   .dark .fleet-popup-row span:last-child {
     font-weight: 600;
-    color: rgba(255,255,255,0.9);
+    color: #E5EAED;
   }
 
   .leaflet-control-zoom {
@@ -1511,15 +1511,15 @@
     border-bottom: 1px solid rgba(0,0,0,0.1) !important;
   }
   .dark .leaflet-control-zoom a {
-    background: #242424 !important;
-    color: rgba(255,255,255,0.9) !important;
-    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+    background: #152128 !important;
+    color: #E5EAED !important;
+    border-bottom: 1px solid rgba(242,245,247,0.1) !important;
   }
   .light .leaflet-control-zoom a:hover {
     background: #f5f5f5 !important;
   }
   .dark .leaflet-control-zoom a:hover {
-    background: #2e2e2e !important;
+    background: #243038 !important;
   }
   .leaflet-control-attribution {
     display: none !important;
@@ -1681,7 +1681,7 @@
 .dark .tremor-BarChart text,
 .dark .tremor-LineChart text,
 .dark .tremor-DonutChart text {
-  fill: rgba(240, 244, 248, 0.5) !important;
+  fill: #7A8D9A !important;
   font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
   font-size: 11px !important;
 }

@@ -1,0 +1,121 @@
+# CRITICAL UPDATE: Fix Gray Scale
+
+## Issue
+
+Tailwind auto-generates blue-tinted shades from #040C10. We need NEUTRAL grays with only a SUBTLE teal-blue undertone, not bright blue shades.
+
+## Fix: Replace Neutral Scale
+
+**File:** `tailwind.config.js`
+
+### Remove any auto-generated neutral/gray scale
+
+### Add this MANUAL neutral scale:
+```javascript
+colors: {
+  // ... existing brand colors ...
+
+  // CORRECTED: Neutral grays (NOT auto-generated)
+  'neutral-teal': {
+    50: '#F2F5F7',   // Almost white (primary text)
+    100: '#E5EAED',  // Very light gray
+    200: '#CBD5DB',  // Light gray (secondary text)
+    300: '#A8B8C2',  // Medium-light (tertiary text)
+    400: '#7A8D9A',  // Medium (disabled text)
+    500: '#5A6D7A',  // Medium-dark (rarely used)
+    600: '#455661',  // Dark (border emphasis)
+    700: '#344149',  // Darker (hover/active)
+    800: '#243038',  // Very dark (borders)
+    900: '#152128',  // Nearly black (subtle borders)
+    950: '#040C10',  // Base background (darkest)
+  },
+
+  // Update semantic colors to use neutral-teal scale
+  background: {
+    DEFAULT: '#040C10',  // neutral-teal-950
+    surface: '#0A1419',  // Between 950-900
+    elevated: '#0F1C23', // Between 900-800
+    overlay: '#15242D',  // Between 800-700
+  },
+
+  border: {
+    subtle: '#152128',   // neutral-teal-900
+    DEFAULT: '#243038',  // neutral-teal-800
+    emphasis: '#344149', // neutral-teal-700
+  },
+
+  foreground: {
+    primary: '#F2F5F7',   // neutral-teal-50
+    secondary: '#CBD5DB', // neutral-teal-200
+    tertiary: '#A8B8C2',  // neutral-teal-300
+    disabled: '#7A8D9A',  // neutral-teal-400
+  },
+}
+```
+
+## Usage
+
+Use `neutral-teal` scale for ALL grays in the app:
+```tsx
+// Text colors
+text-neutral-teal-50   // Primary text
+text-neutral-teal-200  // Secondary text
+text-neutral-teal-300  // Tertiary text
+text-neutral-teal-400  // Disabled text
+
+// Backgrounds (custom values, not from scale)
+bg-background          // #040C10 (base)
+bg-surface-1           // #0A1419
+bg-surface-2           // #0F1C23
+bg-surface-3           // #15242D
+
+// Borders
+border-border-subtle   // #152128
+border-border          // #243038
+border-border-emphasis // #344149
+
+// DO NOT use:
+bg-neutral-teal-500  ❌ (too light for dark mode)
+bg-neutral-teal-50   ❌ (way too light)
+```
+
+## Why Manual Scale?
+
+1. **Tailwind auto-generation amplifies blue** - Creates bright blue shades
+2. **We want subtle undertone** - Gray with hint of teal-blue
+3. **Desaturation as we lighten** - Lighter = more neutral
+4. **Consistent hue** - Same teal-blue angle throughout
+
+## Test
+
+After update, verify:
+- ✅ No bright blue backgrounds anywhere
+- ✅ Text is readable (high contrast)
+- ✅ Grays look neutral with subtle warmth
+- ✅ Hover states are visible but not jarring
+```
+
+---
+
+## 🎨 **HOW I CREATED THESE GRAYS**
+
+Here's the formula I used (in case you want to tweak):
+```
+Starting from #040C10 (H: 200°, S: 60%, L: 4%):
+
+For each step lighter:
+1. Keep Hue constant (200° - teal-blue)
+2. Reduce Saturation as we lighten (60% → 10%)
+3. Increase Lightness progressively
+
+950: hsl(200, 60%, 4%)   → #040C10
+900: hsl(200, 40%, 8%)   → #152128
+800: hsl(200, 30%, 12%)  → #243038
+700: hsl(200, 25%, 16%)  → #344149
+600: hsl(200, 20%, 22%)  → #455661
+500: hsl(200, 18%, 30%)  → #5A6D7A
+400: hsl(200, 15%, 40%)  → #7A8D9A
+300: hsl(200, 12%, 55%)  → #A8B8C2
+200: hsl(200, 10%, 70%)  → #CBD5DB
+100: hsl(200, 8%, 85%)   → #E5EAED
+50:  hsl(200, 6%, 95%)   → #F2F5F7

@@ -177,7 +177,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           <div className="absolute top-3 right-3 z-[1000]">
             <div className={cn(
               "flex rounded-lg overflow-hidden shadow-lg",
-              isDark ? "bg-[#1a1a1a]/90 border border-white/10" : "bg-white/95 border border-black/10 shadow-md"
+              isDark ? "bg-[#152128]/90 border border-[#243038]" : "bg-white/95 border border-black/10 shadow-md"
             )}>
               {(["all", "evs", "stations"] as const).map((f) => (
                 <button
@@ -186,7 +186,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                     "px-3 py-1.5 text-[11px] font-semibold transition-colors",
                     mapFilter === f
                       ? "bg-brand-green text-white"
-                      : isDark ? "text-white/60 hover:text-white/90" : "text-black/50 hover:text-black/80"
+                      : isDark ? "text-[#7A8D9A] hover:text-[#E5EAED]" : "text-black/50 hover:text-black/80"
                   )}
                   onClick={() => setMapFilter(f)}
                   data-testid={`button-map-filter-${f}`}
@@ -199,7 +199,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           <div className="absolute bottom-4 right-4 z-[1000]">
             <div className={cn(
               "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
-              isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
+              isDark ? "bg-[#152128]/90 text-[#A8B8C2] shadow-lg" : "bg-white/95 text-black/50 shadow-md"
             )}>
               <PhCar className="w-3 h-3" weight="duotone" />
               <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
