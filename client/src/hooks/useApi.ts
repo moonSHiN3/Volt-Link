@@ -8,23 +8,14 @@ import type {
 export function useVehicles() {
   return useQuery<Vehicle[]>({
     queryKey: ['/api/v1/vehicles'],
-    select: (res: any) => {
-      // Backend now returns { data: [...], pagination: {...} }
-      const data = res?.data || res || [];
-      return data.map(mapVehicle);
-    },
+    select: (res: any) => (res?.data || []).map(mapVehicle),
   });
 }
 
 export function useChargingStations() {
   return useQuery<ChargingStation[]>({
     queryKey: ['/api/v1/charging-stations'],
-    select: (res: any) => {
-      // Charging stations wasn't strictly using the shared Pagination utility,
-      // but if paginated in the future, gracefully handle it:
-      const data = res?.data || res || [];
-      return data.map(mapStation);
-    },
+    select: (res: any) => (res?.data || []).map(mapStation),
   });
 }
 
@@ -37,10 +28,7 @@ export function useRecommendations(vehicleId?: string) {
       if (!res.ok) throw new Error('Failed to fetch recommendations');
       return res.json();
     },
-    select: (res: any) => {
-      const data = res?.data || res || [];
-      return data.map(mapRecommendation);
-    },
+    select: (res: any) => (res?.data || []).map(mapRecommendation),
   });
 }
 
@@ -52,7 +40,7 @@ export function useUserBookings(userId?: number) {
       const res = await fetch(`/api/v1/users/${userId}/bookings`);
       if (!res.ok) throw new Error('Failed to fetch user bookings');
       const json = await res.json();
-      return json?.data || json || [];
+      return json?.data || [];
     }
   });
 }
@@ -65,7 +53,7 @@ export function useUserComplianceLogs(userId?: number) {
       const res = await fetch(`/api/v1/users/${userId}/compliance-logs`);
       if (!res.ok) throw new Error('Failed to fetch compliance logs');
       const json = await res.json();
-      return json?.data || json || [];
+      return json?.data || [];
     }
   });
 }
@@ -80,16 +68,13 @@ export function useFleetAnalytics(fleetId: string = 'FLEET001') {
 export function useDrivers() {
   return useQuery<any[]>({
     queryKey: ['/api/v1/users?role=DRIVER'],
-    select: (res: any) => {
-      const data = res?.data || res || [];
-      return data.map((d: any) => ({
-        id: d.id,
-        name: d.name,
-        email: d.email,
-        role: d.role,
-        isActive: d.is_active,
-      }));
-    }
+    select: (res: any) => (res?.data || []).map((d: any) => ({
+      id: d.id,
+      name: d.name,
+      email: d.email,
+      role: d.role,
+      isActive: d.is_active,
+    })),
   });
 }
 
@@ -101,10 +86,7 @@ export function useSessions(fleetId: string = 'FLEET001') {
       if (!res.ok) throw new Error('Failed to fetch sessions');
       return res.json();
     },
-    select: (res: any) => {
-      const data = res?.data || res || [];
-      return data.map(mapSession);
-    },
+    select: (res: any) => (res?.data || []).map(mapSession),
   });
 }
 
@@ -151,7 +133,7 @@ export function useAlerts(fleetId: string = 'FLEET001') {
       const res = await fetch(`/api/v1/fleets/${fleetId}/alerts`);
       if (!res.ok) throw new Error('Failed to fetch alerts');
       const json = await res.json();
-      return json?.data || json || [];
+      return json?.data || [];
     }
   });
 }
@@ -202,7 +184,7 @@ export function useMarkAllAlertsRead(fleetId: string = 'FLEET001') {
 export function useExtendedVehicles() {
   return useQuery<ExtendedVehicle[]>({
     queryKey: ['/api/v1/vehicles/extended'],
-    select: (res: any) => res?.data || res || [],
+    select: (res: any) => res?.data || [],
   });
 }
 
@@ -243,7 +225,8 @@ export function useDiscomPowerGeneration(filters?: DiscomFilters) {
     queryFn: async () => {
       const res = await fetch(`/api/v1/discom/power-generation${buildQueryString(filters)}`);
       if (!res.ok) throw new Error('Failed to fetch generation');
-      return res.json();
+      const json = await res.json();
+      return json?.data || [];
     }
   });
 }
@@ -254,7 +237,8 @@ export function useDiscomConsumption(filters?: DiscomFilters) {
     queryFn: async () => {
       const res = await fetch(`/api/v1/discom/consumption${buildQueryString(filters)}`);
       if (!res.ok) throw new Error('Failed to fetch consumption');
-      return res.json();
+      const json = await res.json();
+      return json?.data || [];
     }
   });
 }
@@ -265,7 +249,8 @@ export function useDiscomRevenue(filters?: DiscomFilters) {
     queryFn: async () => {
       const res = await fetch(`/api/v1/discom/revenue${buildQueryString(filters)}`);
       if (!res.ok) throw new Error('Failed to fetch revenue');
-      return res.json();
+      const json = await res.json();
+      return json?.data || [];
     }
   });
 }
@@ -306,7 +291,7 @@ export function useEnergySources() {
       const res = await fetch('/api/v1/energy-sources');
       if (!res.ok) throw new Error('Failed to fetch energy sources');
       const json = await res.json();
-      return json?.data || json || [];
+      return json?.data || [];
     }
   });
 }

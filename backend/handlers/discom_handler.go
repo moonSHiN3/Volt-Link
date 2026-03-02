@@ -67,15 +67,9 @@ func GetDiscomDashboard(c *gin.Context) {
 }
 
 // GetDiscomPowerGeneration godoc
-// @Summary Get DISCOM Power Generation
-// @Description Gives power generation by source & time-to-grid metrics
-// @Tags discom
-// @Accept json
-// @Produce json
-// @Param source_id query string false "Energy Source ID filter"
-// @Param start_date query string false "Start Date (YYYY-MM-DD)"
-// @Param end_date query string false "End Date (YYYY-MM-DD)"
-// @Success 200 {array} models.DiscomPowerGeneration
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/power-generation [get]
 func GetDiscomPowerGeneration(c *gin.Context) {
@@ -83,7 +77,7 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
 
-	query := database.DB.Preload("EnergySource").Order("date DESC")
+	query := database.DB.Model(&models.DiscomPowerGeneration{}).Preload("EnergySource").Order("date DESC")
 
 	if startDateStr != "" {
 		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
@@ -100,25 +94,18 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 	}
 
 	var generations []models.DiscomPowerGeneration
-	if err := query.Find(&generations).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &generations)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, generations)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetDiscomConsumption godoc
-// @Summary Get DISCOM Consumption
-// @Description Gives historical vs real-time consumption patterns
-// @Tags discom
-// @Accept json
-// @Produce json
-// @Param source_id query string false "Energy Source ID filter"
-// @Param grid_id query string false "Grid Location ID filter"
-// @Param cpo_id query string false "CPO Location ID filter"
-// @Param start_date query string false "Start Date (YYYY-MM-DD)"
-// @Param end_date query string false "End Date (YYYY-MM-DD)"
-// @Success 200 {array} models.CPOConsumption
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/consumption [get]
 func GetDiscomConsumption(c *gin.Context) {
@@ -128,7 +115,7 @@ func GetDiscomConsumption(c *gin.Context) {
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
 
-	query := database.DB.Preload("CPOLocation").Preload("CPOLocation.GridLocation").Preload("EnergySource").Order("date DESC")
+	query := database.DB.Model(&models.CPOConsumption{}).Preload("CPOLocation").Preload("CPOLocation.GridLocation").Preload("EnergySource").Order("date DESC")
 
 	if gridID != "" && gridID != "all" {
 		query = query.Joins("JOIN cpo_locations ON cpo_consumptions.cpo_location_id = cpo_locations.id").
@@ -156,23 +143,18 @@ func GetDiscomConsumption(c *gin.Context) {
 	}
 
 	var consumption []models.CPOConsumption
-	if err := query.Find(&consumption).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &consumption)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, consumption)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetDiscomRevenue godoc
-// @Summary Get DISCOM Revenue
-// @Description Gives revenue overview by period and CPO
-// @Tags discom
-// @Accept json
-// @Produce json
-// @Param source_id query string false "Energy Source ID filter"
-// @Param start_date query string false "Start Date (YYYY-MM-DD)"
-// @Param end_date query string false "End Date (YYYY-MM-DD)"
-// @Success 200 {array} map[string]interface{}
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/revenue [get]
 func GetDiscomRevenue(c *gin.Context) {
@@ -215,16 +197,16 @@ func GetDiscomRevenue(c *gin.Context) {
 		query = query.Where("c.energy_source_id = ?", sourceID)
 	}
 
-	err := query.Group("c.date, c.cpo_location_id, loc.name, loc.grid_location_id, g.name").
-		Order("c.date DESC").
-		Scan(&results).Error
+	query = query.Group("c.date, c.cpo_location_id, loc.name, loc.grid_location_id, g.name").
+		Order("c.date DESC")
 
+	resp, err := Paginate(query, ParsePagination(c), &results)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, results)
+	c.JSON(http.StatusOK, resp)
 }
 
 type CPOForecastWithGrid struct {

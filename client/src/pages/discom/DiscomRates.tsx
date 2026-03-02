@@ -41,7 +41,7 @@ export default function DiscomRates() {
     // Group tariffs by grid location
     const groupedTariffs = useMemo(() => {
         const acc: Record<string, { locationId: string | number, location: any, tariffs: any[] }> = {};
-        const dataArray = ratesData?.data || ratesData || [];
+        const dataArray = ratesData?.data || [];
         dataArray.forEach((row: any) => {
             const locId = row.location_id ?? "unknown";
             if (!acc[locId]) acc[locId] = { locationId: locId, location: row.location, tariffs: [] };

@@ -17,12 +17,14 @@ import (
 // @Accept json
 // @Produce json
 // @Param active query boolean false "Filter by active status"
-// @Success 200 {array} models.EnergySource
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /energy-sources [get]
 func GetEnergySources(c *gin.Context) {
 	var sources []models.EnergySource
-	query := database.DB
+	query := database.DB.Model(&models.EnergySource{})
 
 	if active := c.Query("active"); active == "true" {
 		query = query.Where("is_active = ?", true)

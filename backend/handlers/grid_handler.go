@@ -152,7 +152,7 @@ func DeleteGridLocation(c *gin.Context) {
 // @Router /discom/grid-tariffs [get]
 func GetGridTariffs(c *gin.Context) {
 	var tariffs []models.GridTariff
-	query := database.DB.Preload("EnergySource")
+	query := database.DB.Model(&models.GridTariff{}).Preload("EnergySource")
 
 	if locationId := c.Query("location_id"); locationId != "" {
 		query = query.Where("location_id = ?", locationId)

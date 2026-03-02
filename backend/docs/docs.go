@@ -1610,46 +1610,19 @@ const docTemplate = `{
         },
         "/discom/consumption": {
             "get": {
-                "description": "Gives historical vs real-time consumption patterns",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "discom"
-                ],
-                "summary": "Get DISCOM Consumption",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "Energy Source ID filter",
-                        "name": "source_id",
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
                         "in": "query"
                     },
                     {
-                        "type": "string",
-                        "description": "Grid Location ID filter",
-                        "name": "grid_id",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "CPO Location ID filter",
-                        "name": "cpo_id",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Start Date (YYYY-MM-DD)",
-                        "name": "start_date",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "End Date (YYYY-MM-DD)",
-                        "name": "end_date",
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
                         "in": "query"
                     }
                 ],
@@ -1657,10 +1630,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.CPOConsumption"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2329,34 +2299,19 @@ const docTemplate = `{
         },
         "/discom/power-generation": {
             "get": {
-                "description": "Gives power generation by source \u0026 time-to-grid metrics",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "discom"
-                ],
-                "summary": "Get DISCOM Power Generation",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "Energy Source ID filter",
-                        "name": "source_id",
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
                         "in": "query"
                     },
                     {
-                        "type": "string",
-                        "description": "Start Date (YYYY-MM-DD)",
-                        "name": "start_date",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "End Date (YYYY-MM-DD)",
-                        "name": "end_date",
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
                         "in": "query"
                     }
                 ],
@@ -2364,10 +2319,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.DiscomPowerGeneration"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2382,34 +2334,19 @@ const docTemplate = `{
         },
         "/discom/revenue": {
             "get": {
-                "description": "Gives revenue overview by period and CPO",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "discom"
-                ],
-                "summary": "Get DISCOM Revenue",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "Energy Source ID filter",
-                        "name": "source_id",
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
                         "in": "query"
                     },
                     {
-                        "type": "string",
-                        "description": "Start Date (YYYY-MM-DD)",
-                        "name": "start_date",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "End Date (YYYY-MM-DD)",
-                        "name": "end_date",
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
                         "in": "query"
                     }
                 ],
@@ -2417,11 +2354,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "additionalProperties": true
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2545,16 +2478,27 @@ const docTemplate = `{
                         "description": "Filter by active status",
                         "name": "active",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.EnergySource"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -4800,32 +4744,6 @@ const docTemplate = `{
                 },
                 "savings": {
                     "type": "number"
-                }
-            }
-        },
-        "models.DiscomPowerGeneration": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "date": {
-                    "type": "string"
-                },
-                "energy_source": {
-                    "$ref": "#/definitions/models.EnergySource"
-                },
-                "energy_source_id": {
-                    "type": "string"
-                },
-                "generation_kw": {
-                    "type": "number"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "time_of_day": {
-                    "type": "string"
                 }
             }
         },
