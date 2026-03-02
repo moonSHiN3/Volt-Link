@@ -65,7 +65,7 @@ export default function Drivers() {
       <div className="page-header-content flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">Drivers</h1>
-          <p className="text-sm text-muted-foreground mt-1 tracking-[0.02em]">Manage driver assignments and performance</p>
+          <p className="text-base text-muted-foreground mt-1 tracking-[0.02em]">Manage driver assignments and performance</p>
         </div>
         <button className="btn-primary" data-testid="button-add-driver">
           <Users className="w-4 h-4" />

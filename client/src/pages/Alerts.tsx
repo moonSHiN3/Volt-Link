@@ -55,7 +55,7 @@ export default function Alerts() {
                 </Badge>
               )}
             </div>
-            <p className="text-sm text-muted-foreground mt-2 tracking-[0.02em]">
+            <p className="text-base text-muted-foreground mt-2 tracking-[0.02em]">
               Fleet notifications and system alerts
             </p>
           </div>

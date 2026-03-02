@@ -128,7 +128,7 @@ export default function RevenueUtilization() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
             Revenue & Utilization
           </h1>
-          <p className="text-sm text-muted-foreground mt-1 tracking-[0.02em]">
+          <p className="text-base text-muted-foreground mt-1 tracking-[0.02em]">
             Financial analytics, grid pricing intelligence, and demand forecasts
           </p>
         </div>
