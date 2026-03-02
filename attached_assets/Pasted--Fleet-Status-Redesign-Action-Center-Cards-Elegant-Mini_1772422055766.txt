@@ -1,0 +1,527 @@
+# Fleet Status - Redesign Action Center Cards (Elegant & Minimal)
+
+## Requirements
+
+1. **Show only 3 items** in the Action Center (not 8)
+2. **Elegant card design** with only essential information
+3. **Single action button** per card (primary action only)
+4. **View All button INSIDE container** at the bottom after a separator line
+5. **Clean, scannable layout** with better visual hierarchy
+
+---
+
+## Part 1: Update Action Center Component
+
+**File:** `src/components/fleet/FleetActionCenter.tsx`
+
+### Redesigned ActionCenterContent:
+```tsx
+function ActionCenterContent({ urgentItems, todayItems, handleAction }) {
+  // Show only top 3 items total (combine urgent + today, prioritize urgent)
+  const allItems = [
+    ...urgentItems.map(item => ({ ...item, section: 'urgent' })),
+    ...todayItems.map(item => ({ ...item, section: 'today' }))
+  ];
+  
+  const displayItems = allItems.slice(0, 3);
+  const remainingCount = allItems.length - 3;
+
+  return (
+    <div className="card-with-corners p-6 h-[580px] flex flex-col">
+      <div className="corner-accents" />
+      
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+        <h3 className="text-lg font-bold flex items-center gap-2">
+          <Target className="w-5 h-5 text-brand-green" />
+          Action Center
+        </h3>
+        <div className="flex items-center gap-2">
+          {urgentItems.length > 0 && (
+            <span className="px-2.5 py-1 rounded-full bg-red-500/20 text-red-500 text-xs font-bold border border-red-500/30">
+              {urgentItems.length}
+            </span>
+          )}
+          <span className="text-xs text-muted-foreground">
+            {allItems.length} total
+          </span>
+        </div>
+      </div>
+
+      {/* Action Items - Only show 3 */}
+      <div className="flex-1 space-y-3 mb-4">
+        {displayItems.map(item => (
+          <ActionItemCard 
+            key={item.id} 
+            item={item} 
+            onAction={handleAction}
+          />
+        ))}
+      </div>
+
+      {/* Separator + View All (INSIDE container) */}
+      {remainingCount > 0 && (
+        <>
+          <div className="h-px bg-white/10 mb-4" />
+          
+          <button 
+            className="w-full py-2.5 text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors flex items-center justify-center gap-1 hover:bg-white/5 rounded-lg"
+            onClick={() => handleAction('view-all-tasks')}
+          >
+            View All Tasks ({allItems.length})
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## Part 2: New Elegant Action Item Card
+
+### Replace UrgentActionCard and TodayTaskItem with single ActionItemCard:
+```tsx
+function ActionItemCard({ item, onAction }) {
+  // Icon and color config
+  const typeConfig = {
+    'critical-battery': { 
+      icon: Zap, 
+      color: 'text-red-500',
+      bgColor: 'bg-red-500/10',
+      accentColor: 'border-red-500'
+    },
+    'service-overdue': { 
+      icon: Wrench, 
+      color: 'text-orange-500',
+      bgColor: 'bg-orange-500/10',
+      accentColor: 'border-orange-500'
+    },
+    'charging-complete': { 
+      icon: CheckCircle, 
+      color: 'text-green-500',
+      bgColor: 'bg-green-500/10',
+      accentColor: 'border-green-500'
+    },
+    'unassigned-vehicles': { 
+      icon: Users, 
+      color: 'text-blue-500',
+      bgColor: 'bg-blue-500/10',
+      accentColor: 'border-blue-500'
+    },
+    'declined-recommendations': { 
+      icon: XCircle, 
+      color: 'text-yellow-500',
+      bgColor: 'bg-yellow-500/10',
+      accentColor: 'border-yellow-500'
+    },
+    'peak-charging-soon': { 
+      icon: Zap, 
+      color: 'text-cyan-500',
+      bgColor: 'bg-cyan-500/10',
+      accentColor: 'border-cyan-500'
+    },
+  };
+
+  const config = typeConfig[item.type] || typeConfig['critical-battery'];
+  const Icon = config.icon;
+  
+  // Get primary action only (first action)
+  const primaryAction = item.actions[0];
+
+  return (
+    <div 
+      className={`
+        group
+        relative
+        p-4
+        rounded-lg
+        ${config.bgColor}
+        border-l-4
+        ${config.accentColor}
+        transition-all
+        duration-200
+        hover:bg-opacity-20
+        cursor-pointer
+      `}
+      onClick={() => onAction(primaryAction.type, item.vehicleId)}
+    >
+      {/* L-shaped accent corners on hover */}
+      <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-current opacity-0 group-hover:opacity-30 transition-opacity duration-200 pointer-events-none" style={{ color: config.color.replace('text-', '') }} />
+      <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-current opacity-0 group-hover:opacity-30 transition-opacity duration-200 pointer-events-none" style={{ color: config.color.replace('text-', '') }} />
+      <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-current opacity-0 group-hover:opacity-30 transition-opacity duration-200 pointer-events-none" style={{ color: config.color.replace('text-', '') }} />
+      <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-current opacity-0 group-hover:opacity-30 transition-opacity duration-200 pointer-events-none" style={{ color: config.color.replace('text-', '') }} />
+
+      {/* Header: Icon + Vehicle/Title */}
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className={`w-8 h-8 rounded-lg ${config.bgColor} flex items-center justify-center`}>
+            <Icon className={`w-4 h-4 ${config.color}`} />
+          </div>
+          <div>
+            <div className="font-bold text-sm">{item.vehicleId || item.title}</div>
+            {item.section === 'urgent' && (
+              <span className="inline-flex items-center gap-1 text-xs text-red-500 font-semibold">
+                <AlertCircle className="w-3 h-3" />
+                URGENT
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Description */}
+      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+        {item.description}
+      </p>
+
+      {/* Context (location/details) */}
+      {item.context && (
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-3">
+          <MapPin className="w-3 h-3" />
+          <span>{item.context}</span>
+        </div>
+      )}
+
+      {/* Single Primary Action Button */}
+      <button
+        className="btn-primary text-xs py-2 w-full"
+        onClick={(e) => {
+          e.stopPropagation();
+          onAction(primaryAction.type, item.vehicleId);
+        }}
+      >
+        {primaryAction.icon && <primaryAction.icon className="w-3.5 h-3.5" />}
+        {primaryAction.label}
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+## Part 3: Update Mock Data Structure
+
+**File:** `src/shared/mock-data-actions.ts`
+
+### Simplify to show only essential info:
+```typescript
+export const mockActionItems = [
+  // URGENT ITEMS (will be shown first)
+  {
+    id: 'action-1',
+    priority: 'urgent',
+    type: 'critical-battery',
+    vehicleId: 'VEH-012',
+    title: null,
+    description: 'Critical battery (12%) - needs immediate charging',
+    context: 'Zone A-12 • Tech Park Station (8 min away)',
+    actions: [
+      { 
+        type: 'route-to-station', 
+        label: 'Route to Station', 
+        icon: Navigation 
+      },
+      // Remove secondary actions - only keep primary
+    ],
+  },
+  {
+    id: 'action-2',
+    priority: 'urgent',
+    type: 'service-overdue',
+    vehicleId: 'VEH-D523',
+    title: null,
+    description: 'Service overdue by 50 km - brake inspection required',
+    context: 'Last service: 45 days ago',
+    actions: [
+      { 
+        type: 'schedule-service', 
+        label: 'Schedule Now', 
+        icon: Calendar 
+      },
+    ],
+  },
+  {
+    id: 'action-3',
+    priority: 'urgent',
+    type: 'charging-complete',
+    vehicleId: 'VEH-E789',
+    title: null,
+    description: 'Charging complete (100%) - ready for dispatch',
+    context: 'Tech Park Station • Available since 15 min ago',
+    actions: [
+      { 
+        type: 'assign-route', 
+        label: 'Assign Route', 
+        icon: TruckIcon 
+      },
+    ],
+  },
+
+  // TODAY ITEMS
+  {
+    id: 'action-4',
+    priority: 'today',
+    type: 'unassigned-vehicles',
+    vehicleId: null,
+    title: '3 vehicles need drivers',
+    description: 'VEH-045, VEH-067, VEH-089 are ready but unassigned',
+    context: 'All vehicles fully charged and available',
+    actions: [
+      { 
+        type: 'auto-assign-drivers', 
+        label: 'Auto-Assign Drivers', 
+        icon: Users 
+      },
+    ],
+  },
+  {
+    id: 'action-5',
+    priority: 'today',
+    type: 'declined-recommendations',
+    vehicleId: null,
+    title: '2 charging recommendations declined',
+    description: 'Drivers declined optimal charging suggestions',
+    context: 'VEH-012 (maintenance), VEH-025 (traffic delay)',
+    actions: [
+      { 
+        type: 'review-declines', 
+        label: 'Review Reasons', 
+        icon: FileText 
+      },
+    ],
+  },
+  {
+    id: 'action-6',
+    priority: 'today',
+    type: 'peak-charging-soon',
+    vehicleId: null,
+    title: 'Peak charging window in 2 hours',
+    description: 'Off-peak rates ending soon - 5 vehicles need charging',
+    context: 'Current rate: ₹6.20/kWh • Peak rate: ₹8.50/kWh',
+    actions: [
+      { 
+        type: 'prepare-fleet', 
+        label: 'Prepare Fleet', 
+        icon: Zap 
+      },
+    ],
+  },
+  {
+    id: 'action-7',
+    priority: 'today',
+    type: 'service-approaching',
+    vehicleId: null,
+    title: '5 vehicles approaching service due',
+    description: 'Service due within next 200 km for multiple vehicles',
+    context: 'VEH-F123, VEH-G456, VEH-H789, VEH-J012, VEH-K345',
+    actions: [
+      { 
+        type: 'plan-schedule', 
+        label: 'Plan Maintenance', 
+        icon: Calendar 
+      },
+    ],
+  },
+  {
+    id: 'action-8',
+    priority: 'today',
+    type: 'daily-report',
+    vehicleId: null,
+    title: 'Daily fleet report ready',
+    description: 'Performance summary and cost analysis available',
+    context: 'Generated 10 minutes ago',
+    actions: [
+      { 
+        type: 'view-report', 
+        label: 'View Report', 
+        icon: FileText 
+      },
+    ],
+  },
+];
+```
+
+---
+
+## Part 4: Visual Design Specifications
+
+### Card Anatomy:
+```
+┌─────────────────────────────────────────────────┐
+│ ┃ [Icon] VEH-012              [URGENT badge]   │  ← Header
+│ ┃                                               │
+│ ┃ Critical battery (12%) - needs immediate     │  ← Description
+│ ┃ charging                                      │
+│ ┃                                               │
+│ ┃ 📍 Zone A-12 • Tech Park (8 min away)        │  ← Context
+│ ┃                                               │
+│ ┃ [🧭 Route to Station]                        │  ← Single Action
+└─────────────────────────────────────────────────┘
+  ↑ Left accent bar (colored by urgency)
+```
+
+### Height Breakdown:
+```
+Action Center Container (580px):
+├─ Header (70px)
+├─ Cards (3 × 140px = 420px)
+│  └─ Each card: ~140px tall
+├─ Spacing (40px)
+├─ Separator (1px)
+└─ View All Button (50px)
+```
+
+---
+
+## Part 5: CSS for Proper Corner Accents
+
+If Tailwind dynamic classes don't work, add this to **global CSS:**
+```css
+/* Action item cards */
+.action-item-card {
+  position: relative;
+}
+
+/* Corner accent styles by type */
+.action-item-card.critical::before,
+.action-item-card.critical::after,
+.action-item-card.critical .corner-tl,
+.action-item-card.critical .corner-tr,
+.action-item-card.critical .corner-bl,
+.action-item-card.critical .corner-br {
+  border-color: #ef4444; /* red-500 */
+}
+
+.action-item-card.service::before,
+.action-item-card.service::after,
+.action-item-card.service .corner-tl,
+.action-item-card.service .corner-tr,
+.action-item-card.service .corner-bl,
+.action-item-card.service .corner-br {
+  border-color: #f97316; /* orange-500 */
+}
+
+.action-item-card.complete::before,
+.action-item-card.complete::after,
+.action-item-card.complete .corner-tl,
+.action-item-card.complete .corner-tr,
+.action-item-card.complete .corner-bl,
+.action-item-card.complete .corner-br {
+  border-color: #10b981; /* green-500 */
+}
+```
+
+---
+
+## Visual Examples
+
+### BEFORE (Current - Too Busy):
+```
+┌─────────────────────────────────┐
+│ Action Center         8 items   │
+├─────────────────────────────────┤
+│ URGENT (3)                      │
+│                                 │
+│ ⚡ VEH-012                      │
+│ Critical battery (12%)          │
+│ Zone A-12 • Tech Park (8 min)   │
+│ [Route to Station]              │
+│ [Assign Driver]                 │  ← Too many buttons
+│                                 │
+│ 🔧 VEH-D523                     │
+│ Service overdue (50 km)         │
+│ Next: Brake inspection          │
+│ [Schedule Now]                  │
+│ [Notify Driver]                 │
+│                                 │
+│ ... (8 items total)             │  ← Too many items
+└─────────────────────────────────┘
+[View All Tasks (8) →]            ← Outside container
+```
+
+### AFTER (New - Clean & Elegant):
+```
+┌─────────────────────────────────┐
+│ Action Center      [3] 8 total  │
+├─────────────────────────────────┤
+│                                 │
+│ ┃ [⚡] VEH-012      [URGENT]   │
+│ ┃ Critical battery (12%) - needs│
+│ ┃ immediate charging            │
+│ ┃ 📍 Zone A-12 • Tech Park (8m) │
+│ ┃ [🧭 Route to Station]         │  ← Single action
+│                                 │
+│ ┃ [🔧] VEH-D523     [URGENT]   │
+│ ┃ Service overdue by 50 km -   │
+│ ┃ brake inspection required     │
+│ ┃ 📍 Last service: 45 days ago  │
+│ ┃ [📅 Schedule Now]             │
+│                                 │
+│ ┃ [✓] VEH-E789      [URGENT]   │
+│ ┃ Charging complete (100%) -   │
+│ ┃ ready for dispatch            │
+│ ┃ 📍 Tech Park • Available 15m  │
+│ ┃ [🚛 Assign Route]             │
+│                                 │
+├─────────────────────────────────┤  ← Separator
+│ View All Tasks (8) →            │  ← Inside container
+└─────────────────────────────────┘
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Content:
+- ✅ Shows exactly 3 items (top priority)
+- ✅ Urgent items shown first, then today items
+- ✅ Each card has single primary action button only
+- ✅ Remaining count shown in View All button
+
+### Layout:
+- ✅ Action Center height = 580px (matches map)
+- ✅ Cards are elegant and scannable
+- ✅ View All button INSIDE container after separator
+- ✅ Proper spacing and visual hierarchy
+
+### Visual Design:
+- ✅ Left accent bar colored by urgency
+- ✅ L-shaped corners on hover (subtle)
+- ✅ Icon + title in header
+- ✅ Clear description (max 2 lines)
+- ✅ Context with location icon
+- ✅ URGENT badge for urgent items
+- ✅ Single prominent action button
+
+### Behavior:
+- ✅ Clicking card performs primary action
+- ✅ Clicking button performs primary action
+- ✅ Hover shows corner accents
+- ✅ View All opens full action list (modal/page)
+
+---
+
+## IMPORTANT NOTES
+
+1. **Show only 3 items** - Combine urgent + today, prioritize urgent
+2. **Single action button** - Remove all secondary actions from cards
+3. **View All INSIDE** - Must be inside container, after separator
+4. **Left accent bar** - Colored border-l-4 for visual hierarchy
+5. **Clean descriptions** - Essential info only, 1-2 sentences max
+6. **Icons for context** - MapPin for location, AlertCircle for urgent
+
+---
+
+REDESIGN ACTION CENTER CARDS.
+SHOW ONLY 3 ITEMS TOTAL.
+SINGLE ACTION BUTTON PER CARD.
+VIEW ALL BUTTON INSIDE CONTAINER.
+ELEGANT MINIMAL DESIGN.
+LEFT ACCENT BARS.
+CLEAN SCANNABLE LAYOUT.
