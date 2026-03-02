@@ -1,0 +1,500 @@
+# Fleet Status - Fix Action Center Issues
+
+## Issue 1: Height Mismatch
+
+The Action Center sidebar is shorter than the map container, creating visual imbalance.
+
+**Fix:** Match the exact height of the map container.
+
+## Issue 2: Hover Accent Bug
+
+When hovering over the Action Center container, the L-shaped corner accent appears on ALL urgent action cards inside it. The accent should only appear when hovering the individual card, not the parent container.
+
+**Root Cause:** CSS selector is too broad - hovering parent triggers child hover states.
+
+---
+
+## Fix 1: Match Map Height Exactly
+
+**File:** `src/components/fleet/FleetActionCenter.tsx`
+
+### Find the Action Center container div and update height:
+```tsx
+// CURRENT (Wrong - too short):
+<div className="card-with-corners p-6 max-h-[calc(100vh-120px)] overflow-y-auto">
+
+// NEW (Correct - matches map):
+<div className="card-with-corners p-6 h-[580px] overflow-y-auto">
+```
+
+**Explanation:**
+- The map container appears to be approximately **580px tall** (including header)
+- Use fixed `h-[580px]` to match exactly
+- Keep `overflow-y-auto` for scrolling when content exceeds height
+- Remove `max-h-` which allows variable height
+
+**If you want it to be responsive to viewport:**
+```tsx
+// Alternative: Dynamic height based on viewport
+<div className="card-with-corners p-6 h-[calc(100vh-280px)] overflow-y-auto">
+```
+
+---
+
+## Fix 2: Fix Hover Accent Bug
+
+The L-shaped accent is appearing on all cards when hovering the Action Center because CSS is detecting hover on the parent container.
+
+### Solution: Isolate hover state to individual cards only
+
+**File:** `src/components/fleet/FleetActionCenter.tsx`
+
+### Update Urgent Action Card Component:
+```tsx
+function UrgentActionCard({ item, onAction }) {
+  const iconMap = {
+    'critical-battery': { 
+      Icon: Zap, 
+      color: 'text-red-500', 
+      bg: 'bg-red-500/5', 
+      border: 'border-red-500/20',
+      accentColor: 'red-500'
+    },
+    'service-overdue': { 
+      Icon: Wrench, 
+      color: 'text-orange-500', 
+      bg: 'bg-orange-500/5', 
+      border: 'border-orange-500/20',
+      accentColor: 'orange-500'
+    },
+    'charging-complete': { 
+      Icon: CheckCircle, 
+      color: 'text-green-500', 
+      bg: 'bg-green-500/5', 
+      border: 'border-green-500/20',
+      accentColor: 'green-500'
+    },
+  };
+
+  const config = iconMap[item.type] || iconMap['critical-battery'];
+  const { Icon, color, bg, border, accentColor } = config;
+
+  return (
+    // CRITICAL: Add 'group' class to card, remove from parent
+    // This isolates hover state to THIS card only
+    <div 
+      className={`
+        group
+        relative
+        p-3 
+        rounded-lg 
+        ${bg} 
+        border 
+        ${border}
+        mb-3
+        cursor-pointer
+        transition-all
+        duration-200
+      `}
+    >
+      {/* L-SHAPED ACCENT - Only shows on THIS card hover */}
+      {/* Top-left corner */}
+      <div className={`
+        absolute top-0 left-0 
+        w-3 h-3 
+        border-t-2 border-l-2 
+        border-${accentColor}
+        opacity-0 
+        group-hover:opacity-100
+        transition-opacity 
+        duration-200
+        pointer-events-none
+      `} />
+      
+      {/* Top-right corner */}
+      <div className={`
+        absolute top-0 right-0 
+        w-3 h-3 
+        border-t-2 border-r-2 
+        border-${accentColor}
+        opacity-0 
+        group-hover:opacity-100
+        transition-opacity 
+        duration-200
+        pointer-events-none
+      `} />
+      
+      {/* Bottom-left corner */}
+      <div className={`
+        absolute bottom-0 left-0 
+        w-3 h-3 
+        border-b-2 border-l-2 
+        border-${accentColor}
+        opacity-0 
+        group-hover:opacity-100
+        transition-opacity 
+        duration-200
+        pointer-events-none
+      `} />
+      
+      {/* Bottom-right corner */}
+      <div className={`
+        absolute bottom-0 right-0 
+        w-3 h-3 
+        border-b-2 border-r-2 
+        border-${accentColor}
+        opacity-0 
+        group-hover:opacity-100
+        transition-opacity 
+        duration-200
+        pointer-events-none
+      `} />
+
+      {/* Card content */}
+      <div className="flex items-start gap-2 mb-2">
+        <Icon className={`w-4 h-4 ${color} mt-0.5 flex-shrink-0`} />
+        <div className="flex-1">
+          <div className="font-semibold text-sm">{item.vehicleId}</div>
+          <div className="text-xs text-muted-foreground">{item.description}</div>
+        </div>
+      </div>
+      
+      {item.context && (
+        <div className="text-xs text-muted-foreground mb-2">
+          {item.context}
+        </div>
+      )}
+      
+      <div className="flex flex-col gap-2">
+        {item.actions.map((action, index) => (
+          <button
+            key={index}
+            className={index === 0 ? 'btn-primary text-xs py-1.5' : 'btn-secondary text-xs py-1.5'}
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent card click when clicking button
+              onAction(action.type, item.vehicleId);
+            }}
+          >
+            {action.icon && <action.icon className="w-3 h-3" />}
+            {action.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+## Fix 3: Ensure Parent Container Has NO Group Class
+
+### Update ActionCenterContent wrapper:
+```tsx
+function ActionCenterContent({ urgentItems, todayItems, handleAction }) {
+  return (
+    // CRITICAL: Remove 'group' class from parent container
+    // Only individual cards should have 'group' class
+    <div className="card-with-corners p-6 h-[580px] overflow-y-auto">
+      <div className="corner-accents" />
+      
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-bold flex items-center gap-2">
+          <Target className="w-5 h-5" />
+          Action Center
+        </h3>
+        <span className="px-2 py-1 rounded-full bg-red-500/20 text-red-500 text-xs font-semibold">
+          {urgentItems.length + todayItems.length} items
+        </span>
+      </div>
+
+      {/* Urgent Section */}
+      {urgentItems.length > 0 && (
+        <div className="mb-6">
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-500" />
+            URGENT ({urgentItems.length})
+          </div>
+
+          {/* NO 'group' class here */}
+          <div className="space-y-0">
+            {urgentItems.map(item => (
+              <UrgentActionCard 
+                key={item.id} 
+                item={item} 
+                onAction={handleAction}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Today Section */}
+      {todayItems.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-yellow-500" />
+            TODAY ({todayItems.length})
+          </div>
+
+          {/* NO 'group' class here */}
+          <div className="space-y-2">
+            {todayItems.map(item => (
+              <TodayTaskItem 
+                key={item.id} 
+                item={item} 
+                onAction={handleAction}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* View All Link */}
+      <button 
+        className="w-full mt-6 py-2 text-xs font-semibold text-brand-green hover:text-brand-blue transition-colors flex items-center justify-center gap-1"
+        onClick={() => handleAction('view-all-tasks')}
+      >
+        View All Tasks ({urgentItems.length + todayItems.length})
+        <ChevronRight className="w-3 h-3" />
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+## Fix 4: Add Hover Accent to TODAY Items (Optional)
+
+If you also want L-shaped accents on TODAY section items:
+```tsx
+function TodayTaskItem({ item, onAction }) {
+  const iconMap = {
+    'unassigned-vehicles': Users,
+    'declined-recommendations': XCircle,
+    'peak-charging-soon': Zap,
+    'service-approaching': Wrench,
+    'daily-report': FileText,
+  };
+
+  const Icon = iconMap[item.type] || Users;
+
+  return (
+    // Add 'group' and corner accents to TODAY items too
+    <div className="
+      group
+      relative
+      flex 
+      items-center 
+      justify-between 
+      p-2 
+      rounded-lg 
+      bg-white/5
+      hover:bg-white/10 
+      transition-colors
+      cursor-pointer
+    ">
+      {/* L-shaped accents for TODAY items (blue/cyan) */}
+      <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
+
+      <div className="flex items-center gap-2 flex-1">
+        <Icon className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
+        <span className="text-xs">{item.description}</span>
+      </div>
+      <button 
+        className="btn-secondary text-xs px-2 py-1"
+        onClick={(e) => {
+          e.stopPropagation();
+          onAction(item.actions[0].type);
+        }}
+      >
+        {item.actions[0].label}
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+## Fix 5: Tailwind Safelist (If accent colors don't work)
+
+If the dynamic `border-${accentColor}` classes don't work, you need to add them to Tailwind's safelist.
+
+**File:** `tailwind.config.js`
+```javascript
+module.exports = {
+  // ... existing config
+  safelist: [
+    // Add these for L-shaped accents
+    'border-red-500',
+    'border-orange-500',
+    'border-green-500',
+    'border-cyan-500',
+    'border-blue-500',
+  ],
+  // ... rest of config
+};
+```
+
+**OR use inline styles instead:**
+```tsx
+// Instead of:
+<div className={`border-${accentColor}`} />
+
+// Use:
+<div style={{ borderColor: `var(--${accentColor})` }} className="border-t-2 border-l-2" />
+
+// OR use fixed classes:
+<div className="border-t-2 border-l-2 border-red-500" />
+```
+
+---
+
+## Alternative Fix: Use CSS Modules Instead of Tailwind Group
+
+If the Tailwind `group` approach still causes issues, use direct hover states:
+```tsx
+function UrgentActionCard({ item, onAction }) {
+  // ... config ...
+
+  return (
+    <div 
+      className={`
+        relative
+        p-3 
+        rounded-lg 
+        ${bg} 
+        border 
+        ${border}
+        mb-3
+        cursor-pointer
+        transition-all
+        duration-200
+        hover-accent-card
+      `}
+    >
+      {/* Accents with specific hover selectors */}
+      <div className={`accent-corner-tl border-${accentColor}`} />
+      <div className={`accent-corner-tr border-${accentColor}`} />
+      <div className={`accent-corner-bl border-${accentColor}`} />
+      <div className={`accent-corner-br border-${accentColor}`} />
+      
+      {/* ... rest of card ... */}
+    </div>
+  );
+}
+```
+
+**In your global CSS:**
+```css
+/* L-shaped accent base styles */
+.accent-corner-tl,
+.accent-corner-tr,
+.accent-corner-bl,
+.accent-corner-br {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.accent-corner-tl {
+  top: 0;
+  left: 0;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+
+.accent-corner-tr {
+  top: 0;
+  right: 0;
+  border-top: 2px solid;
+  border-right: 2px solid;
+}
+
+.accent-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 2px solid;
+  border-left: 2px solid;
+}
+
+.accent-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+
+/* Only show accents when hovering the card directly */
+.hover-accent-card:hover .accent-corner-tl,
+.hover-accent-card:hover .accent-corner-tr,
+.hover-accent-card:hover .accent-corner-bl,
+.hover-accent-card:hover .accent-corner-br {
+  opacity: 1;
+}
+```
+
+---
+
+## Summary of Changes
+
+### Height Fix:
+```tsx
+// BEFORE:
+<div className="card-with-corners p-6 max-h-[calc(100vh-120px)] overflow-y-auto">
+
+// AFTER:
+<div className="card-with-corners p-6 h-[580px] overflow-y-auto">
+```
+
+### Hover Fix:
+```tsx
+// BEFORE (Bug):
+<div className="group">  {/* Parent container */}
+  <div>  {/* Child cards - all get hover state */}
+
+// AFTER (Fixed):
+<div>  {/* Parent - NO group class */}
+  <div className="group">  {/* Each card has its own group */}
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After fixes:
+
+### Height:
+- ✅ Action Center exactly 580px tall (matches map)
+- ✅ Scrolls smoothly when content exceeds height
+- ✅ Visual balance with map container
+
+### Hover Behavior:
+- ✅ L-shaped accent ONLY appears when hovering individual card
+- ✅ No accent appears when hovering Action Center container
+- ✅ No accent appears when hovering other cards
+- ✅ Smooth opacity transition (200ms)
+
+### Visual:
+- ✅ Red accents for critical items
+- ✅ Orange accents for service items
+- ✅ Green accents for complete items
+- ✅ Cyan/blue accents for TODAY items (optional)
+
+---
+
+APPLY FIXES TO ACTION CENTER.
+SET HEIGHT TO 580PX (MATCH MAP).
+ISOLATE HOVER STATE TO INDIVIDUAL CARDS ONLY.
+REMOVE GROUP CLASS FROM PARENT CONTAINER.
+ADD GROUP CLASS TO EACH CARD INDIVIDUALLY.
+TEST HOVER BEHAVIOR - ONLY HOVERED CARD SHOWS ACCENT.

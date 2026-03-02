@@ -90,7 +90,7 @@ function ActionCenterContent({
 }) {
   return (
     <div
-      className="card-with-corners p-6 max-h-[calc(100vh-120px)] overflow-y-auto"
+      className="card-with-corners p-6 h-[580px] overflow-y-auto"
       data-testid="section-action-center"
     >
       <div className="corner-accents" />
@@ -154,21 +154,25 @@ function UrgentActionCard({
   item: ActionItem;
   onAction: (actionType: string, vehicleId?: string) => void;
 }) {
-  const iconMap: Record<string, { Icon: typeof Lightning; color: string; bg: string; border: string }> = {
-    "critical-battery": { Icon: Lightning, color: "text-red-500", bg: "bg-red-500/5", border: "border-red-500/20" },
-    "service-overdue": { Icon: Wrench, color: "text-orange-500", bg: "bg-orange-500/5", border: "border-orange-500/20" },
-    "charging-complete": { Icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/5", border: "border-green-500/20" },
+  const iconMap: Record<string, { Icon: typeof Lightning; color: string; bg: string; border: string; accentColor: string }> = {
+    "critical-battery": { Icon: Lightning, color: "text-red-500", bg: "bg-red-500/5", border: "border-red-500/20", accentColor: "border-red-500" },
+    "service-overdue": { Icon: Wrench, color: "text-orange-500", bg: "bg-orange-500/5", border: "border-orange-500/20", accentColor: "border-orange-500" },
+    "charging-complete": { Icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/5", border: "border-green-500/20", accentColor: "border-green-500" },
   };
 
   const config = iconMap[item.type] || iconMap["critical-battery"];
-  const { Icon, color, bg, border } = config;
+  const { Icon, color, bg, border, accentColor } = config;
 
   return (
     <div
-      className={`card-with-corners p-3 ${bg} border ${border}`}
+      className={`hover-accent-card relative p-3 rounded-lg ${bg} border ${border} cursor-pointer transition-all duration-200`}
       data-testid={`card-urgent-${item.id}`}
     >
-      <div className="corner-accents" />
+      <div className={`accent-corner accent-corner-tl ${accentColor}`} />
+      <div className={`accent-corner accent-corner-tr ${accentColor}`} />
+      <div className={`accent-corner accent-corner-bl ${accentColor}`} />
+      <div className={`accent-corner accent-corner-br ${accentColor}`} />
+
       <div className="flex items-start gap-2 mb-2">
         <Icon className={`w-4 h-4 ${color} mt-0.5 flex-shrink-0`} weight="duotone" />
         <div className="flex-1">
@@ -188,7 +192,10 @@ function UrgentActionCard({
             <button
               key={index}
               className={index === 0 ? "btn-primary text-xs py-1.5" : "btn-secondary text-xs py-1.5"}
-              onClick={() => onAction(action.type, item.vehicleId)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onAction(action.type, item.vehicleId);
+              }}
               data-testid={`button-action-${item.id}-${index}`}
             >
               {ActionIcon && <ActionIcon className="w-3 h-3" weight="duotone" />}
@@ -220,16 +227,24 @@ function TodayTaskItem({
 
   return (
     <div
-      className="flex items-center justify-between p-2 rounded-lg hover:bg-white/5 transition-colors"
+      className="hover-accent-card relative flex items-center justify-between p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
       data-testid={`item-today-${item.id}`}
     >
+      <div className="accent-corner accent-corner-tl border-cyan-500" />
+      <div className="accent-corner accent-corner-tr border-cyan-500" />
+      <div className="accent-corner accent-corner-bl border-cyan-500" />
+      <div className="accent-corner accent-corner-br border-cyan-500" />
+
       <div className="flex items-center gap-2 flex-1">
         <Icon className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" weight="duotone" />
         <span className="text-xs">{item.description}</span>
       </div>
       <button
         className="btn-secondary text-xs px-2 py-1"
-        onClick={() => onAction(item.actions[0].type)}
+        onClick={(e) => {
+          e.stopPropagation();
+          onAction(item.actions[0].type);
+        }}
         data-testid={`button-today-${item.id}`}
       >
         {item.actions[0].label}

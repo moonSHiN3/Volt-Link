@@ -1255,13 +1255,27 @@
     mask-repeat: no-repeat;
   }
 
-  .card-with-corners:hover .corner-accents {
+  .card-with-corners:hover > .corner-accents {
     opacity: 1;
   }
 
-  .dark .card-with-corners .corner-accents {
+  .dark .card-with-corners > .corner-accents {
     border-color: rgba(255, 255, 255, 0.35);
   }
+
+  .accent-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  .accent-corner-tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
+  .accent-corner-tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; }
+  .accent-corner-bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; }
+  .accent-corner-br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
+  .hover-accent-card:hover > .accent-corner { opacity: 1; }
 
   .badge-critical {
     display: inline-flex;
