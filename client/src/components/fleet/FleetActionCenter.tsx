@@ -34,7 +34,7 @@ export function FleetActionCenter() {
   };
 
   return (
-    <>
+    <div className="h-full flex flex-col">
       <div className="lg:hidden">
         <button
           onClick={() => setExpandedOnMobile(!expandedOnMobile)}
@@ -66,16 +66,14 @@ export function FleetActionCenter() {
         )}
       </div>
 
-      <div className="hidden lg:block">
-        <div className="sticky top-4 z-10">
-          <ActionCenterContent
-            urgentItems={urgentItems}
-            todayItems={todayItems}
-            handleAction={handleAction}
-          />
-        </div>
+      <div className="hidden lg:flex flex-col flex-1 min-h-0">
+        <ActionCenterContent
+          urgentItems={urgentItems}
+          todayItems={todayItems}
+          handleAction={handleAction}
+        />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -90,7 +88,7 @@ function ActionCenterContent({
 }) {
   return (
     <div
-      className="card-with-corners p-6 h-[580px] overflow-y-auto"
+      className="card-with-corners p-6 flex-1 min-h-0 overflow-y-auto"
       data-testid="section-action-center"
     >
       <div className="corner-accents" />

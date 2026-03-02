@@ -331,11 +331,11 @@ export default function FleetStatus() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+          <div>
             <FleetMapSection vehicles={vehicles} stations={stations} />
           </div>
-          <div className="lg:col-span-4">
+          <div className="flex flex-col">
             <FleetActionCenter />
           </div>
         </div>
