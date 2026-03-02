@@ -1,0 +1,769 @@
+# VoltLink - Complete Dark Mode Color System Update
+
+## Context
+
+Replace the current generic black/gray dark mode with a branded teal-blue dark mode that maintains VoltLink's EcoGreen identity. The new base background is **#040C10** (a deep teal-blue created by merging EcoGreen Teal 950 and EcoGreen Blue 950).
+
+**CRITICAL:** This is a complete color system overhaul. Update ALL components, pages, and styles to use the new color palette while maintaining existing functionality and design patterns.
+
+---
+
+## Part 1: Color Scale Definition
+
+### EcoGreen Teal Scale (50-950)
+```
+50:  #f0faf7
+100: #d9f3ed
+200: #b3e7db
+300: #7fd7c4
+400: #40c0a7
+500: #04eaaa  ← Primary brand green
+600: #03bc89
+700: #029870
+800: #02755a
+900: #015c49
+950: #003d31
+```
+
+### EcoGreen Blue Scale (50-950)
+```
+50:  #f0f9ff
+100: #e0f2fe
+200: #b9e6fe
+300: #7dd3fc
+400: #38bdf8
+500: #10a6de  ← Secondary brand blue
+600: #0e8ec4
+700: #0c6fa3
+800: #0a5683
+900: #084463
+950: #062d42
+```
+
+### Merged Base Background
+```
+#040C10 = Teal 950 (#003d31) + Blue 950 (#062d42) merged
+```
+
+---
+
+## Part 2: Complete Dark Mode Neutral Scale
+
+Based on #040C10 with teal-blue undertone throughout:
+```javascript
+// Backgrounds
+background-base:      #040C10  // Base page background
+background-surface-1: #0A1419  // Subtle cards (lift +1)
+background-surface-2: #0F1C23  // Elevated cards (lift +2)
+background-surface-3: #15242D  // Modals/overlays (lift +3)
+
+// Interactive States
+state-hover:          #1A2C37  // Hover state
+state-active:         #1F3441  // Active/pressed state
+state-selected:       #24394A  // Selected items
+
+// Borders (with teal undertone)
+border-subtle:        #0F1C23  // Very subtle borders
+border-default:       #1A2C37  // Default borders
+border-emphasis:      #24394A  // Emphasized borders
+
+// Text (high contrast for dark background)
+text-primary:         #F0F4F8  // Headings, primary text
+text-secondary:       #B8C5D0  // Body text, secondary
+text-tertiary:        #7A8A99  // Captions, muted text
+text-disabled:        #4A5966  // Disabled text
+```
+
+---
+
+## Part 3: Update Tailwind Config
+
+**File:** `tailwind.config.js`
+
+### Replace entire colors section:
+```javascript
+module.exports = {
+  darkMode: 'class',
+  content: [
+    './src/**/*.{js,ts,jsx,tsx}',
+    './node_modules/@tremor/**/*.{js,ts,jsx,tsx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Brand colors
+        brand: {
+          green: '#04eaaa',
+          blue: '#10a6de',
+        },
+
+        // EcoGreen Teal scale
+        'eco-teal': {
+          50: '#f0faf7',
+          100: '#d9f3ed',
+          200: '#b3e7db',
+          300: '#7fd7c4',
+          400: '#40c0a7',
+          500: '#04eaaa',
+          600: '#03bc89',
+          700: '#029870',
+          800: '#02755a',
+          900: '#015c49',
+          950: '#003d31',
+        },
+
+        // EcoGreen Blue scale
+        'eco-blue': {
+          50: '#f0f9ff',
+          100: '#e0f2fe',
+          200: '#b9e6fe',
+          300: '#7dd3fc',
+          400: '#38bdf8',
+          500: '#10a6de',
+          600: '#0e8ec4',
+          700: '#0c6fa3',
+          800: '#0a5683',
+          900: '#084463',
+          950: '#062d42',
+        },
+
+        // Dark mode backgrounds (teal-blue undertone)
+        background: {
+          DEFAULT: '#040C10',
+          surface: '#0A1419',
+          elevated: '#0F1C23',
+          overlay: '#15242D',
+        },
+
+        // Surface levels
+        surface: {
+          1: '#0A1419',
+          2: '#0F1C23',
+          3: '#15242D',
+        },
+
+        // Interactive states
+        state: {
+          hover: '#1A2C37',
+          active: '#1F3441',
+          selected: '#24394A',
+        },
+
+        // Borders
+        border: {
+          subtle: '#0F1C23',
+          DEFAULT: '#1A2C37',
+          emphasis: '#24394A',
+        },
+
+        // Text colors
+        foreground: {
+          primary: '#F0F4F8',
+          secondary: '#B8C5D0',
+          tertiary: '#7A8A99',
+          disabled: '#4A5966',
+        },
+
+        // Keep existing Tremor theme (already configured)
+        tremor: {
+          brand: {
+            faint: '#04eaaa0D',
+            muted: '#04eaaa3D',
+            subtle: '#04eaaa80',
+            DEFAULT: '#04eaaa',
+            emphasis: '#10a6de',
+            inverted: '#ffffff',
+          },
+          background: {
+            muted: '#040C10',
+            subtle: '#0A1419',
+            DEFAULT: '#040C10',
+            emphasis: '#0F1C23',
+          },
+          border: {
+            DEFAULT: '#1A2C37',
+          },
+          ring: {
+            DEFAULT: '#04eaaa',
+          },
+          content: {
+            subtle: '#7A8A99',
+            DEFAULT: '#B8C5D0',
+            emphasis: '#F0F4F8',
+            strong: '#ffffff',
+            inverted: '#040C10',
+          },
+        },
+      },
+
+      // Background opacity utilities
+      backgroundOpacity: {
+        3: '0.03',
+        5: '0.05',
+        8: '0.08',
+        10: '0.10',
+        15: '0.15',
+      },
+    },
+  },
+  safelist: [
+    // Existing safelist items...
+    // Add teal-blue border utilities
+    'border-eco-teal-700',
+    'border-eco-blue-700',
+    'border-eco-teal-800',
+    'border-eco-blue-800',
+  ],
+  plugins: [require('@headlessui/tailwindcss')],
+};
+```
+
+---
+
+## Part 4: Update Global CSS
+
+**File:** `src/index.css` or `src/globals.css`
+
+### Update root variables and base styles:
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand colors */
+    --brand-green: #04eaaa;
+    --brand-blue: #10a6de;
+    
+    /* Dark mode backgrounds */
+    --color-background: #040C10;
+    --color-surface-1: #0A1419;
+    --color-surface-2: #0F1C23;
+    --color-surface-3: #15242D;
+    
+    /* Interactive states */
+    --color-hover: #1A2C37;
+    --color-active: #1F3441;
+    --color-selected: #24394A;
+    
+    /* Borders */
+    --color-border-subtle: #0F1C23;
+    --color-border-default: #1A2C37;
+    --color-border-emphasis: #24394A;
+    
+    /* Text */
+    --color-text-primary: #F0F4F8;
+    --color-text-secondary: #B8C5D0;
+    --color-text-tertiary: #7A8A99;
+    --color-text-disabled: #4A5966;
+  }
+
+  body {
+    @apply bg-background text-foreground-primary;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Update scrollbar for new theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-surface-1);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-default);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border-emphasis);
+  }
+}
+
+@layer components {
+  /* Update card-with-corners for new theme */
+  .card-with-corners {
+    @apply relative;
+    background: rgba(10, 20, 25, 0.6); /* Surface 1 with transparency */
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(26, 44, 55, 0.3); /* Teal-blue border */
+    border-radius: 0.5rem;
+  }
+
+  /* Corner accents with teal-blue tint */
+  .corner-accents::before,
+  .corner-accents::after,
+  .corner-accents > *::before,
+  .corner-accents > *::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: rgba(4, 234, 170, 0.3); /* Brand green with opacity */
+  }
+
+  .corner-accents::before {
+    top: 0;
+    left: 0;
+    border-top: 2px solid;
+    border-left: 2px solid;
+  }
+
+  .corner-accents::after {
+    top: 0;
+    right: 0;
+    border-top: 2px solid;
+    border-right: 2px solid;
+  }
+
+  .card-with-corners::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-bottom: 2px solid rgba(4, 234, 170, 0.3);
+    border-left: 2px solid rgba(4, 234, 170, 0.3);
+  }
+
+  .card-with-corners::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    border-bottom: 2px solid rgba(4, 234, 170, 0.3);
+    border-right: 2px solid rgba(4, 234, 170, 0.3);
+  }
+
+  /* Update buttons for new theme */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-semibold transition-all duration-200;
+    background: linear-gradient(135deg, #04eaaa 0%, #10a6de 100%);
+    color: #040C10; /* Dark text on bright gradient */
+  }
+
+  .btn-primary:hover {
+    @apply shadow-lg;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px -5px rgba(4, 234, 170, 0.3);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-semibold transition-all duration-200;
+    background: var(--color-surface-2);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-default);
+  }
+
+  .btn-secondary:hover {
+    background: var(--color-hover);
+    color: var(--color-text-primary);
+  }
+
+  .btn-secondary:active {
+    background: var(--color-active);
+  }
+
+  /* Search input with new theme */
+  .search-input {
+    @apply px-4 py-2 rounded-md bg-surface-1 border border-border-default text-sm transition-colors;
+    color: var(--color-text-secondary);
+  }
+
+  .search-input:hover {
+    background: var(--color-hover);
+    border-color: var(--color-border-emphasis);
+  }
+
+  .search-input:focus {
+    outline: none;
+    background: var(--color-surface-2);
+    border-color: var(--brand-green);
+    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.1);
+  }
+
+  .search-input::placeholder {
+    color: var(--color-text-tertiary);
+  }
+
+  /* Page container */
+  .page-container {
+    @apply px-8 py-6;
+    min-height: 100vh;
+    background: var(--color-background);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #04eaaa 0%, #10a6de 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Muted text helper */
+  .text-muted-foreground {
+    color: var(--color-text-secondary);
+  }
+
+  /* Tab navigation */
+  .tab-group {
+    @apply inline-flex items-center gap-1 p-1 rounded-lg;
+    background: var(--color-surface-1);
+  }
+
+  .tab-button {
+    @apply px-4 py-2 rounded-md text-sm font-semibold transition-all duration-200;
+    color: var(--color-text-tertiary);
+  }
+
+  .tab-button:hover {
+    color: var(--color-text-secondary);
+    background: var(--color-hover);
+  }
+
+  .tab-button.active {
+    color: var(--color-text-primary);
+    background: var(--color-surface-2);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Action menu items */
+  .action-menu-item {
+    @apply w-full px-3 py-2 text-left text-sm rounded-md transition-colors;
+    color: var(--color-text-secondary);
+  }
+
+  .action-menu-item:hover {
+    background: var(--color-hover);
+    color: var(--color-text-primary);
+  }
+
+  /* View toggle group */
+  .view-toggle-group {
+    @apply inline-flex items-center gap-1 p-1 rounded-lg;
+    background: var(--color-surface-1);
+  }
+}
+```
+
+---
+
+## Part 5: Update Design Tokens
+
+**File:** `src/shared/design-tokens.ts`
+```typescript
+export const DESIGN_TOKENS = {
+  // Brand colors
+  brand: {
+    green: '#04eaaa',
+    blue: '#10a6de',
+  },
+
+  // EcoGreen Teal scale
+  ecoTeal: {
+    50: '#f0faf7',
+    100: '#d9f3ed',
+    200: '#b3e7db',
+    300: '#7fd7c4',
+    400: '#40c0a7',
+    500: '#04eaaa',
+    600: '#03bc89',
+    700: '#029870',
+    800: '#02755a',
+    900: '#015c49',
+    950: '#003d31',
+  },
+
+  // EcoGreen Blue scale
+  ecoBlue: {
+    50: '#f0f9ff',
+    100: '#e0f2fe',
+    200: '#b9e6fe',
+    300: '#7dd3fc',
+    400: '#38bdf8',
+    500: '#10a6de',
+    600: '#0e8ec4',
+    700: '#0c6fa3',
+    800: '#0a5683',
+    900: '#084463',
+    950: '#062d42',
+  },
+
+  // Dark mode backgrounds
+  background: {
+    base: '#040C10',
+    surface1: '#0A1419',
+    surface2: '#0F1C23',
+    surface3: '#15242D',
+  },
+
+  // Interactive states
+  state: {
+    hover: '#1A2C37',
+    active: '#1F3441',
+    selected: '#24394A',
+  },
+
+  // Borders
+  border: {
+    subtle: '#0F1C23',
+    default: '#1A2C37',
+    emphasis: '#24394A',
+  },
+
+  // Text
+  text: {
+    primary: '#F0F4F8',
+    secondary: '#B8C5D0',
+    tertiary: '#7A8A99',
+    disabled: '#4A5966',
+  },
+
+  // Status colors (keep existing)
+  status: {
+    success: '#10b981',
+    warning: '#f59e0b',
+    error: '#ef4444',
+    info: '#3b82f6',
+  },
+
+  // Gradients
+  gradients: {
+    primary: 'linear-gradient(135deg, #04eaaa 0%, #10a6de 100%)',
+    surface: 'linear-gradient(135deg, #0A1419 0%, #0F1C23 100%)',
+  },
+};
+
+// Export for easy access
+export const { brand, ecoTeal, ecoBlue, background, state, border, text, status, gradients } = DESIGN_TOKENS;
+```
+
+---
+
+## Part 6: Component Updates
+
+### Search all components and update these patterns:
+
+**FIND and REPLACE:**
+```tsx
+// OLD PATTERNS (generic gray):
+bg-[#1a1a1a]          → bg-surface-1
+bg-[#0a0a0a]          → bg-background
+bg-black              → bg-background
+bg-gray-900           → bg-surface-1
+bg-gray-800           → bg-surface-2
+bg-gray-700           → bg-surface-3
+
+border-white/10       → border-border-subtle
+border-white/20       → border-border-default
+border-gray-700       → border-border-default
+
+text-gray-400         → text-foreground-tertiary
+text-gray-300         → text-foreground-secondary
+text-white            → text-foreground-primary
+
+hover:bg-white/10     → hover:bg-state-hover
+hover:bg-gray-800     → hover:bg-state-hover
+active:bg-gray-700    → active:bg-state-active
+```
+
+---
+
+## Part 7: Specific Component Updates
+
+### Update these key components:
+
+**1. Sidebar:**
+```tsx
+// File: src/components/layout/Sidebar.tsx
+<aside className="w-64 bg-background border-r border-border-subtle">
+  <div className="p-4 border-b border-border-subtle">
+    {/* Logo */}
+  </div>
+  <nav className="p-4">
+    <button className="w-full px-3 py-2 text-left rounded-md hover:bg-state-hover text-foreground-secondary hover:text-foreground-primary">
+      {/* Nav item */}
+    </button>
+  </nav>
+</aside>
+```
+
+**2. Status Cards:**
+```tsx
+// All status cards
+<div className="card-with-corners p-6">
+  <div className="corner-accents" />
+  <div className="text-sm text-foreground-tertiary mb-2">
+    Critical Vehicles
+  </div>
+  <div className="text-4xl font-black text-foreground-primary mb-4">
+    3
+  </div>
+</div>
+```
+
+**3. Action Center:**
+```tsx
+// Already has correct structure, just ensure colors are updated
+<div className="card-with-corners p-6 h-[580px] bg-surface-1">
+  <div className="corner-accents" />
+  {/* Content */}
+</div>
+```
+
+**4. Tables:**
+```tsx
+<table className="w-full">
+  <thead>
+    <tr className="border-b border-border-default">
+      <th className="text-foreground-tertiary">
+        {/* Header */}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr className="border-b border-border-subtle hover:bg-state-hover">
+      <td className="text-foreground-secondary">
+        {/* Cell */}
+      </td>
+    </tr>
+  </tbody>
+</table>
+```
+
+**5. Modals/Popovers:**
+```tsx
+<div className="fixed inset-0 bg-background/80 backdrop-blur-sm">
+  <div className="card-with-corners p-6 bg-surface-3">
+    <div className="corner-accents" />
+    {/* Modal content */}
+  </div>
+</div>
+```
+
+---
+
+## Part 8: Update All Pages
+
+### Apply these changes to ALL pages:
+
+**Fleet Manager:**
+- FleetStatus.tsx
+- VehicleManagement.tsx
+- VehicleDetail.tsx
+- FleetLogs.tsx
+- Drivers.tsx
+
+**CPO:**
+- Stations.tsx
+- StationDetail.tsx
+- StationPerformance.tsx
+- RevenueUtilization.tsx
+- PricingManagement.tsx
+
+**DISCOM:**
+- All DISCOM pages
+
+**Common pattern for ALL pages:**
+```tsx
+<div className="page-container">
+  {/* Page content with updated colors */}
+</div>
+```
+
+---
+
+## Part 9: Tremor Chart Theme Update
+
+Tremor charts are already configured in Tailwind config. Ensure they use the new background colors:
+```tsx
+// Charts will automatically use:
+// - background.muted: #040C10
+// - background.subtle: #0A1419
+// - border.DEFAULT: #1A2C37
+// - content.subtle: #7A8A99
+// - content.DEFAULT: #B8C5D0
+// - content.emphasis: #F0F4F8
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Visual:
+- ✅ Base background is #040C10 (deep teal-blue) everywhere
+- ✅ Cards use surface-1 (#0A1419) with teal-blue tint
+- ✅ Elevated elements use surface-2/3 progressively
+- ✅ All hover states use #1A2C37
+- ✅ All borders have teal-blue undertone
+- ✅ Text maintains high contrast (readable)
+- ✅ Corner accents have teal-green tint
+- ✅ Glassmorphism uses teal-blue base
+
+### Consistency:
+- ✅ No pure black (#000000) anywhere
+- ✅ No generic grays (#1a1a1a, #2a2a2a, etc.)
+- ✅ All components use new color tokens
+- ✅ All pages updated
+- ✅ Buttons maintain gradient
+- ✅ Brand colors unchanged (#04eaaa, #10a6de)
+
+### Functionality:
+- ✅ All existing features work
+- ✅ No broken components
+- ✅ All interactions responsive
+- ✅ Charts render correctly
+- ✅ No console errors
+
+---
+
+## IMPORTANT NOTES
+
+1. **Base background (#040C10) is the KEY** - Use this everywhere instead of black/gray
+
+2. **Maintain teal-blue undertone** - Every gray should have subtle teal-blue tint
+
+3. **Progressive elevation:**
+   - Page: #040C10
+   - Cards: #0A1419 (+1 lift)
+   - Elevated: #0F1C23 (+2 lift)
+   - Overlays: #15242D (+3 lift)
+
+4. **DO NOT create new colors** - Use only the defined scale
+
+5. **Test in both light and dark mode** - System should work in both
+
+6. **Corner accents** - Use eco-teal-700 or eco-blue-700 for accents
+
+7. **Glassmorphism** - Use rgba(10, 20, 25, 0.6) as base
+
+8. **Borders** - Never use pure white, always use teal-blue tinted borders
+
+---
+
+APPLY NEW TEAL-BLUE DARK MODE COLOR SYSTEM.
+UPDATE ALL BACKGROUNDS TO #040C10 BASE.
+UPDATE ALL CARDS TO SURFACE-1 (#0A1419).
+UPDATE ALL HOVER STATES TO #1A2C37.
+UPDATE ALL BORDERS WITH TEAL-BLUE TINT.
+UPDATE CORNER ACCENTS TO USE BRAND COLORS.
+MAINTAIN ALL EXISTING FUNCTIONALITY.
+TEST ALL PAGES AND COMPONENTS.

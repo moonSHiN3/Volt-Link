@@ -127,41 +127,41 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
-/* DARK MODE - soft dark with higher contrast */
+/* DARK MODE - branded teal-blue palette (#040C10 base) */
 .dark {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(240, 244, 248, .10);
+  --badge-outline: rgba(240, 244, 248, .05);
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
-  --background: 0 0% 10%;
-  --foreground: 0 0% 98%;
-  --border: 0 0% 20%;
-  --card: 0 0% 14%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 18%;
-  --sidebar: 0 0% 10%;
-  --sidebar-foreground: 0 0% 92%;
-  --sidebar-border: 0 0% 10%;
+  --elevate-1: rgba(4, 234, 170, .04);
+  --elevate-2: rgba(4, 234, 170, .09);
+  --background: 200 60% 4%;
+  --foreground: 210 36% 96%;
+  --border: 203 36% 16%;
+  --card: 200 43% 7%;
+  --card-foreground: 210 36% 96%;
+  --card-border: 201 40% 10%;
+  --sidebar: 200 60% 4%;
+  --sidebar-foreground: 210 36% 96%;
+  --sidebar-border: 201 40% 10%;
   --sidebar-primary: 165 97% 46%;
-  --sidebar-primary-foreground: 0 0% 4%;
-  --sidebar-accent: 0 0% 18%;
-  --sidebar-accent-foreground: 0 0% 92%;
+  --sidebar-primary-foreground: 200 60% 4%;
+  --sidebar-accent: 203 35% 19%;
+  --sidebar-accent-foreground: 210 36% 96%;
   --sidebar-ring: 165 97% 46%;
-  --popover: 0 0% 12%;
-  --popover-foreground: 0 0% 94%;
-  --popover-border: 0 0% 20%;
+  --popover: 201 40% 10%;
+  --popover-foreground: 210 36% 96%;
+  --popover-border: 203 36% 16%;
   --primary: 165 97% 46%;
-  --primary-foreground: 0 0% 4%;
+  --primary-foreground: 200 60% 4%;
   --secondary: 197 88% 47%;
-  --secondary-foreground: 0 0% 4%;
-  --muted: 0 0% 18%;
-  --muted-foreground: 0 0% 65%;
-  --accent: 0 0% 18%;
-  --accent-foreground: 0 0% 94%;
+  --secondary-foreground: 200 60% 4%;
+  --muted: 203 35% 19%;
+  --muted-foreground: 209 13% 54%;
+  --accent: 203 36% 13%;
+  --accent-foreground: 210 36% 96%;
   --destructive: 0 84% 35%;
-  --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 20%;
+  --destructive-foreground: 210 36% 96%;
+  --input: 203 36% 16%;
   --ring: 165 97% 46%;
   --chart-1: 165 97% 60%;
   --chart-2: 197 88% 60%;
@@ -1680,57 +1680,14 @@
 .dark .tremor-AreaChart text,
 .dark .tremor-BarChart text,
 .dark .tremor-LineChart text,
-.dark .tremor-DonutChart text,
-.dark .recharts-text {
-  fill: rgba(255, 255, 255, 0.5) !important;
+.dark .tremor-DonutChart text {
+  fill: rgba(240, 244, 248, 0.5) !important;
   font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
   font-size: 11px !important;
 }
 
-.dark .recharts-cartesian-grid line,
-.dark .recharts-cartesian-grid-horizontal line,
-.dark .recharts-cartesian-grid-vertical line {
-  stroke: rgba(255, 255, 255, 0.05) !important;
-}
-
-.dark .recharts-tooltip-wrapper .recharts-default-tooltip {
-  background-color: rgba(10, 10, 10, 0.95) !important;
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 0.5rem !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3) !important;
-}
-
-.dark .recharts-tooltip-wrapper .recharts-default-tooltip .recharts-tooltip-label {
-  color: rgba(255, 255, 255, 0.7) !important;
-}
-
-.dark .recharts-tooltip-wrapper .recharts-default-tooltip .recharts-tooltip-item {
-  color: rgba(255, 255, 255, 0.9) !important;
-}
-
-.dark .recharts-legend-item-text {
-  color: rgba(255, 255, 255, 0.7) !important;
-  font-family: 'Montserrat', sans-serif !important;
-  font-size: 12px !important;
-}
-
-:root .recharts-text,
-.recharts-text {
+:root [data-tremor-id] text,
+[data-tremor-id] text {
   font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
   font-size: 11px !important;
-}
-
-.recharts-cartesian-grid line {
-  stroke: rgba(0, 0, 0, 0.06) !important;
-}
-
-.dark .recharts-cartesian-axis-line,
-.dark .recharts-cartesian-axis-tick-line {
-  stroke: rgba(255, 255, 255, 0.1) !important;
-}
-
-.recharts-cartesian-axis-line,
-.recharts-cartesian-axis-tick-line {
-  stroke: rgba(0, 0, 0, 0.1) !important;
 }
