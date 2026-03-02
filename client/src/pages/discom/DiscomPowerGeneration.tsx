@@ -27,7 +27,9 @@ export default function DiscomPowerGeneration() {
         entry[sourceName] = (entry[sourceName] || 0) + d.generation_kw;
     });
 
-    const chartData = Array.from(chartDataMap.values()).reverse();
+    const chartData = Array.from(chartDataMap.values()).sort((a, b) => {
+        return new Date(a.date).getTime() - new Date(b.date).getTime();
+    });
 
     // Get unique source names for the chart bars
     const sources = Array.from(new Set((generationData || []).map(d => d.energy_source?.name || "Unknown")));

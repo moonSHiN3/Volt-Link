@@ -32,12 +32,17 @@ type StationResponse struct {
 // @Tags charging-stations
 // @Accept json
 // @Produce json
-// @Success 200 {array} StationResponse
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /charging-stations [get]
 func GetChargingStations(c *gin.Context) {
 	var locations []models.CPOLocation
-	if err := database.DB.Preload("EVSEs.Connectors").Preload("CPOTariffs").Find(&locations).Error; err != nil {
+	query := database.DB.Model(&models.CPOLocation{}).Preload("EVSEs.Connectors").Preload("CPOTariffs")
+
+	resp, err := Paginate(query, ParsePagination(c), &locations)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -79,7 +84,8 @@ func GetChargingStations(c *gin.Context) {
 			CreatedAt:         loc.CreatedAt.Format("2006-01-02"),
 		})
 	}
-	c.JSON(http.StatusOK, stations)
+	resp.Data = stations
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetChargingStation godoc
@@ -211,7 +217,9 @@ func DeleteStation(c *gin.Context) {
 // @Produce json
 // @Param id path int true "Station ID"
 // @Param horizon_days query int false "Forecast horizon in days (default 90)"
-// @Success 200 {array} models.CPODemandForecast
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(100)
+// @Success 200 {object} PaginatedResponse
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /charging-stations/{id}/forecast [get]
@@ -236,6 +244,11 @@ func GetStationForecast(c *gin.Context) {
 		return
 	}
 
+	pagination := ParsePagination(c)
+	if pagination.PageSize == 0 {
+		pagination.PageSize = 100 // Higher default for forecast points
+	}
+
 	forecasts := make([]models.CPODemandForecast, 0, len(points))
 	for _, p := range points {
 		forecasts = append(forecasts, models.CPODemandForecast{
@@ -245,5 +258,27 @@ func GetStationForecast(c *gin.Context) {
 		})
 	}
 
-	c.JSON(http.StatusOK, forecasts)
+	// In-memory pagination for computed forecast
+	total := len(forecasts)
+	start := (pagination.Page - 1) * pagination.PageSize
+	end := start + pagination.PageSize
+	if start > total {
+		start = total
+	}
+	if end > total {
+		end = total
+	}
+
+	paginated := forecasts[start:end]
+	totalPages := (total + pagination.PageSize - 1) / pagination.PageSize
+
+	c.JSON(http.StatusOK, PaginatedResponse{
+		Data: paginated,
+		Pagination: PaginationMeta{
+			Page:       pagination.Page,
+			PageSize:   pagination.PageSize,
+			Total:      int64(total),
+			TotalPages: totalPages,
+		},
+	})
 }

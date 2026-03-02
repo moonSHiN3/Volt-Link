@@ -43,8 +43,8 @@ func ParsePagination(c *gin.Context) PaginationParams {
 	if ps := c.Query("page_size"); ps != "" {
 		if v, err := strconv.Atoi(ps); err == nil && v > 0 {
 			pageSize = v
-			if pageSize > 100 {
-				pageSize = 100
+			if pageSize > 2000 {
+				pageSize = 2000
 			}
 		}
 	}

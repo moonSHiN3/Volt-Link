@@ -146,10 +146,23 @@ func DeleteVehicle(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Vehicle deleted"})
 }
 
-// GetExtendedVehicles returns the complex ExtendedVehicle view
+// GetExtendedVehicles godoc
+// @Summary Get Extended Vehicle View
+// @Description Retrieve a list of vehicles with extended battery and location metrics
+// @Tags vehicle
+// @Accept json
+// @Produce json
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
+// @Failure 500 {object} map[string]string
+// @Router /vehicles/extended [get]
 func GetExtendedVehicles(c *gin.Context) {
 	var dbVehicles []models.Vehicle
-	if err := database.DB.Preload("Driver").Find(&dbVehicles).Error; err != nil {
+	query := database.DB.Model(&models.Vehicle{}).Preload("Driver")
+
+	resp, err := Paginate(query, ParsePagination(c), &dbVehicles)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -200,7 +213,8 @@ func GetExtendedVehicles(c *gin.Context) {
 		extended = append(extended, ev)
 	}
 
-	c.JSON(http.StatusOK, extended)
+	resp.Data = extended
+	c.JSON(http.StatusOK, resp)
 }
 
 func formatRelativeTime(t time.Time) string {

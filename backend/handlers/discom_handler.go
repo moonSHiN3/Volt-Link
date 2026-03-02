@@ -77,7 +77,11 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
 
-	query := database.DB.Model(&models.DiscomPowerGeneration{}).Preload("EnergySource").Order("date DESC")
+	// Use Postgres-compatible casting and literal expressions in GROUP BY/ORDER BY to avoid "column does not exist" errors
+	query := database.DB.Table("discom_power_generations").
+		Select("date::date as report_date, energy_source_id, SUM(generation_kw) as generation_kw, time_of_day").
+		Group("date::date, energy_source_id, time_of_day").
+		Order("date::date DESC")
 
 	if startDateStr != "" {
 		if parsed, err := time.Parse("2006-01-02", startDateStr); err == nil {
@@ -93,12 +97,39 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 		query = query.Where("energy_source_id = ?", sourceID)
 	}
 
-	var generations []models.DiscomPowerGeneration
-	resp, err := Paginate(query, ParsePagination(c), &generations)
+	type AggregatedGen struct {
+		ReportDate     time.Time `json:"report_date"`
+		EnergySourceID string    `json:"energy_source_id"`
+		GenerationKw   float64   `json:"generation_kw"`
+		TimeOfDay      string    `json:"time_of_day"`
+	}
+
+	var results []AggregatedGen
+	resp, err := Paginate(query, ParsePagination(c), &results)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	// Map back to models for frontend compatibility if needed, or just return results
+	// For simplicity and to avoid model field mismatches, we'll return a customized structure or the results.
+	// But the frontend expects models.DiscomPowerGeneration. Let's map it.
+
+	finalData := make([]models.DiscomPowerGeneration, len(results))
+	for i, r := range results {
+		finalData[i] = models.DiscomPowerGeneration{
+			Date:           r.ReportDate,
+			EnergySourceID: r.EnergySourceID,
+			GenerationKw:   r.GenerationKw,
+			TimeOfDay:      r.TimeOfDay,
+		}
+		var source models.EnergySource
+		if err := database.DB.First(&source, "id = ?", r.EnergySourceID).Error; err == nil {
+			finalData[i].EnergySource = source
+		}
+	}
+	resp.Data = finalData
+
 	c.JSON(http.StatusOK, resp)
 }
 
@@ -115,7 +146,10 @@ func GetDiscomConsumption(c *gin.Context) {
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
 
-	query := database.DB.Model(&models.CPOConsumption{}).Preload("CPOLocation").Preload("CPOLocation.GridLocation").Preload("EnergySource").Order("date DESC")
+	query := database.DB.Table("cpo_consumptions").
+		Select("date::date as report_date, cpo_location_id, energy_source_id, SUM(net_consumption) as net_consumption, SUM(ac_consumption) as ac_consumption, SUM(dc_consumption) as dc_consumption").
+		Group("date::date, cpo_location_id, energy_source_id").
+		Order("date::date DESC")
 
 	if gridID != "" && gridID != "all" {
 		query = query.Joins("JOIN cpo_locations ON cpo_consumptions.cpo_location_id = cpo_locations.id").
@@ -136,18 +170,49 @@ func GetDiscomConsumption(c *gin.Context) {
 		query = query.Where("cpo_consumptions.energy_source_id = ?", sourceID)
 	}
 	if cpoID != "" && cpoID != "all" {
-		// handle cpo_id filtering
 		if parsedCpoId, err := strconv.ParseInt(cpoID, 10, 64); err == nil {
 			query = query.Where("cpo_consumptions.cpo_location_id = ?", parsedCpoId)
 		}
 	}
 
-	var consumption []models.CPOConsumption
-	resp, err := Paginate(query, ParsePagination(c), &consumption)
+	type AggregatedCon struct {
+		ReportDate     time.Time `json:"report_date"`
+		CPOLocationID  int64     `json:"cpo_location_id"`
+		EnergySourceID string    `json:"energy_source_id"`
+		NetConsumption float64   `json:"net_consumption"`
+		ACConsumption  float64   `json:"ac_consumption"`
+		DCConsumption  float64   `json:"dc_consumption"`
+	}
+
+	var results []AggregatedCon
+	resp, err := Paginate(query, ParsePagination(c), &results)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	// Map back to models for frontend compatibility
+	finalData := make([]models.CPOConsumption, len(results))
+	for i, r := range results {
+		finalData[i] = models.CPOConsumption{
+			Date:           r.ReportDate,
+			CPOLocationID:  r.CPOLocationID,
+			EnergySourceID: r.EnergySourceID,
+			NetConsumption: r.NetConsumption,
+			ACConsumption:  r.ACConsumption,
+			DCConsumption:  r.DCConsumption,
+		}
+		var loc models.CPOLocation
+		if err := database.DB.Preload("GridLocation").First(&loc, "id = ?", r.CPOLocationID).Error; err == nil {
+			finalData[i].CPOLocation = loc
+		}
+		var source models.EnergySource
+		if err := database.DB.First(&source, "id = ?", r.EnergySourceID).Error; err == nil {
+			finalData[i].EnergySource = &source
+		}
+	}
+	resp.Data = finalData
+
 	c.JSON(http.StatusOK, resp)
 }
 
@@ -163,7 +228,7 @@ func GetDiscomRevenue(c *gin.Context) {
 	endDateStr := c.Query("end_date")
 
 	type RevenueResult struct {
-		Date           time.Time `json:"date"`
+		ReportDate     time.Time `json:"report_date" gorm:"column:report_date"`
 		CPOLocationID  int64     `json:"cpo_location_id"`
 		CPOName        string    `json:"cpo_name"`
 		GridLocationID string    `json:"grid_location_id"`
@@ -173,7 +238,7 @@ func GetDiscomRevenue(c *gin.Context) {
 	var results []RevenueResult
 
 	query := database.DB.Table("cpo_consumptions c").
-		Select(`c.date,
+		Select(`c.date::date as report_date,
 			c.cpo_location_id,
 			loc.name as cpo_name,
 			loc.grid_location_id as grid_location_id,
@@ -197,14 +262,38 @@ func GetDiscomRevenue(c *gin.Context) {
 		query = query.Where("c.energy_source_id = ?", sourceID)
 	}
 
-	query = query.Group("c.date, c.cpo_location_id, loc.name, loc.grid_location_id, g.name").
-		Order("c.date DESC")
+	query = query.Group("c.date::date, c.cpo_location_id, loc.name, loc.grid_location_id, g.name").
+		Order("c.date::date DESC")
 
 	resp, err := Paginate(query, ParsePagination(c), &results)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	// For frontend compatibility, we'll map report_date back to date field in the JSON response
+	// or update the frontend to expect report_date.
+	// To minimize changes, let's just use a map or an anonymous struct for the response data.
+	type FinalRevenue struct {
+		Date           time.Time `json:"date"`
+		CPOLocationID  int64     `json:"cpo_location_id"`
+		CPOName        string    `json:"cpo_name"`
+		GridLocationID string    `json:"grid_location_id"`
+		GridName       string    `json:"grid_name"`
+		Revenue        float64   `json:"revenue"`
+	}
+	finalResults := make([]FinalRevenue, len(results))
+	for i, r := range results {
+		finalResults[i] = FinalRevenue{
+			Date:           r.ReportDate,
+			CPOLocationID:  r.CPOLocationID,
+			CPOName:        r.CPOName,
+			GridLocationID: r.GridLocationID,
+			GridName:       r.GridName,
+			Revenue:        r.Revenue,
+		}
+	}
+	resp.Data = finalResults
 
 	c.JSON(http.StatusOK, resp)
 }

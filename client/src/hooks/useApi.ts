@@ -98,12 +98,14 @@ export function useCosts(fleetId: string = 'FLEET001', filters?: { startDate?: s
       const params = new URLSearchParams();
       if (filters?.startDate) params.append('start_date', filters.startDate);
       if (filters?.endDate) params.append('end_date', filters.endDate);
+      params.append('page_size', '1000');
       const str = params.toString();
       if (str) url += `?${str}`;
 
       const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch costs');
-      return res.json();
+      const json = await res.json();
+      return json?.data || [];
     }
   });
 }
@@ -116,12 +118,14 @@ export function useUsage(fleetId: string = 'FLEET001', filters?: { startDate?: s
       const params = new URLSearchParams();
       if (filters?.startDate) params.append('start_date', filters.startDate);
       if (filters?.endDate) params.append('end_date', filters.endDate);
+      params.append('page_size', '1000');
       const str = params.toString();
       if (str) url += `?${str}`;
 
       const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch usage');
-      return res.json();
+      const json = await res.json();
+      return json?.data || [];
     }
   });
 }
@@ -194,6 +198,7 @@ export interface DiscomFilters {
   cpo_id?: string;
   start_date?: string;
   end_date?: string;
+  page_size?: number;
 }
 
 const buildQueryString = (filters?: DiscomFilters) => {
@@ -223,7 +228,8 @@ export function useDiscomPowerGeneration(filters?: DiscomFilters) {
   return useQuery<DiscomPowerGeneration[]>({
     queryKey: ['/api/v1/discom/power-generation', filters],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/discom/power-generation${buildQueryString(filters)}`);
+      const qs = buildQueryString({ ...filters, page_size: 1000 });
+      const res = await fetch(`/api/v1/discom/power-generation${qs}`);
       if (!res.ok) throw new Error('Failed to fetch generation');
       const json = await res.json();
       return json?.data || [];
@@ -235,7 +241,8 @@ export function useDiscomConsumption(filters?: DiscomFilters) {
   return useQuery<CPOConsumption[]>({
     queryKey: ['/api/v1/discom/consumption', filters],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/discom/consumption${buildQueryString(filters)}`);
+      const qs = buildQueryString({ ...filters, page_size: 1000 });
+      const res = await fetch(`/api/v1/discom/consumption${qs}`);
       if (!res.ok) throw new Error('Failed to fetch consumption');
       const json = await res.json();
       return json?.data || [];
@@ -247,7 +254,8 @@ export function useDiscomRevenue(filters?: DiscomFilters) {
   return useQuery<DiscomRevenue[]>({
     queryKey: ['/api/v1/discom/revenue', filters],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/discom/revenue${buildQueryString(filters)}`);
+      const qs = buildQueryString({ ...filters, page_size: 1000 });
+      const res = await fetch(`/api/v1/discom/revenue${qs}`);
       if (!res.ok) throw new Error('Failed to fetch revenue');
       const json = await res.json();
       return json?.data || [];
@@ -271,9 +279,10 @@ export function useStationForecast(
     queryKey: ['/api/v1/charging-stations', stationId, 'forecast', horizon],
     enabled: !!stationId,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/charging-stations/${stationId}/forecast?horizon_days=${horizonDays}`);
+      const res = await fetch(`/api/v1/charging-stations/${stationId}/forecast?horizon_days=${horizonDays}&page_size=1000`);
       if (!res.ok) throw new Error('Failed to fetch station forecast');
-      return res.json();
+      const json = await res.json();
+      return json?.data || [];
     },
   });
 }

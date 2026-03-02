@@ -260,7 +260,9 @@ func GetFleetSessions(c *gin.Context) {
 // @Param id path string true "Fleet ID"
 // @Param start_date query string false "Start Date (YYYY-MM-DD)"
 // @Param end_date query string false "End Date (YYYY-MM-DD)"
-// @Success 200 {array} models.CostDataPoint
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /fleets/{id}/costs [get]
 func GetFleetCosts(c *gin.Context) {
@@ -269,7 +271,7 @@ func GetFleetCosts(c *gin.Context) {
 	endDate := c.Query("end_date")
 
 	var costs []models.CostDataPoint
-	query := database.DB.Where("fleet_id = ?", fleetID)
+	query := database.DB.Model(&models.CostDataPoint{}).Where("fleet_id = ?", fleetID)
 
 	if startDate != "" {
 		query = query.Where("date >= ?", startDate)
@@ -278,11 +280,12 @@ func GetFleetCosts(c *gin.Context) {
 		query = query.Where("date <= ?", endDate)
 	}
 
-	if err := query.Find(&costs).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &costs)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, costs)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetFleetUsage godoc
@@ -294,7 +297,9 @@ func GetFleetCosts(c *gin.Context) {
 // @Param id path string true "Fleet ID"
 // @Param start_date query string false "Start Date (YYYY-MM-DD)"
 // @Param end_date query string false "End Date (YYYY-MM-DD)"
-// @Success 200 {array} models.UsageDataPoint
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /fleets/{id}/usage [get]
 func GetFleetUsage(c *gin.Context) {
@@ -304,7 +309,7 @@ func GetFleetUsage(c *gin.Context) {
 	endDate := c.Query("end_date")
 
 	var usage []models.UsageDataPoint
-	query := database.DB.Where("fleet_id = ?", fleetID)
+	query := database.DB.Model(&models.UsageDataPoint{}).Where("fleet_id = ?", fleetID)
 
 	if startDate != "" {
 		// Assuming date is in standard format and comparison handles substrings effectively.
@@ -314,9 +319,10 @@ func GetFleetUsage(c *gin.Context) {
 		query = query.Where("date <= ?", endDate)
 	}
 
-	if err := query.Find(&usage).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &usage)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, usage)
+	c.JSON(http.StatusOK, resp)
 }

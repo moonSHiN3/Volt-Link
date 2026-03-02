@@ -150,33 +150,6 @@ definitions:
     - account_id
     - amount
     type: object
-  handlers.StationResponse:
-    properties:
-      available_chargers:
-        type: integer
-      city:
-        type: string
-      country:
-        type: string
-      created_at:
-        type: string
-      grid_window:
-        type: string
-      id:
-        type: integer
-      latitude:
-        type: number
-      longitude:
-        type: number
-      name:
-        type: string
-      operator_id:
-        type: string
-      price_per_kwh:
-        type: number
-      total_chargers:
-        type: integer
-    type: object
   handlers.TransferCreditsRequest:
     properties:
       amount:
@@ -277,21 +250,6 @@ definitions:
       net_consumption:
         type: number
     type: object
-  models.CPODemandForecast:
-    properties:
-      cpo_location:
-        $ref: '#/definitions/models.CPOLocation'
-      cpo_location_id:
-        type: integer
-      created_at:
-        type: string
-      date:
-        type: string
-      forecast_kw:
-        type: number
-      id:
-        type: integer
-    type: object
   models.CPOLocation:
     properties:
       city:
@@ -378,19 +336,6 @@ definitions:
         type: string
       updated_at:
         type: string
-    type: object
-  models.CostDataPoint:
-    properties:
-      actual:
-        type: number
-      date:
-        type: string
-      fleet_id:
-        type: string
-      predicted:
-        type: number
-      savings:
-        type: number
     type: object
   models.DriverComplianceLog:
     properties:
@@ -752,17 +697,6 @@ definitions:
       user:
         $ref: '#/definitions/models.User'
       user_id:
-        type: integer
-    type: object
-  models.UsageDataPoint:
-    properties:
-      fleet_id:
-        type: string
-      hour:
-        type: string
-      kwh:
-        type: number
-      vehicles:
         type: integer
     type: object
   models.User:
@@ -1543,15 +1477,24 @@ paths:
       consumes:
       - application/json
       description: Get a list of charging stations with availability info
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/handlers.StationResponse'
-            type: array
+            $ref: '#/definitions/handlers.PaginatedResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -1727,15 +1670,23 @@ paths:
         in: query
         name: horizon_days
         type: integer
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 100
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/models.CPODemandForecast'
-            type: array
+            $ref: '#/definitions/handlers.PaginatedResponse'
         "400":
           description: Bad Request
           schema:
@@ -2939,15 +2890,23 @@ paths:
         in: query
         name: end_date
         type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/models.CostDataPoint'
-            type: array
+            $ref: '#/definitions/handlers.PaginatedResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -3017,15 +2976,23 @@ paths:
         in: query
         name: end_date
         type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/models.UsageDataPoint'
-            type: array
+            $ref: '#/definitions/handlers.PaginatedResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -3653,6 +3620,39 @@ paths:
             additionalProperties: true
             type: object
       summary: Get recommendations for a vehicle
+      tags:
+      - vehicle
+  /vehicles/extended:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of vehicles with extended battery and location
+        metrics
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.PaginatedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get Extended Vehicle View
       tags:
       - vehicle
 swagger: "2.0"

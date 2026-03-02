@@ -215,6 +215,7 @@ func seedGridTariffs(db *gorm.DB) {
 		{ID: "GT001", LocationID: "GRID001", EnergySourceID: "ES003", BasePricePerKwh: 6.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 8.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
 		{ID: "GT002", LocationID: "GRID001", EnergySourceID: "ES001", BasePricePerKwh: 4.20, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 5.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
 		{ID: "GT003", LocationID: "GRID002", EnergySourceID: "ES003", BasePricePerKwh: 7.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 9.00, PeakStartTime: "17:00", PeakEndTime: "21:00"},
+		{ID: "GT004", LocationID: "GRID002", EnergySourceID: "ES001", BasePricePerKwh: 4.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 5.80, PeakStartTime: "17:00", PeakEndTime: "21:00"},
 	}
 	if err := db.Create(&tariffs).Error; err != nil {
 		log.Printf("Error seeding grid tariffs: %v", err)
@@ -365,15 +366,28 @@ func seedCPOConsumption(db *gorm.DB) {
 	now := time.Now()
 	consumption := []models.CPOConsumption{
 		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 85.5, NetConsumption: 420.0, ACConsumption: 180.0, DCConsumption: 240.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 72.3, NetConsumption: 380.0, ACConsumption: 160.0, DCConsumption: 220.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 90.1, NetConsumption: 450.0, ACConsumption: 200.0, DCConsumption: 250.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 68.7, NetConsumption: 350.0, ACConsumption: 150.0, DCConsumption: 200.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 95.2, NetConsumption: 480.0, ACConsumption: 210.0, DCConsumption: 270.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -1), ConsumptionRate: 82.0, NetConsumption: 410.0, ACConsumption: 175.0, DCConsumption: 235.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now, ConsumptionRate: 78.5, NetConsumption: 395.0, ACConsumption: 170.0, DCConsumption: 225.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -6), ConsumptionRate: 72.3, NetConsumption: 380.0, ACConsumption: 160.0, DCConsumption: 220.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -5), ConsumptionRate: 90.1, NetConsumption: 450.0, ACConsumption: 200.0, DCConsumption: 250.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 68.7, NetConsumption: 350.0, ACConsumption: 150.0, DCConsumption: 200.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 95.2, NetConsumption: 480.0, ACConsumption: 210.0, DCConsumption: 270.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -4), ConsumptionRate: 82.0, NetConsumption: 410.0, ACConsumption: 175.0, DCConsumption: 235.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -3), ConsumptionRate: 78.5, NetConsumption: 395.0, ACConsumption: 170.0, DCConsumption: 225.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 88.2, NetConsumption: 440.0, ACConsumption: 190.0, DCConsumption: 250.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 92.4, NetConsumption: 460.0, ACConsumption: 200.0, DCConsumption: 260.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -2), ConsumptionRate: 75.6, NetConsumption: 370.0, ACConsumption: 160.0, DCConsumption: 210.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -1), ConsumptionRate: 80.0, NetConsumption: 400.0, ACConsumption: 170.0, DCConsumption: 230.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -1), ConsumptionRate: 84.5, NetConsumption: 425.0, ACConsumption: 185.0, DCConsumption: 240.0},
+		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now, ConsumptionRate: 88.0, NetConsumption: 440.0, ACConsumption: 190.0, DCConsumption: 250.0},
+		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now, ConsumptionRate: 92.0, NetConsumption: 460.0, ACConsumption: 200.0, DCConsumption: 260.0},
+
 		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 60.2, NetConsumption: 310.0, ACConsumption: 130.0, DCConsumption: 180.0},
 		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 55.8, NetConsumption: 280.0, ACConsumption: 120.0, DCConsumption: 160.0},
+		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 62.5, NetConsumption: 320.0, ACConsumption: 135.0, DCConsumption: 185.0},
+		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 58.0, NetConsumption: 290.0, ACConsumption: 125.0, DCConsumption: 165.0},
+		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 64.0, NetConsumption: 325.0, ACConsumption: 140.0, DCConsumption: 185.0},
+		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -1), ConsumptionRate: 59.5, NetConsumption: 300.0, ACConsumption: 130.0, DCConsumption: 170.0},
 		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now, ConsumptionRate: 65.3, NetConsumption: 330.0, ACConsumption: 140.0, DCConsumption: 190.0},
+		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now, ConsumptionRate: 61.2, NetConsumption: 315.0, ACConsumption: 135.0, DCConsumption: 180.0},
 	}
 	if err := db.Create(&consumption).Error; err != nil {
 		log.Printf("Error seeding CPO consumption: %v", err)

@@ -40,7 +40,9 @@ export default function DiscomDashboard() {
         const cpoKey = d.cpo_location?.name || `CPO ${d.cpo_location_id}`;
         consumptionByDate[dateStr][cpoKey] = (consumptionByDate[dateStr][cpoKey] || 0) + d.net_consumption;
     });
-    const consumptionChartData = Object.values(consumptionByDate).reverse();
+    const consumptionChartData = Object.values(consumptionByDate).sort((a, b) => {
+        return new Date(a.date).getTime() - new Date(b.date).getTime();
+    });
 
     // extract unique CPO series keys for rendering dynamic bars
     const cpoKeys = Array.from(
@@ -61,7 +63,9 @@ export default function DiscomDashboard() {
         const gridKey = d.grid_name || (d.grid_location_id ? `Grid ${d.grid_location_id}` : d.cpo_name || `CPO ${d.cpo_location_id}`);
         revenueByDate[dateStr][gridKey] = (revenueByDate[dateStr][gridKey] || 0) + d.revenue;
     });
-    const revenueChartData = Object.values(revenueByDate).reverse();
+    const revenueChartData = Object.values(revenueByDate).sort((a, b) => {
+        return new Date(a.date).getTime() - new Date(b.date).getTime();
+    });
     const revCpoKeys = Array.from(
         new Set(
             (revenueData || []).map(d => {

@@ -1007,14 +1007,27 @@ const docTemplate = `{
                     "charging-stations"
                 ],
                 "summary": "List charging stations",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/handlers.StationResponse"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -1281,16 +1294,27 @@ const docTemplate = `{
                         "description": "Forecast horizon in days (default 90)",
                         "name": "horizon_days",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 100,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.CPODemandForecast"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "400": {
@@ -3088,16 +3112,27 @@ const docTemplate = `{
                         "description": "End Date (YYYY-MM-DD)",
                         "name": "end_date",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.CostDataPoint"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -3205,16 +3240,27 @@ const docTemplate = `{
                         "description": "End Date (YYYY-MM-DD)",
                         "name": "end_date",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.UsageDataPoint"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -3950,6 +3996,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/vehicles/extended": {
+            "get": {
+                "description": "Retrieve a list of vehicles with extended battery and location metrics",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "vehicle"
+                ],
+                "summary": "Get Extended Vehicle View",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/vehicles/{id}": {
             "get": {
                 "description": "Get a single vehicle by ID",
@@ -4380,47 +4474,6 @@ const docTemplate = `{
                 }
             }
         },
-        "handlers.StationResponse": {
-            "type": "object",
-            "properties": {
-                "available_chargers": {
-                    "type": "integer"
-                },
-                "city": {
-                    "type": "string"
-                },
-                "country": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "grid_window": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "latitude": {
-                    "type": "number"
-                },
-                "longitude": {
-                    "type": "number"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "operator_id": {
-                    "type": "string"
-                },
-                "price_per_kwh": {
-                    "type": "number"
-                },
-                "total_chargers": {
-                    "type": "integer"
-                }
-            }
-        },
         "handlers.TransferCreditsRequest": {
             "type": "object",
             "required": [
@@ -4572,29 +4625,6 @@ const docTemplate = `{
                 }
             }
         },
-        "models.CPODemandForecast": {
-            "type": "object",
-            "properties": {
-                "cpo_location": {
-                    "$ref": "#/definitions/models.CPOLocation"
-                },
-                "cpo_location_id": {
-                    "type": "integer"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "date": {
-                    "type": "string"
-                },
-                "forecast_kw": {
-                    "type": "number"
-                },
-                "id": {
-                    "type": "integer"
-                }
-            }
-        },
         "models.CPOLocation": {
             "type": "object",
             "properties": {
@@ -4724,26 +4754,6 @@ const docTemplate = `{
                 },
                 "updated_at": {
                     "type": "string"
-                }
-            }
-        },
-        "models.CostDataPoint": {
-            "type": "object",
-            "properties": {
-                "actual": {
-                    "type": "number"
-                },
-                "date": {
-                    "type": "string"
-                },
-                "fleet_id": {
-                    "type": "string"
-                },
-                "predicted": {
-                    "type": "number"
-                },
-                "savings": {
-                    "type": "number"
                 }
             }
         },
@@ -5287,23 +5297,6 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.User"
                 },
                 "user_id": {
-                    "type": "integer"
-                }
-            }
-        },
-        "models.UsageDataPoint": {
-            "type": "object",
-            "properties": {
-                "fleet_id": {
-                    "type": "string"
-                },
-                "hour": {
-                    "type": "string"
-                },
-                "kwh": {
-                    "type": "number"
-                },
-                "vehicles": {
                     "type": "integer"
                 }
             }
