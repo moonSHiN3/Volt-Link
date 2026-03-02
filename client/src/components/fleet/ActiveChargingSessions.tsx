@@ -4,20 +4,19 @@ import type { ChargingSession } from "@/shared/mock-data-charging";
 
 export function ActiveChargingSessions() {
   return (
-    <div className="card-with-corners p-6" data-testid="section-active-charging">
-      <div className="corner-accents" />
-
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold flex items-center gap-2">
-          <Lightning className="w-5 h-5 text-brand-green" weight="duotone" />
+    <div data-testid="section-active-charging">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold">
           Active Charging Sessions
-        </h3>
+        </h2>
         <span className="text-sm text-muted-foreground font-display tabular-nums">
           {mockChargingSessions.length} vehicles
         </span>
       </div>
 
-      <div className="space-y-4">
+      <div className="card-with-corners p-6">
+        <div className="corner-accents" />
+        <div className="space-y-4">
         {mockChargingSessions.slice(0, 5).map((session) => (
           <ChargingSessionItem key={session.vehicleId} session={session} />
         ))}
@@ -31,6 +30,7 @@ export function ActiveChargingSessions() {
           View All Sessions ({mockChargingSessions.length}) →
         </button>
       )}
+      </div>
     </div>
   );
 }
