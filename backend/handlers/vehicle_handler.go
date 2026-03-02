@@ -14,27 +14,30 @@ import (
 
 // GetVehicles godoc
 // @Summary List vehicles
-// @Description Get a list of vehicles, optionally filtered by status or fleet_id
+// @Description Get a list of vehicles, optionally filtered by status
 // @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by status"
-// @Success 200 {array} models.Vehicle
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /vehicles [get]
 func GetVehicles(c *gin.Context) {
 	var vehicles []models.Vehicle
-	query := database.DB
+	query := database.DB.Model(&models.Vehicle{})
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
 	}
 
-	if err := query.Find(&vehicles).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &vehicles)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, vehicles)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetVehicle godoc

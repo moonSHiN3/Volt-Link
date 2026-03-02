@@ -18,22 +18,25 @@ import (
 // @Accept json
 // @Produce json
 // @Param role query string false "Filter by role (e.g., DRIVER, ADMIN)"
-// @Success 200 {array} models.User
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /users [get]
 func GetUsers(c *gin.Context) {
 	var users []models.User
-	query := database.DB
+	query := database.DB.Model(&models.User{})
 
 	if role := c.Query("role"); role != "" {
 		query = query.Where("role = ?", role)
 	}
 
-	if err := query.Find(&users).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &users)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, users)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetUser godoc

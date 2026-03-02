@@ -83,27 +83,33 @@ func GetStationRatings(c *gin.Context) {
 		return
 	}
 
-	var ratings []models.StationRating
-	if err := database.DB.Preload("User").Where("station_id = ?", stationID).Order("created_at DESC").Find(&ratings).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	// Calculate average
+	// Fast path for stats:
+	var allRatings []models.StationRating
+	database.DB.Where("station_id = ?", stationID).Find(&allRatings)
 	var avgRating float64
-	if len(ratings) > 0 {
+	var totalRatings int = len(allRatings)
+	if totalRatings > 0 {
 		total := 0
-		for _, r := range ratings {
+		for _, r := range allRatings {
 			total += r.Rating
 		}
-		avgRating = float64(total) / float64(len(ratings))
+		avgRating = float64(total) / float64(totalRatings)
+	}
+
+	// Apply query for pagination
+	var ratings []models.StationRating
+	query := database.DB.Model(&models.StationRating{}).Preload("User").Where("station_id = ?", stationID).Order("created_at DESC")
+	resp, err := Paginate(query, ParsePagination(c), &ratings)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"station_id":   stationID,
 		"avg_rating":   avgRating,
-		"rating_count": len(ratings),
-		"ratings":      ratings,
+		"rating_count": totalRatings,
+		"ratings":      resp,
 	})
 }
 
@@ -155,7 +161,9 @@ func ReportStationIssue(c *gin.Context) {
 // @Produce json
 // @Param id path int true "Station ID"
 // @Param status query string false "Filter by status (open, acknowledged, resolved)"
-// @Success 200 {array} models.StationIssueReport
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /charging-stations/{id}/issues [get]
@@ -175,9 +183,12 @@ func GetStationIssues(c *gin.Context) {
 	}
 
 	var issues []models.StationIssueReport
-	if err := query.Order("created_at DESC").Find(&issues).Error; err != nil {
+	query = query.Model(&models.StationIssueReport{}).Order("created_at DESC")
+
+	resp, err := Paginate(query, ParsePagination(c), &issues)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, issues)
+	c.JSON(http.StatusOK, resp)
 }

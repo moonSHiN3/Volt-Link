@@ -10,51 +10,6 @@ import (
 	"voltlink-backend/models"
 )
 
-// GetRecommendations godoc
-// @Summary Get all Recommendations
-// @Description Retrieve a list of all AI recommendations
-// @Tags vehicle
-// @Accept json
-// @Produce json
-// @Param status query string false "Filter by Status"
-// @Success 200 {array} map[string]interface{}
-// @Failure 500 {object} map[string]interface{}
-// @Router /recommendations [get]
-func GetRecommendations(c *gin.Context) {
-	var recs []models.AIRecommendation
-	query := database.DB.Preload("EVSE")
-
-	if status := c.Query("status"); status != "" {
-		query = query.Where("status = ?", status)
-	}
-
-	if err := query.Find(&recs).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	type RecResponse struct {
-		models.AIRecommendation
-		StationName string `json:"station_name"`
-		StationID   string `json:"station_id"`
-	}
-
-	var response []RecResponse
-	for _, rec := range recs {
-		r := RecResponse{AIRecommendation: rec}
-		if rec.EVSE != nil {
-			var cpoLoc models.CPOLocation
-			if err := database.DB.First(&cpoLoc, "id = ?", rec.EVSE.LocationID).Error; err == nil {
-				r.StationName = cpoLoc.Name
-				r.StationID = "STN" + rec.EVSE.LocationID
-			}
-		}
-		response = append(response, r)
-	}
-
-	c.JSON(http.StatusOK, response)
-}
-
 // GetRecommendation godoc
 // @Summary Get Recommendation by ID
 // @Description Retrieve a specific AI recommendation by its ID

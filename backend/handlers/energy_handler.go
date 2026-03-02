@@ -28,11 +28,12 @@ func GetEnergySources(c *gin.Context) {
 		query = query.Where("is_active = ?", true)
 	}
 
-	if err := query.Find(&sources).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &sources)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, sources)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetEnergySource godoc
@@ -92,16 +93,21 @@ func CreateEnergySource(c *gin.Context) {
 // @Tags credits
 // @Accept json
 // @Produce json
-// @Success 200 {array} models.EnergyCreditAccount
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /energy-credit-accounts [get]
 func GetEnergyCreditAccounts(c *gin.Context) {
 	var accounts []models.EnergyCreditAccount
-	if err := database.DB.Preload("User").Find(&accounts).Error; err != nil {
+	query := database.DB.Preload("User").Model(&models.EnergyCreditAccount{})
+
+	resp, err := Paginate(query, ParsePagination(c), &accounts)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, accounts)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetEnergyCreditAccount godoc

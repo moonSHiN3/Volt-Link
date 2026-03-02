@@ -803,45 +803,6 @@ const docTemplate = `{
             }
         },
         "/bookings": {
-            "get": {
-                "description": "Retrieve a list of all bookings",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Get all Bookings",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Filter by Status",
-                        "name": "status",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Booking"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
             "post": {
                 "description": "Create a new booking",
                 "consumes": [
@@ -1379,16 +1340,27 @@ const docTemplate = `{
                         "description": "Filter by status (open, acknowledged, resolved)",
                         "name": "status",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.StationIssueReport"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "400": {
@@ -1838,14 +1810,27 @@ const docTemplate = `{
                     "discom"
                 ],
                 "summary": "Get all Grid Locations",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.GridLocation"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2067,16 +2052,27 @@ const docTemplate = `{
                         "description": "Filter by Tariff ID",
                         "name": "tariff_id",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.GridPricingChangeLog"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2108,16 +2104,27 @@ const docTemplate = `{
                         "description": "Filter by Location ID",
                         "name": "location_id",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.GridTariff"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2427,39 +2434,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/driver-compliance-logs": {
-            "get": {
-                "description": "Retrieve driver compliance logs",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "compliance"
-                ],
-                "summary": "Get Driver Compliance Logs",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.DriverComplianceLog"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
         "/energy-credit-accounts": {
             "get": {
                 "description": "Retrieve a list of energy credit accounts",
@@ -2473,14 +2447,27 @@ const docTemplate = `{
                     "credits"
                 ],
                 "summary": "Get Energy Credit Accounts",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.EnergyCreditAccount"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2685,14 +2672,27 @@ const docTemplate = `{
                     "fleet"
                 ],
                 "summary": "List fleets",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Fleet"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -2935,16 +2935,27 @@ const docTemplate = `{
                         "name": "id",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Alert"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -3183,16 +3194,27 @@ const docTemplate = `{
                         "description": "Filter by status",
                         "name": "status",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Session"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -3283,16 +3305,27 @@ const docTemplate = `{
                         "name": "id",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Vehicle"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -3308,46 +3341,6 @@ const docTemplate = `{
             }
         },
         "/recommendations": {
-            "get": {
-                "description": "Retrieve a list of all AI recommendations",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "vehicle"
-                ],
-                "summary": "Get all Recommendations",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Filter by Status",
-                        "name": "status",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "additionalProperties": true
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
             "post": {
                 "description": "Create a new AI recommendation",
                 "consumes": [
@@ -3558,16 +3551,27 @@ const docTemplate = `{
                         "description": "Filter by role (e.g., DRIVER, ADMIN)",
                         "name": "role",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.User"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -3900,7 +3904,7 @@ const docTemplate = `{
         },
         "/vehicles": {
             "get": {
-                "description": "Get a list of vehicles, optionally filtered by status or fleet_id",
+                "description": "Get a list of vehicles, optionally filtered by status",
                 "consumes": [
                     "application/json"
                 ],
@@ -3917,16 +3921,27 @@ const docTemplate = `{
                         "description": "Filter by status",
                         "name": "status",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Vehicle"
-                            }
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
                         }
                     },
                     "500": {
@@ -4377,6 +4392,32 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.PaginatedResponse": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "pagination": {
+                    "$ref": "#/definitions/handlers.PaginationMeta"
+                }
+            }
+        },
+        "handlers.PaginationMeta": {
+            "type": "object",
+            "properties": {
+                "page": {
+                    "type": "integer"
+                },
+                "page_size": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "total_pages": {
+                    "type": "integer"
+                }
+            }
+        },
         "handlers.SellCreditsRequest": {
             "type": "object",
             "required": [
@@ -4501,36 +4542,6 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.Vehicle"
                 },
                 "vehicle_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.Alert": {
-            "type": "object",
-            "properties": {
-                "fleet_id": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "isRead": {
-                    "type": "boolean"
-                },
-                "message": {
-                    "type": "string"
-                },
-                "timestamp": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "type": {
-                    "description": "critical, warning, info",
-                    "type": "string"
-                },
-                "vehicleId": {
                     "type": "string"
                 }
             }

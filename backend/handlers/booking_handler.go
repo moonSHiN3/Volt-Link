@@ -10,31 +10,6 @@ import (
 	"voltlink-backend/models"
 )
 
-// GetBookings godoc
-// @Summary Get all Bookings
-// @Description Retrieve a list of all bookings
-// @Tags b2c
-// @Accept json
-// @Produce json
-// @Param status query string false "Filter by Status"
-// @Success 200 {array} models.Booking
-// @Failure 500 {object} map[string]interface{}
-// @Router /bookings [get]
-func GetBookings(c *gin.Context) {
-	var bookings []models.Booking
-	query := database.DB
-
-	if status := c.Query("status"); status != "" {
-		query = query.Where("status = ?", status)
-	}
-
-	if err := query.Find(&bookings).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, bookings)
-}
-
 // GetBooking godoc
 // @Summary Get Booking by ID
 // @Description Retrieve a specific booking by its ID
@@ -139,26 +114,6 @@ func DeleteBooking(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Booking deleted"})
-}
-
-// GetDriverComplianceLogs godoc
-// @Summary Get Driver Compliance Logs
-// @Description Retrieve driver compliance logs
-// @Tags compliance
-// @Accept json
-// @Produce json
-// @Success 200 {array} models.DriverComplianceLog
-// @Failure 500 {object} map[string]interface{}
-// @Router /driver-compliance-logs [get]
-func GetDriverComplianceLogs(c *gin.Context) {
-	var logs []models.DriverComplianceLog
-	query := database.DB.Preload("User").Preload("Vehicle")
-
-	if err := query.Order("created_at DESC").Find(&logs).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, logs)
 }
 
 // GetUserBookings godoc

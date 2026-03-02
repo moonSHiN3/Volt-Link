@@ -16,23 +16,26 @@ import (
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
-// @Success 200 {array} models.Alert
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /fleets/{id}/alerts [get]
 func GetAlerts(c *gin.Context) {
 	fleetID := c.Param("id")
 	var alerts []models.Alert
-	query := database.DB.Order("timestamp desc")
+	query := database.DB.Model(&models.Alert{}).Order("timestamp desc")
 	if fleetID != "" {
 		query = query.Where("fleet_id = ?", fleetID)
 	}
 
-	if err := query.Find(&alerts).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &alerts)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, alerts)
+	c.JSON(http.StatusOK, resp)
 }
 
 // MarkAlertRead godoc

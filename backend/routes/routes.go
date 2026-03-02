@@ -73,13 +73,11 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/charging-stations/:id/rates", handlers.GetStationRates)
 		v1.GET("/charging-stations/:id/forecast", handlers.GetStationForecast)
 
-		v1.GET("/recommendations", handlers.GetRecommendations)
 		v1.GET("/recommendations/:id", handlers.GetRecommendation)
 		v1.POST("/recommendations", handlers.CreateRecommendation)
 		v1.PUT("/recommendations/:id", handlers.UpdateRecommendation)
 		v1.DELETE("/recommendations/:id", handlers.DeleteRecommendation)
 
-		v1.GET("/bookings", handlers.GetBookings)
 		v1.GET("/bookings/:id", handlers.GetBooking)
 		v1.POST("/bookings", handlers.CreateBooking)
 		v1.PUT("/bookings/:id", handlers.UpdateBooking)
@@ -91,8 +89,6 @@ func SetupRouter() *gin.Engine {
 
 		v1.GET("/energy-credit-accounts", handlers.GetEnergyCreditAccounts)
 		v1.GET("/energy-credit-accounts/:id", handlers.GetEnergyCreditAccount)
-
-		v1.GET("/driver-compliance-logs", handlers.GetDriverComplianceLogs)
 
 		discom := v1.Group("/discom")
 		{

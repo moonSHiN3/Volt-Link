@@ -16,16 +16,21 @@ import (
 // @Tags fleet
 // @Accept json
 // @Produce json
-// @Success 200 {array} models.Fleet
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /fleets [get]
 func GetFleets(c *gin.Context) {
 	var fleets []models.Fleet
-	if err := database.DB.Preload("Manager").Find(&fleets).Error; err != nil {
+	query := database.DB.Model(&models.Fleet{}).Preload("Manager")
+
+	resp, err := Paginate(query, ParsePagination(c), &fleets)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, fleets)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetFleet godoc
@@ -141,18 +146,23 @@ func DeleteFleet(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
-// @Success 200 {array} models.Vehicle
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /fleets/{id}/vehicles [get]
 func GetFleetVehicles(c *gin.Context) {
 	fleetId := c.Param("id")
 
 	var vehicles []models.Vehicle
-	if err := database.DB.Where("fleet_id = ?", fleetId).Find(&vehicles).Error; err != nil {
+	query := database.DB.Model(&models.Vehicle{}).Where("fleet_id = ?", fleetId)
+
+	resp, err := Paginate(query, ParsePagination(c), &vehicles)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, vehicles)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetFleetAnalytics godoc
@@ -216,24 +226,29 @@ func GetFleetAnalytics(c *gin.Context) {
 // @Produce json
 // @Param id path string true "Fleet ID"
 // @Param status query string false "Filter by status"
-// @Success 200 {array} models.Session
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /fleets/{id}/sessions [get]
 func GetFleetSessions(c *gin.Context) {
 	fleetId := c.Param("id")
 
 	var sessions []models.Session
-	query := database.DB.Preload("Vehicle").Where("fleet_id = ?", fleetId)
+	query := database.DB.Model(&models.Session{}).Preload("Vehicle").Where("fleet_id = ?", fleetId)
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
 	}
 
-	if err := query.Order("start_time DESC").Find(&sessions).Error; err != nil {
+	query = query.Order("start_time DESC")
+
+	resp, err := Paginate(query, ParsePagination(c), &sessions)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, sessions)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetFleetCosts godoc

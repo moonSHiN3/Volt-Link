@@ -16,16 +16,20 @@ import (
 // @Tags discom
 // @Accept json
 // @Produce json
-// @Success 200 {array} models.GridLocation
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/grid-locations [get]
 func GetGridLocations(c *gin.Context) {
 	var locations []models.GridLocation
-	if err := database.DB.Preload("Manager").Find(&locations).Error; err != nil {
+	query := database.DB.Model(&models.GridLocation{}).Preload("Manager")
+	resp, err := Paginate(query, ParsePagination(c), &locations)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, locations)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetGridLocation godoc
@@ -141,7 +145,9 @@ func DeleteGridLocation(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param location_id query string false "Filter by Location ID"
-// @Success 200 {array} models.GridTariff
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/grid-tariffs [get]
 func GetGridTariffs(c *gin.Context) {
@@ -152,11 +158,12 @@ func GetGridTariffs(c *gin.Context) {
 		query = query.Where("location_id = ?", locationId)
 	}
 
-	if err := query.Find(&tariffs).Error; err != nil {
+	resp, err := Paginate(query, ParsePagination(c), &tariffs)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, tariffs)
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetGridTariff godoc
@@ -272,7 +279,9 @@ func DeleteGridTariff(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param tariff_id query string false "Filter by Tariff ID"
-// @Success 200 {array} models.GridPricingChangeLog
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
 // @Router /discom/grid-pricing-change-logs [get]
 func GetGridPricingChangeLogs(c *gin.Context) {
@@ -283,9 +292,11 @@ func GetGridPricingChangeLogs(c *gin.Context) {
 		query = query.Where("tariff_id = ?", tariffId)
 	}
 
-	if err := query.Order("changed_at DESC").Find(&logs).Error; err != nil {
+	query = query.Order("changed_at DESC")
+	resp, err := Paginate(query, ParsePagination(c), &logs)
+	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, logs)
+	c.JSON(http.StatusOK, resp)
 }

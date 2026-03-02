@@ -14,7 +14,7 @@ export default function DiscomRates() {
     const { toast } = useToast();
     const [editingTariff, setEditingTariff] = useState<any>(null);
 
-    const { data: ratesData, isLoading } = useQuery<any[]>({
+    const { data: ratesData, isLoading } = useQuery<any>({
         queryKey: ['/api/v1/discom/grid-tariffs'],
     });
 
@@ -41,7 +41,8 @@ export default function DiscomRates() {
     // Group tariffs by grid location
     const groupedTariffs = useMemo(() => {
         const acc: Record<string, { locationId: string | number, location: any, tariffs: any[] }> = {};
-        (ratesData || []).forEach(row => {
+        const dataArray = ratesData?.data || ratesData || [];
+        dataArray.forEach((row: any) => {
             const locId = row.location_id ?? "unknown";
             if (!acc[locId]) acc[locId] = { locationId: locId, location: row.location, tariffs: [] };
             acc[locId].tariffs.push(row);
