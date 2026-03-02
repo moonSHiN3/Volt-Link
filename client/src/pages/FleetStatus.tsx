@@ -28,7 +28,6 @@ import type { Vehicle } from "@/shared/types";
 import { VehicleCardItem } from "@/pages/Fleet";
 import { FleetActionCenter } from "@/components/fleet/FleetActionCenter";
 import { ActiveChargingSessions } from "@/components/fleet/ActiveChargingSessions";
-import { StationStatus } from "@/components/fleet/StationStatus";
 
 
 function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
@@ -357,10 +356,7 @@ export default function FleetStatus() {
 
         <FleetMapWithActionCenter vehicles={vehicles} stations={stations} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <ActiveChargingSessions />
-          <StationStatus />
-        </div>
+        <ActiveChargingSessions />
 
         <div id="vehicles" className="space-y-5">
           <div className="flex items-center justify-between gap-4 flex-wrap">
