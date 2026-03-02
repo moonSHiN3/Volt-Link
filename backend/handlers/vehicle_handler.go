@@ -19,7 +19,6 @@ import (
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by status"
-// @Param fleet_id query string false "Filter by fleet ID"
 // @Success 200 {array} models.Vehicle
 // @Failure 500 {object} map[string]string
 // @Router /vehicles [get]
@@ -29,9 +28,6 @@ func GetVehicles(c *gin.Context) {
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
-	}
-	if fleetId := c.Query("fleet_id"); fleetId != "" {
-		query = query.Where("fleet_id = ?", fleetId)
 	}
 
 	if err := query.Find(&vehicles).Error; err != nil {

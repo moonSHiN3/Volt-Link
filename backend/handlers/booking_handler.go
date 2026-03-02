@@ -17,7 +17,6 @@ import (
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by Status"
-// @Param user_id query string false "Filter by User ID"
 // @Success 200 {array} models.Booking
 // @Failure 500 {object} map[string]interface{}
 // @Router /bookings [get]
@@ -27,9 +26,6 @@ func GetBookings(c *gin.Context) {
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
-	}
-	if userId := c.Query("user_id"); userId != "" {
-		query = query.Where("user_id = ?", userId)
 	}
 
 	if err := query.Find(&bookings).Error; err != nil {
@@ -151,7 +147,6 @@ func DeleteBooking(c *gin.Context) {
 // @Tags compliance
 // @Accept json
 // @Produce json
-// @Param user_id query string false "Filter by User ID"
 // @Success 200 {array} models.DriverComplianceLog
 // @Failure 500 {object} map[string]interface{}
 // @Router /driver-compliance-logs [get]
@@ -159,11 +154,59 @@ func GetDriverComplianceLogs(c *gin.Context) {
 	var logs []models.DriverComplianceLog
 	query := database.DB.Preload("User").Preload("Vehicle")
 
-	if userId := c.Query("user_id"); userId != "" {
-		query = query.Where("user_id = ?", userId)
+	if err := query.Order("created_at DESC").Find(&logs).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, logs)
+}
+
+// GetUserBookings godoc
+// @Summary Get bookings for a user
+// @Description Retrieve bookings for a specific user by their ID
+// @Tags b2c
+// @Accept json
+// @Produce json
+// @Param id path string true "User ID"
+// @Param status query string false "Filter by Status"
+// @Success 200 {array} models.Booking
+// @Failure 500 {object} map[string]interface{}
+// @Router /users/{id}/bookings [get]
+func GetUserBookings(c *gin.Context) {
+	userID := c.Param("id")
+
+	var bookings []models.Booking
+	query := database.DB.Where("user_id = ?", userID)
+
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
 	}
 
-	if err := query.Order("created_at DESC").Find(&logs).Error; err != nil {
+	if err := query.Find(&bookings).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, bookings)
+}
+
+// GetUserComplianceLogs godoc
+// @Summary Get compliance logs for a user
+// @Description Retrieve driver compliance logs for a specific user by their ID
+// @Tags compliance
+// @Accept json
+// @Produce json
+// @Param id path string true "User ID"
+// @Success 200 {array} models.DriverComplianceLog
+// @Failure 500 {object} map[string]interface{}
+// @Router /users/{id}/compliance-logs [get]
+func GetUserComplianceLogs(c *gin.Context) {
+	userID := c.Param("id")
+
+	var logs []models.DriverComplianceLog
+	if err := database.DB.Preload("User").Preload("Vehicle").
+		Where("user_id = ?", userID).
+		Order("created_at DESC").
+		Find(&logs).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

@@ -28,7 +28,7 @@ type CreateIssueReportRequest struct {
 // CreateStationRating godoc
 // @Summary Rate a charging station
 // @Description Add a rating for a CPO station after a charging session
-// @Tags discom
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -68,7 +68,7 @@ func CreateStationRating(c *gin.Context) {
 // GetStationRatings godoc
 // @Summary Get station ratings
 // @Description Get all ratings for a charging station
-// @Tags discom
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -110,7 +110,7 @@ func GetStationRatings(c *gin.Context) {
 // ReportStationIssue godoc
 // @Summary Report station issue
 // @Description Mark a station as not working or report another issue
-// @Tags discom
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -150,7 +150,7 @@ func ReportStationIssue(c *gin.Context) {
 // GetStationIssues godoc
 // @Summary Get station issues
 // @Description Get open issue reports for a charging station
-// @Tags discom
+// @Tags charging-stations
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"

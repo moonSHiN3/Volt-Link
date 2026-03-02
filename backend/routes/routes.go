@@ -36,6 +36,8 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/users", handlers.CreateUser)
 		v1.PUT("/users/:id", handlers.UpdateUser)
 		v1.DELETE("/users/:id", handlers.DeleteUser)
+		v1.GET("/users/:id/bookings", handlers.GetUserBookings)
+		v1.GET("/users/:id/compliance-logs", handlers.GetUserComplianceLogs)
 
 		v1.GET("/fleets", handlers.GetFleets)
 		v1.GET("/fleets/:id", handlers.GetFleet)
@@ -57,6 +59,7 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/vehicles", handlers.CreateVehicle)
 		v1.PUT("/vehicles/:id", handlers.UpdateVehicle)
 		v1.DELETE("/vehicles/:id", handlers.DeleteVehicle)
+		v1.GET("/vehicles/:id/recommendations", handlers.GetVehicleRecommendations)
 
 		v1.GET("/charging-stations", handlers.GetChargingStations)
 		v1.GET("/charging-stations/:id", handlers.GetChargingStation)

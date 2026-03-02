@@ -30,7 +30,7 @@ export default function Dashboard() {
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
-  const { data: recommendations = [] } = useRecommendations();
+  const { data: recommendations = [] } = useRecommendations(selectedVehicle || undefined);
   const { data: analytics } = useFleetAnalytics();
   const { data: costs = [] } = useCosts();
   const { data: usage = [] } = useUsage();
@@ -59,9 +59,7 @@ export default function Dashboard() {
 
   const lowBatteryVehicles = vehicles.filter((v) => v.currentSoc <= 20);
   const activeAlerts = alerts.filter((a) => !a.isRead);
-  const vehicleRecs = selectedVehicle
-    ? recommendations.filter((r) => r.vehicleId === selectedVehicle)
-    : recommendations;
+  const vehicleRecs = recommendations;
 
   const totalVehicles = analytics?.totalVehicles ?? vehicles.length;
   const chargingVehicles = analytics?.chargingVehicles ?? vehicles.filter(v => v.status === 'charging').length;

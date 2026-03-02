@@ -17,7 +17,6 @@ import (
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by Status"
-// @Param vehicle_id query string false "Filter by Vehicle ID"
 // @Success 200 {array} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
 // @Router /recommendations [get]
@@ -27,9 +26,6 @@ func GetRecommendations(c *gin.Context) {
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
-	}
-	if vehicleId := c.Query("vehicle_id"); vehicleId != "" {
-		query = query.Where("vehicle_id = ?", vehicleId)
 	}
 
 	if err := query.Find(&recs).Error; err != nil {
@@ -163,4 +159,52 @@ func DeleteRecommendation(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Recommendation deleted"})
+}
+
+// GetVehicleRecommendations godoc
+// @Summary Get recommendations for a vehicle
+// @Description Retrieve AI recommendations for a specific vehicle by its ID
+// @Tags vehicle
+// @Accept json
+// @Produce json
+// @Param id path string true "Vehicle ID"
+// @Param status query string false "Filter by Status"
+// @Success 200 {array} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /vehicles/{id}/recommendations [get]
+func GetVehicleRecommendations(c *gin.Context) {
+	vehicleID := c.Param("id")
+
+	var recs []models.AIRecommendation
+	query := database.DB.Preload("EVSE").Where("vehicle_id = ?", vehicleID)
+
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	if err := query.Find(&recs).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	type RecResponse struct {
+		models.AIRecommendation
+		StationName string `json:"station_name"`
+		StationID   string `json:"station_id"`
+	}
+
+	var response []RecResponse
+	for _, rec := range recs {
+		r := RecResponse{AIRecommendation: rec}
+		if rec.EVSE != nil {
+			var cpoLoc models.CPOLocation
+			if err := database.DB.First(&cpoLoc, "id = ?", rec.EVSE.LocationID).Error; err == nil {
+				r.StationName = cpoLoc.Name
+				r.StationID = "STN" + rec.EVSE.LocationID
+			}
+		}
+		response = append(response, r)
+	}
+
+	c.JSON(http.StatusOK, response)
 }

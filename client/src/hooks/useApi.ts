@@ -19,10 +19,42 @@ export function useChargingStations() {
   });
 }
 
-export function useRecommendations() {
+export function useRecommendations(vehicleId?: string) {
   return useQuery<Recommendation[]>({
-    queryKey: ['/api/v1/recommendations'],
+    queryKey: vehicleId ? ['/api/v1/vehicles', vehicleId, 'recommendations'] : ['/api/v1/recommendations'],
+    queryFn: async () => {
+      const url = vehicleId
+        ? `/api/v1/vehicles/${vehicleId}/recommendations`
+        : `/api/v1/recommendations`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch recommendations');
+      return res.json();
+    },
     select: (data: any) => (data || []).map(mapRecommendation),
+  });
+}
+
+export function useUserBookings(userId?: number) {
+  return useQuery<any[]>({
+    queryKey: ['/api/v1/users', userId, 'bookings'],
+    enabled: !!userId,
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/users/${userId}/bookings`);
+      if (!res.ok) throw new Error('Failed to fetch user bookings');
+      return res.json();
+    }
+  });
+}
+
+export function useUserComplianceLogs(userId?: number) {
+  return useQuery<any[]>({
+    queryKey: ['/api/v1/users', userId, 'compliance-logs'],
+    enabled: !!userId,
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/users/${userId}/compliance-logs`);
+      if (!res.ok) throw new Error('Failed to fetch compliance logs');
+      return res.json();
+    }
   });
 }
 

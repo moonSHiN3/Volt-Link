@@ -1438,10 +1438,6 @@ paths:
         in: query
         name: status
         type: string
-      - description: Filter by User ID
-        in: query
-        name: user_id
-        type: string
       produces:
       - application/json
       responses:
@@ -1610,7 +1606,7 @@ paths:
             type: object
       summary: List charging stations
       tags:
-      - discom
+      - charging-stations
     post:
       consumes:
       - application/json
@@ -1643,7 +1639,7 @@ paths:
             type: object
       summary: Create a charging station
       tags:
-      - discom
+      - charging-stations
   /charging-stations/{id}:
     delete:
       consumes:
@@ -1678,7 +1674,7 @@ paths:
             type: object
       summary: Delete a charging station
       tags:
-      - discom
+      - charging-stations
     get:
       consumes:
       - application/json
@@ -1716,7 +1712,7 @@ paths:
             type: object
       summary: Get a charging station
       tags:
-      - discom
+      - charging-stations
     put:
       consumes:
       - application/json
@@ -1760,7 +1756,7 @@ paths:
             type: object
       summary: Update a charging station
       tags:
-      - discom
+      - charging-stations
   /charging-stations/{id}/forecast:
     get:
       consumes:
@@ -1800,7 +1796,7 @@ paths:
             type: object
       summary: Get charging station demand forecast
       tags:
-      - discom
+      - charging-stations
   /charging-stations/{id}/issues:
     get:
       consumes:
@@ -1839,7 +1835,7 @@ paths:
             type: object
       summary: Get station issues
       tags:
-      - discom
+      - charging-stations
     post:
       consumes:
       - application/json
@@ -1877,7 +1873,7 @@ paths:
             type: object
       summary: Report station issue
       tags:
-      - discom
+      - charging-stations
   /charging-stations/{id}/rates:
     get:
       consumes:
@@ -1916,7 +1912,7 @@ paths:
             type: object
       summary: Get live rate detail for a station
       tags:
-      - discom
+      - charging-stations
   /charging-stations/{id}/ratings:
     get:
       consumes:
@@ -1950,7 +1946,7 @@ paths:
             type: object
       summary: Get station ratings
       tags:
-      - discom
+      - charging-stations
     post:
       consumes:
       - application/json
@@ -1988,7 +1984,7 @@ paths:
             type: object
       summary: Rate a charging station
       tags:
-      - discom
+      - charging-stations
   /discom/consumption:
     get:
       consumes:
@@ -2526,11 +2522,6 @@ paths:
       consumes:
       - application/json
       description: Retrieve driver compliance logs
-      parameters:
-      - description: Filter by User ID
-        in: query
-        name: user_id
-        type: string
       produces:
       - application/json
       responses:
@@ -3121,10 +3112,6 @@ paths:
         in: query
         name: status
         type: string
-      - description: Filter by Vehicle ID
-        in: query
-        name: vehicle_id
-        type: string
       produces:
       - application/json
       responses:
@@ -3450,6 +3437,66 @@ paths:
       summary: Update a user
       tags:
       - users
+  /users/{id}/bookings:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve bookings for a specific user by their ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Filter by Status
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Booking'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get bookings for a user
+      tags:
+      - b2c
+  /users/{id}/compliance-logs:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve driver compliance logs for a specific user by their ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.DriverComplianceLog'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get compliance logs for a user
+      tags:
+      - compliance
   /vehicles:
     get:
       consumes:
@@ -3459,10 +3506,6 @@ paths:
       - description: Filter by status
         in: query
         name: status
-        type: string
-      - description: Filter by fleet ID
-        in: query
-        name: fleet_id
         type: string
       produces:
       - application/json
@@ -3618,6 +3661,39 @@ paths:
               type: string
             type: object
       summary: Update a vehicle
+      tags:
+      - vehicle
+  /vehicles/{id}/recommendations:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve AI recommendations for a specific vehicle by its ID
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Filter by Status
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get recommendations for a vehicle
       tags:
       - vehicle
 swagger: "2.0"

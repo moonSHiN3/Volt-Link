@@ -821,12 +821,6 @@ const docTemplate = `{
                         "description": "Filter by Status",
                         "name": "status",
                         "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Filter by User ID",
-                        "name": "user_id",
-                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -1049,7 +1043,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "List charging stations",
                 "responses": {
@@ -1082,7 +1076,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Create a charging station",
                 "parameters": [
@@ -1134,7 +1128,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Get a charging station",
                 "parameters": [
@@ -1191,7 +1185,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Update a charging station",
                 "parameters": [
@@ -1257,7 +1251,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Delete a charging station",
                 "parameters": [
@@ -1310,7 +1304,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Get charging station demand forecast",
                 "parameters": [
@@ -1369,7 +1363,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Get station issues",
                 "parameters": [
@@ -1426,7 +1420,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Report station issue",
                 "parameters": [
@@ -1485,7 +1479,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Get live rate detail for a station",
                 "parameters": [
@@ -1544,7 +1538,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Get station ratings",
                 "parameters": [
@@ -1593,7 +1587,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "discom"
+                    "charging-stations"
                 ],
                 "summary": "Rate a charging station",
                 "parameters": [
@@ -2446,14 +2440,6 @@ const docTemplate = `{
                     "compliance"
                 ],
                 "summary": "Get Driver Compliance Logs",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Filter by User ID",
-                        "name": "user_id",
-                        "in": "query"
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -3340,12 +3326,6 @@ const docTemplate = `{
                         "description": "Filter by Status",
                         "name": "status",
                         "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Filter by Vehicle ID",
-                        "name": "vehicle_id",
-                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -3828,6 +3808,96 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/{id}/bookings": {
+            "get": {
+                "description": "Retrieve bookings for a specific user by their ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "b2c"
+                ],
+                "summary": "Get bookings for a user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by Status",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.Booking"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}/compliance-logs": {
+            "get": {
+                "description": "Retrieve driver compliance logs for a specific user by their ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "compliance"
+                ],
+                "summary": "Get compliance logs for a user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.DriverComplianceLog"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/vehicles": {
             "get": {
                 "description": "Get a list of vehicles, optionally filtered by status or fleet_id",
@@ -3846,12 +3916,6 @@ const docTemplate = `{
                         "type": "string",
                         "description": "Filter by status",
                         "name": "status",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Filter by fleet ID",
-                        "name": "fleet_id",
                         "in": "query"
                     }
                 ],
@@ -4080,6 +4144,55 @@ const docTemplate = `{
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "/vehicles/{id}/recommendations": {
+            "get": {
+                "description": "Retrieve AI recommendations for a specific vehicle by its ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "vehicle"
+                ],
+                "summary": "Get recommendations for a vehicle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Vehicle ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by Status",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     }
                 }
