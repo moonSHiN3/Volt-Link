@@ -37,7 +37,7 @@ export default function DiscomPowerGeneration() {
             <header className="flex flex-col gap-1 mb-2">
                 <h1 className="text-heading-2xl font-heading">Power Generation</h1>
                 <p className="text-sm text-muted-foreground tracking-[0.02em]">
-                    Power generation from different sources and time-to-grid metrics.
+                    Power generation from different sources and time-of-day metrics.
                 </p>
             </header>
 
@@ -66,9 +66,9 @@ export default function DiscomPowerGeneration() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <Timer className="h-5 w-5 text-blue-500" />
-                            Time-to-Grid Metrics
+                            Time-of-Day (TOD) Metrics
                         </CardTitle>
-                        <CardDescription>Ramp-up times per energy source</CardDescription>
+                        <CardDescription>Generation volumes based on the time of day</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Table>
@@ -78,7 +78,7 @@ export default function DiscomPowerGeneration() {
                                     <TableHead>Source</TableHead>
                                     <TableHead>Type</TableHead>
                                     <TableHead className="text-right">Generation (kW)</TableHead>
-                                    <TableHead className="text-right">Time to Grid (mins)</TableHead>
+                                    <TableHead className="text-right">Time of Day (TOD)</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -92,7 +92,7 @@ export default function DiscomPowerGeneration() {
                                             </span>
                                         </TableCell>
                                         <TableCell className="text-right">{row.generation_kw.toFixed(2)}</TableCell>
-                                        <TableCell className="text-right">{row.time_to_grid_mins}</TableCell>
+                                        <TableCell className="text-right font-medium">{row.time_of_day}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

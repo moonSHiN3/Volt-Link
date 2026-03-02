@@ -11,20 +11,27 @@ export default function DiscomCredits() {
     }
 
     // Define styling based on credit type
-    const typeConfig: Record<string, { label: string; color: string; icon: any }> = {
-        'ondc_credit': { label: 'ONDC Credits', color: '#3b82f6', icon: ShieldCheck },
-        'v2g_credit': { label: 'V2G Credits', color: '#10b981', icon: Zap },
-        'battery_credit': { label: 'Battery Assets', color: '#f59e0b', icon: BatteryCharging },
-        'green_credit': { label: 'Green Credits', color: '#8b5cf6', icon: Leaf },
+    const typeConfig: Record<string, { label: string; color: string; icon: any; category: string }> = {
+        'energy_credit': { label: 'Energy Credits', color: '#3b82f6', icon: ShieldCheck, category: 'ONDC Credits' },
+        'v2g_credit': { label: 'V2G Credits', color: '#10b981', icon: Zap, category: 'ONDC Credits' },
+        'battery_credit': { label: 'Battery Assets', color: '#f59e0b', icon: BatteryCharging, category: 'Green Credits' },
+        'green_credit': { label: 'Green Credits', color: '#8b5cf6', icon: Leaf, category: 'Green Credits' },
     };
 
-    const chartData = (creditsData || []).map(d => ({
-        name: typeConfig[d.transaction_type]?.label || d.transaction_type,
-        value: d.total_amount,
-        color: typeConfig[d.transaction_type]?.color || '#cbd5e1'
+    // Calculate aggregated totals by parent category for the Donut Chart
+    const categoryTotals = (creditsData || []).reduce((acc: Record<string, number>, curr: any) => {
+        const cat = typeConfig[curr.transaction_type]?.category || 'Other';
+        acc[cat] = (acc[cat] || 0) + curr.total_amount;
+        return acc;
+    }, {});
+
+    const chartData = Object.entries(categoryTotals).map(([name, value]) => ({
+        name,
+        value,
+        color: name === 'Green Credits' ? '#10b981' : '#3b82f6'
     }));
 
-    const totalCredits = chartData.reduce((acc, curr) => acc + curr.value, 0);
+    const totalCredits = chartData.reduce((acc: number, curr: any) => acc + curr.value, 0);
 
     return (
         <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
@@ -35,27 +42,55 @@ export default function DiscomCredits() {
                 </p>
             </header>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {(creditsData || []).map((credit) => {
-                    const config = typeConfig[credit.transaction_type];
-                    if (!config) return null;
-                    const Icon = config.icon;
+            <div className="grid gap-6 md:grid-cols-2">
+                <div>
+                    <h2 className="text-xl font-semibold mb-4 text-primary">ONDC Credits</h2>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {(creditsData || [])
+                            .filter(c => typeConfig[c.transaction_type]?.category === 'ONDC Credits')
+                            .map((credit) => {
+                                const config = typeConfig[credit.transaction_type];
+                                const Icon = config.icon;
+                                return (
+                                    <Card key={credit.transaction_type} className="bg-card/50 backdrop-blur-sm border-border/50">
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">{config.label}</CardTitle>
+                                            <Icon className="h-4 w-4" style={{ color: config.color }} />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold font-display tabular-nums">{credit.total_amount.toFixed(2)} CR</div>
+                                        </CardContent>
+                                    </Card>
+                                );
+                            })}
+                    </div>
+                </div>
 
-                    return (
-                        <Card key={credit.transaction_type} className="bg-card/50 backdrop-blur-sm border-border/50">
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">{config.label}</CardTitle>
-                                <Icon className="h-4 w-4" style={{ color: config.color }} />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold font-display tabular-nums">{credit.total_amount.toFixed(2)} CR</div>
-                            </CardContent>
-                        </Card>
-                    );
-                })}
+                <div>
+                    <h2 className="text-xl font-semibold mb-4 text-primary">Green Credits</h2>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {(creditsData || [])
+                            .filter(c => typeConfig[c.transaction_type]?.category === 'Green Credits')
+                            .map((credit) => {
+                                const config = typeConfig[credit.transaction_type];
+                                const Icon = config.icon;
+                                return (
+                                    <Card key={credit.transaction_type} className="bg-card/50 backdrop-blur-sm border-border/50">
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">{config.label}</CardTitle>
+                                            <Icon className="h-4 w-4" style={{ color: config.color }} />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold font-display tabular-nums">{credit.total_amount.toFixed(2)} CR</div>
+                                        </CardContent>
+                                    </Card>
+                                );
+                            })}
+                    </div>
+                </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-6 mt-8">
                 <Card className="bg-card/50 backdrop-blur-sm border-border/50">
                     <CardHeader>
                         <CardTitle>Credit Distribution</CardTitle>

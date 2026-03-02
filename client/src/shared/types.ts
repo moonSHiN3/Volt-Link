@@ -154,11 +154,11 @@ export interface DiscomPowerGeneration {
   date: string;
   energy_source_id: string;
   generation_kw: number;
-  time_to_grid_mins: number;
+  time_of_day: string;
   energy_source?: {
     id: string;
     name: string;
-    type: string;
+    category: string;
   };
 }
 
@@ -171,11 +171,11 @@ export interface CPOConsumption {
   cpo_location?: {
     id: number;
     name: string;
-     grid_location_id?: string;
-     grid_location?: {
+    grid_location_id?: string;
+    grid_location?: {
       id: string;
       name: string;
-     };
+    };
   };
 }
 

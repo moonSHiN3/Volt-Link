@@ -12,15 +12,15 @@ import (
 // GetAlerts godoc
 // @Summary Get alerts
 // @Description Get alerts
-// @Tags alerts
+// @Tags fleet
 // @Accept json
 // @Produce json
-// @Param fleet_id query string false "Fleet ID to filter by"
+// @Param id path string true "Fleet ID"
 // @Success 200 {array} models.Alert
 // @Failure 500 {object} map[string]string
-// @Router /alerts [get]
+// @Router /fleets/{id}/alerts [get]
 func GetAlerts(c *gin.Context) {
-	fleetID := c.Query("fleet_id")
+	fleetID := c.Param("id")
 	var alerts []models.Alert
 	query := database.DB.Order("timestamp desc")
 	if fleetID != "" {
@@ -38,16 +38,17 @@ func GetAlerts(c *gin.Context) {
 // MarkAlertRead godoc
 // @Summary Mark alert as read
 // @Description Mark a single alert as read
-// @Tags alerts
+// @Tags fleet
 // @Accept json
 // @Produce json
-// @Param id path string true "Alert ID"
+// @Param id path string true "Fleet ID"
+// @Param alert_id path string true "Alert ID"
 // @Success 200 {object} map[string]interface{}
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /alerts/{id}/read [patch]
+// @Router /fleets/{id}/alerts/{alert_id}/read [patch]
 func MarkAlertRead(c *gin.Context) {
-	id := c.Param("id")
+	id := c.Param("alert_id")
 
 	result := database.DB.Model(&models.Alert{}).Where("id = ?", id).Update("is_read", true)
 	if result.Error != nil {
@@ -65,15 +66,15 @@ func MarkAlertRead(c *gin.Context) {
 // MarkAllAlertsRead godoc
 // @Summary Mark all alerts as read
 // @Description Mark all alerts as read, optionally filtered by fleet_id
-// @Tags alerts
+// @Tags fleet
 // @Accept json
 // @Produce json
-// @Param fleet_id query string false "Fleet ID to filter by"
+// @Param id path string true "Fleet ID"
 // @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]string
-// @Router /alerts/read-all [patch]
+// @Router /fleets/{id}/alerts/read-all [patch]
 func MarkAllAlertsRead(c *gin.Context) {
-	fleetID := c.Query("fleet_id")
+	fleetID := c.Param("id")
 
 	query := database.DB.Model(&models.Alert{}).Where("is_read = ?", false)
 	if fleetID != "" {

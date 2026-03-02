@@ -15,141 +15,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/alerts": {
-            "get": {
-                "description": "Get alerts",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "alerts"
-                ],
-                "summary": "Get alerts",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID to filter by",
-                        "name": "fleet_id",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Alert"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/alerts/read-all": {
-            "patch": {
-                "description": "Mark all alerts as read, optionally filtered by fleet_id",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "alerts"
-                ],
-                "summary": "Mark all alerts as read",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID to filter by",
-                        "name": "fleet_id",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/alerts/{id}/read": {
-            "patch": {
-                "description": "Mark a single alert as read",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "alerts"
-                ],
-                "summary": "Mark alert as read",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Alert ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/b2c/bookings/{id}/cancel": {
             "post": {
                 "description": "Cancel a booking and apply a penalty if within the penalty window",
@@ -947,7 +812,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "bookings"
+                    "b2c"
                 ],
                 "summary": "Get all Bookings",
                 "parameters": [
@@ -992,7 +857,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "bookings"
+                    "b2c"
                 ],
                 "summary": "Create a Booking",
                 "parameters": [
@@ -1040,7 +905,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "bookings"
+                    "b2c"
                 ],
                 "summary": "Get Booking by ID",
                 "parameters": [
@@ -1084,7 +949,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "bookings"
+                    "b2c"
                 ],
                 "summary": "Update a Booking",
                 "parameters": [
@@ -1144,7 +1009,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "bookings"
+                    "b2c"
                 ],
                 "summary": "Delete a Booking",
                 "parameters": [
@@ -1184,7 +1049,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "List charging stations",
                 "responses": {
@@ -1217,7 +1082,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Create a charging station",
                 "parameters": [
@@ -1269,7 +1134,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Get a charging station",
                 "parameters": [
@@ -1326,7 +1191,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Update a charging station",
                 "parameters": [
@@ -1392,7 +1257,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Delete a charging station",
                 "parameters": [
@@ -1445,7 +1310,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Get charging station demand forecast",
                 "parameters": [
@@ -1504,7 +1369,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Get station issues",
                 "parameters": [
@@ -1561,7 +1426,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Report station issue",
                 "parameters": [
@@ -1620,7 +1485,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Get live rate detail for a station",
                 "parameters": [
@@ -1679,7 +1544,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Get station ratings",
                 "parameters": [
@@ -1728,7 +1593,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "charging-stations"
+                    "discom"
                 ],
                 "summary": "Rate a charging station",
                 "parameters": [
@@ -1966,6 +1831,501 @@ const docTemplate = `{
                 }
             }
         },
+        "/discom/grid-locations": {
+            "get": {
+                "description": "Retrieve a list of all grid locations",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get all Grid Locations",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.GridLocation"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Create a new grid location",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Create a Grid Location",
+                "parameters": [
+                    {
+                        "description": "Grid Location object",
+                        "name": "location",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.GridLocation"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/models.GridLocation"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/grid-locations/{id}": {
+            "get": {
+                "description": "Retrieve a specific grid location by its ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get Grid Location by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Grid Location ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.GridLocation"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Update an existing grid location by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Update a Grid Location",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Grid Location ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated Grid Location object",
+                        "name": "location",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.GridLocation"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.GridLocation"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Delete a specific grid location by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Delete a Grid Location",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Grid Location ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/grid-pricing-change-logs": {
+            "get": {
+                "description": "Retrieve a list of grid pricing change logs",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get Grid Pricing Change Logs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by Tariff ID",
+                        "name": "tariff_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.GridPricingChangeLog"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/grid-tariffs": {
+            "get": {
+                "description": "Retrieve a list of all grid tariffs",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get all Grid Tariffs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by Location ID",
+                        "name": "location_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.GridTariff"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Create a new grid tariff",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Create a Grid Tariff",
+                "parameters": [
+                    {
+                        "description": "Grid Tariff object",
+                        "name": "tariff",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.GridTariff"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/models.GridTariff"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/discom/grid-tariffs/{id}": {
+            "get": {
+                "description": "Retrieve a specific grid tariff by its ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Get Grid Tariff by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Grid Tariff ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.GridTariff"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Update an existing grid tariff by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Update a Grid Tariff",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Grid Tariff ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated Grid Tariff object",
+                        "name": "tariff",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.GridTariff"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.GridTariff"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Delete a specific grid tariff by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "discom"
+                ],
+                "summary": "Delete a Grid Tariff",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Grid Tariff ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/discom/power-generation": {
             "get": {
                 "description": "Gives power generation by source \u0026 time-to-grid metrics",
@@ -2124,7 +2484,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "energy-credits"
+                    "credits"
                 ],
                 "summary": "Get Energy Credit Accounts",
                 "responses": {
@@ -2157,7 +2517,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "energy-credits"
+                    "credits"
                 ],
                 "summary": "Get Energy Credit Account by ID",
                 "parameters": [
@@ -2203,7 +2563,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "energy"
+                    "discom"
                 ],
                 "summary": "Get all Energy Sources",
                 "parameters": [
@@ -2242,7 +2602,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "energy"
+                    "discom"
                 ],
                 "summary": "Create an Energy Source",
                 "parameters": [
@@ -2290,7 +2650,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "energy"
+                    "discom"
                 ],
                 "summary": "Get Energy Source by ID",
                 "parameters": [
@@ -2336,7 +2696,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "List fleets",
                 "responses": {
@@ -2369,7 +2729,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "Create a fleet",
                 "parameters": [
@@ -2421,7 +2781,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "Get a fleet",
                 "parameters": [
@@ -2469,7 +2829,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "Update a fleet",
                 "parameters": [
@@ -2535,7 +2895,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "Delete a fleet",
                 "parameters": [
@@ -2569,6 +2929,150 @@ const docTemplate = `{
                 }
             }
         },
+        "/fleets/{id}/alerts": {
+            "get": {
+                "description": "Get alerts",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "fleet"
+                ],
+                "summary": "Get alerts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.Alert"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/alerts/read-all": {
+            "patch": {
+                "description": "Mark all alerts as read, optionally filtered by fleet_id",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "fleet"
+                ],
+                "summary": "Mark all alerts as read",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/alerts/{alert_id}/read": {
+            "patch": {
+                "description": "Mark a single alert as read",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "fleet"
+                ],
+                "summary": "Mark alert as read",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alert ID",
+                        "name": "alert_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/fleets/{id}/analytics": {
             "get": {
                 "description": "Get analytics data for a fleet",
@@ -2579,7 +3083,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "Get fleet analytics",
                 "parameters": [
@@ -2621,7 +3125,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "Get fleet costs",
                 "parameters": [
@@ -2677,7 +3181,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "List fleet sessions",
                 "parameters": [
@@ -2727,7 +3231,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "Get fleet usage",
                 "parameters": [
@@ -2783,7 +3287,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "fleets"
+                    "fleet"
                 ],
                 "summary": "List fleet vehicles",
                 "parameters": [
@@ -2817,501 +3321,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/grid-locations": {
-            "get": {
-                "description": "Retrieve a list of all grid locations",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Get all Grid Locations",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.GridLocation"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "post": {
-                "description": "Create a new grid location",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Create a Grid Location",
-                "parameters": [
-                    {
-                        "description": "Grid Location object",
-                        "name": "location",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.GridLocation"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "$ref": "#/definitions/models.GridLocation"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/grid-locations/{id}": {
-            "get": {
-                "description": "Retrieve a specific grid location by its ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Get Grid Location by ID",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Grid Location ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/models.GridLocation"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "put": {
-                "description": "Update an existing grid location by ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Update a Grid Location",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Grid Location ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Updated Grid Location object",
-                        "name": "location",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.GridLocation"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/models.GridLocation"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "description": "Delete a specific grid location by ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Delete a Grid Location",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Grid Location ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/grid-pricing-change-logs": {
-            "get": {
-                "description": "Retrieve a list of grid pricing change logs",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Get Grid Pricing Change Logs",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Filter by Tariff ID",
-                        "name": "tariff_id",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.GridPricingChangeLog"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/grid-tariffs": {
-            "get": {
-                "description": "Retrieve a list of all grid tariffs",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Get all Grid Tariffs",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Filter by Location ID",
-                        "name": "location_id",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.GridTariff"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "post": {
-                "description": "Create a new grid tariff",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Create a Grid Tariff",
-                "parameters": [
-                    {
-                        "description": "Grid Tariff object",
-                        "name": "tariff",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.GridTariff"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "$ref": "#/definitions/models.GridTariff"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/grid-tariffs/{id}": {
-            "get": {
-                "description": "Retrieve a specific grid tariff by its ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Get Grid Tariff by ID",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Grid Tariff ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/models.GridTariff"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "put": {
-                "description": "Update an existing grid tariff by ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Update a Grid Tariff",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Grid Tariff ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Updated Grid Tariff object",
-                        "name": "tariff",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/models.GridTariff"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/models.GridTariff"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "description": "Delete a specific grid tariff by ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "grid"
-                ],
-                "summary": "Delete a Grid Tariff",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Grid Tariff ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
         "/recommendations": {
             "get": {
                 "description": "Retrieve a list of all AI recommendations",
@@ -3322,7 +3331,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "recommendations"
+                    "vehicle"
                 ],
                 "summary": "Get all Recommendations",
                 "parameters": [
@@ -3368,7 +3377,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "recommendations"
+                    "vehicle"
                 ],
                 "summary": "Create a Recommendation",
                 "parameters": [
@@ -3416,7 +3425,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "recommendations"
+                    "vehicle"
                 ],
                 "summary": "Get Recommendation by ID",
                 "parameters": [
@@ -3460,7 +3469,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "recommendations"
+                    "vehicle"
                 ],
                 "summary": "Update a Recommendation",
                 "parameters": [
@@ -3520,7 +3529,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "recommendations"
+                    "vehicle"
                 ],
                 "summary": "Delete a Recommendation",
                 "parameters": [
@@ -3829,7 +3838,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicles"
+                    "vehicle"
                 ],
                 "summary": "List vehicles",
                 "parameters": [
@@ -3876,7 +3885,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicles"
+                    "vehicle"
                 ],
                 "summary": "Create a vehicle",
                 "parameters": [
@@ -3928,7 +3937,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicles"
+                    "vehicle"
                 ],
                 "summary": "Get a vehicle",
                 "parameters": [
@@ -3976,7 +3985,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicles"
+                    "vehicle"
                 ],
                 "summary": "Update a vehicle",
                 "parameters": [
@@ -4042,7 +4051,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicles"
+                    "vehicle"
                 ],
                 "summary": "Delete a vehicle",
                 "parameters": [
@@ -4200,8 +4209,14 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "type": {
-                    "description": "ondc_credit, v2g_credit, green_credit, battery_credit",
-                    "type": "string"
+                    "description": "energy_credit, v2g_credit, green_credit, battery_credit",
+                    "type": "string",
+                    "enum": [
+                        "energy_credit",
+                        "v2g_credit",
+                        "green_credit",
+                        "battery_credit"
+                    ]
                 }
             }
         },
@@ -4685,8 +4700,8 @@ const docTemplate = `{
                 "id": {
                     "type": "integer"
                 },
-                "time_to_grid_mins": {
-                    "type": "integer"
+                "time_of_day": {
+                    "type": "string"
                 }
             }
         },
@@ -4814,7 +4829,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "transaction_type": {
-                    "description": "ondc_credit, v2g_credit, battery_credit, green_credit, transfer, sell",
+                    "description": "energy_credit, v2g_credit, battery_credit, green_credit, transfer, sell",
                     "type": "string"
                 }
             }

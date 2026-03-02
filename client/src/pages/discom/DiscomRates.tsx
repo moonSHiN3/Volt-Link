@@ -15,12 +15,12 @@ export default function DiscomRates() {
     const [editingTariff, setEditingTariff] = useState<any>(null);
 
     const { data: ratesData, isLoading } = useQuery<any[]>({
-        queryKey: ['/api/v1/grid-tariffs'],
+        queryKey: ['/api/v1/discom/grid-tariffs'],
     });
 
     const updateMutation = useMutation({
         mutationFn: async (updatedTariff: any) => {
-            const res = await fetch(`/api/v1/grid-tariffs/${updatedTariff.id}`, {
+            const res = await fetch(`/api/v1/discom/grid-tariffs/${updatedTariff.id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(updatedTariff),
@@ -29,7 +29,7 @@ export default function DiscomRates() {
             return res.json();
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['/api/v1/grid-tariffs'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/v1/discom/grid-tariffs'] });
             toast({ title: "Tariff Updated", description: "Pricing and windows updated successfully." });
             setEditingTariff(null);
         },

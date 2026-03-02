@@ -363,7 +363,7 @@ func GetLiveRates(c *gin.Context) {
 // GetStationRates godoc
 // @Summary Get live rate detail for a station
 // @Description Get detailed live rate information for a specific charging station
-// @Tags charging-stations
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"

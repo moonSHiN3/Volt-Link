@@ -17,7 +17,7 @@ type EnergyCreditTransaction struct {
 	AccountID             string    `json:"account_id" gorm:"type:text;not null"`
 	ReferenceSessionID    string    `json:"reference_session_id" gorm:"type:text"`
 	CreditAmount          float64   `json:"credit_amount" gorm:"type:numeric"`
-	TransactionType       string    `json:"transaction_type" gorm:"type:text"` // ondc_credit, v2g_credit, battery_credit, green_credit, transfer, sell
+	TransactionType       string    `json:"transaction_type" gorm:"type:text"` // energy_credit, v2g_credit, battery_credit, green_credit, transfer, sell
 	CounterpartyAccountID string    `json:"counterparty_account_id" gorm:"type:text"`
 	Description           string    `json:"description" gorm:"type:text"`
 	CreatedAt             time.Time `json:"created_at" gorm:"autoCreateTime"`

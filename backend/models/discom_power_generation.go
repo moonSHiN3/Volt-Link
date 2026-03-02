@@ -7,7 +7,7 @@ type DiscomPowerGeneration struct {
 	Date           time.Time `json:"date"`
 	EnergySourceID string    `json:"energy_source_id" gorm:"type:text;not null"`
 	GenerationKw   float64   `json:"generation_kw" gorm:"type:numeric"`
-	TimeToGridMins int       `json:"time_to_grid_mins"`
+	TimeOfDay      string    `json:"time_of_day" gorm:"type:text"`
 	CreatedAt      time.Time `json:"created_at" gorm:"autoCreateTime"`
 
 	EnergySource EnergySource `json:"energy_source,omitempty" gorm:"foreignKey:EnergySourceID"`

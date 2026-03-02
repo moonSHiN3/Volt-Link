@@ -351,8 +351,8 @@ func seedEnergyCreditAccounts(db *gorm.DB) {
 
 	transactions := []models.EnergyCreditTransaction{
 		{AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "v2g_credit"},
-		{AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "ondc_credit"},
-		{AccountID: "ECA001", ReferenceSessionID: "SES006", CreditAmount: -30.0, TransactionType: "ondc_credit", CounterpartyAccountID: "ECA002"},
+		{AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "energy_credit"},
+		{AccountID: "ECA001", ReferenceSessionID: "SES006", CreditAmount: -30.0, TransactionType: "energy_credit", CounterpartyAccountID: "ECA002"},
 		{AccountID: "ECA003", ReferenceSessionID: "SES002", CreditAmount: 25.0, TransactionType: "battery_credit"},
 		{AccountID: "ECA003", ReferenceSessionID: "SES003", CreditAmount: 15.0, TransactionType: "green_credit"},
 	}
@@ -432,15 +432,15 @@ func timePtr(t time.Time) *time.Time {
 func seedDiscomPowerGeneration(db *gorm.DB) {
 	now := time.Now()
 	generations := []models.DiscomPowerGeneration{
-		{Date: now, EnergySourceID: "ES001", GenerationKw: 45000, TimeToGridMins: 5},
-		{Date: now, EnergySourceID: "ES002", GenerationKw: 22000, TimeToGridMins: 10},
-		{Date: now, EnergySourceID: "ES003", GenerationKw: 115000, TimeToGridMins: 60},
-		{Date: now, EnergySourceID: "ES004", GenerationKw: 65000, TimeToGridMins: 30},
-		{Date: now, EnergySourceID: "ES005", GenerationKw: 35000, TimeToGridMins: 15},
+		{Date: now, EnergySourceID: "ES001", GenerationKw: 45000, TimeOfDay: "Morning"},
+		{Date: now, EnergySourceID: "ES002", GenerationKw: 22000, TimeOfDay: "Afternoon"},
+		{Date: now, EnergySourceID: "ES003", GenerationKw: 115000, TimeOfDay: "Night"},
+		{Date: now, EnergySourceID: "ES004", GenerationKw: 65000, TimeOfDay: "Evening"},
+		{Date: now, EnergySourceID: "ES005", GenerationKw: 35000, TimeOfDay: "Morning"},
 
-		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES001", GenerationKw: 42000, TimeToGridMins: 5},
-		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES002", GenerationKw: 25000, TimeToGridMins: 10},
-		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES003", GenerationKw: 110000, TimeToGridMins: 60},
+		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES001", GenerationKw: 42000, TimeOfDay: "Morning"},
+		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES002", GenerationKw: 25000, TimeOfDay: "Afternoon"},
+		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES003", GenerationKw: 110000, TimeOfDay: "Night"},
 	}
 	if err := db.Create(&generations).Error; err != nil {
 		log.Printf("Error seeding power generation: %v", err)
@@ -640,11 +640,11 @@ func seedB2CV2GSessions(db *gorm.DB) {
 	// B2C credit transactions (reference existing B2C session IDs only)
 	b2cTransactions := []models.EnergyCreditTransaction{
 		{AccountID: "ECA-B2C001", ReferenceSessionID: "V2G-001", CreditAmount: 25.0, TransactionType: "v2g_credit", Description: "V2G session at Tata Power HSR Layout"},
-		{AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "ondc_credit", Description: "ONDC credit from charging session"},
+		{AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "energy_credit", Description: "Energy credit from charging session"},
 		{AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
 		{AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
 		{AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
-		{AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "ondc_credit", Description: "ONDC credit from solar charging"},
+		{AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "energy_credit", Description: "Energy credit from solar charging"},
 		{AccountID: "ECA-B2C003", ReferenceSessionID: "V2G-002", CreditAmount: 10.0, TransactionType: "v2g_credit", Description: "V2G session at ChargeZone Whitefield"},
 		{AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
 		{AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},

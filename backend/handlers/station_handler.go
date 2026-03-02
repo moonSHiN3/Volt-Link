@@ -29,7 +29,7 @@ type StationResponse struct {
 // GetChargingStations godoc
 // @Summary List charging stations
 // @Description Get a list of charging stations with availability info
-// @Tags charging-stations
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Success 200 {array} StationResponse
@@ -85,7 +85,7 @@ func GetChargingStations(c *gin.Context) {
 // GetChargingStation godoc
 // @Summary Get a charging station
 // @Description Get a single charging station by ID
-// @Tags charging-stations
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -116,7 +116,7 @@ func GetChargingStation(c *gin.Context) {
 // CreateStation godoc
 // @Summary Create a charging station
 // @Description Create a new charging station
-// @Tags charging-stations
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param station body models.CPOLocation true "Station object"
@@ -141,7 +141,7 @@ func CreateStation(c *gin.Context) {
 // UpdateStation godoc
 // @Summary Update a charging station
 // @Description Update an existing charging station by ID
-// @Tags charging-stations
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -181,7 +181,7 @@ func UpdateStation(c *gin.Context) {
 // DeleteStation godoc
 // @Summary Delete a charging station
 // @Description Delete a charging station by ID
-// @Tags charging-stations
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"
@@ -206,7 +206,7 @@ func DeleteStation(c *gin.Context) {
 // GetStationForecast godoc
 // @Summary Get charging station demand forecast
 // @Description Get forecasted demand for a charging station derived from its historical consumption
-// @Tags charging-stations
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param id path int true "Station ID"

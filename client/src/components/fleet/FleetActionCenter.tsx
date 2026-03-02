@@ -16,6 +16,8 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { mockActionItems, type ActionItem } from "@/shared/mock-data-actions";
+import { useAlerts } from "@/hooks/useApi";
+import type { Alert } from "@/shared/types";
 
 const MAX_ITEMS = 3;
 
@@ -90,8 +92,32 @@ const defaultConfig = {
 
 export function FleetActionCenter() {
   const [expandedOnMobile, setExpandedOnMobile] = useState(false);
+  const { data: alerts = [] } = useAlerts();
 
-  const allItems = mockActionItems;
+  // Parse standard Alerts into ActionItems for the new Action Center UI
+  const allItems: ActionItem[] = alerts.map((alert) => {
+    // Determine visual style based on alert type
+    let itemType = "daily-report"; // info
+    if (alert.type === "critical") itemType = "critical-battery";
+    if (alert.type === "warning") itemType = "service-approaching";
+
+    return {
+      id: alert.id,
+      priority: alert.type === "critical" ? "urgent" : "today",
+      type: itemType,
+      vehicleId: alert.vehicleId,
+      title: alert.title,
+      description: alert.message,
+      context: new Date(alert.timestamp).toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      actions: [], // Remove static buttons since real alerts are just informational notifications
+    };
+  });
+
   const displayItems = allItems.slice(0, MAX_ITEMS);
 
   return (

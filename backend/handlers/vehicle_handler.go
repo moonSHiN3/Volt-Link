@@ -15,7 +15,7 @@ import (
 // GetVehicles godoc
 // @Summary List vehicles
 // @Description Get a list of vehicles, optionally filtered by status or fleet_id
-// @Tags vehicles
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by status"
@@ -44,7 +44,7 @@ func GetVehicles(c *gin.Context) {
 // GetVehicle godoc
 // @Summary Get a vehicle
 // @Description Get a single vehicle by ID
-// @Tags vehicles
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param id path string true "Vehicle ID"
@@ -70,7 +70,7 @@ func GetVehicle(c *gin.Context) {
 // CreateVehicle godoc
 // @Summary Create a vehicle
 // @Description Create a new vehicle
-// @Tags vehicles
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param vehicle body models.Vehicle true "Vehicle object"
@@ -95,7 +95,7 @@ func CreateVehicle(c *gin.Context) {
 // UpdateVehicle godoc
 // @Summary Update a vehicle
 // @Description Update an existing vehicle by ID
-// @Tags vehicles
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param id path string true "Vehicle ID"
@@ -131,7 +131,7 @@ func UpdateVehicle(c *gin.Context) {
 // DeleteVehicle godoc
 // @Summary Delete a vehicle
 // @Description Delete a vehicle by ID
-// @Tags vehicles
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param id path string true "Vehicle ID"

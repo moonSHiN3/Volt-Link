@@ -13,7 +13,7 @@ import (
 // GetRecommendations godoc
 // @Summary Get all Recommendations
 // @Description Retrieve a list of all AI recommendations
-// @Tags recommendations
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by Status"
@@ -62,7 +62,7 @@ func GetRecommendations(c *gin.Context) {
 // GetRecommendation godoc
 // @Summary Get Recommendation by ID
 // @Description Retrieve a specific AI recommendation by its ID
-// @Tags recommendations
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param id path string true "Recommendation ID"
@@ -88,7 +88,7 @@ func GetRecommendation(c *gin.Context) {
 // CreateRecommendation godoc
 // @Summary Create a Recommendation
 // @Description Create a new AI recommendation
-// @Tags recommendations
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param recommendation body models.AIRecommendation true "AI Recommendation object"
@@ -113,7 +113,7 @@ func CreateRecommendation(c *gin.Context) {
 // UpdateRecommendation godoc
 // @Summary Update a Recommendation
 // @Description Update an existing AI recommendation by ID
-// @Tags recommendations
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param id path string true "Recommendation ID"
@@ -149,7 +149,7 @@ func UpdateRecommendation(c *gin.Context) {
 // DeleteRecommendation godoc
 // @Summary Delete a Recommendation
 // @Description Delete a specific AI recommendation by ID
-// @Tags recommendations
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param id path string true "Recommendation ID"

@@ -334,7 +334,7 @@ func GetDiscomCredits(c *gin.Context) {
 		TotalAmount     float64 `json:"total_amount"`
 	}
 
-	var specificTypes = []string{"v2g_credit", "ondc_credit", "battery_credit", "green_credit"}
+	var specificTypes = []string{"v2g_credit", "energy_credit", "battery_credit", "green_credit"}
 	var summary []CreditSummary
 
 	if err := database.DB.Model(&models.EnergyCreditTransaction{}).

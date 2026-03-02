@@ -13,7 +13,7 @@ import (
 // GetFleets godoc
 // @Summary List fleets
 // @Description Get a list of all fleets
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Success 200 {array} models.Fleet
@@ -31,7 +31,7 @@ func GetFleets(c *gin.Context) {
 // GetFleet godoc
 // @Summary Get a fleet
 // @Description Get a single fleet by ID
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
@@ -57,7 +57,7 @@ func GetFleet(c *gin.Context) {
 // CreateFleet godoc
 // @Summary Create a fleet
 // @Description Create a new fleet
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param fleet body models.Fleet true "Fleet object"
@@ -82,7 +82,7 @@ func CreateFleet(c *gin.Context) {
 // UpdateFleet godoc
 // @Summary Update a fleet
 // @Description Update an existing fleet by ID
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
@@ -118,7 +118,7 @@ func UpdateFleet(c *gin.Context) {
 // DeleteFleet godoc
 // @Summary Delete a fleet
 // @Description Delete a fleet by ID
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
@@ -137,7 +137,7 @@ func DeleteFleet(c *gin.Context) {
 // GetFleetVehicles godoc
 // @Summary List fleet vehicles
 // @Description Get a list of vehicles in a fleet
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
@@ -158,7 +158,7 @@ func GetFleetVehicles(c *gin.Context) {
 // GetFleetAnalytics godoc
 // @Summary Get fleet analytics
 // @Description Get analytics data for a fleet
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
@@ -211,7 +211,7 @@ func GetFleetAnalytics(c *gin.Context) {
 // GetFleetSessions godoc
 // @Summary List fleet sessions
 // @Description Get a list of charging sessions for a fleet
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
@@ -239,7 +239,7 @@ func GetFleetSessions(c *gin.Context) {
 // GetFleetCosts godoc
 // @Summary Get fleet costs
 // @Description Get cost analytics data for a specific fleet
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
@@ -273,7 +273,7 @@ func GetFleetCosts(c *gin.Context) {
 // GetFleetUsage godoc
 // @Summary Get fleet usage
 // @Description Get usage analytics data for a specific fleet
-// @Tags fleets
+// @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"

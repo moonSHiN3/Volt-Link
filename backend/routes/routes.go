@@ -47,6 +47,9 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/fleets/:id/sessions", handlers.GetFleetSessions)
 		v1.GET("/fleets/:id/costs", handlers.GetFleetCosts)
 		v1.GET("/fleets/:id/usage", handlers.GetFleetUsage)
+		v1.GET("/fleets/:id/alerts", handlers.GetAlerts)
+		v1.PATCH("/fleets/:id/alerts/:alert_id/read", handlers.MarkAlertRead)
+		v1.PATCH("/fleets/:id/alerts/read-all", handlers.MarkAllAlertsRead)
 
 		v1.GET("/vehicles", handlers.GetVehicles)
 		v1.GET("/vehicles/extended", handlers.GetExtendedVehicles)
@@ -79,19 +82,6 @@ func SetupRouter() *gin.Engine {
 		v1.PUT("/bookings/:id", handlers.UpdateBooking)
 		v1.DELETE("/bookings/:id", handlers.DeleteBooking)
 
-		v1.GET("/grid-locations", handlers.GetGridLocations)
-		v1.GET("/grid-locations/:id", handlers.GetGridLocation)
-		v1.POST("/grid-locations", handlers.CreateGridLocation)
-		v1.PUT("/grid-locations/:id", handlers.UpdateGridLocation)
-		v1.DELETE("/grid-locations/:id", handlers.DeleteGridLocation)
-
-		v1.GET("/grid-tariffs", handlers.GetGridTariffs)
-		v1.GET("/grid-tariffs/:id", handlers.GetGridTariff)
-		v1.POST("/grid-tariffs", handlers.CreateGridTariff)
-		v1.PUT("/grid-tariffs/:id", handlers.UpdateGridTariff)
-		v1.DELETE("/grid-tariffs/:id", handlers.DeleteGridTariff)
-		v1.GET("/grid-pricing-logs", handlers.GetGridPricingChangeLogs)
-
 		v1.GET("/energy-sources", handlers.GetEnergySources)
 		v1.GET("/energy-sources/:id", handlers.GetEnergySource)
 		v1.POST("/energy-sources", handlers.CreateEnergySource)
@@ -101,10 +91,6 @@ func SetupRouter() *gin.Engine {
 
 		v1.GET("/driver-compliance-logs", handlers.GetDriverComplianceLogs)
 
-		v1.GET("/alerts", handlers.GetAlerts)
-		v1.PATCH("/alerts/:id/read", handlers.MarkAlertRead)
-		v1.PATCH("/alerts/read-all", handlers.MarkAllAlertsRead)
-
 		discom := v1.Group("/discom")
 		{
 			discom.GET("/dashboard", handlers.GetDiscomDashboard)
@@ -113,6 +99,20 @@ func SetupRouter() *gin.Engine {
 			discom.GET("/revenue", handlers.GetDiscomRevenue)
 			discom.GET("/demand-forecast", handlers.GetDiscomDemandForecast)
 			discom.GET("/credits", handlers.GetDiscomCredits)
+
+			// Consolidated Grid APIs
+			discom.GET("/grid-locations", handlers.GetGridLocations)
+			discom.GET("/grid-locations/:id", handlers.GetGridLocation)
+			discom.POST("/grid-locations", handlers.CreateGridLocation)
+			discom.PUT("/grid-locations/:id", handlers.UpdateGridLocation)
+			discom.DELETE("/grid-locations/:id", handlers.DeleteGridLocation)
+
+			discom.GET("/grid-tariffs", handlers.GetGridTariffs)
+			discom.GET("/grid-tariffs/:id", handlers.GetGridTariff)
+			discom.POST("/grid-tariffs", handlers.CreateGridTariff)
+			discom.PUT("/grid-tariffs/:id", handlers.UpdateGridTariff)
+			discom.DELETE("/grid-tariffs/:id", handlers.DeleteGridTariff)
+			discom.GET("/grid-pricing-logs", handlers.GetGridPricingChangeLogs)
 		}
 
 		// B2C Customer APIs

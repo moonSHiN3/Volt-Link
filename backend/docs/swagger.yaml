@@ -79,7 +79,12 @@ definitions:
       session_id:
         type: string
       type:
-        description: ondc_credit, v2g_credit, green_credit, battery_credit
+        description: energy_credit, v2g_credit, green_credit, battery_credit
+        enum:
+        - energy_credit
+        - v2g_credit
+        - green_credit
+        - battery_credit
         type: string
     required:
     - account_id
@@ -404,8 +409,8 @@ definitions:
         type: number
       id:
         type: integer
-      time_to_grid_mins:
-        type: integer
+      time_of_day:
+        type: string
     type: object
   models.DriverComplianceLog:
     properties:
@@ -489,7 +494,7 @@ definitions:
       reference_session_id:
         type: string
       transaction_type:
-        description: ondc_credit, v2g_credit, battery_credit, green_credit, transfer,
+        description: energy_credit, v2g_credit, battery_credit, green_credit, transfer,
           sell
         type: string
     type: object
@@ -897,95 +902,6 @@ info:
   title: VoltLink API
   version: "1.0"
 paths:
-  /alerts:
-    get:
-      consumes:
-      - application/json
-      description: Get alerts
-      parameters:
-      - description: Fleet ID to filter by
-        in: query
-        name: fleet_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.Alert'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get alerts
-      tags:
-      - alerts
-  /alerts/{id}/read:
-    patch:
-      consumes:
-      - application/json
-      description: Mark a single alert as read
-      parameters:
-      - description: Alert ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Mark alert as read
-      tags:
-      - alerts
-  /alerts/read-all:
-    patch:
-      consumes:
-      - application/json
-      description: Mark all alerts as read, optionally filtered by fleet_id
-      parameters:
-      - description: Fleet ID to filter by
-        in: query
-        name: fleet_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Mark all alerts as read
-      tags:
-      - alerts
   /b2c/bookings/{id}/cancel:
     post:
       consumes:
@@ -1542,7 +1458,7 @@ paths:
             type: object
       summary: Get all Bookings
       tags:
-      - bookings
+      - b2c
     post:
       consumes:
       - application/json
@@ -1573,7 +1489,7 @@ paths:
             type: object
       summary: Create a Booking
       tags:
-      - bookings
+      - b2c
   /bookings/{id}:
     delete:
       consumes:
@@ -1600,7 +1516,7 @@ paths:
             type: object
       summary: Delete a Booking
       tags:
-      - bookings
+      - b2c
     get:
       consumes:
       - application/json
@@ -1630,7 +1546,7 @@ paths:
             type: object
       summary: Get Booking by ID
       tags:
-      - bookings
+      - b2c
     put:
       consumes:
       - application/json
@@ -1671,7 +1587,7 @@ paths:
             type: object
       summary: Update a Booking
       tags:
-      - bookings
+      - b2c
   /charging-stations:
     get:
       consumes:
@@ -1694,7 +1610,7 @@ paths:
             type: object
       summary: List charging stations
       tags:
-      - charging-stations
+      - discom
     post:
       consumes:
       - application/json
@@ -1727,7 +1643,7 @@ paths:
             type: object
       summary: Create a charging station
       tags:
-      - charging-stations
+      - discom
   /charging-stations/{id}:
     delete:
       consumes:
@@ -1762,7 +1678,7 @@ paths:
             type: object
       summary: Delete a charging station
       tags:
-      - charging-stations
+      - discom
     get:
       consumes:
       - application/json
@@ -1800,7 +1716,7 @@ paths:
             type: object
       summary: Get a charging station
       tags:
-      - charging-stations
+      - discom
     put:
       consumes:
       - application/json
@@ -1844,7 +1760,7 @@ paths:
             type: object
       summary: Update a charging station
       tags:
-      - charging-stations
+      - discom
   /charging-stations/{id}/forecast:
     get:
       consumes:
@@ -1884,7 +1800,7 @@ paths:
             type: object
       summary: Get charging station demand forecast
       tags:
-      - charging-stations
+      - discom
   /charging-stations/{id}/issues:
     get:
       consumes:
@@ -1923,7 +1839,7 @@ paths:
             type: object
       summary: Get station issues
       tags:
-      - charging-stations
+      - discom
     post:
       consumes:
       - application/json
@@ -1961,7 +1877,7 @@ paths:
             type: object
       summary: Report station issue
       tags:
-      - charging-stations
+      - discom
   /charging-stations/{id}/rates:
     get:
       consumes:
@@ -2000,7 +1916,7 @@ paths:
             type: object
       summary: Get live rate detail for a station
       tags:
-      - charging-stations
+      - discom
   /charging-stations/{id}/ratings:
     get:
       consumes:
@@ -2034,7 +1950,7 @@ paths:
             type: object
       summary: Get station ratings
       tags:
-      - charging-stations
+      - discom
     post:
       consumes:
       - application/json
@@ -2072,7 +1988,7 @@ paths:
             type: object
       summary: Rate a charging station
       tags:
-      - charging-stations
+      - discom
   /discom/consumption:
     get:
       consumes:
@@ -2200,6 +2116,340 @@ paths:
       summary: Get DISCOM Demand Forecast
       tags:
       - discom
+  /discom/grid-locations:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all grid locations
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.GridLocation'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get all Grid Locations
+      tags:
+      - discom
+    post:
+      consumes:
+      - application/json
+      description: Create a new grid location
+      parameters:
+      - description: Grid Location object
+        in: body
+        name: location
+        required: true
+        schema:
+          $ref: '#/definitions/models.GridLocation'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.GridLocation'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create a Grid Location
+      tags:
+      - discom
+  /discom/grid-locations/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a specific grid location by ID
+      parameters:
+      - description: Grid Location ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete a Grid Location
+      tags:
+      - discom
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific grid location by its ID
+      parameters:
+      - description: Grid Location ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.GridLocation'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Grid Location by ID
+      tags:
+      - discom
+    put:
+      consumes:
+      - application/json
+      description: Update an existing grid location by ID
+      parameters:
+      - description: Grid Location ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated Grid Location object
+        in: body
+        name: location
+        required: true
+        schema:
+          $ref: '#/definitions/models.GridLocation'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.GridLocation'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update a Grid Location
+      tags:
+      - discom
+  /discom/grid-pricing-change-logs:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of grid pricing change logs
+      parameters:
+      - description: Filter by Tariff ID
+        in: query
+        name: tariff_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.GridPricingChangeLog'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Grid Pricing Change Logs
+      tags:
+      - discom
+  /discom/grid-tariffs:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all grid tariffs
+      parameters:
+      - description: Filter by Location ID
+        in: query
+        name: location_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.GridTariff'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get all Grid Tariffs
+      tags:
+      - discom
+    post:
+      consumes:
+      - application/json
+      description: Create a new grid tariff
+      parameters:
+      - description: Grid Tariff object
+        in: body
+        name: tariff
+        required: true
+        schema:
+          $ref: '#/definitions/models.GridTariff'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.GridTariff'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Create a Grid Tariff
+      tags:
+      - discom
+  /discom/grid-tariffs/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a specific grid tariff by ID
+      parameters:
+      - description: Grid Tariff ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Delete a Grid Tariff
+      tags:
+      - discom
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific grid tariff by its ID
+      parameters:
+      - description: Grid Tariff ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.GridTariff'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get Grid Tariff by ID
+      tags:
+      - discom
+    put:
+      consumes:
+      - application/json
+      description: Update an existing grid tariff by ID
+      parameters:
+      - description: Grid Tariff ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated Grid Tariff object
+        in: body
+        name: tariff
+        required: true
+        schema:
+          $ref: '#/definitions/models.GridTariff'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.GridTariff'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update a Grid Tariff
+      tags:
+      - discom
   /discom/power-generation:
     get:
       consumes:
@@ -2319,7 +2569,7 @@ paths:
             type: object
       summary: Get Energy Credit Accounts
       tags:
-      - energy-credits
+      - credits
   /energy-credit-accounts/{id}:
     get:
       consumes:
@@ -2350,7 +2600,7 @@ paths:
             type: object
       summary: Get Energy Credit Account by ID
       tags:
-      - energy-credits
+      - credits
   /energy-sources:
     get:
       consumes:
@@ -2377,7 +2627,7 @@ paths:
             type: object
       summary: Get all Energy Sources
       tags:
-      - energy
+      - discom
     post:
       consumes:
       - application/json
@@ -2408,7 +2658,7 @@ paths:
             type: object
       summary: Create an Energy Source
       tags:
-      - energy
+      - discom
   /energy-sources/{id}:
     get:
       consumes:
@@ -2439,7 +2689,7 @@ paths:
             type: object
       summary: Get Energy Source by ID
       tags:
-      - energy
+      - discom
   /fleets:
     get:
       consumes:
@@ -2462,7 +2712,7 @@ paths:
             type: object
       summary: List fleets
       tags:
-      - fleets
+      - fleet
     post:
       consumes:
       - application/json
@@ -2495,7 +2745,7 @@ paths:
             type: object
       summary: Create a fleet
       tags:
-      - fleets
+      - fleet
   /fleets/{id}:
     delete:
       consumes:
@@ -2524,7 +2774,7 @@ paths:
             type: object
       summary: Delete a fleet
       tags:
-      - fleets
+      - fleet
     get:
       consumes:
       - application/json
@@ -2556,7 +2806,7 @@ paths:
             type: object
       summary: Get a fleet
       tags:
-      - fleets
+      - fleet
     put:
       consumes:
       - application/json
@@ -2600,7 +2850,103 @@ paths:
             type: object
       summary: Update a fleet
       tags:
-      - fleets
+      - fleet
+  /fleets/{id}/alerts:
+    get:
+      consumes:
+      - application/json
+      description: Get alerts
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Alert'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get alerts
+      tags:
+      - fleet
+  /fleets/{id}/alerts/{alert_id}/read:
+    patch:
+      consumes:
+      - application/json
+      description: Mark a single alert as read
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Alert ID
+        in: path
+        name: alert_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Mark alert as read
+      tags:
+      - fleet
+  /fleets/{id}/alerts/read-all:
+    patch:
+      consumes:
+      - application/json
+      description: Mark all alerts as read, optionally filtered by fleet_id
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Mark all alerts as read
+      tags:
+      - fleet
   /fleets/{id}/analytics:
     get:
       consumes:
@@ -2628,7 +2974,7 @@ paths:
             type: object
       summary: Get fleet analytics
       tags:
-      - fleets
+      - fleet
   /fleets/{id}/costs:
     get:
       consumes:
@@ -2665,7 +3011,7 @@ paths:
             type: object
       summary: Get fleet costs
       tags:
-      - fleets
+      - fleet
   /fleets/{id}/sessions:
     get:
       consumes:
@@ -2698,7 +3044,7 @@ paths:
             type: object
       summary: List fleet sessions
       tags:
-      - fleets
+      - fleet
   /fleets/{id}/usage:
     get:
       consumes:
@@ -2735,7 +3081,7 @@ paths:
             type: object
       summary: Get fleet usage
       tags:
-      - fleets
+      - fleet
   /fleets/{id}/vehicles:
     get:
       consumes:
@@ -2764,341 +3110,7 @@ paths:
             type: object
       summary: List fleet vehicles
       tags:
-      - fleets
-  /grid-locations:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a list of all grid locations
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.GridLocation'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get all Grid Locations
-      tags:
-      - grid
-    post:
-      consumes:
-      - application/json
-      description: Create a new grid location
-      parameters:
-      - description: Grid Location object
-        in: body
-        name: location
-        required: true
-        schema:
-          $ref: '#/definitions/models.GridLocation'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/models.GridLocation'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Create a Grid Location
-      tags:
-      - grid
-  /grid-locations/{id}:
-    delete:
-      consumes:
-      - application/json
-      description: Delete a specific grid location by ID
-      parameters:
-      - description: Grid Location ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Delete a Grid Location
-      tags:
-      - grid
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a specific grid location by its ID
-      parameters:
-      - description: Grid Location ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.GridLocation'
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Grid Location by ID
-      tags:
-      - grid
-    put:
-      consumes:
-      - application/json
-      description: Update an existing grid location by ID
-      parameters:
-      - description: Grid Location ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Updated Grid Location object
-        in: body
-        name: location
-        required: true
-        schema:
-          $ref: '#/definitions/models.GridLocation'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.GridLocation'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties: true
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Update a Grid Location
-      tags:
-      - grid
-  /grid-pricing-change-logs:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a list of grid pricing change logs
-      parameters:
-      - description: Filter by Tariff ID
-        in: query
-        name: tariff_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.GridPricingChangeLog'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Grid Pricing Change Logs
-      tags:
-      - grid
-  /grid-tariffs:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a list of all grid tariffs
-      parameters:
-      - description: Filter by Location ID
-        in: query
-        name: location_id
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.GridTariff'
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get all Grid Tariffs
-      tags:
-      - grid
-    post:
-      consumes:
-      - application/json
-      description: Create a new grid tariff
-      parameters:
-      - description: Grid Tariff object
-        in: body
-        name: tariff
-        required: true
-        schema:
-          $ref: '#/definitions/models.GridTariff'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/models.GridTariff'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Create a Grid Tariff
-      tags:
-      - grid
-  /grid-tariffs/{id}:
-    delete:
-      consumes:
-      - application/json
-      description: Delete a specific grid tariff by ID
-      parameters:
-      - description: Grid Tariff ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Delete a Grid Tariff
-      tags:
-      - grid
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a specific grid tariff by its ID
-      parameters:
-      - description: Grid Tariff ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.GridTariff'
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Grid Tariff by ID
-      tags:
-      - grid
-    put:
-      consumes:
-      - application/json
-      description: Update an existing grid tariff by ID
-      parameters:
-      - description: Grid Tariff ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Updated Grid Tariff object
-        in: body
-        name: tariff
-        required: true
-        schema:
-          $ref: '#/definitions/models.GridTariff'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.GridTariff'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties: true
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Update a Grid Tariff
-      tags:
-      - grid
+      - fleet
   /recommendations:
     get:
       consumes:
@@ -3130,7 +3142,7 @@ paths:
             type: object
       summary: Get all Recommendations
       tags:
-      - recommendations
+      - vehicle
     post:
       consumes:
       - application/json
@@ -3161,7 +3173,7 @@ paths:
             type: object
       summary: Create a Recommendation
       tags:
-      - recommendations
+      - vehicle
   /recommendations/{id}:
     delete:
       consumes:
@@ -3188,7 +3200,7 @@ paths:
             type: object
       summary: Delete a Recommendation
       tags:
-      - recommendations
+      - vehicle
     get:
       consumes:
       - application/json
@@ -3218,7 +3230,7 @@ paths:
             type: object
       summary: Get Recommendation by ID
       tags:
-      - recommendations
+      - vehicle
     put:
       consumes:
       - application/json
@@ -3259,7 +3271,7 @@ paths:
             type: object
       summary: Update a Recommendation
       tags:
-      - recommendations
+      - vehicle
   /users:
     get:
       consumes:
@@ -3469,7 +3481,7 @@ paths:
             type: object
       summary: List vehicles
       tags:
-      - vehicles
+      - vehicle
     post:
       consumes:
       - application/json
@@ -3502,7 +3514,7 @@ paths:
             type: object
       summary: Create a vehicle
       tags:
-      - vehicles
+      - vehicle
   /vehicles/{id}:
     delete:
       consumes:
@@ -3531,7 +3543,7 @@ paths:
             type: object
       summary: Delete a vehicle
       tags:
-      - vehicles
+      - vehicle
     get:
       consumes:
       - application/json
@@ -3563,7 +3575,7 @@ paths:
             type: object
       summary: Get a vehicle
       tags:
-      - vehicles
+      - vehicle
     put:
       consumes:
       - application/json
@@ -3607,5 +3619,5 @@ paths:
             type: object
       summary: Update a vehicle
       tags:
-      - vehicles
+      - vehicle
 swagger: "2.0"

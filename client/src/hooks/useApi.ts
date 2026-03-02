@@ -97,9 +97,9 @@ export function useUsage(fleetId: string = 'FLEET001', filters?: { startDate?: s
 
 export function useAlerts(fleetId: string = 'FLEET001') {
   return useQuery<Alert[]>({
-    queryKey: ['/api/v1/alerts', fleetId],
+    queryKey: ['/api/v1/fleets', fleetId, 'alerts'],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/alerts?fleet_id=${fleetId}`);
+      const res = await fetch(`/api/v1/fleets/${fleetId}/alerts`);
       if (!res.ok) throw new Error('Failed to fetch alerts');
       return res.json();
     }
@@ -111,7 +111,7 @@ export function useMarkAlertRead(fleetId: string = 'FLEET001') {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`/api/v1/alerts/${id}/read`, {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/alerts/${id}/read`, {
         method: 'PATCH',
       });
       if (!res.ok) throw new Error('Failed to mark alert read');
@@ -123,7 +123,7 @@ export function useMarkAlertRead(fleetId: string = 'FLEET001') {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/v1/alerts', fleetId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/v1/fleets', fleetId, 'alerts'] });
     },
   });
 }
@@ -133,7 +133,7 @@ export function useMarkAllAlertsRead(fleetId: string = 'FLEET001') {
 
   return useMutation({
     mutationFn: async () => {
-      const res = await fetch(`/api/v1/alerts/read-all?fleet_id=${fleetId}`, {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/alerts/read-all`, {
         method: 'PATCH',
       });
       if (!res.ok) throw new Error('Failed to mark all alerts read');
@@ -144,7 +144,7 @@ export function useMarkAllAlertsRead(fleetId: string = 'FLEET001') {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/v1/alerts', fleetId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/v1/fleets', fleetId, 'alerts'] });
     },
   });
 }

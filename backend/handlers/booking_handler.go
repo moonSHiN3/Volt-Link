@@ -13,7 +13,7 @@ import (
 // GetBookings godoc
 // @Summary Get all Bookings
 // @Description Retrieve a list of all bookings
-// @Tags bookings
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by Status"
@@ -42,7 +42,7 @@ func GetBookings(c *gin.Context) {
 // GetBooking godoc
 // @Summary Get Booking by ID
 // @Description Retrieve a specific booking by its ID
-// @Tags bookings
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"
@@ -68,7 +68,7 @@ func GetBooking(c *gin.Context) {
 // CreateBooking godoc
 // @Summary Create a Booking
 // @Description Create a new booking
-// @Tags bookings
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param booking body models.Booking true "Booking object"
@@ -93,7 +93,7 @@ func CreateBooking(c *gin.Context) {
 // UpdateBooking godoc
 // @Summary Update a Booking
 // @Description Update an existing booking by ID
-// @Tags bookings
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"
@@ -129,7 +129,7 @@ func UpdateBooking(c *gin.Context) {
 // DeleteBooking godoc
 // @Summary Delete a Booking
 // @Description Delete a specific booking by ID
-// @Tags bookings
+// @Tags b2c
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"

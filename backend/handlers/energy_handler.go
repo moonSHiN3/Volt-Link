@@ -13,7 +13,7 @@ import (
 // GetEnergySources godoc
 // @Summary Get all Energy Sources
 // @Description Retrieve a list of all energy sources
-// @Tags energy
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param active query boolean false "Filter by active status"
@@ -38,7 +38,7 @@ func GetEnergySources(c *gin.Context) {
 // GetEnergySource godoc
 // @Summary Get Energy Source by ID
 // @Description Retrieve a specific energy source by its ID
-// @Tags energy
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param id path string true "Energy Source ID"
@@ -64,7 +64,7 @@ func GetEnergySource(c *gin.Context) {
 // CreateEnergySource godoc
 // @Summary Create an Energy Source
 // @Description Create a new energy source
-// @Tags energy
+// @Tags discom
 // @Accept json
 // @Produce json
 // @Param source body models.EnergySource true "Energy Source object"
@@ -89,7 +89,7 @@ func CreateEnergySource(c *gin.Context) {
 // GetEnergyCreditAccounts godoc
 // @Summary Get Energy Credit Accounts
 // @Description Retrieve a list of energy credit accounts
-// @Tags energy-credits
+// @Tags credits
 // @Accept json
 // @Produce json
 // @Success 200 {array} models.EnergyCreditAccount
@@ -107,7 +107,7 @@ func GetEnergyCreditAccounts(c *gin.Context) {
 // GetEnergyCreditAccount godoc
 // @Summary Get Energy Credit Account by ID
 // @Description Retrieve a specific energy credit account by its ID
-// @Tags energy-credits
+// @Tags credits
 // @Accept json
 // @Produce json
 // @Param id path string true "Energy Credit Account ID"

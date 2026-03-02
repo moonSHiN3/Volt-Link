@@ -30,7 +30,7 @@ type EarnCreditsRequest struct {
 	AccountID string  `json:"account_id" binding:"required"`
 	SessionID string  `json:"session_id" binding:"required"`
 	Amount    float64 `json:"amount" binding:"required,gt=0"`
-	Type      string  `json:"type" binding:"required"` // ondc_credit, v2g_credit, green_credit, battery_credit
+	Type      string  `json:"type" binding:"required,oneof=energy_credit v2g_credit green_credit battery_credit"` // energy_credit, v2g_credit, green_credit, battery_credit
 }
 
 // GetUserCredits godoc
