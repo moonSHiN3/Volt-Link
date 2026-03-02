@@ -29,7 +29,7 @@ import { ActiveChargingSessions } from "@/components/fleet/ActiveChargingSession
 import { StationStatus } from "@/components/fleet/StationStatus";
 
 
-function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
+function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "evs" | "stations">("all");
@@ -184,21 +184,28 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
         </div>
       </div>
 
-      <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
-        <div ref={mapContainer} className="w-full h-full" />
-        <div className="absolute bottom-4 right-4 z-[1000]">
-          <div className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
-            isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
-          )}>
-            <PhCar className="w-3 h-3" weight="duotone" />
-            <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
-            <span className="opacity-30">·</span>
-            <MapPin className="w-3 h-3" />
-            <span data-testid="text-station-count">{stations.length} stations</span>
-          </div>
+      <div className="map-action-grid">
+        <div className="map-col">
+          <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
+            <div ref={mapContainer} className="w-full h-full" />
+            <div className="absolute bottom-4 right-4 z-[1000]">
+              <div className={cn(
+                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
+                isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
+              )}>
+                <PhCar className="w-3 h-3" weight="duotone" />
+                <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
+                <span className="opacity-30">·</span>
+                <MapPin className="w-3 h-3" />
+                <span data-testid="text-station-count">{stations.length} stations</span>
+              </div>
+            </div>
+          </Card>
         </div>
-      </Card>
+        <div className="action-col">
+          <FleetActionCenter />
+        </div>
+      </div>
     </div>
   );
 }
@@ -331,14 +338,7 @@ export default function FleetStatus() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-6 items-stretch">
-          <div>
-            <FleetMapSection vehicles={vehicles} stations={stations} />
-          </div>
-          <div className="flex flex-col">
-            <FleetActionCenter />
-          </div>
-        </div>
+        <FleetMapWithActionCenter vehicles={vehicles} stations={stations} />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <ActiveChargingSessions />

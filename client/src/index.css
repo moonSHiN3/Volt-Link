@@ -736,6 +736,29 @@
     }
   }
 
+  .map-action-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .map-action-grid .map-col {
+    grid-column: span 3;
+  }
+  .map-action-grid .action-col {
+    grid-column: span 1;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 1280px) {
+    .map-action-grid {
+      grid-template-columns: 1fr;
+    }
+    .map-action-grid .map-col,
+    .map-action-grid .action-col {
+      grid-column: span 1;
+    }
+  }
+
   /* ============================================
      BASE CARD STRUCTURE
      ============================================ */
