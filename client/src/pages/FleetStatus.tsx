@@ -213,8 +213,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
       </div>
       <div className="action-col flex flex-col">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold flex items-center gap-2" data-testid="text-action-center-title">
-            <PhTarget className="w-5 h-5" weight="duotone" />
+          <h2 className="text-lg font-semibold" data-testid="text-action-center-title">
             Action Center
           </h2>
           <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-display tabular-nums">
