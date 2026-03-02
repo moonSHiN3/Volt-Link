@@ -66,16 +66,6 @@ function ActionCenterContent({
 }) {
   return (
     <div className="flex flex-col flex-1 min-h-0" data-testid="section-action-center">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold flex items-center gap-2">
-          <PhTarget className="w-4 h-4" weight="duotone" />
-          Action Center
-        </h3>
-        <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[10px] font-semibold font-display tabular-nums">
-          {total}
-        </span>
-      </div>
-
       <div className="card-with-corners p-4 flex-1 min-h-0 overflow-y-auto space-y-2">
         <div className="corner-accents" />
         {items.map((item) => (

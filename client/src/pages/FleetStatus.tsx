@@ -16,7 +16,9 @@ import {
   CheckCircle as PhCheckCircle,
   Wrench as PhWrench,
   Pulse,
+  Crosshair as PhTarget,
 } from "@phosphor-icons/react";
+import { mockActionItems } from "@/shared/mock-data-actions";
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -155,25 +157,22 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
-          <div className="flex items-center gap-4 mt-2">
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
-            </span>
-          </div>
-        </div>
-      </div>
-
       <div className="map-action-grid">
         <div className="map-col">
+          <div className="mb-4">
+            <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
+            <div className="flex items-center gap-4 mt-2">
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
+              </span>
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
+              </span>
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
+              </span>
+            </div>
+          </div>
           <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
           <div ref={mapContainer} className="w-full h-full" />
           <div className="absolute top-3 left-3 z-[1000]">
@@ -212,7 +211,16 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           </div>
         </Card>
       </div>
-      <div className="action-col">
+      <div className="action-col flex flex-col">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold flex items-center gap-2" data-testid="text-action-center-title">
+            <PhTarget className="w-5 h-5" weight="duotone" />
+            Action Center
+          </h2>
+          <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[10px] font-semibold font-display tabular-nums">
+            {mockActionItems.length}
+          </span>
+        </div>
         <FleetActionCenter />
       </div>
       </div>
