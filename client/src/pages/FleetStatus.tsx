@@ -159,9 +159,9 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
     <div className="space-y-4">
       <div className="map-action-grid">
         <div className="map-col">
-          <div className="mb-4">
+          <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
-            <div className="flex items-center gap-4 mt-2">
+            <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
               </span>
@@ -175,7 +175,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           </div>
           <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
           <div ref={mapContainer} className="w-full h-full" />
-          <div className="absolute top-3 left-3 z-[1000]">
+          <div className="absolute top-3 right-3 z-[1000]">
             <div className={cn(
               "flex rounded-lg overflow-hidden shadow-lg",
               isDark ? "bg-[#1a1a1a]/90 border border-white/10" : "bg-white/95 border border-black/10 shadow-md"
@@ -217,7 +217,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             <PhTarget className="w-5 h-5" weight="duotone" />
             Action Center
           </h2>
-          <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-500 text-[10px] font-semibold font-display tabular-nums">
+          <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-display tabular-nums">
             {mockActionItems.length}
           </span>
         </div>
