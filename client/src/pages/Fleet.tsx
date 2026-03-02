@@ -110,7 +110,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
       </div>
 
       <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
-        <span className="text-xs text-muted-foreground">Battery</span>
+        <span className="text-xs text-neutral-teal-300">Battery</span>
         <span
           className="text-2xl font-black font-display tabular-nums"
           style={{ color: getBatteryColor(battery.percentage) }}
@@ -121,25 +121,25 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
       </div>
 
       <div className="space-y-2.5">
-        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
           </span>
           <span>Zone: {location.zone}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <Lightning className="w-3.5 h-3.5" weight="duotone" />
           </span>
           <span>Last charged: {battery.lastCharged}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <PhUserCircle className="w-3.5 h-3.5" weight="duotone" />
           </span>
           <span>Driver: {driver?.name || "Unassigned"}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <span
               className="w-2 h-2 rounded-full"
@@ -200,11 +200,11 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
           {battery.percentage}%
         </span>
       </td>
-      <td className="p-4 text-muted-foreground text-xs font-display tabular-nums">
+      <td className="p-4 text-neutral-teal-300 text-xs font-display tabular-nums">
         ~{range.estimated} {range.unit}
       </td>
-      <td className="p-4 text-muted-foreground text-xs">{location.zone}</td>
-      <td className="p-4 text-muted-foreground text-xs">{driver?.name || "—"}</td>
+      <td className="p-4 text-neutral-teal-300 text-xs">{location.zone}</td>
+      <td className="p-4 text-neutral-teal-300 text-xs">{driver?.name || "—"}</td>
       <td className="p-4">
         <div className="flex items-center gap-2 text-xs">
           <span
@@ -216,7 +216,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
                 : "#04eaaa",
             }}
           />
-          <span className="text-muted-foreground">
+          <span className="text-neutral-teal-300">
             {status === "in-service"
               ? "In Service"
               : status === "offline"
@@ -225,7 +225,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
           </span>
         </div>
       </td>
-      <td className="p-4 text-muted-foreground text-xs">{battery.lastCharged}</td>
+      <td className="p-4 text-neutral-teal-300 text-xs">{battery.lastCharged}</td>
     </tr>
   );
 }
