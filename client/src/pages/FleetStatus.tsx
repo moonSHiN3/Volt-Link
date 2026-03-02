@@ -154,57 +154,48 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
   }, [mapFilter, clearMarkers, vehicles, stations]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
-          <div className="flex items-center gap-4 mt-2">
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
-            </span>
-          </div>
-        </div>
-        <div className="tab-group">
-          {(["all", "evs", "stations"] as const).map((f) => (
-            <button
-              key={f}
-              className={cn("tab-button", mapFilter === f && "active")}
-              onClick={() => setMapFilter(f)}
-              data-testid={`button-map-filter-${f}`}
-            >
-              {f === "all" ? "All" : f === "evs" ? "EVs" : "Stations"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="map-action-grid">
-        <div className="map-col">
-          <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
-            <div ref={mapContainer} className="w-full h-full" />
-            <div className="absolute bottom-4 right-4 z-[1000]">
-              <div className={cn(
-                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
-                isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
-              )}>
-                <PhCar className="w-3 h-3" weight="duotone" />
-                <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
-                <span className="opacity-30">·</span>
-                <MapPin className="w-3 h-3" />
-                <span data-testid="text-station-count">{stations.length} stations</span>
-              </div>
+    <div className="map-action-grid">
+      <div className="map-col">
+        <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
+          <div ref={mapContainer} className="w-full h-full" />
+          <div className="absolute top-3 left-3 z-[1000]">
+            <div className={cn(
+              "flex rounded-lg overflow-hidden shadow-lg",
+              isDark ? "bg-[#1a1a1a]/90 border border-white/10" : "bg-white/95 border border-black/10 shadow-md"
+            )}>
+              {(["all", "evs", "stations"] as const).map((f) => (
+                <button
+                  key={f}
+                  className={cn(
+                    "px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                    mapFilter === f
+                      ? "bg-brand-green text-white"
+                      : isDark ? "text-white/60 hover:text-white/90" : "text-black/50 hover:text-black/80"
+                  )}
+                  onClick={() => setMapFilter(f)}
+                  data-testid={`button-map-filter-${f}`}
+                >
+                  {f === "all" ? "All" : f === "evs" ? "EVs" : "Stations"}
+                </button>
+              ))}
             </div>
-          </Card>
-        </div>
-        <div className="action-col">
-          <FleetActionCenter />
-        </div>
+          </div>
+          <div className="absolute bottom-4 right-4 z-[1000]">
+            <div className={cn(
+              "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
+              isDark ? "bg-[#1a1a1a]/90 text-white/70 shadow-lg" : "bg-white/95 text-black/50 shadow-md"
+            )}>
+              <PhCar className="w-3 h-3" weight="duotone" />
+              <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
+              <span className="opacity-30">·</span>
+              <MapPin className="w-3 h-3" />
+              <span data-testid="text-station-count">{stations.length} stations</span>
+            </div>
+          </div>
+        </Card>
+      </div>
+      <div className="action-col">
+        <FleetActionCenter />
       </div>
     </div>
   );
