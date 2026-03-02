@@ -154,9 +154,27 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
   }, [mapFilter, clearMarkers, vehicles, stations]);
 
   return (
-    <div className="map-action-grid">
-      <div className="map-col">
-        <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
+          <div className="flex items-center gap-4 mt-2">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
+            </span>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
+            </span>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="map-action-grid">
+        <div className="map-col">
+          <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
           <div ref={mapContainer} className="w-full h-full" />
           <div className="absolute top-3 left-3 z-[1000]">
             <div className={cn(
@@ -196,6 +214,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
       </div>
       <div className="action-col">
         <FleetActionCenter />
+      </div>
       </div>
     </div>
   );
