@@ -316,6 +316,21 @@ export const mockCPOStations: CPOStation[] = [
   },
 ];
 
+export interface StationStatusData {
+  id: string;
+  name: string;
+  total: number;
+  occupied: number;
+  available: number;
+}
+
+export const mockStationStatus: StationStatusData[] = [
+  { id: "STN-001", name: "Tech Park Station", total: 10, occupied: 8, available: 2 },
+  { id: "STN-002", name: "Mall Road Hub", total: 10, occupied: 6, available: 4 },
+  { id: "STN-003", name: "Airport Road CS", total: 10, occupied: 3, available: 7 },
+  { id: "STN-004", name: "Central Plaza CS", total: 10, occupied: 10, available: 0 },
+];
+
 export function filterCPOStations(
   stations: CPOStation[],
   filters: {

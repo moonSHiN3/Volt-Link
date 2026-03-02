@@ -1,0 +1,867 @@
+# VoltLink - Fleet Status Page Redesign (Complete Implementation)
+
+## Context
+
+Redesign the Fleet Status page to be a comprehensive command center for Fleet Managers. This is the FIRST page they see when logging in, so it must provide immediate visibility into critical actions, vehicle locations, and fleet operations.
+
+**CRITICAL DESIGN CONSISTENCY:**
+- ✅ Use 100% EXISTING components from the established design system
+- ✅ Use existing `card-with-corners` class with `<div className="corner-accents" />` for ALL cards
+- ✅ Use existing button styles
+- ✅ Use existing `search-input` styling
+- ✅ Use existing typography, spacing, and color palette
+- ✅ Maintain corner accent treatment on hover on all card components
+- ✅ Follow all visual refinements
+- ✅ Match existing Fleet Manager pages design language
+
+**DO NOT create new component styles - reuse existing design system components!**
+
+---
+
+## Current State vs New State
+
+### **KEEP (Don't Change):**
+1. ✅ 4 status cards at top (but simplify buttons)
+2. ✅ Live map component
+3. ✅ Vehicle grid at bottom
+
+### **REMOVE:**
+1. ❌ "Charging Cost Analysis" chart (weekly actual vs predicted)
+2. ❌ "Energy Usage Pattern" chart (hourly bar chart)
+
+### **ADD (NEW):**
+1. 🎯 **Fleet Action Center** (sidebar) - Prioritized task list with action buttons
+2. ⚡ **Active Charging Sessions** - Real-time charging progress
+3. ⚡ **Station Status** - Live station availability
+
+### **MODIFY:**
+1. 🔄 Status cards - Simplify to just show numbers + "View All →" link
+2. 🔄 Layout - Map (8 cols) + Action Sidebar (4 cols) in first fold
+
+---
+
+## Part 1: Page Layout Structure
+
+**File:** `src/pages/FleetManager/FleetStatus.tsx`
+
+### **New Grid Layout:**
+```tsx
+import { useState } from 'react';
+import { 
+  AlertCircle, 
+  Target, 
+  Zap, 
+  CheckCircle, 
+  Wrench,
+  Users,
+  Clock,
+  XCircle,
+  FileText,
+  ChevronRight,
+  Navigation,
+  Calendar,
+  TruckIcon
+} from 'lucide-react';
+import { FleetActionCenter } from '@/components/fleet/FleetActionCenter';
+import { ActiveChargingSessions } from '@/components/fleet/ActiveChargingSessions';
+import { StationStatus } from '@/components/fleet/StationStatus';
+
+export function FleetStatus() {
+  // Existing state and logic...
+
+  return (
+    <div className="page-container">
+      {/* Page Header - KEEP AS IS */}
+      <header className="mb-8">
+        <h1 className="text-4xl font-black mb-2">Fleet Status</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage vehicles and charging schedules
+        </p>
+      </header>
+
+      {/* Status Cards - SIMPLIFY (full width, 4 columns) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {/* Existing status cards - just update buttons to "View All →" */}
+        <StatusCard 
+          title="Critical Vehicles"
+          count={criticalCount}
+          icon={AlertCircle}
+          iconColor="text-red-500"
+          iconBg="bg-red-500/15"
+          actionText="View All →"
+          actionLink="/fleet/vehicles?status=critical"
+        />
+        
+        <StatusCard 
+          title="Online Vehicles"
+          count={`${onlineCount}/${totalCount}`}
+          icon={CheckCircle}
+          iconColor="text-green-500"
+          iconBg="bg-green-500/15"
+          actionText="View All →"
+          actionLink="/fleet/vehicles?status=online"
+        />
+        
+        <StatusCard 
+          title="Maintenance Due"
+          count={maintenanceCount}
+          icon={Wrench}
+          iconColor="text-orange-500"
+          iconBg="bg-orange-500/15"
+          actionText="View All →"
+          actionLink="/fleet/vehicles?status=maintenance"
+        />
+        
+        <StatusCard 
+          title="Avg Fleet Efficiency"
+          count={`${avgEfficiency}%`}
+          icon={Zap}
+          iconColor="text-blue-500"
+          iconBg="bg-blue-500/15"
+          // No action button for this card
+        />
+      </div>
+
+      {/* Map + Action Sidebar (2-column grid) - NEW LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+        {/* Map - 8 columns (larger, left side) */}
+        <div className="lg:col-span-8">
+          {/* KEEP EXISTING MAP COMPONENT - Don't change */}
+          <div className="card-with-corners overflow-hidden">
+            <div className="corner-accents" />
+            
+            {/* Map header with filters - KEEP AS IS */}
+            <div className="p-4 border-b border-white/10">
+              <h3 className="text-lg font-bold mb-3">Live Map</h3>
+              <div className="flex items-center gap-2">
+                {/* Existing filter buttons */}
+              </div>
+            </div>
+
+            {/* Map container - KEEP AS IS */}
+            <div className="h-[500px] bg-[#0a0a0a]">
+              {/* Existing map implementation */}
+            </div>
+          </div>
+        </div>
+
+        {/* Fleet Action Center Sidebar - 4 columns (right side) - NEW */}
+        <div className="lg:col-span-4">
+          <FleetActionCenter />
+        </div>
+      </div>
+
+      {/* Active Charging + Station Status (2-column grid) - NEW */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <ActiveChargingSessions />
+        <StationStatus />
+      </div>
+
+      {/* Vehicle Grid - KEEP AS IS (existing implementation) */}
+      <div>
+        {/* Existing vehicle grid component */}
+      </div>
+    </div>
+  );
+}
+
+// Simple Status Card Component
+function StatusCard({ 
+  title, 
+  count, 
+  icon: Icon, 
+  iconColor, 
+  iconBg, 
+  actionText, 
+  actionLink 
+}: StatusCardProps) {
+  const navigate = useNavigate();
+
+  return (
+    <div className="card-with-corners p-6">
+      <div className="corner-accents" />
+      
+      <div className="flex items-start justify-between mb-4">
+        <div className="text-sm text-muted-foreground">{title}</div>
+        <div className={`w-10 h-10 rounded-lg ${iconBg} flex items-center justify-center`}>
+          <Icon className={`w-5 h-5 ${iconColor}`} />
+        </div>
+      </div>
+
+      <div className="text-4xl font-black mb-4">{count}</div>
+
+      {actionText && actionLink && (
+        <button
+          onClick={() => navigate(actionLink)}
+          className="text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors flex items-center gap-1"
+        >
+          {actionText}
+        </button>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## Part 2: Fleet Action Center Component (Sidebar)
+
+**File:** `src/components/fleet/FleetActionCenter.tsx`
+```tsx
+import { useState } from 'react';
+import { 
+  Target,
+  AlertCircle,
+  Zap,
+  Wrench,
+  CheckCircle,
+  Clock,
+  Users,
+  XCircle,
+  FileText,
+  ChevronRight,
+  Navigation,
+  Calendar,
+  TruckIcon
+} from 'lucide-react';
+import { mockActionItems } from '@/shared/mock-data-actions';
+
+export function FleetActionCenter() {
+  const [expandedOnMobile, setExpandedOnMobile] = useState(false);
+  
+  const urgentItems = mockActionItems.filter(item => item.priority === 'urgent');
+  const todayItems = mockActionItems.filter(item => item.priority === 'today');
+
+  const handleAction = (actionType: string, vehicleId?: string) => {
+    console.log(`Action: ${actionType}`, vehicleId ? `Vehicle: ${vehicleId}` : '');
+    // TODO: Implement actual action handlers
+  };
+
+  return (
+    <>
+      {/* Mobile: Collapsible */}
+      <div className="lg:hidden">
+        <button 
+          onClick={() => setExpandedOnMobile(!expandedOnMobile)}
+          className="w-full card-with-corners p-4 flex items-center justify-between"
+        >
+          <div className="corner-accents" />
+          <div className="flex items-center gap-2">
+            <Target className="w-5 h-5" />
+            <span className="font-bold">Action Center</span>
+            <span className="px-2 py-1 rounded-full bg-red-500/20 text-red-500 text-xs font-semibold">
+              {mockActionItems.length}
+            </span>
+          </div>
+          <ChevronRight className={`w-5 h-5 transition-transform ${expandedOnMobile ? 'rotate-90' : ''}`} />
+        </button>
+        
+        {expandedOnMobile && (
+          <div className="mt-4">
+            <ActionCenterContent 
+              urgentItems={urgentItems}
+              todayItems={todayItems}
+              handleAction={handleAction}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Desktop: Always Visible, Sticky */}
+      <div className="hidden lg:block">
+        <div className="sticky top-4">
+          <ActionCenterContent 
+            urgentItems={urgentItems}
+            todayItems={todayItems}
+            handleAction={handleAction}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ActionCenterContent({ urgentItems, todayItems, handleAction }) {
+  return (
+    <div className="card-with-corners p-6 max-h-[calc(100vh-120px)] overflow-y-auto">
+      <div className="corner-accents" />
+      
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-bold flex items-center gap-2">
+          <Target className="w-5 h-5" />
+          Action Center
+        </h3>
+        <span className="px-2 py-1 rounded-full bg-red-500/20 text-red-500 text-xs font-semibold">
+          {urgentItems.length + todayItems.length} items
+        </span>
+      </div>
+
+      {/* Urgent Section */}
+      {urgentItems.length > 0 && (
+        <div className="mb-6">
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-500" />
+            URGENT ({urgentItems.length})
+          </div>
+
+          <div className="space-y-3">
+            {urgentItems.map(item => (
+              <UrgentActionCard 
+                key={item.id} 
+                item={item} 
+                onAction={handleAction}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Today's Tasks Section */}
+      {todayItems.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-yellow-500" />
+            TODAY ({todayItems.length})
+          </div>
+
+          <div className="space-y-2">
+            {todayItems.map(item => (
+              <TodayTaskItem 
+                key={item.id} 
+                item={item} 
+                onAction={handleAction}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* View All Link */}
+      <button 
+        className="w-full mt-6 py-2 text-xs font-semibold text-brand-green hover:text-brand-blue transition-colors flex items-center justify-center gap-1"
+        onClick={() => handleAction('view-all-tasks')}
+      >
+        View All Tasks ({urgentItems.length + todayItems.length})
+        <ChevronRight className="w-3 h-3" />
+      </button>
+    </div>
+  );
+}
+
+// Urgent Action Card (Expanded)
+function UrgentActionCard({ item, onAction }) {
+  const iconMap = {
+    'critical-battery': { Icon: Zap, color: 'text-red-500', bg: 'bg-red-500/5', border: 'border-red-500/20' },
+    'service-overdue': { Icon: Wrench, color: 'text-orange-500', bg: 'bg-orange-500/5', border: 'border-orange-500/20' },
+    'charging-complete': { Icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/5', border: 'border-green-500/20' },
+  };
+
+  const config = iconMap[item.type] || iconMap['critical-battery'];
+  const { Icon, color, bg, border } = config;
+
+  return (
+    <div className={`p-3 rounded-lg ${bg} border ${border}`}>
+      <div className="flex items-start gap-2 mb-2">
+        <Icon className={`w-4 h-4 ${color} mt-0.5 flex-shrink-0`} />
+        <div className="flex-1">
+          <div className="font-semibold text-sm">{item.vehicleId}</div>
+          <div className="text-xs text-muted-foreground">{item.description}</div>
+        </div>
+      </div>
+      
+      {item.context && (
+        <div className="text-xs text-muted-foreground mb-2">
+          {item.context}
+        </div>
+      )}
+      
+      <div className="flex flex-col gap-2">
+        {item.actions.map((action, index) => (
+          <button
+            key={index}
+            className={index === 0 ? 'btn-primary text-xs py-1.5' : 'btn-secondary text-xs py-1.5'}
+            onClick={() => onAction(action.type, item.vehicleId)}
+          >
+            {action.icon && <action.icon className="w-3 h-3" />}
+            {action.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Today's Task Item (Compact)
+function TodayTaskItem({ item, onAction }) {
+  const iconMap = {
+    'unassigned-vehicles': Users,
+    'declined-recommendations': XCircle,
+    'peak-charging-soon': Zap,
+    'service-approaching': Wrench,
+    'daily-report': FileText,
+  };
+
+  const Icon = iconMap[item.type] || Users;
+
+  return (
+    <div className="flex items-center justify-between p-2 rounded-lg hover:bg-white/5 transition-colors">
+      <div className="flex items-center gap-2 flex-1">
+        <Icon className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
+        <span className="text-xs">{item.description}</span>
+      </div>
+      <button 
+        className="btn-secondary text-xs px-2 py-1"
+        onClick={() => onAction(item.actions[0].type)}
+      >
+        {item.actions[0].label}
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+## Part 3: Active Charging Sessions Component
+
+**File:** `src/components/fleet/ActiveChargingSessions.tsx`
+```tsx
+import { Zap, MapPin, Clock } from 'lucide-react';
+import { mockChargingSessions } from '@/shared/mock-data-charging';
+
+export function ActiveChargingSessions() {
+  return (
+    <div className="card-with-corners p-6">
+      <div className="corner-accents" />
+      
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-bold flex items-center gap-2">
+          <Zap className="w-5 h-5 text-brand-green" />
+          Active Charging Sessions
+        </h3>
+        <span className="text-sm text-muted-foreground">
+          {mockChargingSessions.length} vehicles
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {mockChargingSessions.slice(0, 5).map(session => (
+          <ChargingSessionItem key={session.vehicleId} session={session} />
+        ))}
+      </div>
+
+      {mockChargingSessions.length > 5 && (
+        <button className="w-full mt-4 py-2 text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors">
+          View All Sessions ({mockChargingSessions.length}) →
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ChargingSessionItem({ session }) {
+  const percentage = session.currentCharge;
+  const statusColor = percentage === 100 ? 'text-green-500' : 
+                     percentage < 50 ? 'text-orange-500' : 'text-blue-500';
+
+  return (
+    <div className="border-b border-white/5 pb-4 last:border-0 last:pb-0">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold">{session.vehicleId}</span>
+          <span className={`text-2xl font-black ${statusColor}`}>
+            {percentage}%
+          </span>
+        </div>
+        <div className="text-xs text-muted-foreground flex items-center gap-1">
+          <Clock className="w-3 h-3" />
+          {session.estimatedCompletion}
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
+        <div 
+          className="absolute top-0 left-0 h-full bg-gradient-primary transition-all duration-500"
+          style={{ width: `${percentage}%` }}
+        />
+      </div>
+
+      {/* Location */}
+      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        <MapPin className="w-3 h-3" />
+        <span>{session.station}</span>
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+## Part 4: Station Status Component
+
+**File:** `src/components/fleet/StationStatus.tsx`
+```tsx
+import { Building2, Zap } from 'lucide-react';
+import { mockStationStatus } from '@/shared/mock-data-stations';
+
+export function StationStatus() {
+  return (
+    <div className="card-with-corners p-6">
+      <div className="corner-accents" />
+      
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-bold flex items-center gap-2">
+          <Building2 className="w-5 h-5 text-brand-green" />
+          Station Status
+        </h3>
+        <span className="text-sm text-muted-foreground">
+          Live availability
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {mockStationStatus.map(station => (
+          <StationItem key={station.id} station={station} />
+        ))}
+      </div>
+
+      <button className="w-full mt-4 py-2 text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors">
+        View All Stations →
+      </button>
+    </div>
+  );
+}
+
+function StationItem({ station }) {
+  const utilization = (station.occupied / station.total) * 100;
+  const statusColor = utilization >= 90 ? 'text-red-500' : 
+                     utilization >= 70 ? 'text-yellow-500' : 'text-green-500';
+  const statusIcon = utilization >= 90 ? '🔴' : 
+                    utilization >= 70 ? '🟡' : '🟢';
+
+  return (
+    <div className="border-b border-white/5 pb-4 last:border-0 last:pb-0">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-sm">{station.name}</span>
+          <span className="text-lg">{statusIcon}</span>
+        </div>
+        <div className="text-sm">
+          <span className={`font-black ${statusColor}`}>
+            {station.available}
+          </span>
+          <span className="text-muted-foreground">/{station.total}</span>
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+        <div 
+          className={`absolute top-0 left-0 h-full transition-all duration-500 ${
+            utilization >= 90 ? 'bg-red-500' :
+            utilization >= 70 ? 'bg-yellow-500' : 'bg-green-500'
+          }`}
+          style={{ width: `${utilization}%` }}
+        />
+      </div>
+
+      {utilization >= 90 && (
+        <div className="mt-2 text-xs text-red-500 flex items-center gap-1">
+          <Zap className="w-3 h-3" />
+          At capacity - route vehicles elsewhere
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+---
+
+## Part 5: Mock Data for Action Items
+
+**File:** `src/shared/mock-data-actions.ts`
+```typescript
+import { Navigation, Calendar, TruckIcon } from 'lucide-react';
+
+export const mockActionItems = [
+  // Urgent Items
+  {
+    id: 'action-1',
+    priority: 'urgent',
+    type: 'critical-battery',
+    vehicleId: 'VEH-012',
+    description: 'Critical battery (12%)',
+    context: 'Zone A-12 • Tech Park (8 min)',
+    actions: [
+      { type: 'route-to-station', label: 'Route to Station', icon: Navigation },
+      { type: 'assign-driver', label: 'Assign Driver', icon: null },
+    ],
+  },
+  {
+    id: 'action-2',
+    priority: 'urgent',
+    type: 'service-overdue',
+    vehicleId: 'VEH-D523',
+    description: 'Service overdue (50 km)',
+    context: 'Next: Brake inspection',
+    actions: [
+      { type: 'schedule-service', label: 'Schedule Now', icon: Calendar },
+      { type: 'notify-driver', label: 'Notify Driver', icon: null },
+    ],
+  },
+  {
+    id: 'action-3',
+    priority: 'urgent',
+    type: 'charging-complete',
+    vehicleId: 'VEH-E789',
+    description: 'Charging complete (100%)',
+    context: 'Tech Park Station • Ready for dispatch',
+    actions: [
+      { type: 'assign-route', label: 'Assign Route', icon: TruckIcon },
+      { type: 'mark-available', label: 'Mark Available', icon: null },
+    ],
+  },
+
+  // Today's Tasks
+  {
+    id: 'action-4',
+    priority: 'today',
+    type: 'unassigned-vehicles',
+    description: '3 vehicles need driver assignment',
+    actions: [
+      { type: 'auto-assign-drivers', label: 'Assign', icon: null },
+    ],
+  },
+  {
+    id: 'action-5',
+    priority: 'today',
+    type: 'declined-recommendations',
+    description: '2 declined charging recommendations',
+    actions: [
+      { type: 'review-declines', label: 'Review', icon: null },
+    ],
+  },
+  {
+    id: 'action-6',
+    priority: 'today',
+    type: 'peak-charging-soon',
+    description: 'Peak charging window in 2 hours',
+    actions: [
+      { type: 'prepare-fleet', label: 'Prepare', icon: null },
+    ],
+  },
+  {
+    id: 'action-7',
+    priority: 'today',
+    type: 'service-approaching',
+    description: '5 vehicles approaching service due',
+    actions: [
+      { type: 'plan-schedule', label: 'Plan', icon: null },
+    ],
+  },
+  {
+    id: 'action-8',
+    priority: 'today',
+    type: 'daily-report',
+    description: 'Daily report ready',
+    actions: [
+      { type: 'view-report', label: 'View', icon: null },
+    ],
+  },
+];
+```
+
+---
+
+## Part 6: Mock Data for Charging Sessions
+
+**File:** `src/shared/mock-data-charging.ts`
+```typescript
+export const mockChargingSessions = [
+  {
+    vehicleId: 'VEH-001',
+    currentCharge: 80,
+    estimatedCompletion: '22 min',
+    station: 'Tech Park Station',
+  },
+  {
+    vehicleId: 'VEH-012',
+    currentCharge: 30,
+    estimatedCompletion: '1.2 hr',
+    station: 'Mall Road Hub',
+  },
+  {
+    vehicleId: 'VEH-025',
+    currentCharge: 100,
+    estimatedCompletion: 'Complete',
+    station: 'Airport Road CS',
+  },
+  {
+    vehicleId: 'VEH-034',
+    currentCharge: 55,
+    estimatedCompletion: '45 min',
+    station: 'Central Plaza CS',
+  },
+  {
+    vehicleId: 'VEH-045',
+    currentCharge: 92,
+    estimatedCompletion: '8 min',
+    station: 'Tech Park Station',
+  },
+  {
+    vehicleId: 'VEH-067',
+    currentCharge: 15,
+    estimatedCompletion: '2.5 hr',
+    station: 'Mall Road Hub',
+  },
+  {
+    vehicleId: 'VEH-089',
+    currentCharge: 68,
+    estimatedCompletion: '38 min',
+    station: 'Airport Road CS',
+  },
+  {
+    vehicleId: 'VEH-098',
+    currentCharge: 45,
+    estimatedCompletion: '1 hr',
+    station: 'Central Plaza CS',
+  },
+];
+```
+
+---
+
+## Part 7: Mock Data for Station Status
+
+**File:** Update `src/shared/mock-data-stations.ts`
+```typescript
+export const mockStationStatus = [
+  {
+    id: 'STN-001',
+    name: 'Tech Park Station',
+    total: 10,
+    occupied: 8,
+    available: 2,
+  },
+  {
+    id: 'STN-002',
+    name: 'Mall Road Hub',
+    total: 10,
+    occupied: 6,
+    available: 4,
+  },
+  {
+    id: 'STN-003',
+    name: 'Airport Road CS',
+    total: 10,
+    occupied: 3,
+    available: 7,
+  },
+  {
+    id: 'STN-004',
+    name: 'Central Plaza CS',
+    total: 10,
+    occupied: 10,
+    available: 0,
+  },
+];
+```
+
+---
+
+## SUCCESS CRITERIA
+
+After implementation:
+
+### Layout & Structure:
+- ✅ 4 status cards at top (full width)
+- ✅ Map (8 cols) + Action Center sidebar (4 cols) below cards
+- ✅ Active Charging + Station Status (2 cols) below map
+- ✅ Vehicle grid at bottom (unchanged)
+- ✅ Action sidebar is sticky on desktop
+- ✅ Layout is responsive (stacks on mobile)
+
+### Visual Consistency:
+- ✅ ALL cards use `card-with-corners` with `corner-accents`
+- ✅ Uses existing `btn-primary` and `btn-secondary` styles
+- ✅ Uses existing typography and spacing
+- ✅ Status colors consistent (red/orange/green)
+- ✅ Matches Fleet Manager design language 100%
+- ✅ No new component styles created
+
+### Functionality:
+- ✅ Status cards have "View All →" links (navigate with filters)
+- ✅ Action Center shows urgent (3) + today (5) items
+- ✅ Urgent items have expanded cards with action buttons
+- ✅ Today items have compact list with single button
+- ✅ Action buttons log to console (ready for real handlers)
+- ✅ Active Charging shows progress bars (8 sessions)
+- ✅ Station Status shows live availability (4 stations)
+- ✅ Sidebar scrollable when content overflows
+- ✅ Mobile: Action Center is collapsible accordion
+
+### Data:
+- ✅ Mock action items (8 total: 3 urgent, 5 today)
+- ✅ Mock charging sessions (8 vehicles)
+- ✅ Mock station status (4 stations)
+- ✅ Realistic data with proper context
+
+### Removed:
+- ✅ "Charging Cost Analysis" chart removed
+- ✅ "Energy Usage Pattern" chart removed
+- ✅ No references to these charts in code
+
+---
+
+## IMPORTANT NOTES
+
+1. **DO NOT change existing map component** - Keep the map implementation exactly as is
+
+2. **DO NOT change vehicle grid** - Keep the vehicle cards/grid exactly as is
+
+3. **Status card buttons** - Change from "View Recommendations/Details" to simple "View All →"
+
+4. **Sidebar sticky positioning:**
+```tsx
+   className="sticky top-4 max-h-[calc(100vh-120px)] overflow-y-auto"
+```
+
+5. **Mobile responsiveness:**
+   - Desktop: 2-column layout (map + sidebar)
+   - Mobile: Stacked layout (map on top, collapsible action center below)
+
+6. **Action button handlers:**
+   - All buttons log to console for now
+   - Format: `console.log('Action: route-to-station', 'Vehicle: VEH-012')`
+   - Ready for real implementation later
+
+7. **Corner accents required on:**
+   - Status cards
+   - Action Center card
+   - Active Charging card
+   - Station Status card
+   - Urgent action cards (inside Action Center)
+
+8. **Color coding:**
+   - Urgent critical battery: red (`bg-red-500/5`, `border-red-500/20`, `text-red-500`)
+   - Urgent service: orange (`bg-orange-500/5`, `border-orange-500/20`, `text-orange-500`)
+   - Urgent ready: green (`bg-green-500/5`, `border-green-500/20`, `text-green-500`)
+
+---
+
+IMPLEMENT FLEET STATUS PAGE REDESIGN.
+USE 100% EXISTING DESIGN SYSTEM COMPONENTS.
+MAP-FIRST LAYOUT WITH ACTION SIDEBAR.
+REMOVE COST AND ENERGY CHARTS.
+ADD ACTION CENTER, CHARGING SESSIONS, STATION STATUS.
+MAINTAIN ALL CORNER ACCENTS AND GLASSMORPHISM.
+ENSURE RESPONSIVE DESIGN (SIDEBAR STACKS ON MOBILE).
+KEEP EXISTING MAP AND VEHICLE GRID UNCHANGED.
+ALL ACTION BUTTONS LOG TO CONSOLE.

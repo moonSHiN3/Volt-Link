@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { CostChart } from "@/components/charts/CostChart";
-import { UsageChart } from "@/components/charts/UsageChart";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
@@ -25,8 +23,10 @@ import "leaflet/dist/leaflet.css";
 import { useVehicles, useChargingStations, useExtendedVehicles } from "@/hooks/useApi";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
-import { useCosts, useUsage } from "@/hooks/useApi";
 import { VehicleCardItem } from "@/pages/Fleet";
+import { FleetActionCenter } from "@/components/fleet/FleetActionCenter";
+import { ActiveChargingSessions } from "@/components/fleet/ActiveChargingSessions";
+import { StationStatus } from "@/components/fleet/StationStatus";
 
 
 function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
@@ -210,9 +210,7 @@ export default function FleetStatus() {
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
-  const { data: extendedVehicles = [], isLoading: extVehiclesLoading } = useExtendedVehicles();
-  const { data: mockCostData = [] } = useCosts();
-  const { data: mockUsageData = [] } = useUsage();
+  const { data: extendedVehicles = [] } = useExtendedVehicles();
 
   useEffect(() => {
     if (!headerRef.current) return;
@@ -241,10 +239,6 @@ export default function FleetStatus() {
   const avgEfficiency = vehicles.length > 0
     ? (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1)
     : "0.0";
-  const availabilityPercent = vehicles.length > 0
-    ? Math.round((activeVehicles / vehicles.length) * 100)
-    : 0;
-
   const topVehicles = useMemo(() => {
     return [...extendedVehicles]
       .sort((a, b) => a.battery.percentage - b.battery.percentage)
@@ -282,10 +276,13 @@ export default function FleetStatus() {
               </div>
             </div>
             <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
-            <a href="#vehicles" className="status-action" data-testid="link-view-recommendations">
-              View Recommendations
-              <ArrowRight className="w-4 h-4" />
-            </a>
+            <button
+              onClick={() => navigate("/fleet?status=critical")}
+              className="status-action"
+              data-testid="link-view-critical"
+            >
+              View All →
+            </button>
           </div>
 
           <div className="status-card-gradient variant-success" data-testid="card-status-online">
@@ -296,7 +293,13 @@ export default function FleetStatus() {
               </div>
             </div>
             <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
-            <div className="status-meta" data-testid="text-availability">{availabilityPercent}% availability</div>
+            <button
+              onClick={() => navigate("/fleet?status=online")}
+              className="status-action"
+              data-testid="link-view-online"
+            >
+              View All →
+            </button>
           </div>
 
           <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
@@ -307,7 +310,13 @@ export default function FleetStatus() {
               </div>
             </div>
             <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
-            <div className="status-meta">Next 7 days</div>
+            <button
+              onClick={() => navigate("/fleet?status=maintenance")}
+              className="status-action"
+              data-testid="link-view-maintenance"
+            >
+              View All →
+            </button>
           </div>
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
@@ -322,15 +331,18 @@ export default function FleetStatus() {
           </div>
         </div>
 
-        <FleetMapSection vehicles={vehicles} stations={stations} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-8">
+            <FleetMapSection vehicles={vehicles} stations={stations} />
+          </div>
+          <div className="lg:col-span-4">
+            <FleetActionCenter />
+          </div>
+        </div>
 
-        <div className="dashboard-grid">
-          <div className="card-span-8">
-            <CostChart data={mockCostData} />
-          </div>
-          <div className="card-span-4">
-            <UsageChart data={mockUsageData} />
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <ActiveChargingSessions />
+          <StationStatus />
         </div>
 
         <div id="vehicles" className="space-y-5">
