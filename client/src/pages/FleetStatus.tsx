@@ -331,7 +331,7 @@ export default function FleetStatus() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-6 items-stretch">
           <div>
             <FleetMapSection vehicles={vehicles} stations={stations} />
           </div>
