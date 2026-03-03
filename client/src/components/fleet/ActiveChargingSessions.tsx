@@ -71,13 +71,13 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
     );
 
     if (percentage < 100 && shimmer) {
-      gsap.set(shimmer, { left: "-30%" });
+      gsap.set(shimmer, { left: "-40%" });
       gsap.to(shimmer, {
-        left: "130%",
-        duration: 1.8,
+        left: "140%",
+        duration: 1.5,
         delay: staggerDelay + 1.5,
         repeat: -1,
-        repeatDelay: 4,
+        repeatDelay: 3,
         ease: "power1.inOut",
       });
     }
@@ -127,20 +127,21 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
         <div className="absolute inset-0 rounded-full overflow-hidden">
           <div
             ref={barRef}
-            className="h-full bg-gradient-primary rounded-full"
+            className="h-full bg-gradient-primary rounded-full relative overflow-hidden"
             style={{ width: `${percentage}%` }}
-          />
+          >
+            {percentage < 100 && (
+              <div
+                ref={shimmerRef}
+                className="absolute top-0 h-full w-[40%]"
+                style={{
+                  background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent)",
+                  left: "-40%",
+                }}
+              />
+            )}
+          </div>
         </div>
-        {percentage < 100 && (
-          <div
-            ref={shimmerRef}
-            className="absolute top-0 h-full w-[30%] rounded-full"
-            style={{
-              background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)",
-              left: "-30%",
-            }}
-          />
-        )}
       </div>
       <div className="flex items-center justify-between text-sm text-neutral-teal-300">
         <div className="flex items-center gap-1.5">
