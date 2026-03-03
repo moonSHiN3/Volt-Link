@@ -136,25 +136,25 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
       </div>
 
       <div className="space-y-2.5">
-        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
+        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
           </span>
           <span>Zone: {zone || "Unknown"}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
+        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <Lightning className="w-3.5 h-3.5" weight="duotone" />
           </span>
           <span>Last seen: {lastCharged}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
+        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <PhUserCircle className="w-3.5 h-3.5" weight="duotone" />
           </span>
           <span>Driver: {driver?.name || "Unassigned"}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
+        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <span
               className="w-2 h-2 rounded-full"
