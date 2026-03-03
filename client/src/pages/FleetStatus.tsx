@@ -18,11 +18,11 @@ import {
   Pulse,
   Crosshair as PhTarget,
 } from "@phosphor-icons/react";
-import { mockActionItems } from "@/shared/mock-data-actions";
+
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useVehicles, useChargingStations } from "@/hooks/useApi";
+import { useVehicles, useChargingStations, useActionRecommendations } from "@/hooks/useApi";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
 import { VehicleCardItem } from "@/pages/Fleet";
@@ -32,6 +32,9 @@ import { ActiveChargingSessions } from "@/components/fleet/ActiveChargingSession
 
 function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
+  const { data: recommendations = [] } = useActionRecommendations();
+  const pendingItems = recommendations.filter((item: any) => item.status !== 'completed' && item.status !== 'dismissed');
+
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "evs" | "stations">("all");
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -216,7 +219,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
               Action Center
             </h2>
             <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-display tabular-nums">
-              {mockActionItems.length}
+              {pendingItems.length}
             </span>
           </div>
           <FleetActionCenter />

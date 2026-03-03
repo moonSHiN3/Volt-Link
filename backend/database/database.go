@@ -40,6 +40,7 @@ func Migrate() {
 		&models.GridTariff{},
 		&models.GridPricingChangeLog{},
 		&models.AIRecommendation{},
+		&models.ActionRecommendation{},
 		&models.Session{},
 		&models.EnergyCreditAccount{},
 		&models.EnergyCreditTransaction{},

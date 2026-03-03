@@ -67,6 +67,7 @@ func Run(db *gorm.DB) {
 	seedBookings(db)
 	seedSessions(db)
 	seedAIRecommendations(db)
+	seedActionRecommendations(db)
 	seedDriverComplianceLogs(db)
 	seedEnergyCreditAccounts(db)
 	seedCPOConsumption(db)
@@ -335,6 +336,88 @@ func seedAIRecommendations(db *gorm.DB) {
 	}
 	if err := db.Create(&recs).Error; err != nil {
 		log.Printf("Error seeding AI recommendations: %v", err)
+	}
+}
+
+func seedActionRecommendations(db *gorm.DB) {
+	var count int64
+	db.Model(&models.ActionRecommendation{}).Count(&count)
+	if count > 0 {
+		return
+	}
+
+	vh012 := "VH012"
+	vh002 := "VH002"
+	vh013 := "VH013"
+
+	actions := []models.ActionRecommendation{
+		{
+			ID:          "ACT001",
+			FleetID:     "FLEET001",
+			VehicleID:   &vh012,
+			Priority:    "urgent",
+			Type:        "critical-battery",
+			Title:       "Critical battery (12%) - needs immediate charging",
+			Description: "Critical battery (12%) - needs immediate charging",
+			ContextData: `{"context": "Zone A-12 • Tech Park Station (8 min away)"}`,
+			Status:      "pending",
+		},
+		{
+			ID:          "ACT002",
+			FleetID:     "FLEET001",
+			VehicleID:   &vh002,
+			Priority:    "urgent",
+			Type:        "service-overdue",
+			Title:       "Service overdue by 50 km - brake inspection required",
+			Description: "Service overdue by 50 km - brake inspection required",
+			ContextData: `{"context": "Last service: 45 days ago"}`,
+			Status:      "pending",
+		},
+		{
+			ID:          "ACT003",
+			FleetID:     "FLEET001",
+			VehicleID:   &vh013,
+			Priority:    "urgent",
+			Type:        "charging-complete",
+			Title:       "Charging complete (100%) - ready for dispatch",
+			Description: "Charging complete (100%) - ready for dispatch",
+			ContextData: `{"context": "Tech Park Station • Available since 15 min ago"}`,
+			Status:      "pending",
+		},
+		{
+			ID:          "ACT004",
+			FleetID:     "FLEET001",
+			Priority:    "today",
+			Type:        "unassigned-vehicles",
+			Title:       "3 vehicles need drivers",
+			Description: "VEH-045, VEH-067, VEH-089 are ready but unassigned",
+			ContextData: `{"context": "All vehicles fully charged and available"}`,
+			Status:      "pending",
+		},
+		{
+			ID:          "ACT005",
+			FleetID:     "FLEET001",
+			Priority:    "today",
+			Type:        "declined-recommendations",
+			Title:       "2 charging recommendations declined",
+			Description: "Drivers declined optimal charging suggestions",
+			ContextData: `{"context": "VEH-012 (maintenance), VEH-025 (traffic delay)"}`,
+			Status:      "pending",
+		},
+		{
+			ID:          "ACT006",
+			FleetID:     "FLEET001",
+			Priority:    "today",
+			Type:        "peak-charging-soon",
+			Title:       "Peak charging window in 2 hours",
+			Description: "Off-peak rates ending soon - 5 vehicles need charging",
+			ContextData: `{"context": "Current rate: ₹6.20/kWh • Peak rate: ₹8.50/kWh"}`,
+			Status:      "pending",
+		},
+	}
+
+	if err := db.Create(&actions).Error; err != nil {
+		log.Printf("Error seeding action recommendations: %v", err)
 	}
 }
 

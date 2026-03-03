@@ -1,8 +1,19 @@
 import { Lightning, MapPin, Clock } from "@phosphor-icons/react";
-import { mockChargingSessions } from "@/shared/mock-data-charging";
-import type { ChargingSession } from "@/shared/mock-data-charging";
+import { useSessions } from "@/hooks/useApi";
+import { Loader2 } from "lucide-react";
 
 export function ActiveChargingSessions() {
+  const { data: sessions = [], isLoading } = useSessions();
+  const activeSessions = sessions.filter(s => s.status === 'active');
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
   return (
     <div data-testid="section-active-charging">
       <div className="flex items-center justify-between mb-4">
@@ -10,33 +21,39 @@ export function ActiveChargingSessions() {
           Active Charging Sessions
         </h2>
         <span className="text-sm text-muted-foreground font-display tabular-nums">
-          {mockChargingSessions.length} vehicles
+          {activeSessions.length} vehicles
         </span>
       </div>
 
       <div className="card-with-corners p-6">
         <div className="corner-accents" />
         <div className="space-y-4">
-        {mockChargingSessions.slice(0, 5).map((session) => (
-          <ChargingSessionItem key={session.vehicleId} session={session} />
-        ))}
-      </div>
+          {activeSessions.length > 0 ? (
+            activeSessions.slice(0, 5).map((session) => (
+              <ChargingSessionItem key={session.id} session={session} />
+            ))
+          ) : (
+            <div className="text-center py-6 text-muted-foreground text-sm">
+              No active charging sessions
+            </div>
+          )}
+        </div>
 
-      {mockChargingSessions.length > 5 && (
-        <button
-          className="w-full mt-4 py-2 text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors"
-          data-testid="button-view-all-sessions"
-        >
-          View All Sessions ({mockChargingSessions.length}) →
-        </button>
-      )}
+        {activeSessions.length > 5 && (
+          <button
+            className="w-full mt-4 py-2 text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors"
+            data-testid="button-view-all-sessions"
+          >
+            View All Sessions ({activeSessions.length}) →
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function ChargingSessionItem({ session }: { session: ChargingSession }) {
-  const percentage = session.currentCharge;
+function ChargingSessionItem({ session }: { session: any }) {
+  const percentage = Math.round(session.currentSoc);
   const statusColor =
     percentage === 100
       ? "text-green-500"
@@ -51,7 +68,7 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
     >
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-sm">{session.vehicleId}</span>
+          <span className="font-semibold text-sm">{session.vehicleIdentifier}</span>
           <span className={`text-2xl font-black font-display tabular-nums ${statusColor}`}>
             {percentage}%
           </span>
@@ -71,7 +88,7 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
 
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <MapPin className="w-4 h-4" weight="duotone" />
-        <span>{session.station}</span>
+        <span>{session.stationName}</span>
       </div>
     </div>
   );
