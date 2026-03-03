@@ -39,7 +39,6 @@ export function ActiveChargingSessions() {
 
 function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession; index?: number }) {
   const percentage = session.currentCharge;
-  const itemRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const shimmerRef = useRef<HTMLDivElement>(null);
@@ -100,72 +99,10 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
     };
   }, [percentage, index]);
 
-  const handleMouseEnter = () => {
-    if (!itemRef.current) return;
-    gsap.to(itemRef.current, {
-      scale: 1.02,
-      x: 4,
-      duration: 0.3,
-      ease: "power2.out",
-    });
-    if (barRef.current) {
-      gsap.to(barRef.current, {
-        height: "12px",
-        duration: 0.3,
-        ease: "power2.out",
-      });
-    }
-    if (glowRef.current) {
-      gsap.to(glowRef.current, {
-        opacity: 0.8,
-        duration: 0.3,
-        overwrite: "auto",
-      });
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (!itemRef.current) return;
-    gsap.to(itemRef.current, {
-      scale: 1,
-      x: 0,
-      duration: 0.3,
-      ease: "power2.out",
-    });
-    if (barRef.current) {
-      gsap.to(barRef.current, {
-        height: "8px",
-        duration: 0.3,
-        ease: "power2.out",
-      });
-    }
-    if (percentage < 100 && glowRef.current) {
-      gsap.to(glowRef.current, {
-        opacity: 0,
-        duration: 0.3,
-        overwrite: "auto",
-        onComplete: () => {
-          if (glowRef.current) {
-            gsap.to(glowRef.current, {
-              opacity: 0.6,
-              duration: 1.5,
-              repeat: -1,
-              yoyo: true,
-              ease: "sine.inOut",
-            });
-          }
-        },
-      });
-    }
-  };
-
   return (
     <div
-      ref={itemRef}
-      className="border-b border-white/5 pb-4 last:border-0 last:pb-0 cursor-pointer rounded-lg px-2 -mx-2 py-2 transition-colors hover:bg-white/[0.03]"
+      className="border-b border-white/5 pb-4 last:border-0 last:pb-0"
       data-testid={`card-charging-${session.vehicleId}`}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
     >
       <div className="flex items-center justify-between mb-2">
         <span className="font-semibold text-sm">{session.vehicleId}</span>
