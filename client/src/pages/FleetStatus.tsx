@@ -161,7 +161,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
             <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
                 <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
               </span>
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
