@@ -56,7 +56,7 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
             {percentage}%
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
+        <div className="text-xs text-muted-foreground flex items-center gap-1.5">
           <Clock className="w-4 h-4" weight="duotone" />
           {session.estimatedCompletion}
         </div>
