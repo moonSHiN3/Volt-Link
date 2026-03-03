@@ -202,7 +202,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                 isDark ? "bg-[#152128]/90 text-[#A8B8C2] shadow-lg" : "bg-white/95 text-black/50 shadow-md"
               )}>
                 <PhCar className="w-3 h-3" weight="duotone" />
-                <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
+                <span data-testid="text-map-summary" className="text-[12px]">{vehicles.length} vehicles</span>
                 <span className="opacity-30">·</span>
                 <MapPin className="w-3 h-3" />
                 <span data-testid="text-station-count">{stations.length} stations</span>
