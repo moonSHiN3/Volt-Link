@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Lightning, MapPin, Clock } from "@phosphor-icons/react";
 
+import gsap from "gsap";
 import { useSessions } from "@/hooks/useApi";
 import { Loader2 } from "lucide-react";
 
@@ -31,8 +32,8 @@ export function ActiveChargingSessions() {
           {activeSessions.length > 0 ? (
             activeSessions
               .slice(0, 5)
-              .map((session) => (
-                <ChargingSessionItem key={session.id} session={session} />
+              .map((session, idx) => (
+                <ChargingSessionItem key={session.id} session={session} index={idx} />
               ))
           ) : (
             <div className="text-center py-6 text-muted-foreground text-sm">
@@ -53,7 +54,10 @@ export function ActiveChargingSessions() {
   );
 }
 
-function ChargingSessionItem({ session }: { session: any }) {
+function ChargingSessionItem({ session, index }: { session: any; index: number }) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const shimmerRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const percentage = Math.round(session.currentSoc);
   const statusColor =
     percentage === 100
@@ -127,7 +131,7 @@ function ChargingSessionItem({ session }: { session: any }) {
             {session.vehicleIdentifier}
           </span>
           <span
-            className={`text-2xl font-black font-display tabular-nums ${statusColor}`}
+            className={`text-2xl font-bold font-display tabular-nums ${statusColor}`}
           >
             {percentage}%
           </span>
@@ -144,10 +148,29 @@ function ChargingSessionItem({ session }: { session: any }) {
         </div>
       </div>
       <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
+        {percentage < 100 && (
+          <div
+            ref={glowRef}
+            className="absolute top-0 left-0 h-full rounded-full bg-gradient-primary blur-sm"
+            style={{ width: `${percentage}%`, opacity: 0.4 }}
+          />
+        )}
         <div
-          className="absolute top-0 left-0 h-full bg-gradient-primary transition-all duration-500"
+          ref={barRef}
+          className="absolute top-0 left-0 h-full bg-gradient-primary rounded-full overflow-hidden"
           style={{ width: `${percentage}%` }}
-        />
+        >
+          {percentage < 100 && (
+            <div
+              ref={shimmerRef}
+              className="absolute top-0 h-full w-[40%]"
+              style={{
+                background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent)",
+                left: "-40%",
+              }}
+            />
+          )}
+        </div>
       </div>
 
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
