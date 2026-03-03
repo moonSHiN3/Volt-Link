@@ -84,7 +84,7 @@ export function MetricCard({
         <span
           ref={valueRef}
           className={cn(
-            "text-3xl font-extrabold tracking-tight block",
+            "text-3xl font-bold tracking-tight block",
             variant === "warning" && "text-volt-warning-red"
           )}
           data-testid={testId ? `${testId}-value` : undefined}

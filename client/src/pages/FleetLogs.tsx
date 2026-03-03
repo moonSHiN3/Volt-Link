@@ -38,7 +38,7 @@ function SummaryStatCard({ label, value }: { label: string; value: string }) {
     <div className="card-with-corners p-6">
       <div className="corner-accents" />
       <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">{label}</div>
-      <div className="text-3xl font-black font-display tabular-nums">{value}</div>
+      <div className="text-3xl font-bold font-display tabular-nums">{value}</div>
     </div>
   );
 }

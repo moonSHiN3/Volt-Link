@@ -164,13 +164,13 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
             <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
+              <span className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
                 <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
               </span>
-              <span className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
+              <span className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
                 <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
               </span>
-              <span className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
+              <span className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
                 <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
               </span>
             </div>
@@ -205,10 +205,10 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                 isDark ? "bg-[#152128]/90 text-[#A8B8C2] shadow-lg" : "bg-white/95 text-black/50 shadow-md"
               )}>
                 <PhCar className="w-3 h-3" weight="duotone" />
-                <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
+                <span data-testid="text-map-summary" className="text-xs">{vehicles.length} vehicles</span>
                 <span className="opacity-30">·</span>
                 <MapPin className="w-3 h-3" />
-                <span data-testid="text-station-count">{stations.length} stations</span>
+                <span data-testid="text-station-count" className="text-xs">{stations.length} stations</span>
               </div>
             </div>
           </Card>

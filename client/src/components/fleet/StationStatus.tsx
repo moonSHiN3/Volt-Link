@@ -63,7 +63,7 @@ function StationItem({ station }: { station: StationStatusData }) {
           <span className="font-semibold text-sm">{station.name}</span>
         </div>
         <div className="text-sm font-display tabular-nums">
-          <span className={`font-black ${statusColor}`}>{station.available}</span>
+          <span className={`font-bold ${statusColor}`}>{station.available}</span>
           <span className="text-muted-foreground">/{station.total}</span>
         </div>
       </div>

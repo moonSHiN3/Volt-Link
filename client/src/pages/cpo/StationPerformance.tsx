@@ -55,7 +55,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
           <Icon className="w-5 h-5 text-muted-foreground" weight="duotone" />
         </div>
       </div>
-      <div className="text-3xl font-black font-display tabular-nums mb-2">{value}</div>
+      <div className="text-3xl font-bold font-display tabular-nums mb-2">{value}</div>
       {trend !== undefined && trendLabel && (
         <div
           className={cn(
@@ -390,19 +390,19 @@ export default function StationPerformance() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Total Credits Earned</div>
-            <div className="text-3xl font-black font-display tabular-nums mb-1">
+            <div className="text-3xl font-bold font-display tabular-nums mb-1">
               {stats.greenCredits.toLocaleString()}
             </div>
             <div className="text-sm text-muted-foreground">kg CO₂ offset</div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Renewable Energy %</div>
-            <div className="text-3xl font-black font-display tabular-nums mb-1">{stats.renewablePercent}%</div>
+            <div className="text-3xl font-bold font-display tabular-nums mb-1">{stats.renewablePercent}%</div>
             <div className="text-sm text-muted-foreground">of total energy</div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Trees Equivalent</div>
-            <div className="text-3xl font-black font-display tabular-nums mb-1">
+            <div className="text-3xl font-bold font-display tabular-nums mb-1">
               {Math.round(stats.greenCredits / 21)}
             </div>
             <div className="text-sm text-muted-foreground">trees planted</div>
