@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import { Lightning, MapPin, Clock } from "@phosphor-icons/react";
 import { mockChargingSessions } from "@/shared/mock-data-charging";
 import type { ChargingSession } from "@/shared/mock-data-charging";
+import gsap from "gsap";
 
 export function ActiveChargingSessions() {
   return (
@@ -17,8 +19,8 @@ export function ActiveChargingSessions() {
       <div className="card-with-corners p-6">
         <div className="corner-accents" />
         <div className="space-y-4">
-        {mockChargingSessions.slice(0, 5).map((session) => (
-          <ChargingSessionItem key={session.vehicleId} session={session} />
+        {mockChargingSessions.slice(0, 5).map((session, i) => (
+          <ChargingSessionItem key={session.vehicleId} session={session} index={i} />
         ))}
       </div>
 
@@ -35,14 +37,67 @@ export function ActiveChargingSessions() {
   );
 }
 
-function ChargingSessionItem({ session }: { session: ChargingSession }) {
+function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession; index?: number }) {
   const percentage = session.currentCharge;
+  const barRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const shimmerRef = useRef<HTMLDivElement>(null);
+
   const statusColor =
     percentage === 100
       ? "text-green-500"
       : percentage < 50
         ? "text-orange-500"
         : "text-blue-500";
+
+  useEffect(() => {
+    if (!barRef.current) return;
+
+    const tl = gsap.timeline();
+
+    tl.fromTo(
+      barRef.current,
+      { width: "0%" },
+      {
+        width: `${percentage}%`,
+        duration: 1.2,
+        delay: index * 0.15,
+        ease: "power3.out",
+      }
+    );
+
+    if (percentage < 100 && shimmerRef.current) {
+      gsap.fromTo(
+        shimmerRef.current,
+        { x: "-100%" },
+        {
+          x: "200%",
+          duration: 2,
+          delay: index * 0.15 + 1.2,
+          repeat: -1,
+          repeatDelay: 3,
+          ease: "power1.inOut",
+        }
+      );
+    }
+
+    if (percentage < 100 && glowRef.current) {
+      gsap.to(glowRef.current, {
+        opacity: 0.6,
+        duration: 1.5,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: index * 0.15 + 0.8,
+      });
+    }
+
+    return () => {
+      tl.kill();
+      if (shimmerRef.current) gsap.killTweensOf(shimmerRef.current);
+      if (glowRef.current) gsap.killTweensOf(glowRef.current);
+    };
+  }, [percentage, index]);
 
   return (
     <div
@@ -57,9 +112,22 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
       </div>
       <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
         <div
-          className="absolute top-0 left-0 h-full bg-gradient-primary transition-all duration-500"
-          style={{ width: `${percentage}%` }}
-        />
+          ref={barRef}
+          className="absolute top-0 left-0 h-full bg-gradient-primary rounded-full"
+          style={{ width: 0 }}
+        >
+          <div
+            ref={shimmerRef}
+            className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+          />
+        </div>
+        {percentage < 100 && (
+          <div
+            ref={glowRef}
+            className="absolute top-0 h-full bg-gradient-primary rounded-full blur-sm opacity-0"
+            style={{ width: `${percentage}%` }}
+          />
+        )}
       </div>
       <div className="flex items-center justify-between text-sm text-neutral-teal-300">
         <div className="flex items-center gap-1.5">
