@@ -111,7 +111,7 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
     >
       <div className="flex items-center justify-between mb-2">
         <span className="font-semibold text-sm">{session.vehicleId}</span>
-        <span className={`text-2xl font-black font-display tabular-nums ${statusColor}`}>
+        <span className={`text-2xl font-bold font-display tabular-nums ${statusColor}`}>
           {percentage}%
         </span>
       </div>

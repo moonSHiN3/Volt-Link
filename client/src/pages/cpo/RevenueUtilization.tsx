@@ -52,7 +52,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
           <Icon className="w-5 h-5 text-muted-foreground" weight="duotone" />
         </div>
       </div>
-      <div className="text-3xl font-black font-display tabular-nums mb-2">{value}</div>
+      <div className="text-3xl font-bold font-display tabular-nums mb-2">{value}</div>
       {trend !== undefined && trendLabel && (
         <div
           className={cn(
@@ -377,7 +377,7 @@ export default function RevenueUtilization() {
                     <div className="text-xs text-muted-foreground">Non-renewable energy</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-black font-display tabular-nums">₹6.50</div>
+                    <div className="text-lg font-bold font-display tabular-nums">₹6.50</div>
                     <div className="text-xs text-muted-foreground">/kWh</div>
                   </div>
                 </div>
@@ -388,7 +388,7 @@ export default function RevenueUtilization() {
                     <div className="text-xs text-muted-foreground">Renewable energy</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-black font-display tabular-nums text-eco-green-700 dark:text-eco-green-500">₹5.20</div>
+                    <div className="text-lg font-bold font-display tabular-nums text-eco-green-700 dark:text-eco-green-500">₹5.20</div>
                     <div className="text-xs text-muted-foreground">/kWh</div>
                   </div>
                 </div>
@@ -399,7 +399,7 @@ export default function RevenueUtilization() {
                     <div className="text-xs text-muted-foreground">6 PM – 10 PM</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-black font-display tabular-nums text-orange-600 dark:text-orange-500">+₹2.00</div>
+                    <div className="text-lg font-bold font-display tabular-nums text-orange-600 dark:text-orange-500">+₹2.00</div>
                     <div className="text-xs text-muted-foreground">/kWh</div>
                   </div>
                 </div>

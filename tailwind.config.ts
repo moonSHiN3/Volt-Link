@@ -171,6 +171,7 @@ export default {
         "body-sm": ["1rem", { lineHeight: "1.5" }],
         xs: ["0.813rem", { lineHeight: "1.125rem" }],
         "body-xs": ["0.688rem", { lineHeight: "1.4" }],
+        "3xl": ["2.5rem", { lineHeight: "1.2" }],
         micro: ["10px", { lineHeight: "1.4" }],
       },
       fontFamily: {

@@ -236,7 +236,7 @@ function DetailsTab({ station, extras }: { station: CPOStation; extras: StationE
             <div className="space-y-5">
               <div>
                 <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Utilization</div>
-                <div className="text-3xl font-black font-display tabular-nums mb-2">{station.utilization}%</div>
+                <div className="text-3xl font-bold font-display tabular-nums mb-2">{station.utilization}%</div>
                 <div className="relative h-2.5 bg-muted/60 rounded-full overflow-hidden">
                   <div
                     className="absolute top-0 left-0 h-full bg-gradient-to-r from-eco-green-500 to-eco-blue-500 transition-all duration-500 rounded-full"
@@ -248,7 +248,7 @@ function DetailsTab({ station, extras }: { station: CPOStation; extras: StationE
               <div>
                 <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Availability</div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black font-display tabular-nums text-eco-green-500">
+                  <span className="text-2xl font-bold font-display tabular-nums text-eco-green-500">
                     {station.availability.available}
                   </span>
                   <span className="text-muted-foreground font-display tabular-nums">/ {station.chargingPoints.total}</span>
