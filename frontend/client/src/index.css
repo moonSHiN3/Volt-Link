@@ -1115,13 +1115,13 @@
   .dark .status-card-gradient.variant-critical::before {
     background: linear-gradient(
       135deg,
-      rgba(239, 68, 68, 0.15) 0%,
-      rgba(249, 115, 22, 0.08) 100%
+      rgba(239, 68, 68, 0.25) 0%,
+      rgba(249, 115, 22, 0.15) 100%
     );
-    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.08));
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.12));
   }
   .dark .status-card-gradient.variant-critical:hover::before {
-    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.12));
+    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.18));
   }
   .dark .status-card-gradient.variant-critical {
     background: radial-gradient(
