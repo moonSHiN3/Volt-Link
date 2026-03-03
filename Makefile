@@ -43,6 +43,10 @@ clean:
 	rm -rf backend/tmp/
 	rm -rf dist/
 
+db-reset:
+	@echo "Resetting database and seeding fresh data..."
+	cd backend && go run scripts/db_fresh.go
+
 help:
 	@echo "Volt-Link Makefile Commands:"
 	@echo "  make swagger         - Generate Swagger documentation"
@@ -52,4 +56,5 @@ help:
 	@echo "  make build-frontend  - Build the production frontend"
 	@echo "  make dev-frontend    - Run the frontend development server"
 	@echo "  make dev             - Run the full stack locally"
+	@echo "  make db-reset        - Deletes and seeds fresh data for all tables"
 	@echo "  make clean           - Remove build artifacts"
