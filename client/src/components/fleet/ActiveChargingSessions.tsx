@@ -74,10 +74,10 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
       gsap.set(shimmer, { left: "-40%" });
       gsap.to(shimmer, {
         left: "140%",
-        duration: 0.8,
+        duration: 1.2,
         delay: staggerDelay + 1,
         repeat: -1,
-        repeatDelay: 1.5,
+        repeatDelay: 1.6,
         ease: "power2.inOut",
       });
     }
@@ -88,7 +88,7 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
         { opacity: 0.4 },
         {
           opacity: 1,
-          duration: 0.8,
+          duration: 1.2,
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
@@ -135,7 +135,7 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
                 ref={shimmerRef}
                 className="absolute top-0 h-full w-[40%]"
                 style={{
-                  background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent)",
+                  background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent)",
                   left: "-40%",
                 }}
               />
