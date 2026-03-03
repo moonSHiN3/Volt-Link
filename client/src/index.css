@@ -1226,6 +1226,10 @@
     background: linear-gradient(145deg, #040C10 0%, #0F1C23 50%, #040C10 100%);
   }
 
+  .dark .fleet-map-wrapper .leaflet-tile-pane {
+    filter: hue-rotate(10deg) saturate(0.6) brightness(0.85);
+  }
+
   :root .fleet-map-wrapper,
   .light .fleet-map-wrapper {
     background: linear-gradient(145deg, #e8edf2 0%, #f0f4f8 50%, #e8edf2 100%);
