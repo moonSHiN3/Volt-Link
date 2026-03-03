@@ -51,51 +51,56 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
         : "text-blue-500";
 
   useEffect(() => {
-    if (!barRef.current) return;
+    const bar = barRef.current;
+    const shimmer = shimmerRef.current;
+    const glow = glowRef.current;
+    if (!bar) return;
 
-    const tl = gsap.timeline();
+    const staggerDelay = index * 0.15;
 
-    tl.fromTo(
-      barRef.current,
-      { width: "0%" },
+    gsap.fromTo(
+      bar,
+      { scaleX: 0 },
       {
-        width: `${percentage}%`,
+        scaleX: 1,
         duration: 1.2,
-        delay: index * 0.15,
+        delay: staggerDelay,
         ease: "power3.out",
+        transformOrigin: "left center",
       }
     );
 
-    if (percentage < 100 && shimmerRef.current) {
+    if (percentage < 100 && shimmer) {
+      gsap.set(shimmer, { left: "-30%" });
+      gsap.to(shimmer, {
+        left: "130%",
+        duration: 1.8,
+        delay: staggerDelay + 1.5,
+        repeat: -1,
+        repeatDelay: 4,
+        ease: "power1.inOut",
+      });
+    }
+
+    if (percentage < 100 && glow) {
       gsap.fromTo(
-        shimmerRef.current,
-        { x: "-100%" },
+        glow,
+        { opacity: 0.2 },
         {
-          x: "200%",
-          duration: 2,
-          delay: index * 0.15 + 1.2,
+          opacity: 0.7,
+          duration: 1.5,
           repeat: -1,
-          repeatDelay: 3,
-          ease: "power1.inOut",
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: staggerDelay + 0.8,
         }
       );
     }
 
-    if (percentage < 100 && glowRef.current) {
-      gsap.to(glowRef.current, {
-        opacity: 0.6,
-        duration: 1.5,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        delay: index * 0.15 + 0.8,
-      });
-    }
-
     return () => {
-      tl.kill();
-      if (shimmerRef.current) gsap.killTweensOf(shimmerRef.current);
-      if (glowRef.current) gsap.killTweensOf(glowRef.current);
+      gsap.killTweensOf(bar);
+      if (shimmer) gsap.killTweensOf(shimmer);
+      if (glow) gsap.killTweensOf(glow);
     };
   }, [percentage, index]);
 
@@ -110,22 +115,30 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
           {percentage}%
         </span>
       </div>
-      <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
-        <div
-          ref={barRef}
-          className="absolute top-0 left-0 h-full bg-gradient-primary rounded-full"
-          style={{ width: 0 }}
-        >
+      <div className="relative h-2 rounded-full mb-2">
+        <div className="absolute inset-0 bg-white/10 rounded-full" />
+        {percentage < 100 && (
           <div
-            ref={shimmerRef}
-            className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            ref={glowRef}
+            className="absolute top-0 left-0 h-full rounded-full blur-[6px] opacity-0"
+            style={{ width: `${percentage}%`, background: "linear-gradient(-136.286deg, #04eaaa, #10a6de)" }}
+          />
+        )}
+        <div className="absolute inset-0 rounded-full overflow-hidden">
+          <div
+            ref={barRef}
+            className="h-full bg-gradient-primary rounded-full"
+            style={{ width: `${percentage}%` }}
           />
         </div>
         {percentage < 100 && (
           <div
-            ref={glowRef}
-            className="absolute top-0 h-full bg-gradient-primary rounded-full blur-sm opacity-0"
-            style={{ width: `${percentage}%` }}
+            ref={shimmerRef}
+            className="absolute top-0 h-full w-[30%] rounded-full"
+            style={{
+              background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)",
+              left: "-30%",
+            }}
           />
         )}
       </div>
