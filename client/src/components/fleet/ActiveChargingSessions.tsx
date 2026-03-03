@@ -126,27 +126,16 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       data-testid={`card-charging-${session.vehicleId}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-sm">
-            {session.vehicleIdentifier}
-          </span>
-          <span
-            className={`text-2xl font-bold font-display tabular-nums ${statusColor}`}
-          >
-            {percentage}%
-          </span>
-        </div>
+        <span className="font-semibold text-sm">
+          {session.vehicleIdentifier}
+        </span>
+        <span
+          className={`text-2xl font-bold font-display tabular-nums ${statusColor}`}
+        >
+          {percentage}%
+        </span>
       </div>
-      <div className="flex items-center justify-between text-sm text-neutral-teal-300">
-        <div className="flex items-center gap-1.5">
-          <MapPin className="w-4 h-4" weight="duotone" />
-          <span>{session.station}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Clock className="w-4 h-4" weight="duotone" />
-          {session.estimatedCompletion}
-        </div>
-      </div>
+
       <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
         {percentage < 100 && (
           <div
@@ -173,9 +162,15 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <MapPin className="w-4 h-4" weight="duotone" />
-        <span>{session.stationName}</span>
+      <div className="flex items-center justify-between text-xs text-neutral-teal-300">
+        <div className="flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5" weight="duotone" />
+          <span>{session.stationName}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5" weight="duotone" />
+          <span>{session.estimatedCompletion}</span>
+        </div>
       </div>
     </div>
   );
