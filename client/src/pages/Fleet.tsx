@@ -114,7 +114,10 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
         </div>
         <span
-          className="px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wider border bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20 text-[12px]"
+          className={cn(
+            "px-2.5 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wider border",
+            badgeStyles[badge.variant]
+          )}
           data-testid={`badge-status-${vehicle.id}`}
         >
           {badge.label}

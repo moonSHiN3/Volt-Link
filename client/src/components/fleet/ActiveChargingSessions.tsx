@@ -56,7 +56,7 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
             {percentage}%
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
+        <div className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
           <Clock className="w-4 h-4" weight="duotone" />
           {session.estimatedCompletion}
         </div>
@@ -67,9 +67,9 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
         <MapPin className="w-4 h-4" weight="duotone" />
-        <span className="text-[14px] text-[#a8b8c2]">{session.station}</span>
+        <span>{session.station}</span>
       </div>
     </div>
   );
