@@ -82,15 +82,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-5 group-data-[collapsible=icon]:p-2">
         <Link href="/" className="flex items-center gap-3">
-          <img src={voltlinkLogo} alt="VoltLink" className="h-9 w-9 shrink-0 object-contain" />
-          <div className="flex flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
-            <span className="text-sm font-bold tracking-wider uppercase whitespace-nowrap" data-testid="text-brand-name">
-              VoltLink
-            </span>
-            <span className="text-micro text-muted-foreground tracking-[0.2em] uppercase whitespace-nowrap">
-              Intelligence
-            </span>
-          </div>
+          <img src={voltlinkLogo} alt="VoltLink" className="h-9 w-9 shrink-0 object-contain" data-testid="text-brand-name" />
         </Link>
       </SidebarHeader>
       <SidebarContent>
