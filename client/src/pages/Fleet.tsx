@@ -114,16 +114,12 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
         </div>
         <span
-          className={cn(
-            "px-2.5 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wider border",
-            badgeStyles[badge.variant]
-          )}
+          className="px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wider border bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20 text-[12px]"
           data-testid={`badge-status-${vehicle.id}`}
         >
           {badge.label}
         </span>
       </div>
-
       <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
         <span className="text-sm text-neutral-teal-300">Battery</span>
         <span
@@ -134,7 +130,6 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           {Math.round(currentSoc)}%
         </span>
       </div>
-
       <div className="space-y-2.5">
         <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
