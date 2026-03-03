@@ -1720,3 +1720,36 @@
   font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
   font-size: 11px !important;
 }
+
+/* ─── Tremor Chart Tooltip Overrides ─── */
+.recharts-tooltip-wrapper .rounded-tremor-default,
+.recharts-tooltip-wrapper [class*="bg-tremor-background"],
+.recharts-tooltip-wrapper [class*="bg-dark-tremor-background"] {
+  background-color: hsl(0 0% 100%) !important;
+  border-color: hsl(0 0% 90%) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 0.5rem !important;
+}
+
+.dark .recharts-tooltip-wrapper .rounded-tremor-default,
+.dark .recharts-tooltip-wrapper [class*="bg-tremor-background"],
+.dark .recharts-tooltip-wrapper [class*="bg-dark-tremor-background"] {
+  background-color: #0F1C23 !important;
+  border-color: #243038 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+.dark .recharts-tooltip-wrapper [class*="text-tremor-content"],
+.dark .recharts-tooltip-wrapper [class*="text-dark-tremor-content"] {
+  color: #A8B8C2 !important;
+}
+
+.dark .recharts-tooltip-wrapper [class*="text-tremor-content-emphasis"],
+.dark .recharts-tooltip-wrapper [class*="text-dark-tremor-content-emphasis"] {
+  color: #F2F5F7 !important;
+}
+
+.dark .recharts-tooltip-wrapper [class*="border-tremor-border"],
+.dark .recharts-tooltip-wrapper [class*="border-dark-tremor-border"] {
+  border-color: #243038 !important;
+}
