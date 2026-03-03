@@ -1132,6 +1132,15 @@
     );
     background-color: rgba(4, 12, 16, 0.5);
   }
+  .dark .status-card-gradient.variant-critical:hover {
+    background: radial-gradient(
+      circle at top left,
+      rgba(239, 68, 68, 0.08),
+      rgba(249, 115, 22, 0.04),
+      transparent 70%
+    );
+    background-color: rgba(4, 12, 16, 0.6);
+  }
 
   .dark .status-card-gradient.variant-success::before {
     background: linear-gradient(
@@ -1164,6 +1173,15 @@
       transparent 70%
     );
     background-color: rgba(4, 12, 16, 0.5);
+  }
+  .dark .status-card-gradient.variant-warning:hover {
+    background: radial-gradient(
+      circle at top left,
+      rgba(249, 115, 22, 0.08),
+      rgba(234, 179, 8, 0.04),
+      transparent 70%
+    );
+    background-color: rgba(4, 12, 16, 0.6);
   }
 
   .dark .status-card-gradient.variant-neutral::before {
