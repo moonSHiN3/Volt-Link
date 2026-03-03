@@ -141,11 +141,13 @@ func DeleteFleet(c *gin.Context) {
 
 // GetFleetVehicles godoc
 // @Summary List fleet vehicles
-// @Description Get a list of vehicles in a fleet
+// @Description Get a list of vehicles in a fleet with optional filters for maintenance and battery status
 // @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
+// @Param maintenance query string false "Filter by maintenance status (e.g., critical)"
+// @Param battery query string false "Filter by battery status (e.g., low)"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
@@ -156,6 +158,15 @@ func GetFleetVehicles(c *gin.Context) {
 
 	var vehicles []models.Vehicle
 	query := database.DB.Model(&models.Vehicle{}).Where("fleet_id = ?", fleetId)
+
+	// Apply filters
+	if maintenance := c.Query("maintenance"); maintenance == "critical" {
+		query = query.Where("status = ?", "maintenance")
+	}
+
+	if battery := c.Query("battery"); battery == "low" {
+		query = query.Where("current_soc <= ?", 20)
+	}
 
 	resp, err := Paginate(query, ParsePagination(c), &vehicles)
 	if err != nil {

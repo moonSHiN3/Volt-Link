@@ -12,6 +12,18 @@ export function useVehicles() {
   });
 }
 
+export function useVehicle(id?: string) {
+  return useQuery<Vehicle>({
+    queryKey: ['/api/v1/vehicles', id],
+    enabled: !!id,
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/vehicles/${id}`);
+      if (!res.ok) throw new Error('Failed to fetch vehicle');
+      return res.json();
+    }
+  });
+}
+
 export function useChargingStations() {
   return useQuery<ChargingStation[]>({
     queryKey: ['/api/v1/charging-stations'],
@@ -185,10 +197,16 @@ export function useMarkAllAlertsRead(fleetId: string = 'FLEET001') {
   });
 }
 
-export function useExtendedVehicles() {
-  return useQuery<ExtendedVehicle[]>({
-    queryKey: ['/api/v1/vehicles/extended'],
-    select: (res: any) => res?.data || [],
+export function useExtendedVehicle(id?: string) {
+  return useQuery<ExtendedVehicle>({
+    queryKey: ['/api/v1/vehicles', id, 'extended'],
+    enabled: !!id,
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/vehicles/${id}/extended`);
+      if (!res.ok) throw new Error('Failed to fetch extended vehicle');
+      const json = await res.json();
+      return json?.data;
+    }
   });
 }
 

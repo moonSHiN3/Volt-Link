@@ -8,3 +8,4 @@ vite.config.ts.*
 backend/.env
 backend/tmp/*
 backend/temp_server
+backend/tmp_server

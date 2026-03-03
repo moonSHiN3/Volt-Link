@@ -438,6 +438,50 @@ definitions:
       name:
         type: string
     type: object
+  models.ExtendedVehicle:
+    properties:
+      battery:
+        properties:
+          lastCharged:
+            type: string
+          percentage:
+            type: integer
+          status:
+            type: string
+        type: object
+      driver:
+        properties:
+          name:
+            type: string
+        type: object
+      id:
+        type: string
+      lastUpdate:
+        type: string
+      location:
+        properties:
+          coordinates:
+            properties:
+              lat:
+                type: number
+              lng:
+                type: number
+            type: object
+          zone:
+            type: string
+        type: object
+      range:
+        properties:
+          estimated:
+            type: integer
+          unit:
+            type: string
+        type: object
+      status:
+        type: string
+      type:
+        type: string
+    type: object
   models.FamilyMember:
     properties:
       created_at:
@@ -3006,12 +3050,21 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get a list of vehicles in a fleet
+      description: Get a list of vehicles in a fleet with optional filters for maintenance
+        and battery status
       parameters:
       - description: Fleet ID
         in: path
         name: id
         required: true
+        type: string
+      - description: Filter by maintenance status (e.g., critical)
+        in: query
+        name: maintenance
+        type: string
+      - description: Filter by battery status (e.g., low)
+        in: query
+        name: battery
         type: string
       - default: 1
         description: Page number
@@ -3589,6 +3642,40 @@ paths:
       summary: Update a vehicle
       tags:
       - vehicle
+  /vehicles/{id}/extended:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific vehicle with extended battery and location
+        metrics
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ExtendedVehicle'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get Extended Vehicle View
+      tags:
+      - vehicle
   /vehicles/{id}/recommendations:
     get:
       consumes:
@@ -3620,39 +3707,6 @@ paths:
             additionalProperties: true
             type: object
       summary: Get recommendations for a vehicle
-      tags:
-      - vehicle
-  /vehicles/extended:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a list of vehicles with extended battery and location
-        metrics
-      parameters:
-      - default: 1
-        description: Page number
-        in: query
-        name: page
-        type: integer
-      - default: 20
-        description: Page size
-        in: query
-        name: page_size
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.PaginatedResponse'
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get Extended Vehicle View
       tags:
       - vehicle
 swagger: "2.0"

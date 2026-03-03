@@ -26,7 +26,7 @@ import (
 // @Router /vehicles [get]
 func GetVehicles(c *gin.Context) {
 	var vehicles []models.Vehicle
-	query := database.DB.Model(&models.Vehicle{})
+	query := database.DB.Model(&models.Vehicle{}).Preload("Driver")
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
@@ -55,7 +55,7 @@ func GetVehicle(c *gin.Context) {
 	id := c.Param("id")
 
 	var vehicle models.Vehicle
-	if err := database.DB.First(&vehicle, "id = ?", id).Error; err != nil {
+	if err := database.DB.Preload("Driver").First(&vehicle, "id = ?", id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Vehicle not found"})
 			return
@@ -146,75 +146,73 @@ func DeleteVehicle(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Vehicle deleted"})
 }
 
-// GetExtendedVehicles godoc
+// GetExtendedVehicle godoc
 // @Summary Get Extended Vehicle View
-// @Description Retrieve a list of vehicles with extended battery and location metrics
+// @Description Retrieve a specific vehicle with extended battery and location metrics
 // @Tags vehicle
 // @Accept json
 // @Produce json
-// @Param page query int false "Page number" default(1)
-// @Param page_size query int false "Page size" default(20)
-// @Success 200 {object} PaginatedResponse
+// @Param id path string true "Vehicle ID"
+// @Success 200 {object} models.ExtendedVehicle
+// @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /vehicles/extended [get]
-func GetExtendedVehicles(c *gin.Context) {
-	var dbVehicles []models.Vehicle
-	query := database.DB.Model(&models.Vehicle{}).Preload("Driver")
+// @Router /vehicles/{id}/extended [get]
+func GetExtendedVehicle(c *gin.Context) {
+	id := c.Param("id")
 
-	resp, err := Paginate(query, ParsePagination(c), &dbVehicles)
-	if err != nil {
+	var v models.Vehicle
+	if err := database.DB.Preload("Driver").First(&v, "id = ?", id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Vehicle not found"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	extended := make([]models.ExtendedVehicle, 0)
-	for _, v := range dbVehicles {
-		ev := models.ExtendedVehicle{
-			ID:     v.ID,
-			Type:   v.Type,
-			Status: v.Status,
-		}
-
-		// Battery status logic
-		soc := int(v.CurrentSoc)
-		ev.Battery.Percentage = soc
-		if soc <= 20 {
-			ev.Battery.Status = "critical"
-		} else if soc <= 40 {
-			ev.Battery.Status = "low"
-		} else {
-			ev.Battery.Status = "healthy"
-		}
-
-		if v.LastLocationUpdate != nil {
-			ev.Battery.LastCharged = formatRelativeTime(*v.LastLocationUpdate)
-		} else {
-			ev.Battery.LastCharged = "Unknown"
-		}
-
-		// Range estimation (basic)
-		ev.Range.Estimated = int(v.CurrentSoc * v.BatteryCapacityKwh * v.EfficiencyKmPerKwh / 100)
-		ev.Range.Unit = "km"
-
-		// Location
-		ev.Location.Zone = v.Zone
-		ev.Location.Coordinates.Lat = v.Latitude
-		ev.Location.Coordinates.Lng = v.Longitude
-
-		// Driver
-		if v.Driver != nil {
-			ev.Driver = &struct {
-				Name string `json:"name"`
-			}{Name: v.Driver.Name}
-		}
-
-		ev.LastUpdate = formatRelativeTime(v.UpdatedAt)
-
-		extended = append(extended, ev)
+	ev := models.ExtendedVehicle{
+		ID:     v.ID,
+		Type:   v.Type,
+		Status: v.Status,
 	}
 
-	resp.Data = extended
-	c.JSON(http.StatusOK, resp)
+	// Battery status logic
+	soc := int(v.CurrentSoc)
+	ev.Battery.Percentage = soc
+	if soc <= 20 {
+		ev.Battery.Status = "critical"
+	} else if soc <= 40 {
+		ev.Battery.Status = "low"
+	} else {
+		ev.Battery.Status = "healthy"
+	}
+
+	if v.LastLocationUpdate != nil {
+		ev.Battery.LastCharged = formatRelativeTime(*v.LastLocationUpdate)
+	} else {
+		ev.Battery.LastCharged = "Unknown"
+	}
+
+	// Range estimation (basic)
+	ev.Range.Estimated = int(v.CurrentSoc * v.BatteryCapacityKwh * v.EfficiencyKmPerKwh / 100)
+	ev.Range.Unit = "km"
+
+	// Location
+	ev.Location.Zone = v.Zone
+	ev.Location.Coordinates.Lat = v.Latitude
+	ev.Location.Coordinates.Lng = v.Longitude
+
+	// Driver
+	if v.Driver != nil {
+		ev.Driver = &struct {
+			ID   int64  `json:"id"`
+			Name string `json:"name"`
+		}{ID: v.Driver.ID, Name: v.Driver.Name}
+	}
+
+	ev.LastUpdate = formatRelativeTime(v.UpdatedAt)
+
+	c.JSON(http.StatusOK, gin.H{"data": ev})
 }
 
 func formatRelativeTime(t time.Time) string {

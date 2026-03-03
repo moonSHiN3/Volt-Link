@@ -20,6 +20,7 @@ type ExtendedVehicle struct {
 		} `json:"coordinates"`
 	} `json:"location"`
 	Driver *struct {
+		ID   int64  `json:"id"`
 		Name string `json:"name"`
 	} `json:"driver,omitempty"`
 	Status     string `json:"status"`

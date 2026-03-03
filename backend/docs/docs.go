@@ -3277,7 +3277,7 @@ const docTemplate = `{
         },
         "/fleets/{id}/vehicles": {
             "get": {
-                "description": "Get a list of vehicles in a fleet",
+                "description": "Get a list of vehicles in a fleet with optional filters for maintenance and battery status",
                 "consumes": [
                     "application/json"
                 ],
@@ -3295,6 +3295,18 @@ const docTemplate = `{
                         "name": "id",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by maintenance status (e.g., critical)",
+                        "name": "maintenance",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by battery status (e.g., low)",
+                        "name": "battery",
+                        "in": "query"
                     },
                     {
                         "type": "integer",
@@ -3996,54 +4008,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/vehicles/extended": {
-            "get": {
-                "description": "Retrieve a list of vehicles with extended battery and location metrics",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "vehicle"
-                ],
-                "summary": "Get Extended Vehicle View",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "default": 1,
-                        "description": "Page number",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "default": 20,
-                        "description": "Page size",
-                        "name": "page_size",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.PaginatedResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/vehicles/{id}": {
             "get": {
                 "description": "Get a single vehicle by ID",
@@ -4183,6 +4147,56 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/vehicles/{id}/extended": {
+            "get": {
+                "description": "Retrieve a specific vehicle with extended battery and location metrics",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "vehicle"
+                ],
+                "summary": "Get Extended Vehicle View",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Vehicle ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.ExtendedVehicle"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -4905,6 +4919,75 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.ExtendedVehicle": {
+            "type": "object",
+            "properties": {
+                "battery": {
+                    "type": "object",
+                    "properties": {
+                        "lastCharged": {
+                            "type": "string"
+                        },
+                        "percentage": {
+                            "type": "integer"
+                        },
+                        "status": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "driver": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastUpdate": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "object",
+                    "properties": {
+                        "coordinates": {
+                            "type": "object",
+                            "properties": {
+                                "lat": {
+                                    "type": "number"
+                                },
+                                "lng": {
+                                    "type": "number"
+                                }
+                            }
+                        },
+                        "zone": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "range": {
+                    "type": "object",
+                    "properties": {
+                        "estimated": {
+                            "type": "integer"
+                        },
+                        "unit": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "status": {
+                    "type": "string"
+                },
+                "type": {
                     "type": "string"
                 }
             }

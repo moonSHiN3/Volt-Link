@@ -20,38 +20,52 @@ import {
   Plus as PhPlus,
 } from "@phosphor-icons/react";
 import { getVehicleImageUrl } from "@/lib/vehicleImages";
-import { useExtendedVehicles } from "@/hooks/useApi";
-import type { ExtendedVehicle } from "@/shared/types";
+import { useVehicles } from "@/hooks/useApi";
+import type { Vehicle } from "@/shared/types";
+
+export function formatRelativeTime(dateString?: string): string {
+  if (!dateString) return "Unknown";
+  const diff = Date.now() - new Date(dateString).getTime();
+  const hours = diff / (1000 * 60 * 60);
+  if (hours > 24) {
+    return `${Math.floor(hours / 24)}d ago`;
+  }
+  if (hours >= 1) {
+    return `${Math.floor(hours)}h ago`;
+  }
+  const mins = Math.floor(hours * 60);
+  return `${Math.max(0, mins)}m ago`;
+}
 
 export function filterVehiclesExtended(
-  vehicles: ExtendedVehicle[],
+  vehicles: Vehicle[],
   filter: 'all' | 'critical' | 'low' | 'healthy',
   searchQuery: string = ''
-): ExtendedVehicle[] {
+): Vehicle[] {
   let filtered = vehicles;
 
   if (filter !== 'all') {
-    filtered = filtered.filter(v => v.battery.status === filter);
+    filtered = filtered.filter(v => getStatusBadge(v).variant === filter);
   }
 
   if (searchQuery.trim()) {
     const query = searchQuery.toLowerCase();
     filtered = filtered.filter(v =>
       v.id.toLowerCase().includes(query) ||
-      v.location.zone.toLowerCase().includes(query) ||
-      v.driver?.name?.toLowerCase().includes(query)
+      (v.zone || '').toLowerCase().includes(query) ||
+      (v.driver?.name || '').toLowerCase().includes(query)
     );
   }
 
   return filtered;
 }
 
-export function getExtendedFilterCounts(vehicles: ExtendedVehicle[]) {
+export function getExtendedFilterCounts(vehicles: Vehicle[]) {
   return {
     all: vehicles.length,
-    critical: vehicles.filter(v => v.battery.status === 'critical').length,
-    low: vehicles.filter(v => v.battery.status === 'low').length,
-    healthy: vehicles.filter(v => v.battery.status === 'healthy').length,
+    critical: vehicles.filter(v => v.currentSoc <= 20).length,
+    low: vehicles.filter(v => v.currentSoc > 20 && v.currentSoc <= 40).length,
+    healthy: vehicles.filter(v => v.currentSoc > 40).length,
   };
 }
 
@@ -63,9 +77,9 @@ function getBatteryColor(percentage: number): string {
   return "#04eaaa";
 }
 
-function getStatusBadge(vehicle: ExtendedVehicle) {
-  if (vehicle.battery.percentage <= 20) return { label: "Critical", variant: "critical" as const };
-  if (vehicle.battery.percentage <= 40) return { label: "Low", variant: "low" as const };
+function getStatusBadge(vehicle: Vehicle) {
+  if (vehicle.currentSoc <= 20) return { label: "Critical", variant: "critical" as const };
+  if (vehicle.currentSoc <= 40) return { label: "Low", variant: "low" as const };
   return { label: "Healthy", variant: "healthy" as const };
 }
 
@@ -75,9 +89,10 @@ const badgeStyles = {
   healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };
 
-export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
-  const { battery, location, driver, status, lastUpdate } = vehicle;
+export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () => void }) {
+  const { currentSoc, zone, driver, status, lastLocationUpdate } = vehicle;
   const badge = getStatusBadge(vehicle);
+  const lastCharged = formatRelativeTime(lastLocationUpdate);
 
   return (
     <Card
@@ -89,7 +104,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
         <div className="flex items-center gap-2.5 font-semibold text-sm">
           <div className="w-16 h-10 rounded-sm overflow-hidden shrink-0">
             <img
-              src={getVehicleImageUrl(vehicle.id, vehicle.type)}
+              src={getVehicleImageUrl(vehicle.id)}
               alt={vehicle.id}
               className="w-full h-full object-cover"
               loading="lazy"
@@ -113,10 +128,10 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
         <span className="text-xs text-neutral-teal-300">Battery</span>
         <span
           className="text-2xl font-black font-display tabular-nums"
-          style={{ color: getBatteryColor(battery.percentage) }}
+          style={{ color: getBatteryColor(currentSoc) }}
           data-testid={`text-battery-${vehicle.id}`}
         >
-          {battery.percentage}%
+          {Math.round(currentSoc)}%
         </span>
       </div>
 
@@ -125,13 +140,13 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
           </span>
-          <span>Zone: {location.zone}</span>
+          <span>Zone: {zone || "Unknown"}</span>
         </div>
         <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <Lightning className="w-3.5 h-3.5" weight="duotone" />
           </span>
-          <span>Last charged: {battery.lastCharged}</span>
+          <span>Last seen: {lastCharged}</span>
         </div>
         <div className="flex items-center gap-2.5 text-xs text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
@@ -146,13 +161,13 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
               style={{
                 backgroundColor:
                   status === "maintenance" ? "#f97316"
-                  : status === "offline" ? "#94a3b8"
-                  : "#04eaaa",
+                    : status === "offline" ? "#94a3b8"
+                      : "#04eaaa",
               }}
             />
           </span>
           <span>
-            {status === "in-service"
+            {status === "active" || status === "charging"
               ? "In Service"
               : status === "offline"
                 ? "Offline"
@@ -164,9 +179,11 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: ExtendedVehicle
   );
 }
 
-function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClick?: () => void }) {
-  const { battery, range, location, driver, status, lastUpdate } = vehicle;
+function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () => void }) {
+  const { currentSoc, zone, driver, status, lastLocationUpdate, batteryCapacityKwh, efficiencyKmPerKwh } = vehicle;
   const badge = getStatusBadge(vehicle);
+  const estimatedRange = Math.round((currentSoc * batteryCapacityKwh * efficiencyKmPerKwh) / 100);
+  const lastCharged = formatRelativeTime(lastLocationUpdate);
 
   return (
     <tr
@@ -178,7 +195,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
         <div className="flex items-center gap-2">
           <div className="w-16 h-10 rounded-sm overflow-hidden shrink-0">
             <img
-              src={getVehicleImageUrl(vehicle.id, vehicle.type)}
+              src={getVehicleImageUrl(vehicle.id)}
               alt={vehicle.id}
               className="w-full h-full object-cover"
               loading="lazy"
@@ -196,14 +213,14 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
         </span>
       </td>
       <td className="p-4">
-        <span className="font-bold font-display tabular-nums" style={{ color: getBatteryColor(battery.percentage) }}>
-          {battery.percentage}%
+        <span className="font-bold font-display tabular-nums" style={{ color: getBatteryColor(currentSoc) }}>
+          {Math.round(currentSoc)}%
         </span>
       </td>
       <td className="p-4 text-neutral-teal-300 text-xs font-display tabular-nums">
-        ~{range.estimated} {range.unit}
+        ~{estimatedRange} km
       </td>
-      <td className="p-4 text-neutral-teal-300 text-xs">{location.zone}</td>
+      <td className="p-4 text-neutral-teal-300 text-xs">{zone || "Unknown"}</td>
       <td className="p-4 text-neutral-teal-300 text-xs">{driver?.name || "—"}</td>
       <td className="p-4">
         <div className="flex items-center gap-2 text-xs">
@@ -212,12 +229,12 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
             style={{
               backgroundColor:
                 status === "maintenance" ? "#f97316"
-                : status === "offline" ? "#94a3b8"
-                : "#04eaaa",
+                  : status === "offline" ? "#94a3b8"
+                    : "#04eaaa",
             }}
           />
           <span className="text-neutral-teal-300">
-            {status === "in-service"
+            {status === "active" || status === "charging"
               ? "In Service"
               : status === "offline"
                 ? "Offline"
@@ -225,7 +242,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: ExtendedVehicle; onClic
           </span>
         </div>
       </td>
-      <td className="p-4 text-neutral-teal-300 text-xs">{battery.lastCharged}</td>
+      <td className="p-4 text-neutral-teal-300 text-xs">{lastCharged}</td>
     </tr>
   );
 }
@@ -237,7 +254,7 @@ export default function Fleet() {
   const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
-  const { data: mockVehiclesExtended = [] } = useExtendedVehicles();
+  const { data: mockVehiclesExtended = [] } = useVehicles();
 
   const filteredVehicles = useMemo(() => {
     return filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);

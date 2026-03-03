@@ -28,7 +28,7 @@ export interface Vehicle {
   batteryCapacityKwh: number;
   efficiencyKmPerKwh: number;
   currentSoc: number;
-  status: 'active' | 'charging' | 'idle' | 'maintenance';
+  status: 'active' | 'charging' | 'idle' | 'maintenance' | 'offline';
   isAvailable: boolean;
   latitude?: number;
   longitude?: number;
@@ -36,6 +36,10 @@ export interface Vehicle {
   lastLocationUpdate?: string;
   createdAt: string;
   updatedAt: string;
+  driver?: {
+    id: string;
+    name: string;
+  };
 }
 
 export interface ChargingStation {
@@ -136,11 +140,14 @@ export type ExtendedVehicle = {
     };
   };
   driver?: {
+    id: string;
     name: string;
   };
   status: 'in-service' | 'maintenance' | 'offline';
   lastUpdate: string;
 };
+
+
 
 export interface DiscomDashboardInsights {
   total_generation_kw: number;

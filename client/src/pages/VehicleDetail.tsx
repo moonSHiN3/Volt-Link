@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useExtendedVehicles } from "@/hooks/useApi";
+import { useExtendedVehicle } from "@/hooks/useApi";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -151,8 +151,8 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
             badge.color === "green"
               ? "bg-eco-green-500/15 text-eco-green-500"
               : badge.color === "orange"
-              ? "bg-volt-warning/15 text-volt-warning"
-              : "bg-volt-warning-red/15 text-volt-warning-red"
+                ? "bg-volt-warning/15 text-volt-warning"
+                : "bg-volt-warning-red/15 text-volt-warning-red"
           )}
         >
           {badge.text}
@@ -164,7 +164,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
 }
 
 function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: ReturnType<typeof deriveVehicleExtras> }) {
-  const batteryColors = getBatteryColors(vehicle.battery.status);
+  const batteryColors = getBatteryColors(vehicle.battery?.status || "healthy");
   const [infoDrawerOpen, setInfoDrawerOpen] = useState(false);
   const [assignmentDrawerOpen, setAssignmentDrawerOpen] = useState(false);
 
@@ -255,7 +255,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <div>
               <div className="flex items-center gap-3 mb-4">
                 <span className={cn("text-4xl font-black font-display tabular-nums", batteryColors.value)}>
-                  {vehicle.battery.percentage}%
+                  {vehicle.battery?.percentage || 0}%
                 </span>
                 <span
                   className={cn(
@@ -269,7 +269,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
               <div className="relative h-2.5 bg-white/10 rounded-full overflow-hidden">
                 <div
                   className={cn("absolute top-0 left-0 h-full transition-all duration-500 bg-gradient-to-r rounded-full", batteryColors.bar)}
-                  style={{ width: `${vehicle.battery.percentage}%` }}
+                  style={{ width: `${vehicle.battery?.percentage || 0}%` }}
                 />
               </div>
             </div>
@@ -284,7 +284,7 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5">Last Charged</div>
-                  <div className="font-bold text-base mb-1">{vehicle.battery.lastCharged}</div>
+                  <div className="font-bold text-base mb-1">{vehicle.battery?.lastCharged || "Unknown"}</div>
                   <div className="text-xs text-muted-foreground">at {extras.lastChargedLocation}</div>
                 </div>
               </div>
@@ -331,8 +331,8 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
                 extras.monthlyStats.efficiency.rating === "excellent"
                   ? "green"
                   : extras.monthlyStats.efficiency.rating === "good"
-                  ? "orange"
-                  : "red",
+                    ? "orange"
+                    : "red",
             }}
           />
           <StatCard
@@ -374,8 +374,7 @@ export default function VehicleDetail() {
   const headerRef = useRef<HTMLElement>(null);
   const { state: sidebarState } = useSidebar();
 
-  const { data: vehicles = [], isLoading } = useExtendedVehicles();
-  const vehicle = vehicles.find((v) => v.id === vehicleId);
+  const { data: vehicle, isLoading } = useExtendedVehicle(vehicleId);
   const extras = vehicle ? deriveVehicleExtras(vehicle) : null;
 
   useDocumentTitle(vehicle ? `${vehicle.id} — Vehicle Detail` : "Vehicle Detail");
@@ -422,8 +421,8 @@ export default function VehicleDetail() {
     );
   }
 
-  const badgeStyleClass = getBadgeStyles(vehicle.battery.status);
-  const badgeLabel = getBadgeLabel(vehicle.battery.status);
+  const badgeStyleClass = getBadgeStyles(vehicle.battery?.status || "healthy");
+  const badgeLabel = getBadgeLabel(vehicle.battery?.status || "healthy");
 
   const TABS: { key: TabType; label: string }[] = [
     { key: "details", label: "Details" },
@@ -541,134 +540,134 @@ export default function VehicleDetail() {
         </div>
       </div>
 
-    <div className="page-container">
-      <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
-        <button
-          onClick={() => navigate("/fleet")}
-          className="text-muted-foreground hover:text-foreground transition-colors font-medium"
-          data-testid="link-breadcrumb-fleet"
-        >
-          Vehicle Management
-        </button>
-        <ChevronRight className="w-4 h-4 text-muted-foreground" />
-        <span className="font-semibold">{extras.licensePlate}</span>
-      </nav>
-
-      <header ref={headerRef} className="flex items-center justify-between mb-8 gap-4 flex-wrap">
-        <div className="flex items-center gap-4">
-          <div>
-            <div className="flex items-center gap-3 mb-1 flex-wrap">
-              <h1 className="text-heading-2xl font-heading" data-testid="text-vehicle-id">
-                {vehicle.id}
-              </h1>
-              <span
-                className={cn(
-                  "inline-flex px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
-                  badgeStyleClass
-                )}
-                data-testid="badge-vehicle-status"
-              >
-                {badgeLabel}
-              </span>
-            </div>
-            <p className="text-sm text-muted-foreground tracking-[0.02em]">
-              {extras.year} · {extras.licensePlate} · {extras.color}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
+      <div className="page-container">
+        <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
           <button
-            className="btn-primary"
-            onClick={() => console.log("Edit vehicle:", vehicle.id)}
-            data-testid="button-edit-vehicle"
+            onClick={() => navigate("/fleet")}
+            className="text-muted-foreground hover:text-foreground transition-colors font-medium"
+            data-testid="link-breadcrumb-fleet"
           >
-            <Edit className="w-4 h-4" />
-            Edit Details
+            Vehicle Management
           </button>
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          <span className="font-semibold">{extras.licensePlate}</span>
+        </nav>
 
-          <div className="relative">
+        <header ref={headerRef} className="flex items-center justify-between mb-8 gap-4 flex-wrap">
+          <div className="flex items-center gap-4">
+            <div>
+              <div className="flex items-center gap-3 mb-1 flex-wrap">
+                <h1 className="text-heading-2xl font-heading" data-testid="text-vehicle-id">
+                  {vehicle.id}
+                </h1>
+                <span
+                  className={cn(
+                    "inline-flex px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
+                    badgeStyleClass
+                  )}
+                  data-testid="badge-vehicle-status"
+                >
+                  {badgeLabel}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground tracking-[0.02em]">
+                {extras.year} · {extras.licensePlate} · {extras.color}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
             <button
-              className="btn-secondary"
-              onClick={() => setShowActionsMenu(!showActionsMenu)}
-              data-testid="button-actions-menu"
+              className="btn-primary"
+              onClick={() => console.log("Edit vehicle:", vehicle.id)}
+              data-testid="button-edit-vehicle"
             >
-              <MoreVertical className="w-4 h-4" />
-              Actions
+              <Edit className="w-4 h-4" />
+              Edit Details
             </button>
 
-            {showActionsMenu && (
-              <>
-                <div className="fixed inset-0 z-[999]" onClick={() => setShowActionsMenu(false)} />
-                <div className="absolute top-full right-0 mt-2 w-52 z-[1000]">
-                  <div className="card-with-corners p-1.5">
-                    <div className="corner-accents" />
-                    <button
-                      className="action-menu-item"
-                      onClick={() => { console.log("Export data:", vehicle.id); setShowActionsMenu(false); }}
-                      data-testid="button-export-vehicle"
-                    >
-                      <Download className="w-4 h-4" />
-                      Export Data
-                    </button>
-                    <button
-                      className="action-menu-item"
-                      onClick={() => { console.log("Duplicate vehicle:", vehicle.id); setShowActionsMenu(false); }}
-                      data-testid="button-duplicate-vehicle"
-                    >
-                      <Copy className="w-4 h-4" />
-                      Duplicate Vehicle
-                    </button>
-                    <div className="my-1.5 h-px bg-white/10 dark:bg-white/10" />
-                    <button
-                      className="action-menu-item action-menu-item--danger"
-                      onClick={() => { console.log("Remove vehicle:", vehicle.id); setShowActionsMenu(false); }}
-                      data-testid="button-remove-vehicle"
-                    >
-                      <Trash className="w-4 h-4" />
-                      Remove from Fleet
-                    </button>
+            <div className="relative">
+              <button
+                className="btn-secondary"
+                onClick={() => setShowActionsMenu(!showActionsMenu)}
+                data-testid="button-actions-menu"
+              >
+                <MoreVertical className="w-4 h-4" />
+                Actions
+              </button>
+
+              {showActionsMenu && (
+                <>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setShowActionsMenu(false)} />
+                  <div className="absolute top-full right-0 mt-2 w-52 z-[1000]">
+                    <div className="card-with-corners p-1.5">
+                      <div className="corner-accents" />
+                      <button
+                        className="action-menu-item"
+                        onClick={() => { console.log("Export data:", vehicle.id); setShowActionsMenu(false); }}
+                        data-testid="button-export-vehicle"
+                      >
+                        <Download className="w-4 h-4" />
+                        Export Data
+                      </button>
+                      <button
+                        className="action-menu-item"
+                        onClick={() => { console.log("Duplicate vehicle:", vehicle.id); setShowActionsMenu(false); }}
+                        data-testid="button-duplicate-vehicle"
+                      >
+                        <Copy className="w-4 h-4" />
+                        Duplicate Vehicle
+                      </button>
+                      <div className="my-1.5 h-px bg-white/10 dark:bg-white/10" />
+                      <button
+                        className="action-menu-item action-menu-item--danger"
+                        onClick={() => { console.log("Remove vehicle:", vehicle.id); setShowActionsMenu(false); }}
+                        data-testid="button-remove-vehicle"
+                      >
+                        <Trash className="w-4 h-4" />
+                        Remove from Fleet
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
+        </header>
+
+        <div className="tab-group mb-8">
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              className={cn("tab-button", activeTab === tab.key && "active")}
+              onClick={() => setActiveTab(tab.key)}
+              data-testid={`tab-${tab.key}`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
-      </header>
 
-      <div className="tab-group mb-8">
-        {TABS.map((tab) => (
-          <button
-            key={tab.key}
-            className={cn("tab-button", activeTab === tab.key && "active")}
-            onClick={() => setActiveTab(tab.key)}
-            data-testid={`tab-${tab.key}`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        {activeTab === "details" && <DetailsTab vehicle={vehicle} extras={extras} />}
+        {activeTab === "maintenance" && (
+          <EmptyTabPlaceholder
+            title="Maintenance"
+            description="Maintenance history and service records will appear here."
+          />
+        )}
+        {activeTab === "logs" && (
+          <EmptyTabPlaceholder
+            title="Activity Logs"
+            description="Vehicle activity logs and events will appear here."
+          />
+        )}
+        {activeTab === "documents" && (
+          <EmptyTabPlaceholder
+            title="Documents"
+            description="Vehicle documents and files will appear here."
+          />
+        )}
       </div>
-
-      {activeTab === "details" && <DetailsTab vehicle={vehicle} extras={extras} />}
-      {activeTab === "maintenance" && (
-        <EmptyTabPlaceholder
-          title="Maintenance"
-          description="Maintenance history and service records will appear here."
-        />
-      )}
-      {activeTab === "logs" && (
-        <EmptyTabPlaceholder
-          title="Activity Logs"
-          description="Vehicle activity logs and events will appear here."
-        />
-      )}
-      {activeTab === "documents" && (
-        <EmptyTabPlaceholder
-          title="Documents"
-          description="Vehicle documents and files will appear here."
-        />
-      )}
-    </div>
     </>
   );
 }

@@ -22,7 +22,7 @@ type Vehicle struct {
 	CreatedAt          time.Time  `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt          time.Time  `json:"updated_at" gorm:"autoUpdateTime"`
 
-	Fleet    Fleet     `json:"fleet,omitempty" gorm:"foreignKey:FleetID"`
+	Fleet    *Fleet    `json:"fleet,omitempty" gorm:"foreignKey:FleetID"`
 	Driver   *User     `json:"driver,omitempty" gorm:"foreignKey:DriverID"`
 	Bookings []Booking `json:"bookings,omitempty" gorm:"foreignKey:VehicleID"`
 }

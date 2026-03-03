@@ -22,7 +22,7 @@ import { mockActionItems } from "@/shared/mock-data-actions";
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useVehicles, useChargingStations, useExtendedVehicles } from "@/hooks/useApi";
+import { useVehicles, useChargingStations } from "@/hooks/useApi";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
 import { VehicleCardItem } from "@/pages/Fleet";
@@ -173,54 +173,54 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             </div>
           </div>
           <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
-          <div ref={mapContainer} className="w-full h-full" />
-          <div className="absolute top-3 right-3 z-[1000]">
-            <div className={cn(
-              "flex rounded-lg overflow-hidden shadow-lg",
-              isDark ? "bg-[#152128]/90 border border-[#243038]" : "bg-white/95 border border-black/10 shadow-md"
-            )}>
-              {(["all", "evs", "stations"] as const).map((f) => (
-                <button
-                  key={f}
-                  className={cn(
-                    "px-3 py-1.5 text-[11px] font-semibold transition-colors",
-                    mapFilter === f
-                      ? "bg-brand-green text-white"
-                      : isDark ? "text-[#7A8D9A] hover:text-[#E5EAED]" : "text-black/50 hover:text-black/80"
-                  )}
-                  onClick={() => setMapFilter(f)}
-                  data-testid={`button-map-filter-${f}`}
-                >
-                  {f === "all" ? "All" : f === "evs" ? "EVs" : "Stations"}
-                </button>
-              ))}
+            <div ref={mapContainer} className="w-full h-full" />
+            <div className="absolute top-3 right-3 z-[1000]">
+              <div className={cn(
+                "flex rounded-lg overflow-hidden shadow-lg",
+                isDark ? "bg-[#152128]/90 border border-[#243038]" : "bg-white/95 border border-black/10 shadow-md"
+              )}>
+                {(["all", "evs", "stations"] as const).map((f) => (
+                  <button
+                    key={f}
+                    className={cn(
+                      "px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                      mapFilter === f
+                        ? "bg-brand-green text-white"
+                        : isDark ? "text-[#7A8D9A] hover:text-[#E5EAED]" : "text-black/50 hover:text-black/80"
+                    )}
+                    onClick={() => setMapFilter(f)}
+                    data-testid={`button-map-filter-${f}`}
+                  >
+                    {f === "all" ? "All" : f === "evs" ? "EVs" : "Stations"}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="absolute bottom-4 right-4 z-[1000]">
-            <div className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
-              isDark ? "bg-[#152128]/90 text-[#A8B8C2] shadow-lg" : "bg-white/95 text-black/50 shadow-md"
-            )}>
-              <PhCar className="w-3 h-3" weight="duotone" />
-              <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
-              <span className="opacity-30">·</span>
-              <MapPin className="w-3 h-3" />
-              <span data-testid="text-station-count">{stations.length} stations</span>
+            <div className="absolute bottom-4 right-4 z-[1000]">
+              <div className={cn(
+                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
+                isDark ? "bg-[#152128]/90 text-[#A8B8C2] shadow-lg" : "bg-white/95 text-black/50 shadow-md"
+              )}>
+                <PhCar className="w-3 h-3" weight="duotone" />
+                <span data-testid="text-map-summary">{vehicles.length} vehicles</span>
+                <span className="opacity-30">·</span>
+                <MapPin className="w-3 h-3" />
+                <span data-testid="text-station-count">{stations.length} stations</span>
+              </div>
             </div>
-          </div>
-        </Card>
-      </div>
-      <div className="action-col flex flex-col">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold" data-testid="text-action-center-title">
-            Action Center
-          </h2>
-          <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-display tabular-nums">
-            {mockActionItems.length}
-          </span>
+          </Card>
         </div>
-        <FleetActionCenter />
-      </div>
+        <div className="action-col flex flex-col">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold" data-testid="text-action-center-title">
+              Action Center
+            </h2>
+            <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-display tabular-nums">
+              {mockActionItems.length}
+            </span>
+          </div>
+          <FleetActionCenter />
+        </div>
       </div>
     </div>
   );
@@ -233,7 +233,6 @@ export default function FleetStatus() {
 
   const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
-  const { data: extendedVehicles = [] } = useExtendedVehicles();
 
   useEffect(() => {
     if (!headerRef.current) return;
@@ -263,10 +262,10 @@ export default function FleetStatus() {
     ? (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1)
     : "0.0";
   const topVehicles = useMemo(() => {
-    return [...extendedVehicles]
-      .sort((a, b) => a.battery.percentage - b.battery.percentage)
+    return [...vehicles]
+      .sort((a, b) => a.currentSoc - b.currentSoc)
       .slice(0, 8);
-  }, [extendedVehicles]);
+  }, [vehicles]);
 
   if (vehiclesLoading || stationsLoading) {
     return (
@@ -363,7 +362,7 @@ export default function FleetStatus() {
             <h2 className="text-lg font-semibold" data-testid="text-vehicles-title">
               Vehicles
               <span className="text-sm text-muted-foreground font-display tabular-nums ml-2">
-                ({extendedVehicles.length})
+                ({vehicles.length})
               </span>
             </h2>
             <Link href="/fleet">

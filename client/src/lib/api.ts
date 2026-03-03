@@ -89,6 +89,7 @@ export function mapVehicle(apiData: any): Vehicle {
     lastLocationUpdate: converted.lastLocationUpdate || generateRandomHoursAgo(),
     createdAt: converted.createdAt,
     updatedAt: converted.updatedAt,
+    driver: converted.driver,
   };
 }
 

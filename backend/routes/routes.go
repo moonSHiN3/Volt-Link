@@ -54,8 +54,9 @@ func SetupRouter() *gin.Engine {
 		v1.PATCH("/fleets/:id/alerts/read-all", handlers.MarkAllAlertsRead)
 
 		v1.GET("/vehicles", handlers.GetVehicles)
-		v1.GET("/vehicles/extended", handlers.GetExtendedVehicles)
+
 		v1.GET("/vehicles/:id", handlers.GetVehicle)
+		v1.GET("/vehicles/:id/extended", handlers.GetExtendedVehicle)
 		v1.POST("/vehicles", handlers.CreateVehicle)
 		v1.PUT("/vehicles/:id", handlers.UpdateVehicle)
 		v1.DELETE("/vehicles/:id", handlers.DeleteVehicle)
