@@ -115,7 +115,7 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
           {percentage}%
         </span>
       </div>
-      <div className="relative h-2 rounded-full mb-2">
+      <div className="relative h-2 rounded-full mb-2 overflow-hidden">
         <div className="absolute inset-0 bg-white/10 rounded-full" />
         {percentage < 100 && (
           <div
