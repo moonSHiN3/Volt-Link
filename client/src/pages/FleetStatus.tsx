@@ -293,79 +293,71 @@ export default function FleetStatus() {
           </div>
         </div>
 
-        <div className="fleet-master-grid" data-testid="section-status-cards">
-          <div className="fleet-master-col1 space-y-6">
-            <div className="grid grid-cols-3 gap-6">
-              <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
-                <div className="flex items-center justify-between">
-                  <div className="status-label">Critical Vehicles</div>
-                  <div className="status-icon-minimal">
-                    <WarningCircle className="w-5 h-5" weight="duotone" />
-                  </div>
-                </div>
-                <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
-                <button
-                  onClick={() => navigate("/fleet?status=critical")}
-                  className="status-action"
-                  data-testid="link-view-critical"
-                >
-                  View All →
-                </button>
-              </div>
-
-              <div className="status-card-gradient variant-success" data-testid="card-status-online">
-                <div className="flex items-center justify-between">
-                  <div className="status-label">Online Vehicles</div>
-                  <div className="status-icon-minimal">
-                    <PhCheckCircle className="w-5 h-5" weight="duotone" />
-                  </div>
-                </div>
-                <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
-                <button
-                  onClick={() => navigate("/fleet?status=online")}
-                  className="status-action"
-                  data-testid="link-view-online"
-                >
-                  View All →
-                </button>
-              </div>
-
-              <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
-                <div className="flex items-center justify-between">
-                  <div className="status-label">Maintenance Due</div>
-                  <div className="status-icon-minimal">
-                    <PhWrench className="w-5 h-5" weight="duotone" />
-                  </div>
-                </div>
-                <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
-                <button
-                  onClick={() => navigate("/fleet?status=maintenance")}
-                  className="status-action"
-                  data-testid="link-view-maintenance"
-                >
-                  View All →
-                </button>
+        <div className="status-cards-grid" data-testid="section-status-cards">
+          <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Critical Vehicles</div>
+              <div className="status-icon-minimal">
+                <WarningCircle className="w-5 h-5" weight="duotone" />
               </div>
             </div>
-
-            <FleetMap vehicles={vehicles} stations={stations} />
+            <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
+            <button
+              onClick={() => navigate("/fleet?status=critical")}
+              className="status-action"
+              data-testid="link-view-critical"
+            >
+              View All →
+            </button>
           </div>
 
-          <div className="fleet-master-col2 space-y-6">
-            <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
-              <div className="flex items-center justify-between">
-                <div className="status-label">Avg. Fuel Efficiency</div>
-                <div className="status-icon-minimal">
-                  <Pulse className="w-5 h-5" weight="duotone" />
-                </div>
+          <div className="status-card-gradient variant-success" data-testid="card-status-online">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Online Vehicles</div>
+              <div className="status-icon-minimal">
+                <PhCheckCircle className="w-5 h-5" weight="duotone" />
               </div>
-              <div className="status-value" data-testid="text-efficiency-value">{avgEfficiency}</div>
-              <div className="status-meta">kWh per 100km</div>
             </div>
+            <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
+            <button
+              onClick={() => navigate("/fleet?status=online")}
+              className="status-action"
+              data-testid="link-view-online"
+            >
+              View All →
+            </button>
+          </div>
 
-            <FleetActionSidebar vehicles={vehicles} stations={stations} />
+          <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Maintenance Due</div>
+              <div className="status-icon-minimal">
+                <PhWrench className="w-5 h-5" weight="duotone" />
+              </div>
+            </div>
+            <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
+            <button
+              onClick={() => navigate("/fleet?status=maintenance")}
+              className="status-action"
+              data-testid="link-view-maintenance"
+            >
+              View All →
+            </button>
+          </div>
+
+          <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Avg. Fuel Efficiency</div>
+              <div className="status-icon-minimal">
+                <Pulse className="w-5 h-5" weight="duotone" />
+              </div>
+            </div>
+            <div className="status-value" data-testid="text-efficiency-value">{avgEfficiency}</div>
+            <div className="status-meta">kWh per 100km</div>
           </div>
         </div>
+
+        <FleetMapWithActionCenter vehicles={vehicles} stations={stations} />
 
         <ActiveChargingSessions />
 
