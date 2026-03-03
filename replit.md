@@ -22,6 +22,14 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - Phosphor icons (duotone weight) as the standard icon library
 - Button interaction style: `bg-muted text-muted-foreground hover:text-foreground` for subtle icon buttons
 
+## Locked Layout & Style Rules (DO NOT CHANGE)
+- **Fleet Status metric cards**: 4-column grid via `.status-cards-grid` using `repeat(4, 1fr)` with `gap: 1.5rem`
+- **Fleet Status map + action center**: `.map-action-grid` uses the same `repeat(4, 1fr)` / `gap: 1.5rem` grid. Map column = `grid-column: 1 / 4` (aligns with top 3 metric cards). Action center column = `grid-column: 4 / 5` (aligns with 4th metric card). Both children have `min-width: 0; overflow: hidden`.
+- **ActiveChargingSessions row layout**: Row 1 = VehicleID (left) | Battery% (right). Row 2 = progress bar with GSAP shimmer/glow. Row 3 = Station name (left) | Time to complete (right). No duplicate rows.
+- **ActiveChargingSessions Row 3 text**: `text-sm` (14px) `text-neutral-teal-300` — never `text-xs`.
+- **Max font weight**: `font-bold` (700). Never use `font-black` or `font-extrabold`.
+- **`text-3xl`**: 40px (2.5rem). `.status-value`: `font-size: 2.5rem; font-weight: 700; line-height: 1.2; font-family: Address Sans Pro`.
+
 ## System Architecture
 
 ### Frontend (client/src/)
