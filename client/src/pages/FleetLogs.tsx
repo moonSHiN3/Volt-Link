@@ -56,7 +56,7 @@ function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus
   };
   return (
     <span className={cn(
-      'inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border',
+      'inline-flex px-2 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wide border',
       styles[status]
     )}>
       {labels[status]}
@@ -447,28 +447,28 @@ export default function FleetLogs() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border/40">
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Vehicle ID
                     </th>
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Driver
                     </th>
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Station
                     </th>
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Driver Response
                     </th>
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Energy (kWh)
                     </th>
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Cost
                     </th>
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Potential Loss
                     </th>
-                    <th className="text-left p-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
                       Date &amp; Time
                     </th>
                   </tr>

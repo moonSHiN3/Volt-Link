@@ -76,7 +76,7 @@ export function MetricCard({
         )}>
           <Icon className={cn("w-4 h-4", variant === "warning" ? "text-volt-warning-red" : iconColor)} />
         </div>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+        <span className="text-micro font-semibold uppercase tracking-[0.15em] text-muted-foreground">
           {title}
         </span>
       </div>

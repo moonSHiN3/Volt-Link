@@ -147,7 +147,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
       {badge && (
         <div
           className={cn(
-            "inline-flex px-2 py-1 rounded-full text-[10px] font-semibold mt-2 capitalize uppercase tracking-wide",
+            "inline-flex px-2 py-1 rounded-full text-micro font-semibold mt-2 capitalize uppercase tracking-wide",
             badge.color === "green"
               ? "bg-eco-green-500/15 text-eco-green-500"
               : badge.color === "orange"
@@ -254,12 +254,12 @@ function DetailsTab({ vehicle, extras }: { vehicle: ExtendedVehicle; extras: Ret
             <span className="text-xs text-muted-foreground uppercase tracking-wide">Battery Level</span>
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <span className={cn("text-4xl font-black font-display tabular-nums", batteryColors.value)}>
+                <span className={cn("text-heading-2xl font-black font-display tabular-nums", batteryColors.value)}>
                   {vehicle.battery?.percentage || 0}%
                 </span>
                 <span
                   className={cn(
-                    "inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
+                    "inline-flex items-center px-2.5 py-1 rounded-full text-micro font-semibold uppercase tracking-wide border",
                     batteryColors.badge
                   )}
                 >
@@ -356,7 +356,7 @@ function EmptyTabPlaceholder({ title, description }: { title: string; descriptio
         </div>
         <h3 className="text-xl font-bold mb-2">{title}</h3>
         <p className="text-sm text-muted-foreground mb-4">{description}</p>
-        <span className="inline-flex px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-white/5 text-muted-foreground border border-white/10">
+        <span className="inline-flex px-3 py-1 rounded-full text-micro font-semibold uppercase tracking-wide bg-white/5 text-muted-foreground border border-white/10">
           Coming Soon
         </span>
       </div>
@@ -471,7 +471,7 @@ export default function VehicleDetail() {
             <span className="hidden sm:inline font-display text-xs text-muted-foreground truncate">{vehicle.id}</span>
             <span
               className={cn(
-                "inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border shrink-0",
+                "inline-flex px-2 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wide border shrink-0",
                 badgeStyleClass
               )}
             >
@@ -562,7 +562,7 @@ export default function VehicleDetail() {
                 </h1>
                 <span
                   className={cn(
-                    "inline-flex px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
+                    "inline-flex px-3 py-1 rounded-full text-micro font-semibold uppercase tracking-wide border",
                     badgeStyleClass
                   )}
                   data-testid="badge-vehicle-status"

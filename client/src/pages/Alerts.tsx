@@ -50,7 +50,7 @@ export default function Alerts() {
                 Alerts
               </h1>
               {unreadCount > 0 && (
-                <Badge variant="destructive" className="text-[10px] rounded-lg">
+                <Badge variant="destructive" className="text-micro rounded-lg">
                   {unreadCount} new
                 </Badge>
               )}

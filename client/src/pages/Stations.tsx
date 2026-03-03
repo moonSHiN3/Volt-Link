@@ -123,7 +123,7 @@ export default function Stations() {
                   </div>
                   <div>
                     <p className="text-sm font-bold">{selectedStation.name}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{selectedStation.cpoName}</p>
+                    <p className="text-micro text-muted-foreground mt-0.5">{selectedStation.cpoName}</p>
                   </div>
                 </div>
 
@@ -156,7 +156,7 @@ export default function Stations() {
                   </div>
                   <div className="flex items-center gap-1.5 pt-2 border-t border-border/30">
                     <Navigation className="w-3 h-3 text-muted-foreground" />
-                    <span className="text-[10px] text-muted-foreground font-display tabular-nums">
+                    <span className="text-micro text-muted-foreground font-display tabular-nums">
                       {selectedStation.latitude.toFixed(4)}, {selectedStation.longitude.toFixed(4)}
                     </span>
                   </div>
@@ -181,7 +181,7 @@ export default function Stations() {
                           <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                         </div>
                       ) : stationForecast.length === 0 ? (
-                        <p className="text-[10px] text-muted-foreground text-center">
+                        <p className="text-micro text-muted-foreground text-center">
                           Not enough data to forecast demand for this station yet.
                         </p>
                       ) : (

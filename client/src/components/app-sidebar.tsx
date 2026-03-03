@@ -88,7 +88,7 @@ export function AppSidebar() {
             <span className="text-sm font-bold tracking-wider uppercase whitespace-nowrap" data-testid="text-brand-name">
               VoltLink
             </span>
-            <span className="text-[10px] text-muted-foreground tracking-[0.2em] uppercase whitespace-nowrap">
+            <span className="text-micro text-muted-foreground tracking-[0.2em] uppercase whitespace-nowrap">
               Intelligence
             </span>
           </div>
@@ -96,7 +96,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+          <SidebarGroupLabel className="text-micro uppercase tracking-widest text-muted-foreground">
             Navigation
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -119,7 +119,7 @@ export function AppSidebar() {
         </SidebarGroup>
         {currentInsightNav.length > 0 && (
           <SidebarGroup>
-            <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <SidebarGroupLabel className="text-micro uppercase tracking-widest text-muted-foreground">
               Insights
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -174,7 +174,7 @@ export function AppSidebar() {
                 <span className="text-xs font-medium whitespace-nowrap">
                   {role === "CPO" ? "CPO" : role === "DISCOM_MANAGER" ? "DISCOM Manager" : "Fleet Manager"}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-display whitespace-nowrap">
+                <span className="text-micro text-muted-foreground font-display whitespace-nowrap">
                   {role === "CPO" ? "CPO001" : role === "DISCOM_MANAGER" ? "DISCOM001" : "FLEET001"}
                 </span>
               </div>

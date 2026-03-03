@@ -41,7 +41,7 @@ export function StatusBadge({ status, className, testId }: StatusBadgeProps) {
   return (
     <Badge
       variant="outline"
-      className={cn("text-[10px] font-semibold uppercase tracking-wider", config.className, className)}
+      className={cn("text-micro font-semibold uppercase tracking-wider", config.className, className)}
       data-testid={testId}
     >
       <span

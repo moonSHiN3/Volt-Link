@@ -47,7 +47,7 @@ export function RecommendationCard({
             <Badge
               variant="outline"
               className={cn(
-                "text-[9px] mt-1 border-transparent",
+                "text-micro mt-1 border-transparent",
                 isChargeNow
                   ? "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
                   : "bg-muted text-muted-foreground"
@@ -59,7 +59,7 @@ export function RecommendationCard({
         </div>
       </div>
 
-      <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">
+      <p className="text-micro text-muted-foreground mb-4 leading-relaxed">
         {recommendation.reasonSummary}
       </p>
 
@@ -73,7 +73,7 @@ export function RecommendationCard({
         {recommendation.predictedWaitTime > 0 && (
           <div className="flex items-center gap-1.5">
             <Clock className="w-3 h-3 text-muted-foreground" />
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-micro text-muted-foreground">
               {recommendation.predictedWaitTime} min wait
             </span>
           </div>

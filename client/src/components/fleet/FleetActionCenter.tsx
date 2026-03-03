@@ -216,7 +216,7 @@ function ActionItemCard({ item }: { item: ActionItem }) {
               {item.vehicleId || item.title}
             </span>
             {isUrgent && (
-              <span className="inline-flex items-center gap-0.5 text-[9px] text-red-500 font-bold uppercase tracking-wider flex-shrink-0">
+              <span className="inline-flex items-center gap-0.5 text-micro text-red-500 font-bold uppercase tracking-wider flex-shrink-0">
                 <WarningCircle className="w-3 h-3" weight="fill" />
                 Urgent
               </span>
@@ -230,7 +230,7 @@ function ActionItemCard({ item }: { item: ActionItem }) {
       </p>
 
       {item.context && (
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-3">
+        <div className="flex items-center gap-1.5 text-micro text-muted-foreground mb-3">
           <MapPin className="w-3 h-3 flex-shrink-0" weight="duotone" />
           <span className="truncate">{item.context}</span>
         </div>

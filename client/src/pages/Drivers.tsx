@@ -132,11 +132,11 @@ export default function Drivers() {
                   </div>
                   <div>
                     <div className="font-semibold text-sm" data-testid={`text-driver-name-${driver.id}`}>{driver.name}</div>
-                    <div className="text-[11px] text-muted-foreground font-display tabular-nums">{driver.id}</div>
+                    <div className="text-micro text-muted-foreground font-display tabular-nums">{driver.id}</div>
                   </div>
                 </div>
                 <span className={cn(
-                  "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
+                  "px-2.5 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wider border",
                   status.className
                 )}>
                   {status.label}
@@ -167,7 +167,7 @@ export default function Drivers() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span className="font-display tabular-nums">{driver.assignedVehicle}</span>
-                  <span className="text-[10px]">assigned</span>
+                  <span className="text-micro">assigned</span>
                 </div>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>{driver.totalTrips} trips</span>

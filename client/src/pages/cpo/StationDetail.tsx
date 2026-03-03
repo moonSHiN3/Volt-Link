@@ -157,7 +157,7 @@ function ChargingPointCard({ connector }: { connector: StationConnector }) {
         </div>
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
+            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-micro font-semibold uppercase tracking-wide border",
             config.bgColor,
             config.color,
             config.borderColor
@@ -346,7 +346,7 @@ function EmptyTabPlaceholder({ title, description }: { title: string; descriptio
         </div>
         <h3 className="text-xl font-bold mb-2">{title}</h3>
         <p className="text-sm text-muted-foreground mb-4">{description}</p>
-        <span className="inline-flex px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-white/5 text-muted-foreground border border-white/10">
+        <span className="inline-flex px-3 py-1 rounded-full text-micro font-semibold uppercase tracking-wide bg-white/5 text-muted-foreground border border-white/10">
           Coming Soon
         </span>
       </div>
@@ -414,7 +414,7 @@ export default function StationDetail() {
               <h1 className="text-heading-2xl font-heading" data-testid="text-station-name">{station.name}</h1>
               <span
                 className={cn(
-                  "inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border",
+                  "inline-flex items-center px-2.5 py-1 rounded-full text-micro font-semibold uppercase tracking-wide border",
                   config.badgeClass
                 )}
                 data-testid="badge-station-status"

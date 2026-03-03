@@ -115,7 +115,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
         </div>
         <span
           className={cn(
-            "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
+            "px-2.5 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wider border",
             badgeStyles[badge.variant]
           )}
           data-testid={`badge-status-${vehicle.id}`}
@@ -206,7 +206,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
       </td>
       <td className="p-4">
         <span className={cn(
-          "px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border",
+          "px-2.5 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wider border",
           badgeStyles[badge.variant]
         )}>
           {badge.label}

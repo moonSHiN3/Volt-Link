@@ -104,7 +104,7 @@ export default function Charging() {
                             <Badge
                               variant="outline"
                               className={cn(
-                                "text-[9px] border-transparent",
+                                "text-micro border-transparent",
                                 session.status === "active"
                                   ? "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
                                   : "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
@@ -115,7 +115,7 @@ export default function Charging() {
                           </div>
                           <div className="flex items-center gap-1.5 mt-1">
                             <MapPin className="w-3 h-3 text-muted-foreground" />
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-micro text-muted-foreground">
                               {session.stationName}
                             </span>
                           </div>
@@ -124,21 +124,21 @@ export default function Charging() {
 
                       <div className="flex items-center gap-8">
                         <div className="text-center">
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                          <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
                             SoC
                           </p>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-muted-foreground font-display tabular-nums">
+                            <span className="text-micro text-muted-foreground font-display tabular-nums">
                               {session.startSoc}%
                             </span>
-                            <span className="text-[10px] text-muted-foreground">→</span>
+                            <span className="text-micro text-muted-foreground">→</span>
                             <BatteryIndicator soc={session.currentSoc} size="sm" />
                           </div>
                         </div>
 
                         {session.chargingRateKw > 0 && (
                           <div className="text-center">
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                            <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
                               Rate
                             </p>
                             <span className="text-xs font-display tabular-nums font-semibold">
@@ -148,7 +148,7 @@ export default function Charging() {
                         )}
 
                         <div className="text-center">
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                          <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
                             ETA
                           </p>
                           <span className="text-xs font-display tabular-nums font-semibold">
@@ -157,7 +157,7 @@ export default function Charging() {
                         </div>
 
                         <div className="text-center">
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                          <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
                             Cost
                           </p>
                           <span className="text-xs font-display tabular-nums font-semibold">

@@ -183,7 +183,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                   <button
                     key={f}
                     className={cn(
-                      "px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                      "px-3 py-1.5 text-micro font-semibold transition-colors",
                       mapFilter === f
                         ? "bg-brand-green text-white"
                         : isDark ? "text-[#7A8D9A] hover:text-[#E5EAED]" : "text-black/50 hover:text-black/80"
@@ -198,7 +198,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             </div>
             <div className="absolute bottom-4 right-4 z-[1000]">
               <div className={cn(
-                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-display tabular-nums font-semibold",
+                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-micro font-display tabular-nums font-semibold",
                 isDark ? "bg-[#152128]/90 text-[#A8B8C2] shadow-lg" : "bg-white/95 text-black/50 shadow-md"
               )}>
                 <PhCar className="w-3 h-3" weight="duotone" />

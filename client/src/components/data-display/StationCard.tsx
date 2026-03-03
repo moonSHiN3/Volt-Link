@@ -66,7 +66,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
             <p className="text-sm font-semibold" data-testid={`text-station-name-${station.id}`}>
               {station.name}
             </p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">{station.cpoName}</p>
+            <p className="text-micro text-muted-foreground mt-0.5">{station.cpoName}</p>
           </div>
         </div>
         <StatusBadge status={station.gridWindow} />
@@ -76,7 +76,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Plug className="w-3 h-3 text-muted-foreground" />
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Chargers</span>
+            <span className="text-micro text-muted-foreground uppercase tracking-wider">Chargers</span>
           </div>
           <span className="text-xs font-display tabular-nums">
             <span className={cn(
@@ -92,7 +92,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <IndianRupee className="w-3 h-3 text-muted-foreground" />
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Price</span>
+            <span className="text-micro text-muted-foreground uppercase tracking-wider">Price</span>
           </div>
           <span className="text-xs font-display tabular-nums font-semibold">
             Rs.{station.pricePerKwh}/kWh
