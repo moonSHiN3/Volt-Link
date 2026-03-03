@@ -3080,6 +3080,67 @@ const docTemplate = `{
                 }
             }
         },
+        "/fleets/{id}/compliance-logs": {
+            "get": {
+                "description": "Get a list of driver compliance logs for vehicles belonging to a fleet",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "fleet"
+                ],
+                "summary": "List fleet driver compliance logs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by compliance status (e.g., accepted, declined, pending)",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/fleets/{id}/costs": {
             "get": {
                 "description": "Get cost analytics data for a specific fleet",
@@ -4943,6 +5004,9 @@ const docTemplate = `{
                 "driver": {
                     "type": "object",
                     "properties": {
+                        "id": {
+                            "type": "integer"
+                        },
                         "name": {
                             "type": "string"
                         }

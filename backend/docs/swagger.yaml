@@ -451,6 +451,8 @@ definitions:
         type: object
       driver:
         properties:
+          id:
+            type: integer
           name:
             type: string
         type: object
@@ -2913,6 +2915,48 @@ paths:
               type: string
             type: object
       summary: Get fleet analytics
+      tags:
+      - fleet
+  /fleets/{id}/compliance-logs:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of driver compliance logs for vehicles belonging to
+        a fleet
+      parameters:
+      - description: Fleet ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Filter by compliance status (e.g., accepted, declined, pending)
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.PaginatedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List fleet driver compliance logs
       tags:
       - fleet
   /fleets/{id}/costs:

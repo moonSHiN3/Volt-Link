@@ -139,6 +139,45 @@ func DeleteFleet(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Fleet deleted"})
 }
 
+// GetFleetComplianceLogs godoc
+// @Summary List fleet driver compliance logs
+// @Description Get a list of driver compliance logs for vehicles belonging to a fleet
+// @Tags fleet
+// @Accept json
+// @Produce json
+// @Param id path string true "Fleet ID"
+// @Param status query string false "Filter by compliance status (e.g., accepted, declined, pending)"
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
+// @Failure 500 {object} map[string]string
+// @Router /fleets/{id}/compliance-logs [get]
+func GetFleetComplianceLogs(c *gin.Context) {
+	fleetId := c.Param("id")
+
+	var logs []models.DriverComplianceLog
+	query := database.DB.Model(&models.DriverComplianceLog{}).
+		Joins("JOIN vehicles ON vehicles.id = driver_compliance_logs.vehicle_id").
+		Where("vehicles.fleet_id = ?", fleetId).
+		Preload("User").
+		Preload("Vehicle").
+		Preload("Recommendation").
+		Preload("Recommendation.EVSE")
+
+	if status := c.Query("status"); status != "" {
+		query = query.Where("driver_compliance_logs.compliance_status = ?", status)
+	}
+
+	query = query.Order("driver_compliance_logs.created_at DESC")
+
+	resp, err := Paginate(query, ParsePagination(c), &logs)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, resp)
+}
+
 // GetFleetVehicles godoc
 // @Summary List fleet vehicles
 // @Description Get a list of vehicles in a fleet with optional filters for maintenance and battery status
@@ -213,6 +252,19 @@ func GetFleetAnalytics(c *gin.Context) {
 	var monthlyCost float64
 	database.DB.Model(&models.Session{}).Where("fleet_id = ? AND start_time >= DATE_TRUNC('month', CURRENT_DATE)", fleetId).Select("COALESCE(SUM(total_cost), 0)").Scan(&monthlyCost)
 
+	var totalEnergyKwh float64
+	database.DB.Model(&models.Session{}).Where("fleet_id = ? AND status = ?", fleetId, "completed").Select("COALESCE(SUM(kwh), 0)").Scan(&totalEnergyKwh)
+
+	var completedSessionsCount int64
+	database.DB.Model(&models.Session{}).Where("fleet_id = ? AND status = ?", fleetId, "completed").Count(&completedSessionsCount)
+
+	avgEnergyPerSession := 0.0
+	if completedSessionsCount > 0 {
+		avgEnergyPerSession = totalEnergyKwh / float64(completedSessionsCount)
+	}
+	peakCapacity := 60.0
+	gridLoadFactor := avgEnergyPerSession / peakCapacity
+
 	analytics := gin.H{
 		"fleet_id":              fleetId,
 		"total_vehicles":        totalVehicles,
@@ -225,6 +277,8 @@ func GetFleetAnalytics(c *gin.Context) {
 		"today_charging_cost":   todayCost,
 		"monthly_charging_cost": monthlyCost,
 		"cost_savings_vs_peak":  monthlyCost * 0.15,
+		"total_energy_kwh":      totalEnergyKwh,
+		"grid_load_factor":      gridLoadFactor,
 	}
 	c.JSON(http.StatusOK, analytics)
 }

@@ -45,6 +45,7 @@ func SetupRouter() *gin.Engine {
 		v1.PUT("/fleets/:id", handlers.UpdateFleet)
 		v1.DELETE("/fleets/:id", handlers.DeleteFleet)
 		v1.GET("/fleets/:id/vehicles", handlers.GetFleetVehicles)
+		v1.GET("/fleets/:id/compliance-logs", handlers.GetFleetComplianceLogs)
 		v1.GET("/fleets/:id/analytics", handlers.GetFleetAnalytics)
 		v1.GET("/fleets/:id/sessions", handlers.GetFleetSessions)
 		v1.GET("/fleets/:id/costs", handlers.GetFleetCosts)

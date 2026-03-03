@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession } from '@/lib/api';
+import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession, mapComplianceLog } from '@/lib/api';
 import type {
   Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle,
   DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecastResponse, CPODemandForecast, DiscomCreditSummary, EnergySource
@@ -206,6 +206,22 @@ export function useExtendedVehicle(id?: string) {
       if (!res.ok) throw new Error('Failed to fetch extended vehicle');
       const json = await res.json();
       return json?.data;
+    }
+  });
+}
+
+export function useFleetComplianceLogs(fleetId: string = 'FLEET001', status?: string) {
+  return useQuery<any[]>({
+    queryKey: ['/api/v1/fleets', fleetId, 'compliance-logs', status],
+    queryFn: async () => {
+      let url = `/api/v1/fleets/${fleetId}/compliance-logs?page_size=100`;
+      if (status && status !== 'all') {
+        url += `&status=${status}`;
+      }
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch compliance logs');
+      const json = await res.json();
+      return (json?.data || []).map(mapComplianceLog);
     }
   });
 }

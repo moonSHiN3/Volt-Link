@@ -95,6 +95,38 @@ export interface FleetAnalytics {
   todayChargingCost: number;
   monthlyChargingCost: number;
   costSavingsVsPeak: number;
+  totalEnergyKwh: number;
+  gridLoadFactor: number;
+}
+
+export interface DriverComplianceLog {
+  id: number;
+  userId: number;
+  vehicleId: string;
+  recommendationId: string;
+  costDifference: number;
+  complianceStatus: 'compliant' | 'non_compliant' | 'pending';
+  reason: string;
+  createdAt: string;
+  user?: {
+    id: number;
+    name: string;
+  };
+  vehicle?: {
+    id: string;
+  };
+  recommendation?: {
+    id: string;
+    type: 'CHARGE_NOW' | 'CHARGE_LATER';
+    reasonSummary: string;
+    predictedCost: number;
+    predictedWaitTime: number;
+    predictedRevenueLoss: number;
+    evse?: {
+      id: string;
+      locationId: string;
+    };
+  };
 }
 
 export interface CostDataPoint {

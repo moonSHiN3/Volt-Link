@@ -167,6 +167,8 @@ export function mapFleetAnalytics(apiData: any): FleetAnalytics {
     todayChargingCost: converted.todayChargingCost,
     monthlyChargingCost: converted.monthlyChargingCost,
     costSavingsVsPeak: converted.costSavingsVsPeak,
+    totalEnergyKwh: converted.totalEnergyKwh || 0,
+    gridLoadFactor: converted.gridLoadFactor || 0,
   };
 }
 
@@ -189,4 +191,11 @@ export function mapSession(apiData: any): any {
     status: converted.status || "active",
     cost: converted.totalCost || 0,
   };
+}
+
+/**
+ * Maps API compliance log response to frontend DriverComplianceLog type
+ */
+export function mapComplianceLog(apiData: any): any {
+  return snakeToCamel(apiData);
 }

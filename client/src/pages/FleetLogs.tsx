@@ -10,19 +10,20 @@ import {
 import { Button } from '@/components/ui/button';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
-import { mockChargingLogs, filterLogs, calculateStats, type ChargingLog } from '@/shared/mock-data-logs';
 import { exportToCSV, exportToExcel } from '@/utils/export';
+import { useFleetAnalytics, useFleetComplianceLogs } from '@/hooks/useApi';
+import type { DriverComplianceLog } from '@/shared/types';
 
-type StatusFilter = 'all' | 'accepted' | 'pending' | 'declined';
+type StatusFilter = 'all' | 'compliant' | 'non_compliant' | 'pending';
 type DateRangeFilter = 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time';
 
 const ITEMS_PER_PAGE = 20;
 
 const STATUS_LABELS: Record<StatusFilter, string> = {
   all: 'All Statuses',
-  accepted: 'Accepted',
+  compliant: 'Accepted',
   pending: 'Pending',
-  declined: 'Declined',
+  non_compliant: 'Declined',
 };
 
 const DATE_LABELS: Record<DateRangeFilter, string> = {
@@ -42,16 +43,16 @@ function SummaryStatCard({ label, value }: { label: string; value: string }) {
   );
 }
 
-function StatusBadge({ status }: { status: ChargingLog['status'] }) {
-  const styles: Record<ChargingLog['status'], string> = {
-    accepted: 'bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/30',
+function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus'] }) {
+  const styles: Record<DriverComplianceLog['complianceStatus'], string> = {
+    compliant: 'bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/30',
     pending: 'bg-volt-warning/15 text-volt-warning border-volt-warning/30',
-    declined: 'bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/30',
+    non_compliant: 'bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/30',
   };
-  const labels: Record<ChargingLog['status'], string> = {
-    accepted: 'Accepted',
+  const labels: Record<DriverComplianceLog['complianceStatus'], string> = {
+    compliant: 'Accepted',
     pending: 'Pending',
-    declined: 'Declined',
+    non_compliant: 'Declined',
   };
   return (
     <span className={cn(
@@ -63,7 +64,7 @@ function StatusBadge({ status }: { status: ChargingLog['status'] }) {
   );
 }
 
-function LogTableRow({ log }: { log: ChargingLog }) {
+function LogTableRow({ log }: { log: DriverComplianceLog }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 });
   const iconRef = useRef<HTMLDivElement>(null);
@@ -79,6 +80,13 @@ function LogTableRow({ log }: { log: ChargingLog }) {
     setShowTooltip(true);
   };
 
+  const stationName = log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown';
+  const energy = 0; // Backend handles total energy via Analytics now, no individual session kWh here in Compliance Logs yet
+  const cost = log.recommendation?.predictedCost || 0;
+
+  // Inverse logic for the UI view (we show potential loss if non-compliant)
+  const potentialLoss = log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0;
+
   return (
     <tr
       className="border-b border-border/20 hover:bg-muted/20 transition-colors"
@@ -86,22 +94,22 @@ function LogTableRow({ log }: { log: ChargingLog }) {
     >
       <td className="p-4">
         <span className="font-semibold font-display tabular-nums text-sm" data-testid={`text-vehicle-id-${log.id}`}>
-          {log.vehicleId}
+          {log.vehicleId || log.vehicle?.id || '—'}
         </span>
       </td>
 
       <td className="p-4">
-        <span className="text-sm">{log.driver.name}</span>
+        <span className="text-sm">{log.user?.name || '—'}</span>
       </td>
 
       <td className="p-4">
-        <span className="text-sm">{log.station}</span>
+        <span className="text-sm">{stationName}</span>
       </td>
 
       <td className="p-4">
         <div className="flex items-center gap-2">
-          <StatusBadge status={log.status} />
-          {log.status === 'declined' && log.declineReason && (
+          <StatusBadge status={log.complianceStatus} />
+          {log.complianceStatus === 'non_compliant' && log.reason && (
             <div className="relative">
               <div
                 ref={iconRef}
@@ -122,10 +130,8 @@ function LogTableRow({ log }: { log: ChargingLog }) {
                     <h4 className="text-xs font-bold uppercase tracking-wide text-volt-warning-red mb-2">
                       Decline Reason
                     </h4>
-                    <p className="text-sm text-foreground mb-2">{log.declineReason}</p>
-                    {log.declinedAt && (
-                      <p className="text-xs text-muted-foreground">Declined {log.declinedAt}</p>
-                    )}
+                    <p className="text-sm text-foreground mb-2">{log.reason}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(log.createdAt).toLocaleString()}</p>
                   </div>
                 </div>
               )}
@@ -136,22 +142,22 @@ function LogTableRow({ log }: { log: ChargingLog }) {
 
       <td className="p-4">
         <span className="font-semibold font-display tabular-nums tabular-nums text-sm">
-          {log.energy > 0 ? log.energy.toFixed(1) : '—'}
+          {energy > 0 ? energy.toFixed(1) : '—'}
         </span>
       </td>
 
       <td className="p-4">
         <span className="font-semibold font-display tabular-nums tabular-nums text-sm">
-          {log.cost > 0 ? `₹${log.cost.toFixed(2)}` : (
+          {cost > 0 ? `₹${cost.toFixed(2)}` : (
             <span className="text-muted-foreground">—</span>
           )}
         </span>
       </td>
 
       <td className="p-4">
-        {log.status === 'declined' && log.potentialLoss ? (
+        {potentialLoss > 0 ? (
           <span className="font-semibold font-display tabular-nums tabular-nums text-sm text-volt-warning-red">
-            ₹{log.potentialLoss.toFixed(2)}
+            ₹{potentialLoss.toFixed(2)}
           </span>
         ) : (
           <span className="text-muted-foreground text-sm">—</span>
@@ -160,7 +166,7 @@ function LogTableRow({ log }: { log: ChargingLog }) {
 
       <td className="p-4">
         <span className="text-xs text-muted-foreground font-display tabular-nums tabular-nums">
-          {new Date(log.timestamp).toLocaleString('en-IN', {
+          {new Date(log.createdAt).toLocaleString('en-IN', {
             month: 'short', day: 'numeric', year: 'numeric',
             hour: '2-digit', minute: '2-digit',
           })}
@@ -175,21 +181,44 @@ export default function FleetLogs() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [dateFilter, setDateFilter] = useState<DateRangeFilter>('last-30-days');
   const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
+
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const [showDateMenu, setShowDateMenu] = useState(false);
 
-  const filteredLogs = useMemo(() =>
-    filterLogs(mockChargingLogs, {
-      search: searchQuery,
-      status: statusFilter,
-      dateRange: dateFilter,
-    }),
-    [searchQuery, statusFilter, dateFilter]
-  );
+  const fleetId = 'FLEET001';
 
-  const stats = useMemo(() => calculateStats(filteredLogs), [filteredLogs]);
+  const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics(fleetId);
+  const { data: logsData = [], isLoading: logsLoading, refetch } = useFleetComplianceLogs(fleetId, statusFilter === 'all' ? undefined : statusFilter);
+
+  const isLoading = analyticsLoading || logsLoading;
+
+  const filteredLogs = useMemo(() => {
+    let list = logsData as DriverComplianceLog[];
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(l =>
+        (l.vehicleId || '').toLowerCase().includes(q) ||
+        (l.user?.name || '').toLowerCase().includes(q)
+      );
+    }
+
+    // date filtering
+    const now = new Date();
+    if (dateFilter !== 'all-time') {
+      const ranges: Record<string, number> = {
+        'last-7-days': 7,
+        'last-30-days': 30,
+        'last-90-days': 90,
+      };
+      if (dateFilter in ranges) {
+        const days = ranges[dateFilter];
+        const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+        list = list.filter(log => new Date(log.createdAt) >= cutoff);
+      }
+    }
+    return list;
+  }, [logsData, searchQuery, dateFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / ITEMS_PER_PAGE));
   const paginatedLogs = filteredLogs.slice(
@@ -200,9 +229,7 @@ export default function FleetLogs() {
   useEffect(() => { setCurrentPage(1); }, [searchQuery, statusFilter, dateFilter]);
 
   const handleRefresh = async () => {
-    setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    setIsLoading(false);
+    await refetch();
   };
 
   return (
@@ -236,7 +263,20 @@ export default function FleetLogs() {
                     <div className="corner-accents" />
                     <button
                       className="action-menu-item"
-                      onClick={() => { exportToCSV(filteredLogs, 'fleet-logs'); setShowExportMenu(false); }}
+                      onClick={() => {
+                        const exportData = filteredLogs.map(log => ({
+                          'Vehicle ID': log.vehicleId || log.vehicle?.id || '—',
+                          'Driver Name': log.user?.name || '—',
+                          'Station': log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown',
+                          'Status': log.complianceStatus,
+                          'Reason': log.reason || '—',
+                          'Cost (₹)': log.recommendation?.predictedCost || 0,
+                          'Potential Loss (₹)': log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0,
+                          'Date': new Date(log.createdAt).toLocaleString('en-IN')
+                        }));
+                        exportToCSV(exportData, 'fleet-logs');
+                        setShowExportMenu(false);
+                      }}
                       data-testid="button-export-csv"
                     >
                       <DownloadSimple className="w-4 h-4" weight="bold" />
@@ -244,7 +284,20 @@ export default function FleetLogs() {
                     </button>
                     <button
                       className="action-menu-item"
-                      onClick={() => { exportToExcel(filteredLogs, 'fleet-logs'); setShowExportMenu(false); }}
+                      onClick={() => {
+                        const exportData = filteredLogs.map(log => ({
+                          'Vehicle ID': log.vehicleId || log.vehicle?.id || '—',
+                          'Driver Name': log.user?.name || '—',
+                          'Station': log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown',
+                          'Status': log.complianceStatus,
+                          'Reason': log.reason || '—',
+                          'Cost (₹)': log.recommendation?.predictedCost || 0,
+                          'Potential Loss (₹)': log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0,
+                          'Date': new Date(log.createdAt).toLocaleString('en-IN')
+                        }));
+                        exportToExcel(exportData, 'fleet-logs');
+                        setShowExportMenu(false);
+                      }}
                       data-testid="button-export-excel"
                     >
                       <DownloadSimple className="w-4 h-4" weight="bold" />
@@ -349,19 +402,19 @@ export default function FleetLogs() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <SummaryStatCard
           label="Total Energy (kWh)"
-          value={stats.totalEnergy.toLocaleString()}
+          value={(analytics?.totalEnergyKwh || 0).toLocaleString()}
         />
         <SummaryStatCard
           label="Active Vehicles"
-          value={stats.activeVehicles.toString()}
+          value={(analytics?.activeVehicles || 0).toString()}
         />
         <SummaryStatCard
           label="Avg. Cost Savings"
-          value={`${stats.avgCostSavings.toFixed(1)}%`}
+          value={`${(analytics?.costSavingsVsPeak || 0).toFixed(1)}%`}
         />
         <SummaryStatCard
           label="Grid Load Factor"
-          value={stats.gridLoadFactor.toFixed(2)}
+          value={(analytics?.gridLoadFactor || 0).toFixed(2)}
         />
       </div>
 
