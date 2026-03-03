@@ -1568,6 +1568,18 @@ paths:
         in: query
         name: page_size
         type: integer
+      - description: Latitude for proximity filter
+        in: query
+        name: lat
+        type: number
+      - description: Longitude for proximity filter
+        in: query
+        name: lng
+        type: number
+      - description: Radius in km for proximity filter (default 10)
+        in: query
+        name: radius_km
+        type: number
       produces:
       - application/json
       responses:

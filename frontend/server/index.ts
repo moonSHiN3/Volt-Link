@@ -36,7 +36,7 @@ export function log(message: string, source = "express") {
 }
 
 function startGoBackend() {
-  const backendDir = path.resolve(process.cwd(), "backend");
+  const backendDir = path.resolve(process.cwd(), "../backend");
 
   log("Building Go backend...", "go-backend");
 

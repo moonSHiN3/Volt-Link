@@ -32,7 +32,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 
 ## System Architecture
 
-### Frontend (client/src/)
+### Frontend (frontend/client/src/)
 - **Framework**: React 18 + TypeScript + Vite
 - **Routing**: wouter
 - **Styling**: Tailwind CSS with custom design tokens, dual dark/light theme
@@ -41,7 +41,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Icons**: Phosphor Icons (duotone, 24px) as primary; Lucide React for legacy/utility icons
 - **Components**: shadcn/ui base components
 - **State**: React Context (theme), TanStack Query for server state management
-- **Data Fetching**: All data is fetched from `/api/v1/*` endpoints via `client/src/hooks/useApi.ts`
+- **Data Fetching**: All data is fetched from `/api/v1/*` endpoints via `frontend/client/src/hooks/useApi.ts`
 
 ### Backend (backend/)
 - **Framework**: Go (Gin Gonic)
@@ -50,7 +50,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Seeding**: Native Go seeder in `backend/seed/seed.go`
 - **Docs**: Swagger/OpenAPI auto-generated documentation
 
-### Proxy & Static Server (server/)
+### Proxy & Static Server (frontend/server/)
 - **Framework**: Express.js
 - **Purpose**: Serves the frontend build and proxies `/api/*` requests to the Go backend.
 

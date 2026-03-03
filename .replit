@@ -1,6 +1,6 @@
 modules = ["nodejs-20", "web", "go-1.23", "postgresql-16"]
-run = "npm run dev"
-hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
+run = "cd frontend && npm run dev"
+hidden = [".config", ".git", "generated-icon.png", "frontend/node_modules", "frontend/dist"]
 
 [nix]
 channel = "stable-24_05"
@@ -19,8 +19,8 @@ PORT = "5000"
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["node", "./dist/index.cjs"]
-build = ["npm", "run", "build"]
+run = ["node", "./frontend/dist/index.cjs"]
+build = ["sh", "-c", "cd frontend && npm run build"]
 
 [workflows]
 runButton = "Project"
@@ -40,5 +40,5 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
+args = "cd frontend && npm run dev"
 waitForPort = 5000

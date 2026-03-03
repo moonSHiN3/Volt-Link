@@ -12,6 +12,36 @@ The application is built using a modern full-stack architecture:
 - **Database**: PostgreSQL with GORM (Go Object Relational Mapper).
 - **Documentation**: Swagger UI for API exploration.
 
+## Project Structure
+
+```
+Volt-Link/
+├── attached_assets/          # Static assets (images, etc.)
+├── backend/                  # Go API service
+│   ├── database/             # DB connection & migrations
+│   ├── handlers/             # Route handlers
+│   ├── models/               # GORM models
+│   ├── routes/               # Route registration
+│   ├── seed/                 # Database seed data
+│   ├── docs/                 # Swagger generated docs
+│   └── main.go
+├── frontend/                 # Node.js + React frontend
+│   ├── client/               # React app (Vite)
+│   │   └── src/
+│   │       ├── components/   # UI components
+│   │       ├── hooks/        # TanStack Query hooks
+│   │       ├── pages/        # Page components
+│   │       └── shared/       # Types & utilities
+│   ├── server/               # Express proxy/static server
+│   ├── script/               # Build scripts
+│   ├── Dockerfile            # Frontend Docker image
+│   ├── .dockerignore
+│   └── package.json
+├── docker-compose.yml
+├── Makefile
+└── README.md
+```
+
 ## Getting Started
 
 ### Prerequisites
@@ -48,9 +78,11 @@ The application will be available at:
 3. **Frontend**:
    ```bash
    make dev-frontend
+   # or manually:
+   cd frontend && npm install && npm run dev
    ```
 
-Alternate run full stack locally
+Run the full stack locally:
 
 ```bash
 make dev
@@ -64,7 +96,8 @@ make dev
 | `make build-backend` | Build the Go API binary (auto-generates docs) |
 | `make run-backend` | Run the Go API directly (auto-generates docs) |
 | `make dev-backend` | Run the Go API with live-reload (Air) |
-| `make build-frontend` | Build the production frontend |
+| `make build-frontend` | Build the production frontend (`frontend/` context) |
+| `make dev-frontend` | Run the frontend dev server |
 | `make dev` | Run the full stack locally |
 | `make clean` | Remove build artifacts |
 
@@ -105,10 +138,10 @@ Follow these steps to add a new feature that requires data from the backend:
 - Register your new endpoint in `backend/routes/routes.go`.
 
 ### 4. Frontend: Type Definition
-- Add the TypeScript interface for your new model in `client/src/shared/types.ts`.
+- Add the TypeScript interface for your new model in `frontend/client/src/shared/types.ts`.
 
 ### 5. Frontend: TanStack Query Hook
-- Open `client/src/hooks/useApi.ts`.
+- Open `frontend/client/src/hooks/useApi.ts`.
 - Create a new hook (e.g., `useYourFeature`) that uses `useQuery` to fetch data from your new API endpoint.
 
 ### 6. Frontend: UI Implementation

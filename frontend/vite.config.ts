@@ -23,7 +23,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(process.cwd(), "client", "src"),
       "@shared": path.resolve(process.cwd(), "client", "src", "shared"),
-      "@assets": path.resolve(process.cwd(), "attached_assets"),
+      "@assets": path.resolve(process.cwd(), "..", "attached_assets"),
     },
   },
   root: path.resolve(process.cwd(), "client"),

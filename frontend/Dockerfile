@@ -3,12 +3,15 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copy package files
+# Install dependencies first (layer-cached unless package.json changes)
 COPY package*.json ./
 RUN npm install
 
-# Copy source code
-COPY . .
+# Copy only what's needed for the build
+COPY client ./client
+COPY server ./server
+COPY script ./script
+COPY vite.config.ts tsconfig.json tailwind.config.ts postcss.config.js components.json ./
 
 # Build the application
 RUN npm run build
@@ -18,7 +21,7 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy only production dependencies
+# Only production dependencies
 COPY package*.json ./
 RUN npm install --omit=dev
 
@@ -32,5 +35,4 @@ ENV PORT=8080
 
 EXPOSE 8080
 
-# Start the application
 CMD ["node", "dist/index.cjs"]

@@ -11,7 +11,6 @@ import {
   FileText,
 } from "lucide-react";
 import { Sliders as PhSliders } from "@phosphor-icons/react";
-import voltlinkLogo from "@assets/VoltLink_Logo_Horizontal_1772529749206.png";
 import { useLocation, Link } from "wouter";
 import {
   Sidebar,
@@ -82,7 +81,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-5 group-data-[collapsible=icon]:p-2">
         <Link href="/" className="flex items-center gap-3">
-          <img src={voltlinkLogo} alt="VoltLink" className="h-8 shrink-0 object-contain" data-testid="text-brand-name" />
+          <img src="/VoltLink_Logo_Horizontal_1772529749206.png" alt="VoltLink" className="h-8 shrink-0 object-contain" data-testid="text-brand-name" />
         </Link>
       </SidebarHeader>
       <SidebarContent>

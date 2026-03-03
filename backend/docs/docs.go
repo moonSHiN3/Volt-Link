@@ -1021,6 +1021,24 @@ const docTemplate = `{
                         "description": "Page size",
                         "name": "page_size",
                         "in": "query"
+                    },
+                    {
+                        "type": "number",
+                        "description": "Latitude for proximity filter",
+                        "name": "lat",
+                        "in": "query"
+                    },
+                    {
+                        "type": "number",
+                        "description": "Longitude for proximity filter",
+                        "name": "lng",
+                        "in": "query"
+                    },
+                    {
+                        "type": "number",
+                        "description": "Radius in km for proximity filter (default 10)",
+                        "name": "radius_km",
+                        "in": "query"
                     }
                 ],
                 "responses": {

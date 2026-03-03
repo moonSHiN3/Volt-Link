@@ -25,23 +25,23 @@ dev-backend:
 ## Frontend Commands
 build-frontend:
 	@echo "Building Frontend..."
-	npm run build
+	cd frontend && npm run build
 
 dev-frontend:
 	@echo "Starting Frontend & Proxy..."
-	npm run dev
+	cd frontend && npm run dev
 
 ## Combined Commands
 dev:
 	@echo "Starting Full Stack Development Environment..."
-	npm run dev
+	cd frontend && npm run dev
 
 ## Maintenance
 clean:
 	@echo "Cleaning up binaries and temporary files..."
 	rm -rf bin/
 	rm -rf backend/tmp/
-	rm -rf dist/
+	rm -rf frontend/dist/
 
 db-reset:
 	@echo "Resetting database and seeding fresh data..."
