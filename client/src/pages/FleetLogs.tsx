@@ -189,11 +189,29 @@ export default function FleetLogs() {
   const fleetId = 'FLEET001';
 
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics(fleetId);
+  const dateParams = useMemo(() => {
+    if (dateFilter === 'all-time') return { startDate: undefined, endDate: undefined };
+    const now = new Date();
+    const ranges: Record<string, number> = {
+      'last-7-days': 7,
+      'last-30-days': 30,
+      'last-90-days': 90,
+    };
+    const days = ranges[dateFilter] || 30;
+    const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+    return {
+      startDate: cutoff.toISOString(),
+      endDate: now.toISOString()
+    };
+  }, [dateFilter]);
+
   const { data: response, isLoading: logsLoading, refetch } = useFleetComplianceLogs(
     fleetId,
     currentPage,
     ITEMS_PER_PAGE,
-    statusFilter === 'all' ? undefined : statusFilter
+    statusFilter === 'all' ? undefined : statusFilter,
+    dateParams.startDate,
+    dateParams.endDate
   );
 
   const logsData = response?.data || [];
@@ -210,23 +228,8 @@ export default function FleetLogs() {
         (l.user?.name || '').toLowerCase().includes(q)
       );
     }
-
-    // date filtering
-    const now = new Date();
-    if (dateFilter !== 'all-time') {
-      const ranges: Record<string, number> = {
-        'last-7-days': 7,
-        'last-30-days': 30,
-        'last-90-days': 90,
-      };
-      if (dateFilter in ranges) {
-        const days = ranges[dateFilter];
-        const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-        list = list.filter(log => new Date(log.createdAt) >= cutoff);
-      }
-    }
     return list;
-  }, [logsData, searchQuery, dateFilter]);
+  }, [logsData, searchQuery]);
 
   const totalPages = pagination?.totalPages || 1;
   const paginatedLogs = filteredLogs; // Server already paginates, we just apply local quick filters on the current page for instant UX or trigger refetch if we wanted full backend search.

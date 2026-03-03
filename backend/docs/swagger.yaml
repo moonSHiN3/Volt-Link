@@ -1978,9 +1978,14 @@ paths:
       summary: Rate a charging station
       tags:
       - charging-stations
-  /discom/consumption:
+  /discoms/{discom_id}/consumption:
     get:
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - default: 1
         description: Page number
         in: query
@@ -2001,11 +2006,17 @@ paths:
           schema:
             additionalProperties: true
             type: object
-  /discom/credits:
+  /discoms/{discom_id}/credits:
     get:
       consumes:
       - application/json
       description: Gives credits tied to ONDC, V2G, Battery, Green
+      parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       produces:
       - application/json
       responses:
@@ -2024,12 +2035,17 @@ paths:
       summary: Get DISCOM Credits
       tags:
       - discom
-  /discom/dashboard:
+  /discoms/{discom_id}/dashboard:
     get:
       consumes:
       - application/json
       description: Gives system-level consumption and generation insights
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Energy Source ID filter
         in: query
         name: source_id
@@ -2058,13 +2074,18 @@ paths:
       summary: Get DISCOM Dashboard
       tags:
       - discom
-  /discom/demand-forecast:
+  /discoms/{discom_id}/demand-forecast:
     get:
       consumes:
       - application/json
       description: Gives forecasted demand data at grid level, aggregated from charging
         stations, with per-CPO breakdown
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Forecast horizon in days (default 90)
         in: query
         name: horizon_days
@@ -2085,12 +2106,17 @@ paths:
       summary: Get DISCOM Demand Forecast
       tags:
       - discom
-  /discom/grid-locations:
+  /discoms/{discom_id}/grid-locations:
     get:
       consumes:
       - application/json
       description: Retrieve a list of all grid locations
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - default: 1
         description: Page number
         in: query
@@ -2121,6 +2147,11 @@ paths:
       - application/json
       description: Create a new grid location
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Location object
         in: body
         name: location
@@ -2147,12 +2178,17 @@ paths:
       summary: Create a Grid Location
       tags:
       - discom
-  /discom/grid-locations/{id}:
+  /discoms/{discom_id}/grid-locations/{id}:
     delete:
       consumes:
       - application/json
       description: Delete a specific grid location by ID
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Location ID
         in: path
         name: id
@@ -2179,6 +2215,11 @@ paths:
       - application/json
       description: Retrieve a specific grid location by its ID
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Location ID
         in: path
         name: id
@@ -2209,6 +2250,11 @@ paths:
       - application/json
       description: Update an existing grid location by ID
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Location ID
         in: path
         name: id
@@ -2245,12 +2291,17 @@ paths:
       summary: Update a Grid Location
       tags:
       - discom
-  /discom/grid-pricing-change-logs:
+  /discoms/{discom_id}/grid-pricing-change-logs:
     get:
       consumes:
       - application/json
       description: Retrieve a list of grid pricing change logs
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Filter by Tariff ID
         in: query
         name: tariff_id
@@ -2280,12 +2331,17 @@ paths:
       summary: Get Grid Pricing Change Logs
       tags:
       - discom
-  /discom/grid-tariffs:
+  /discoms/{discom_id}/grid-tariffs:
     get:
       consumes:
       - application/json
       description: Retrieve a list of all grid tariffs
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Filter by Location ID
         in: query
         name: location_id
@@ -2320,6 +2376,11 @@ paths:
       - application/json
       description: Create a new grid tariff
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Tariff object
         in: body
         name: tariff
@@ -2346,12 +2407,17 @@ paths:
       summary: Create a Grid Tariff
       tags:
       - discom
-  /discom/grid-tariffs/{id}:
+  /discoms/{discom_id}/grid-tariffs/{id}:
     delete:
       consumes:
       - application/json
       description: Delete a specific grid tariff by ID
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Tariff ID
         in: path
         name: id
@@ -2378,6 +2444,11 @@ paths:
       - application/json
       description: Retrieve a specific grid tariff by its ID
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Tariff ID
         in: path
         name: id
@@ -2408,6 +2479,11 @@ paths:
       - application/json
       description: Update an existing grid tariff by ID
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - description: Grid Tariff ID
         in: path
         name: id
@@ -2444,9 +2520,14 @@ paths:
       summary: Update a Grid Tariff
       tags:
       - discom
-  /discom/power-generation:
+  /discoms/{discom_id}/power-generation:
     get:
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - default: 1
         description: Page number
         in: query
@@ -2467,9 +2548,14 @@ paths:
           schema:
             additionalProperties: true
             type: object
-  /discom/revenue:
+  /discoms/{discom_id}/revenue:
     get:
       parameters:
+      - description: DISCOM ID
+        in: path
+        name: discom_id
+        required: true
+        type: string
       - default: 1
         description: Page number
         in: query
@@ -3045,6 +3131,14 @@ paths:
       - description: Filter by compliance status (e.g., accepted, declined, pending)
         in: query
         name: status
+        type: string
+      - description: Start Date (ISO 8601 or YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End Date (ISO 8601 or YYYY-MM-DD)
+        in: query
+        name: end_date
         type: string
       - default: 1
         description: Page number

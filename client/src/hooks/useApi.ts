@@ -249,13 +249,26 @@ export function useExtendedVehicle(id?: string) {
   });
 }
 
-export function useFleetComplianceLogs(fleetId: string = 'FLEET001', page: number = 1, pageSize: number = 20, status?: string) {
+export function useFleetComplianceLogs(
+  fleetId: string = 'FLEET001',
+  page: number = 1,
+  pageSize: number = 20,
+  status?: string,
+  startDate?: string,
+  endDate?: string
+) {
   return useQuery<PaginatedResponse<any>>({
-    queryKey: ['/api/v1/fleets', fleetId, 'compliance-logs', page, pageSize, status],
+    queryKey: ['/api/v1/fleets', fleetId, 'compliance-logs', page, pageSize, status, startDate, endDate],
     queryFn: async () => {
       let url = `/api/v1/fleets/${fleetId}/compliance-logs?page=${page}&page_size=${pageSize}`;
       if (status && status !== 'all') {
         url += `&status=${status}`;
+      }
+      if (startDate) {
+        url += `&start_date=${startDate}`;
+      }
+      if (endDate) {
+        url += `&end_date=${endDate}`;
       }
       const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch compliance logs');

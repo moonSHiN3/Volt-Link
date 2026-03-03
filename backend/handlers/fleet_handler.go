@@ -147,6 +147,8 @@ func DeleteFleet(c *gin.Context) {
 // @Produce json
 // @Param id path string true "Fleet ID"
 // @Param status query string false "Filter by compliance status (e.g., accepted, declined, pending)"
+// @Param start_date query string false "Start Date (ISO 8601 or YYYY-MM-DD)"
+// @Param end_date query string false "End Date (ISO 8601 or YYYY-MM-DD)"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
@@ -166,6 +168,14 @@ func GetFleetComplianceLogs(c *gin.Context) {
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("driver_compliance_logs.compliance_status = ?", status)
+	}
+
+	if startDate := c.Query("start_date"); startDate != "" {
+		query = query.Where("driver_compliance_logs.created_at >= ?", startDate)
+	}
+
+	if endDate := c.Query("end_date"); endDate != "" {
+		query = query.Where("driver_compliance_logs.created_at <= ?", endDate)
 	}
 
 	query = query.Order("driver_compliance_logs.created_at DESC")

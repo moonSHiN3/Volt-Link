@@ -1632,9 +1632,16 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/consumption": {
+        "/discoms/{discom_id}/consumption": {
             "get": {
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "integer",
                         "default": 1,
@@ -1667,7 +1674,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/credits": {
+        "/discoms/{discom_id}/credits": {
             "get": {
                 "description": "Gives credits tied to ONDC, V2G, Battery, Green",
                 "consumes": [
@@ -1680,6 +1687,15 @@ const docTemplate = `{
                     "discom"
                 ],
                 "summary": "Get DISCOM Credits",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1701,7 +1717,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/dashboard": {
+        "/discoms/{discom_id}/dashboard": {
             "get": {
                 "description": "Gives system-level consumption and generation insights",
                 "consumes": [
@@ -1715,6 +1731,13 @@ const docTemplate = `{
                 ],
                 "summary": "Get DISCOM Dashboard",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "string",
                         "description": "Energy Source ID filter",
@@ -1752,7 +1775,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/demand-forecast": {
+        "/discoms/{discom_id}/demand-forecast": {
             "get": {
                 "description": "Gives forecasted demand data at grid level, aggregated from charging stations, with per-CPO breakdown",
                 "consumes": [
@@ -1766,6 +1789,13 @@ const docTemplate = `{
                 ],
                 "summary": "Get DISCOM Demand Forecast",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "integer",
                         "description": "Forecast horizon in days (default 90)",
@@ -1791,7 +1821,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/grid-locations": {
+        "/discoms/{discom_id}/grid-locations": {
             "get": {
                 "description": "Retrieve a list of all grid locations",
                 "consumes": [
@@ -1805,6 +1835,13 @@ const docTemplate = `{
                 ],
                 "summary": "Get all Grid Locations",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "integer",
                         "default": 1,
@@ -1850,6 +1887,13 @@ const docTemplate = `{
                 "summary": "Create a Grid Location",
                 "parameters": [
                     {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
                         "description": "Grid Location object",
                         "name": "location",
                         "in": "body",
@@ -1883,7 +1927,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/grid-locations/{id}": {
+        "/discoms/{discom_id}/grid-locations/{id}": {
             "get": {
                 "description": "Retrieve a specific grid location by its ID",
                 "consumes": [
@@ -1897,6 +1941,13 @@ const docTemplate = `{
                 ],
                 "summary": "Get Grid Location by ID",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "string",
                         "description": "Grid Location ID",
@@ -1941,6 +1992,13 @@ const docTemplate = `{
                 ],
                 "summary": "Update a Grid Location",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "string",
                         "description": "Grid Location ID",
@@ -2003,6 +2061,13 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
                         "description": "Grid Location ID",
                         "name": "id",
                         "in": "path",
@@ -2027,7 +2092,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/grid-pricing-change-logs": {
+        "/discoms/{discom_id}/grid-pricing-change-logs": {
             "get": {
                 "description": "Retrieve a list of grid pricing change logs",
                 "consumes": [
@@ -2041,6 +2106,13 @@ const docTemplate = `{
                 ],
                 "summary": "Get Grid Pricing Change Logs",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "string",
                         "description": "Filter by Tariff ID",
@@ -2079,7 +2151,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/grid-tariffs": {
+        "/discoms/{discom_id}/grid-tariffs": {
             "get": {
                 "description": "Retrieve a list of all grid tariffs",
                 "consumes": [
@@ -2093,6 +2165,13 @@ const docTemplate = `{
                 ],
                 "summary": "Get all Grid Tariffs",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "string",
                         "description": "Filter by Location ID",
@@ -2144,6 +2223,13 @@ const docTemplate = `{
                 "summary": "Create a Grid Tariff",
                 "parameters": [
                     {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
                         "description": "Grid Tariff object",
                         "name": "tariff",
                         "in": "body",
@@ -2177,7 +2263,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/grid-tariffs/{id}": {
+        "/discoms/{discom_id}/grid-tariffs/{id}": {
             "get": {
                 "description": "Retrieve a specific grid tariff by its ID",
                 "consumes": [
@@ -2191,6 +2277,13 @@ const docTemplate = `{
                 ],
                 "summary": "Get Grid Tariff by ID",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "string",
                         "description": "Grid Tariff ID",
@@ -2235,6 +2328,13 @@ const docTemplate = `{
                 ],
                 "summary": "Update a Grid Tariff",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "string",
                         "description": "Grid Tariff ID",
@@ -2297,6 +2397,13 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
                         "description": "Grid Tariff ID",
                         "name": "id",
                         "in": "path",
@@ -2321,9 +2428,16 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/power-generation": {
+        "/discoms/{discom_id}/power-generation": {
             "get": {
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "integer",
                         "default": 1,
@@ -2356,9 +2470,16 @@ const docTemplate = `{
                 }
             }
         },
-        "/discom/revenue": {
+        "/discoms/{discom_id}/revenue": {
             "get": {
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "DISCOM ID",
+                        "name": "discom_id",
+                        "in": "path",
+                        "required": true
+                    },
                     {
                         "type": "integer",
                         "default": 1,
@@ -3223,6 +3344,18 @@ const docTemplate = `{
                         "type": "string",
                         "description": "Filter by compliance status (e.g., accepted, declined, pending)",
                         "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start Date (ISO 8601 or YYYY-MM-DD)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End Date (ISO 8601 or YYYY-MM-DD)",
+                        "name": "end_date",
                         "in": "query"
                     },
                     {
