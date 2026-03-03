@@ -144,7 +144,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <Lightning className="w-3.5 h-3.5" weight="duotone" />
           </span>
-          <span>Last seen: {lastCharged}</span>
+          <span>Last charged: {lastCharged}</span>
         </div>
         <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
