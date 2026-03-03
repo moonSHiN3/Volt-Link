@@ -1,0 +1,822 @@
+import { useEffect, useMemo, useState } from "react";
+import { AreaChart, BarChart } from "@tremor/react";
+import {
+  Activity,
+  AlertTriangle,
+  BatteryCharging,
+  Clock,
+  Search,
+  TrendingUp,
+  ArrowUpDown,
+  Leaf,
+  BadgeCheck,
+} from "lucide-react";
+import {
+  CaretDown,
+  ChartLineUp,
+  PlugCharging,
+  CurrencyInr,
+  Info,
+} from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  mockStationBenchmarks,
+  mockBookingRecords,
+  getLiveStatusSnapshot,
+  type BookingRecord,
+  type BookingUserType,
+} from "@/shared/mock-data-cpo-dashboard";
+import { mockCPOStations } from "@/shared/mock-data-stations";
+import { mockPerformanceData } from "@/shared/mock-data-performance";
+import { mockRevenueData } from "@/shared/mock-data-revenue";
+
+type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days";
+type BookingFilter = "all" | BookingUserType;
+type SortKey = "date" | "durationMins" | "energyKwh" | "revenue";
+
+const DATE_OPTIONS: { value: DateRangeFilter; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "last-7-days", label: "Last 7 days" },
+  { value: "last-30-days", label: "Last 30 days" },
+  { value: "last-90-days", label: "Last 90 days" },
+];
+
+const BOOKING_OPTIONS: { value: BookingFilter; label: string }[] = [
+  { value: "all", label: "All bookings" },
+  { value: "Fleet", label: "Fleet (B2B)" },
+  { value: "B2C", label: "Consumer (B2C)" },
+];
+
+const STATUS_STYLES: Record<string, string> = {
+  active: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
+  idle: "bg-muted text-muted-foreground border-transparent",
+  error: "bg-volt-warning-red/15 text-volt-warning-red border-transparent",
+};
+
+const HEALTH_STYLES: Record<string, string> = {
+  Good: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
+  Warning: "bg-yellow-500/15 text-yellow-500 border-transparent",
+  Critical: "bg-volt-warning-red/15 text-volt-warning-red border-transparent",
+};
+
+const formatCurrency = (value: number) => `₹${value.toLocaleString("en-IN")}`;
+
+const getReferenceDate = (records: BookingRecord[]) => {
+  const timestamps = records.map((record) => new Date(record.date).getTime());
+  return new Date(Math.max(...timestamps));
+};
+
+const withinRange = (record: BookingRecord, range: DateRangeFilter, referenceDate: Date) => {
+  const recordTime = new Date(record.date).getTime();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const diffDays = Math.floor((referenceDate.getTime() - recordTime) / dayMs);
+  if (range === "today") return diffDays <= 0;
+  if (range === "last-7-days") return diffDays <= 7;
+  if (range === "last-30-days") return diffDays <= 30;
+  return diffDays <= 90;
+};
+
+export default function CPODashboard() {
+  const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
+  const [region, setRegion] = useState("All Regions");
+  const [bookingFilter, setBookingFilter] = useState<BookingFilter>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("date");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const [showDateMenu, setShowDateMenu] = useState(false);
+  const [showRegionMenu, setShowRegionMenu] = useState(false);
+  const [showBookingMenu, setShowBookingMenu] = useState(false);
+  const [liveStatuses, setLiveStatuses] = useState(getLiveStatusSnapshot());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLiveStatuses(getLiveStatusSnapshot());
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const referenceDate = useMemo(() => getReferenceDate(mockBookingRecords), []);
+
+  const stationOverview = useMemo(() => {
+    const totalStations = mockCPOStations.length;
+    const totalChargers = mockCPOStations.reduce((sum, station) => sum + station.chargingPoints.total, 0);
+    const offlineChargers = mockCPOStations.reduce((sum, station) => sum + station.availability.offline, 0);
+    const activeChargers = Math.max(0, totalChargers - offlineChargers);
+    const avgUtilization = totalStations
+      ? Math.round(
+          mockCPOStations.reduce((sum, station) => sum + station.utilization, 0) / totalStations
+        )
+      : 0;
+    const offlineStations = mockCPOStations.filter((station) => station.status === "offline").length;
+    const uptimePercent = totalStations ? Math.round(((totalStations - offlineStations) / totalStations) * 1000) / 10 : 0;
+    return {
+      totalStations,
+      activeChargers,
+      avgUtilization,
+      uptimePercent,
+      offlineStations,
+    };
+  }, []);
+
+  const availabilityByRegion = useMemo(() => {
+    const grouped = new Map<string, { available: number; total: number; utilization: number; count: number }>();
+    mockCPOStations.forEach((station) => {
+      const entry = grouped.get(station.location.city) || { available: 0, total: 0, utilization: 0, count: 0 };
+      entry.available += station.availability.available;
+      entry.total += station.chargingPoints.total;
+      entry.utilization += station.utilization;
+      entry.count += 1;
+      grouped.set(station.location.city, entry);
+    });
+    return Array.from(grouped.entries()).map(([region, values]) => ({
+      region,
+      availability: values.total ? Math.round((values.available / values.total) * 100) : 0,
+      utilization: values.count ? Math.round(values.utilization / values.count) : 0,
+    }));
+  }, []);
+
+  const regions = useMemo(() => {
+    const uniqueRegions = new Set(mockCPOStations.map((station) => station.location.city));
+    return ["All Regions", ...Array.from(uniqueRegions).sort()];
+  }, []);
+
+  const filteredRecords = useMemo(() => {
+    return mockBookingRecords
+      .filter((record) => withinRange(record, dateRange, referenceDate))
+      .filter((record) => (region === "All Regions" ? true : record.region === region))
+      .filter((record) => (bookingFilter === "all" ? true : record.userType === bookingFilter))
+      .filter((record) => {
+        if (!searchQuery) return true;
+        const query = searchQuery.toLowerCase();
+        return record.id.toLowerCase().includes(query) || record.station.toLowerCase().includes(query);
+      });
+  }, [dateRange, region, bookingFilter, searchQuery, referenceDate]);
+
+  const sortedRecords = useMemo(() => {
+    return [...filteredRecords].sort((a, b) => {
+      const direction = sortDirection === "asc" ? 1 : -1;
+      if (sortKey === "date") {
+        return (new Date(a.date).getTime() - new Date(b.date).getTime()) * direction;
+      }
+      return (a[sortKey] - b[sortKey]) * direction;
+    });
+  }, [filteredRecords, sortDirection, sortKey]);
+
+  const segmentStats = useMemo(() => {
+    const base = {
+      Fleet: { sessions: 0, energy: 0, duration: 0 },
+      B2C: { sessions: 0, energy: 0, duration: 0 },
+    };
+    filteredRecords.forEach((record) => {
+      const entry = base[record.userType];
+      entry.sessions += 1;
+      entry.energy += record.energyKwh;
+      entry.duration += record.durationMins;
+    });
+    return {
+      Fleet: {
+        sessions: base.Fleet.sessions,
+        energy: base.Fleet.energy,
+        avgDuration: base.Fleet.sessions ? Math.round(base.Fleet.duration / base.Fleet.sessions) : 0,
+      },
+      B2C: {
+        sessions: base.B2C.sessions,
+        energy: base.B2C.energy,
+        avgDuration: base.B2C.sessions ? Math.round(base.B2C.duration / base.B2C.sessions) : 0,
+      },
+    };
+  }, [filteredRecords]);
+
+  const utilizationData = useMemo(() => {
+    return mockPerformanceData.historicalTrends.map((trend) => ({
+      date: trend.date,
+      utilization: region === "All Regions" ? trend.utilization : Math.max(45, trend.utilization - 5),
+    }));
+  }, [region]);
+
+  const revenueData = useMemo(() => {
+    return mockRevenueData.revenueTrendData.map((point) => ({
+      date: point.day,
+      revenue: region === "All Regions" ? point.revenue : Math.round(point.revenue * 0.86),
+    }));
+  }, [region]);
+
+  const greenCreditsSummary = useMemo(() => {
+    const creditsSeries = mockPerformanceData.historicalTrends.map((trend) => ({
+      month: trend.date.split(",")[0],
+      credits: Math.round(trend.energy * 2.6),
+    }));
+    const trendPercent = Math.round(((creditsSeries[0]?.credits ?? 0) / (creditsSeries.at(-1)?.credits ?? 1) - 1) * 100);
+    return {
+      totalCredits: mockPerformanceData.greenCredits,
+      trendPercent: Number.isFinite(trendPercent) ? Math.abs(trendPercent) : 0,
+      renewableShare: mockPerformanceData.renewablePercent,
+      creditsSeries,
+    };
+  }, []);
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+      return;
+    }
+    setSortKey(key);
+    setSortDirection("desc");
+  };
+
+  const closeMenus = () => {
+    setShowDateMenu(false);
+    setShowRegionMenu(false);
+    setShowBookingMenu(false);
+  };
+
+  return (
+    <div className="page-container">
+      <header className="flex items-start justify-between mb-8 gap-4 flex-wrap">
+        <div>
+          <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
+            Charging Station Status
+          </h1>
+        </div>
+      </header>
+
+      <section className="mb-10">
+        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+          <div>
+            <h2 className="text-lg font-semibold">Station Monitoring</h2>
+            <p className="text-sm text-muted-foreground">Aggregated availability, utilization, and benchmark health</p>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <BadgeCheck className="w-4 h-4 text-eco-green-500" />
+            Network uptime {stationOverview.uptimePercent}%
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
+          <MetricCard
+            icon={Activity}
+            label="Total Stations"
+            value={stationOverview.totalStations}
+            trend={4.2}
+            trendLabel="vs last month"
+          />
+          <MetricCard
+            icon={PlugCharging}
+            label="Active Chargers"
+            value={stationOverview.activeChargers}
+            trend={2.8}
+            trendLabel="vs last week"
+          />
+          <MetricCard
+            icon={ChartLineUp}
+            label="Avg Utilization"
+            value={`${stationOverview.avgUtilization}%`}
+            trend={1.5}
+            trendLabel="week over week"
+          />
+          <MetricCard
+            icon={AlertTriangle}
+            label="Offline Stations"
+            value={stationOverview.offlineStations}
+            variant="warning"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="card-with-corners p-6 lg:col-span-2" data-testid="chart-availability">
+            <div className="corner-accents" />
+            <h3 className="text-base font-bold mb-6">Regional Availability Benchmarks</h3>
+            <BarChart
+              className="h-64"
+              data={availabilityByRegion}
+              index="region"
+              categories={["availability", "utilization"]}
+              colors={["emerald", "cyan"]}
+              valueFormatter={(value) => `${value}%`}
+              showLegend
+            />
+          </div>
+          <div className="card-with-corners p-6" data-testid="benchmarks-panel">
+            <div className="corner-accents" />
+            <h3 className="text-base font-bold mb-6">Operational Benchmarks</h3>
+            <div className="space-y-5">
+              {mockStationBenchmarks.map((benchmark) => (
+                <div key={benchmark.label}>
+                  <div className="text-xs uppercase tracking-wide text-muted-foreground">{benchmark.label}</div>
+                  <div className="text-2xl font-black font-display tabular-nums mt-1">{benchmark.value}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{benchmark.subtext}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+          <div>
+            <h2 className="text-lg font-semibold">Live Status</h2>
+            <p className="text-sm text-muted-foreground">Real-time charger activity, queues, and health indicators</p>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="w-2 h-2 rounded-full bg-eco-green-500 animate-pulse" />
+            Live polling every 5s
+          </div>
+        </div>
+
+        <div className="card-with-corners overflow-hidden" data-testid="table-live-status">
+          <div className="corner-accents" />
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Charger</TableHead>
+                <TableHead>Station</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Energy Drawn</TableHead>
+                <TableHead>Session Duration</TableHead>
+                <TableHead>Queue</TableHead>
+                <TableHead>Health</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {liveStatuses.map((charger) => (
+                <TableRow key={charger.id}>
+                  <TableCell className="font-semibold">{charger.id}</TableCell>
+                  <TableCell>{charger.station}</TableCell>
+                  <TableCell>
+                    <Badge className={cn("text-xs", STATUS_STYLES[charger.status])}>
+                      {charger.status.toUpperCase()}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-display tabular-nums">{charger.energyDrawn.toFixed(1)} kWh</TableCell>
+                  <TableCell className="font-display tabular-nums">{charger.sessionDuration}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <span className="font-display tabular-nums">{charger.queueLength}</span>
+                      <Progress value={Math.min(100, charger.queueLength * 20)} className="h-2 w-24" />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge className={cn("text-xs", HEALTH_STYLES[charger.health])}>{charger.health}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+          <div>
+            <h2 className="text-lg font-semibold">Utilisation & Revenue Summary</h2>
+            <p className="text-sm text-muted-foreground">Trend intelligence with regional and time filters</p>
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="relative">
+              <button
+                className="search-input h-10 flex items-center gap-2 min-w-[180px] cursor-pointer"
+                onClick={() => {
+                  closeMenus();
+                  setShowDateMenu((v) => !v);
+                }}
+                data-testid="filter-date-range"
+              >
+                <Clock className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm">{DATE_OPTIONS.find((o) => o.value === dateRange)?.label}</span>
+                <CaretDown className="w-4 h-4 text-muted-foreground ml-auto" weight="bold" />
+              </button>
+              {showDateMenu && (
+                <>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
+                  <div className="absolute top-full mt-2 right-0 w-52 z-[1000]">
+                    <div className="card-with-corners p-2">
+                      <div className="corner-accents" />
+                      {DATE_OPTIONS.map((option) => (
+                        <button
+                          key={option.value}
+                          className={cn("action-menu-item", dateRange === option.value && "bg-muted")}
+                          onClick={() => {
+                            setDateRange(option.value);
+                            setShowDateMenu(false);
+                          }}
+                          data-testid={`filter-date-${option.value}`}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="relative">
+              <button
+                className="search-input h-10 flex items-center gap-2 min-w-[180px] cursor-pointer"
+                onClick={() => {
+                  closeMenus();
+                  setShowRegionMenu((v) => !v);
+                }}
+                data-testid="filter-region"
+              >
+                <span className="text-sm">{region}</span>
+                <CaretDown className="w-4 h-4 text-muted-foreground ml-auto" weight="bold" />
+              </button>
+              {showRegionMenu && (
+                <>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setShowRegionMenu(false)} />
+                  <div className="absolute top-full mt-2 right-0 w-48 z-[1000]">
+                    <div className="card-with-corners p-2">
+                      <div className="corner-accents" />
+                      {regions.map((option) => (
+                        <button
+                          key={option}
+                          className={cn("action-menu-item", region === option && "bg-muted")}
+                          onClick={() => {
+                            setRegion(option);
+                            setShowRegionMenu(false);
+                          }}
+                          data-testid={`filter-region-${option.toLowerCase().replace(/\s+/g, "-")}`}
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="card-with-corners p-6" data-testid="chart-utilization">
+            <div className="corner-accents" />
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-base font-bold">Utilization Trend</h3>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <BatteryCharging className="w-4 h-4" />
+                Avg {stationOverview.avgUtilization}%
+              </div>
+            </div>
+            <AreaChart
+              className="h-64"
+              data={utilizationData}
+              index="date"
+              categories={["utilization"]}
+              colors={["emerald"]}
+              valueFormatter={(value) => `${value}%`}
+              showLegend={false}
+              curveType="monotone"
+            />
+          </div>
+          <div className="card-with-corners p-6" data-testid="chart-revenue">
+            <div className="corner-accents" />
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-base font-bold">Revenue Trend</h3>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <CurrencyInr className="w-4 h-4" weight="bold" />
+                Weekly totals
+              </div>
+            </div>
+            <AreaChart
+              className="h-64"
+              data={revenueData}
+              index="date"
+              categories={["revenue"]}
+              colors={["cyan"]}
+              valueFormatter={(value) => formatCurrency(value)}
+              showLegend={false}
+              curveType="monotone"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+          <div>
+            <h2 className="text-lg font-semibold">Booking Records (Fleet & B2C)</h2>
+            <p className="text-sm text-muted-foreground">Sessions, energy consumption, and duration by segment</p>
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="relative w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="search"
+                placeholder="Search bookings..."
+                className="search-input w-full h-10 text-sm"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                data-testid="input-search-bookings"
+              />
+            </div>
+            <div className="relative">
+              <button
+                className="search-input h-10 flex items-center gap-2 min-w-[180px] cursor-pointer"
+                onClick={() => {
+                  closeMenus();
+                  setShowBookingMenu((v) => !v);
+                }}
+                data-testid="filter-booking-type"
+              >
+                <span className="text-sm">{BOOKING_OPTIONS.find((o) => o.value === bookingFilter)?.label}</span>
+                <CaretDown className="w-4 h-4 text-muted-foreground ml-auto" weight="bold" />
+              </button>
+              {showBookingMenu && (
+                <>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setShowBookingMenu(false)} />
+                  <div className="absolute top-full mt-2 right-0 w-48 z-[1000]">
+                    <div className="card-with-corners p-2">
+                      <div className="corner-accents" />
+                      {BOOKING_OPTIONS.map((option) => (
+                        <button
+                          key={option.value}
+                          className={cn("action-menu-item", bookingFilter === option.value && "bg-muted")}
+                          onClick={() => {
+                            setBookingFilter(option.value);
+                            setShowBookingMenu(false);
+                          }}
+                          data-testid={`filter-booking-${option.value.toLowerCase()}`}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <SegmentCard
+            title="Fleet (B2B)"
+            sessions={segmentStats.Fleet.sessions}
+            energy={segmentStats.Fleet.energy}
+            avgDuration={segmentStats.Fleet.avgDuration}
+            accent="bg-eco-blue-500/20 text-eco-blue-500"
+          />
+          <SegmentCard
+            title="Consumer (B2C)"
+            sessions={segmentStats.B2C.sessions}
+            energy={segmentStats.B2C.energy}
+            avgDuration={segmentStats.B2C.avgDuration}
+            accent="bg-eco-green-500/20 text-eco-green-500"
+          />
+        </div>
+
+        <div className="card-with-corners overflow-hidden" data-testid="table-bookings">
+          <div className="corner-accents" />
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Booking ID</TableHead>
+                <TableHead>Segment</TableHead>
+                <TableHead>Station</TableHead>
+                <TableHead>
+                  <SortButton
+                    label="Duration"
+                    active={sortKey === "durationMins"}
+                    direction={sortDirection}
+                    onClick={() => handleSort("durationMins")}
+                  />
+                </TableHead>
+                <TableHead>
+                  <SortButton
+                    label="Energy (kWh)"
+                    active={sortKey === "energyKwh"}
+                    direction={sortDirection}
+                    onClick={() => handleSort("energyKwh")}
+                  />
+                </TableHead>
+                <TableHead>
+                  <SortButton
+                    label="Revenue"
+                    active={sortKey === "revenue"}
+                    direction={sortDirection}
+                    onClick={() => handleSort("revenue")}
+                  />
+                </TableHead>
+                <TableHead>
+                  <SortButton
+                    label="Date"
+                    active={sortKey === "date"}
+                    direction={sortDirection}
+                    onClick={() => handleSort("date")}
+                  />
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sortedRecords.map((record) => (
+                <TableRow key={record.id}>
+                  <TableCell className="font-semibold">{record.id}</TableCell>
+                  <TableCell>
+                    <Badge className={cn(
+                      "text-xs",
+                      record.userType === "Fleet"
+                        ? "bg-eco-blue-500/15 text-eco-blue-500 border-transparent"
+                        : "bg-eco-green-500/15 text-eco-green-500 border-transparent"
+                    )}>
+                      {record.userType}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{record.station}</TableCell>
+                  <TableCell className="font-display tabular-nums">{record.durationMins} min</TableCell>
+                  <TableCell className="font-display tabular-nums">{record.energyKwh.toFixed(1)}</TableCell>
+                  <TableCell className="font-display tabular-nums">{formatCurrency(record.revenue)}</TableCell>
+                  <TableCell className="text-muted-foreground">{record.date}</TableCell>
+                </TableRow>
+              ))}
+              {sortedRecords.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                    No bookings match the selected filters.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </section>
+
+      <section className="mb-6">
+        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+          <div>
+            <h2 className="text-lg font-semibold">Green Credits Dashboard</h2>
+            <p className="text-sm text-muted-foreground">Sustainability impact and credit trends</p>
+          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button className="text-xs text-muted-foreground flex items-center gap-2">
+                <Info className="w-4 h-4" weight="bold" />
+                Why credits matter
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>
+              Green credits represent verified renewable energy usage and carbon offset impact.
+            </TooltipContent>
+          </Tooltip>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="card-with-corners p-6" data-testid="green-credits-summary">
+            <div className="corner-accents" />
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-10 h-10 rounded-lg bg-eco-green-500/15 flex items-center justify-center">
+                <Leaf className="w-5 h-5 text-eco-green-500" />
+              </div>
+              <div className="text-xs text-eco-green-500 font-semibold flex items-center gap-1">
+                <TrendingUp className="w-4 h-4" />
+                {greenCreditsSummary.trendPercent}% MoM
+              </div>
+            </div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">Total Credits</div>
+            <div className="text-3xl font-black font-display tabular-nums mt-2">
+              {greenCreditsSummary.totalCredits.toLocaleString()}
+            </div>
+            <div className="text-sm text-muted-foreground mt-1">
+              Renewable share: {greenCreditsSummary.renewableShare}%
+            </div>
+            <div className="mt-4">
+              <div className="text-xs text-muted-foreground mb-2">Sustainability impact</div>
+              <Progress value={greenCreditsSummary.renewableShare} className="h-2" />
+            </div>
+          </div>
+
+          <div className="card-with-corners p-6 lg:col-span-2" data-testid="green-credits-chart">
+            <div className="corner-accents" />
+            <h3 className="text-base font-bold mb-6">Credits Trend</h3>
+            <BarChart
+              className="h-64"
+              data={greenCreditsSummary.creditsSeries}
+              index="month"
+              categories={["credits"]}
+              colors={["emerald"]}
+              valueFormatter={(value) => `${value.toLocaleString()} credits`}
+              showLegend={false}
+            />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+interface MetricCardProps {
+  icon: typeof Activity;
+  label: string;
+  value: string | number;
+  trend?: number;
+  trendLabel?: string;
+  variant?: "default" | "warning";
+}
+
+function MetricCard({ icon: Icon, label, value, trend, trendLabel, variant = "default" }: MetricCardProps) {
+  return (
+    <div className="card-with-corners p-6" data-testid={`metric-${label.toLowerCase().replace(/\s+/g, "-")}`}>
+      <div className="corner-accents" />
+      <div className="flex items-start justify-between mb-4">
+        <div className="text-xs text-muted-foreground uppercase tracking-wide">{label}</div>
+        <div
+          className={cn(
+            "w-10 h-10 rounded-lg flex items-center justify-center",
+            variant === "warning" ? "bg-volt-warning-red/15" : "bg-muted/60"
+          )}
+        >
+          <Icon className={cn("w-5 h-5", variant === "warning" ? "text-volt-warning-red" : "text-muted-foreground")} />
+        </div>
+      </div>
+      <div className={cn(
+        "text-3xl font-black font-display tabular-nums mb-2",
+        variant === "warning" && "text-volt-warning-red"
+      )}>
+        {typeof value === "number" ? value.toLocaleString() : value}
+      </div>
+      {trend !== undefined && trendLabel && (
+        <div className="flex items-center gap-2 text-xs text-eco-green-500">
+          <TrendingUp className="w-4 h-4" />
+          <span className="font-semibold">{trend}%</span>
+          <span className="text-muted-foreground">{trendLabel}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SegmentCard({
+  title,
+  sessions,
+  energy,
+  avgDuration,
+  accent,
+}: {
+  title: string;
+  sessions: number;
+  energy: number;
+  avgDuration: number;
+  accent: string;
+}) {
+  return (
+    <div className="card-with-corners p-6" data-testid={`segment-${title.toLowerCase().replace(/\s+/g, "-")}`}>
+      <div className="corner-accents" />
+      <div className="flex items-center justify-between mb-4">
+        <div className="text-sm font-semibold">{title}</div>
+        <div className={cn("text-xs px-2 py-1 rounded-full", accent)}>
+          {sessions} sessions
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <div className="text-xs text-muted-foreground">Energy</div>
+          <div className="text-lg font-bold font-display tabular-nums">{energy.toFixed(1)} kWh</div>
+        </div>
+        <div>
+          <div className="text-xs text-muted-foreground">Avg Duration</div>
+          <div className="text-lg font-bold font-display tabular-nums">{avgDuration} min</div>
+        </div>
+        <div>
+          <div className="text-xs text-muted-foreground">Sessions</div>
+          <div className="text-lg font-bold font-display tabular-nums">{sessions}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SortButton({
+  label,
+  active,
+  direction,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  direction: "asc" | "desc";
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn("flex items-center gap-2 text-left", active && "text-foreground")}
+      onClick={onClick}
+    >
+      <span>{label}</span>
+      <ArrowUpDown className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground")} />
+      {active && <span className="text-xs text-muted-foreground">{direction.toUpperCase()}</span>}
+    </button>
+  );
+}

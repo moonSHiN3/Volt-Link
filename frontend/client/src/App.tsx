@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
+import { useEffect, useRef } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -7,7 +8,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ThemeProvider } from "@/providers/ThemeProvider";
-import { RoleProvider, useRole } from "@/providers/RoleProvider";
+import { RoleProvider, useRole, type Role } from "@/providers/RoleProvider";
 import NotFound from "@/pages/not-found";
 // Fleet Manager Pages
 import FleetStatus from "@/pages/FleetStatus";
@@ -27,6 +28,7 @@ import DiscomDemand from "@/pages/discom/DiscomDemand";
 import DiscomRates from "@/pages/discom/DiscomRates";
 import DiscomCredits from "@/pages/discom/DiscomCredits";
 // CPO Pages
+import CPODashboard from "@/pages/cpo/CPODashboard";
 import CPOStations from "@/pages/cpo/CPOStations";
 import StationDetail from "@/pages/cpo/StationDetail";
 import StationPerformance from "@/pages/cpo/StationPerformance";
@@ -38,15 +40,25 @@ import { Bell, Zap } from "lucide-react";
 
 function Router() {
   const { role } = useRole();
+  const [, navigate] = useLocation();
+  const previousRole = useRef<Role>(role);
+
+  useEffect(() => {
+    if (previousRole.current !== role) {
+      navigate("/");
+    }
+    previousRole.current = role;
+  }, [role, navigate]);
 
   if (role === "CPO") {
     return (
       <Switch>
         <Route path="/stations/:stationId" component={StationDetail} />
+        <Route path="/stations" component={CPOStations} />
         <Route path="/performance" component={StationPerformance} />
         <Route path="/revenue" component={RevenueUtilization} />
         <Route path="/pricing" component={PricingManagement} />
-        <Route path="/" component={CPOStations} />
+        <Route path="/" component={CPODashboard} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>
