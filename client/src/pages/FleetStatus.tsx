@@ -182,12 +182,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                 {(["all", "evs", "stations"] as const).map((f) => (
                   <button
                     key={f}
-                    className={cn(
-                      "px-3 py-1.5 text-micro font-semibold transition-colors",
-                      mapFilter === f
-                        ? "bg-brand-green text-white"
-                        : isDark ? "text-[#7A8D9A] hover:text-[#E5EAED]" : "text-black/50 hover:text-black/80"
-                    )}
+                    className="px-3 py-1.5 font-semibold transition-colors bg-brand-green text-white text-[12px]"
                     onClick={() => setMapFilter(f)}
                     data-testid={`button-map-filter-${f}`}
                   >
