@@ -1115,13 +1115,13 @@
   .dark .status-card-gradient.variant-critical::before {
     background: linear-gradient(
       135deg,
-      rgba(239, 68, 68, 0.3) 0%,
-      rgba(249, 115, 22, 0.3) 100%
+      rgba(239, 68, 68, 0.15) 0%,
+      rgba(249, 115, 22, 0.08) 100%
     );
-    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.12));
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.08));
   }
   .dark .status-card-gradient.variant-critical:hover::before {
-    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.2));
+    filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.12));
   }
   .dark .status-card-gradient.variant-critical {
     background: radial-gradient(
@@ -1145,25 +1145,25 @@
   .dark .status-card-gradient.variant-success::before {
     background: linear-gradient(
       135deg,
-      rgba(4, 234, 170, 0.3) 0%,
-      rgba(16, 166, 222, 0.3) 100%
+      rgba(4, 234, 170, 0.15) 0%,
+      rgba(16, 166, 222, 0.08) 100%
     );
-    filter: drop-shadow(0 0 8px rgba(4, 234, 170, 0.12));
+    filter: drop-shadow(0 0 8px rgba(4, 234, 170, 0.08));
   }
   .dark .status-card-gradient.variant-success:hover::before {
-    filter: drop-shadow(0 0 16px rgba(4, 234, 170, 0.2));
+    filter: drop-shadow(0 0 16px rgba(4, 234, 170, 0.12));
   }
 
   .dark .status-card-gradient.variant-warning::before {
     background: linear-gradient(
       135deg,
-      rgba(249, 115, 22, 0.3) 0%,
-      rgba(234, 179, 8, 0.3) 100%
+      rgba(249, 115, 22, 0.15) 0%,
+      rgba(234, 179, 8, 0.08) 100%
     );
-    filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.12));
+    filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.08));
   }
   .dark .status-card-gradient.variant-warning:hover::before {
-    filter: drop-shadow(0 0 16px rgba(249, 115, 22, 0.2));
+    filter: drop-shadow(0 0 16px rgba(249, 115, 22, 0.12));
   }
   .dark .status-card-gradient.variant-warning {
     background: radial-gradient(
