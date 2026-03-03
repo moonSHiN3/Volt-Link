@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"math"
 	"net/http"
 	"strconv"
 
@@ -12,18 +13,31 @@ import (
 )
 
 type StationResponse struct {
-	ID                int64   `json:"id"`
-	Name              string  `json:"name"`
-	OperatorID        string  `json:"operator_id"`
-	City              string  `json:"city"`
-	Country           string  `json:"country"`
-	Latitude          float64 `json:"latitude"`
-	Longitude         float64 `json:"longitude"`
-	AvailableChargers int     `json:"available_chargers"`
-	TotalChargers     int     `json:"total_chargers"`
-	PricePerKwh       float64 `json:"price_per_kwh"`
-	GridWindow        string  `json:"grid_window"`
-	CreatedAt         string  `json:"created_at"`
+	ID                int64    `json:"id"`
+	Name              string   `json:"name"`
+	OperatorID        string   `json:"operator_id"`
+	City              string   `json:"city"`
+	Country           string   `json:"country"`
+	Latitude          float64  `json:"latitude"`
+	Longitude         float64  `json:"longitude"`
+	AvailableChargers int      `json:"available_chargers"`
+	TotalChargers     int      `json:"total_chargers"`
+	PricePerKwh       float64  `json:"price_per_kwh"`
+	GridWindow        string   `json:"grid_window"`
+	ChargingTypes     []string `json:"charging_types"`
+	MaxPowerKw        float64  `json:"max_power_kw"`
+	CreatedAt         string   `json:"created_at"`
+}
+
+// haversineKm returns the great-circle distance in km between two lat/lng points.
+func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
+	const R = 6371.0
+	dLat := (lat2 - lat1) * math.Pi / 180
+	dLon := (lon2 - lon1) * math.Pi / 180
+	a := math.Sin(dLat/2)*math.Sin(dLat/2) +
+		math.Cos(lat1*math.Pi/180)*math.Cos(lat2*math.Pi/180)*
+			math.Sin(dLon/2)*math.Sin(dLon/2)
+	return R * 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 }
 
 // GetChargingStations godoc
@@ -34,12 +48,45 @@ type StationResponse struct {
 // @Produce json
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
+// @Param lat query number false "Latitude for proximity filter"
+// @Param lng query number false "Longitude for proximity filter"
+// @Param radius_km query number false "Radius in km for proximity filter (default 10)"
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]string
 // @Router /charging-stations [get]
 func GetChargingStations(c *gin.Context) {
+	// Parse optional lat/lng/radius proximity filter
+	var filterByLocation bool
+	var filterLat, filterLng, radiusKm float64
+	if latStr := c.Query("lat"); latStr != "" {
+		if lngStr := c.Query("lng"); lngStr != "" {
+			parsedLat, errLat := strconv.ParseFloat(latStr, 64)
+			parsedLng, errLng := strconv.ParseFloat(lngStr, 64)
+			if errLat == nil && errLng == nil {
+				filterByLocation = true
+				filterLat = parsedLat
+				filterLng = parsedLng
+				radiusKm = 10.0 // default radius
+				if rStr := c.Query("radius_km"); rStr != "" {
+					if r, err := strconv.ParseFloat(rStr, 64); err == nil && r > 0 {
+						radiusKm = r
+					}
+				}
+			}
+		}
+	}
+
 	var locations []models.CPOLocation
 	query := database.DB.Model(&models.CPOLocation{}).Preload("EVSEs.Connectors").Preload("CPOTariffs")
+
+	// Apply bounding-box pre-filter when lat/lng provided (fast index-friendly)
+	if filterByLocation {
+		latDelta := radiusKm / 111.0
+		lngDelta := radiusKm / (111.0 * math.Cos(filterLat*math.Pi/180))
+		query = query.
+			Where("latitude BETWEEN ? AND ?", filterLat-latDelta, filterLat+latDelta).
+			Where("longitude BETWEEN ? AND ?", filterLng-lngDelta, filterLng+lngDelta)
+	}
 
 	resp, err := Paginate(query, ParsePagination(c), &locations)
 	if err != nil {
@@ -49,15 +96,35 @@ func GetChargingStations(c *gin.Context) {
 
 	var stations []StationResponse
 	for _, loc := range locations {
+		// Skip stations outside exact radius (Haversine check after bounding-box)
+		if filterByLocation {
+			if haversineKm(filterLat, filterLng, loc.Latitude, loc.Longitude) > radiusKm {
+				continue
+			}
+		}
+
 		totalConnectors := 0
 		availableConnectors := 0
+		typeSet := map[string]struct{}{}
+		var maxPowerKw float64
 		for _, evse := range loc.EVSEs {
 			for _, conn := range evse.Connectors {
 				totalConnectors++
 				if conn.Status == "available" {
 					availableConnectors++
 				}
+				if conn.ConnectorType != "" {
+					typeSet[conn.ConnectorType] = struct{}{}
+				}
+				if conn.PowerKw > maxPowerKw {
+					maxPowerKw = conn.PowerKw
+				}
 			}
+		}
+
+		chargingTypes := make([]string, 0, len(typeSet))
+		for ct := range typeSet {
+			chargingTypes = append(chargingTypes, ct)
 		}
 
 		var pricePerKwh float64
@@ -81,8 +148,14 @@ func GetChargingStations(c *gin.Context) {
 			TotalChargers:     totalConnectors,
 			PricePerKwh:       pricePerKwh,
 			GridWindow:        gridWindow,
+			ChargingTypes:     chargingTypes,
+			MaxPowerKw:        maxPowerKw,
 			CreatedAt:         loc.CreatedAt.Format("2006-01-02"),
 		})
+	}
+
+	if stations == nil {
+		stations = []StationResponse{}
 	}
 	resp.Data = stations
 	c.JSON(http.StatusOK, resp)
