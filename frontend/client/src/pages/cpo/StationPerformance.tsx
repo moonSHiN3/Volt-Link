@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
@@ -83,6 +84,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
 }
 
 export default function StationPerformance() {
+  usePageEnter();
   const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
   const [selectedStation, setSelectedStation] = useState("all");
   const [bookingType, setBookingType] = useState<BookingTypeFilter>("all");

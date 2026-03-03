@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { AlertBanner } from "@/components/data-display/AlertBanner";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -9,6 +10,7 @@ import type { Alert } from "@/shared/types";
 
 export default function Alerts() {
   useDocumentTitle("Alerts");
+  usePageEnter();
   const { data: initialAlerts = [] } = useAlerts();
   const markAlertRead = useMarkAlertRead();
   const markAllAlertsRead = useMarkAllAlertsRead();

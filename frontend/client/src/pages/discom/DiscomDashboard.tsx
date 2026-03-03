@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { useDiscomDashboard, useDiscomConsumption, useDiscomRevenue, useEnergySources } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Zap, Activity, IndianRupee, ChevronDown, Calendar } from "lucide-react";
@@ -7,6 +8,7 @@ import { format, subDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
 export default function DiscomDashboard() {
+    usePageEnter();
     const [sourceId, setSourceId] = useState<string>("all");
     const [showSourceMenu, setShowSourceMenu] = useState(false);
     const [startDate, setStartDate] = useState<string>(format(subDays(new Date(), 7), 'yyyy-MM-dd'));

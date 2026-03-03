@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { usePageEnter } from '@/hooks/usePageEnter';
 import { useLocation } from 'wouter';
 import { Search, LayoutGrid, List } from 'lucide-react';
 import {
@@ -28,6 +29,7 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 ];
 
 export default function CPOStations() {
+  usePageEnter();
   const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');

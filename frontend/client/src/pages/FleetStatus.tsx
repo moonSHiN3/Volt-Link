@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
@@ -238,8 +239,16 @@ export default function FleetStatus() {
   const vehicles = response?.data || [];
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
 
+  usePageEnter();
+
   useEffect(() => {
     if (!headerRef.current) return;
+    gsap.fromTo(
+      headerRef.current,
+      { y: -30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }
+    );
+
     const shimmer = headerRef.current.querySelector(".shimmer-overlay");
     if (shimmer) {
       gsap.to(shimmer, {

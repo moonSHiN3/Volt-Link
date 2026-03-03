@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
 }
 
 export default function RevenueUtilization() {
+  usePageEnter();
   const [, navigate] = useLocation();
 
   const [dateRange, setDateRange] = useState<DateRangeFilter>("this-month");

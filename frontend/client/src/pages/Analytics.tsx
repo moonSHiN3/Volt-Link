@@ -1,4 +1,5 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { MetricCard } from "@/components/data-display/MetricCard";
 import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
@@ -26,6 +27,7 @@ const tremorColors = ["emerald", "cyan", "amber", "slate"];
 
 export default function Analytics() {
   useDocumentTitle("Analytics");
+  usePageEnter();
 
   const { data: response, isLoading: vehiclesLoading } = useVehicles(1, 1000);
   const vehicles = response?.data || [];

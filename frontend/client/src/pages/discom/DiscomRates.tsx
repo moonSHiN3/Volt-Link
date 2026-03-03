@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { ShieldAlert, Zap, Edit2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function DiscomRates() {
+    usePageEnter();
     const queryClient = useQueryClient();
     const { toast } = useToast();
     const [editingTariff, setEditingTariff] = useState<any>(null);

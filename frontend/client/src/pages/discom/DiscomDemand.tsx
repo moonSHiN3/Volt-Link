@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { useDiscomDemandForecast } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AreaChart } from "@tremor/react";
@@ -7,6 +8,7 @@ import { Activity, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function DiscomDemand() {
+    usePageEnter();
     const { data: forecastData, isLoading: forecastLoading } = useDiscomDemandForecast();
 
     const [selectedCPO, setSelectedCPO] = useState<string>("all");

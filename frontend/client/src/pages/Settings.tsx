@@ -1,4 +1,5 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Settings as SettingsIcon, Palette, Bell, Shield, Database } from "lucid
 
 export default function Settings() {
   useDocumentTitle("Settings");
+  usePageEnter();
   const { actualTheme } = useTheme();
 
   return (

@@ -1,3 +1,4 @@
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { useDiscomPowerGeneration } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -6,6 +7,7 @@ import { format } from "date-fns";
 import { Zap, Timer } from "lucide-react";
 
 export default function DiscomPowerGeneration() {
+    usePageEnter();
     const { data: generationData, isLoading } = useDiscomPowerGeneration();
 
     if (isLoading) {

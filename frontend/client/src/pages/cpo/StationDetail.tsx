@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -355,6 +356,7 @@ function EmptyTabPlaceholder({ title, description }: { title: string; descriptio
 }
 
 export default function StationDetail() {
+  usePageEnter();
   const { stationId } = useParams<{ stationId: string }>();
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState<TabType>("details");

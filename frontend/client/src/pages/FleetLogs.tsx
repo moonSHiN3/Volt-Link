@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
+import { usePageEnter } from '@/hooks/usePageEnter';
 import { exportToCSV, exportToExcel } from '@/utils/export';
 import { useFleetAnalytics, useFleetComplianceLogs } from '@/hooks/useApi';
 import type { DriverComplianceLog } from '@/shared/types';
@@ -177,6 +178,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
 }
 
 export default function FleetLogs() {
+  usePageEnter();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [dateFilter, setDateFilter] = useState<DateRangeFilter>('last-30-days');

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { AreaChart, BarChart } from "@tremor/react";
 import {
   Activity,
@@ -88,6 +89,7 @@ const withinRange = (record: BookingRecord, range: DateRangeFilter, referenceDat
 };
 
 export default function CPODashboard() {
+  usePageEnter();
   const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
   const [region, setRegion] = useState("All Regions");
   const [bookingFilter, setBookingFilter] = useState<BookingFilter>("all");

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -117,6 +118,7 @@ function SliderField({ label, value, onChange, min, max, step = 1, unit = "%", c
 }
 
 export default function PricingManagement() {
+  usePageEnter();
   const [, navigate] = useLocation();
   const { toast } = useToast();
 

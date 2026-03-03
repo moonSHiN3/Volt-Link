@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { StationCard } from "@/components/data-display/StationCard";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Card } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import type { ChargingStation } from "@/shared/types";
 
 export default function Stations() {
   useDocumentTitle("Charging Stations");
+  usePageEnter();
   const [searchQuery, setSearchQuery] = useState("");
   const [gridFilter, setGridFilter] = useState<string>("all");
   const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);

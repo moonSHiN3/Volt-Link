@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { MetricCard } from "@/components/data-display/MetricCard";
 import { VehicleCard } from "@/components/data-display/VehicleCard";
 import { StationCard } from "@/components/data-display/StationCard";
@@ -44,6 +45,16 @@ export default function Dashboard() {
     }
   }, [initialAlerts]);
 
+  usePageEnter();
+
+  useEffect(() => {
+    if (!headerRef.current) return;
+    gsap.fromTo(
+      headerRef.current,
+      { y: -30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }
+    );
+  }, []);
 
   const dismissAlert = (id: string) => {
     setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, isRead: true } : a)));

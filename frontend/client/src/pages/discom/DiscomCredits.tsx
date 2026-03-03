@@ -1,9 +1,11 @@
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { useDiscomCredits } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { DonutChart } from "@tremor/react";
 import { BatteryCharging, ShieldCheck, Zap, Leaf } from "lucide-react";
 
 export default function DiscomCredits() {
+    usePageEnter();
     const { data: creditsData, isLoading } = useDiscomCredits();
 
     if (isLoading) {

@@ -1,4 +1,5 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
+  usePageEnter();
 
   const { data: response } = useVehicles(1, 1000);
   const vehicles = response?.data || [];

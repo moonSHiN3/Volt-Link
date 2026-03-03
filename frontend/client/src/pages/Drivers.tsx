@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
 import { Search, Users, Shield, Star, MapPin, Clock, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 
 export default function Drivers() {
   useDocumentTitle("Drivers");
+  usePageEnter();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 

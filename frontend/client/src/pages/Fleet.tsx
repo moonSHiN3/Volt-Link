@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { FilterDropdown } from "@/components/ui/FilterDropdown";
 import { VehiclePagination } from "@/components/ui/VehiclePagination";
 import { Card } from "@/components/ui/card";
@@ -247,6 +248,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
 
 export default function Fleet() {
   useDocumentTitle("Vehicle Management");
+  usePageEnter();
   const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");

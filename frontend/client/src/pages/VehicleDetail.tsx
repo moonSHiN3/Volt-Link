@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageEnter } from "@/hooks/usePageEnter";
 import { useExtendedVehicle } from "@/hooks/useApi";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -378,6 +379,7 @@ export default function VehicleDetail() {
   const extras = vehicle ? deriveVehicleExtras(vehicle) : null;
 
   useDocumentTitle(vehicle ? `${vehicle.id} — Vehicle Detail` : "Vehicle Detail");
+  usePageEnter();
 
   useEffect(() => {
     const el = headerRef.current;
