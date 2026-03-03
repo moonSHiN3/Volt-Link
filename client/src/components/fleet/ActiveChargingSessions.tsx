@@ -61,17 +61,15 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
           {session.estimatedCompletion}
         </div>
       </div>
-
       <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
         <div
           className="absolute top-0 left-0 h-full bg-gradient-primary transition-all duration-500"
           style={{ width: `${percentage}%` }}
         />
       </div>
-
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <MapPin className="w-4 h-4" weight="duotone" />
-        <span>{session.station}</span>
+        <span className="text-[14px] text-[#a8b8c2]">{session.station}</span>
       </div>
     </div>
   );
