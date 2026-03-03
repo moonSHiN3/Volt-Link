@@ -1721,22 +1721,29 @@
   font-size: 11px !important;
 }
 
-/* ─── Tremor Chart Tooltip Overrides ─── */
+/* ─── Tremor Chart Tooltip — Glassmorphism ─── */
 .recharts-tooltip-wrapper .rounded-tremor-default,
 .recharts-tooltip-wrapper [class*="bg-tremor-background"],
 .recharts-tooltip-wrapper [class*="bg-dark-tremor-background"] {
-  background-color: hsl(0 0% 100%) !important;
-  border-color: hsl(0 0% 90%) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
-  border-radius: 0.5rem !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 0.75rem !important;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.08),
+    0 1px 4px rgba(0, 0, 0, 0.04) !important;
 }
 
 .dark .recharts-tooltip-wrapper .rounded-tremor-default,
 .dark .recharts-tooltip-wrapper [class*="bg-tremor-background"],
 .dark .recharts-tooltip-wrapper [class*="bg-dark-tremor-background"] {
-  background-color: #0F1C23 !important;
-  border-color: #243038 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    0 1px 4px rgba(0, 0, 0, 0.2),
+    0 0 12px rgba(4, 234, 170, 0.06) !important;
 }
 
 .dark .recharts-tooltip-wrapper [class*="text-tremor-content"],
@@ -1751,5 +1758,5 @@
 
 .dark .recharts-tooltip-wrapper [class*="border-tremor-border"],
 .dark .recharts-tooltip-wrapper [class*="border-dark-tremor-border"] {
-  border-color: #243038 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
 }
