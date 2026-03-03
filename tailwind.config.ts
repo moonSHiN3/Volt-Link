@@ -171,6 +171,7 @@ export default {
         "body-sm": ["1rem", { lineHeight: "1.5" }],
         xs: ["0.813rem", { lineHeight: "1.125rem" }],
         "body-xs": ["0.688rem", { lineHeight: "1.4" }],
+        micro: ["0.625rem", { lineHeight: "1.4", letterSpacing: "0.02em" }],
       },
       fontFamily: {
         heading: ["Montserrat", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
