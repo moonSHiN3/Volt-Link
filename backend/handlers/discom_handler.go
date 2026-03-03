@@ -18,12 +18,13 @@ import (
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param source_id query string false "Energy Source ID filter"
 // @Param start_date query string false "Start Date (YYYY-MM-DD)"
 // @Param end_date query string false "End Date (YYYY-MM-DD)"
 // @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/dashboard [get]
+// @Router /discoms/{discom_id}/dashboard [get]
 func GetDiscomDashboard(c *gin.Context) {
 	sourceID := c.Query("source_id")
 	startDateStr := c.Query("start_date")
@@ -67,11 +68,12 @@ func GetDiscomDashboard(c *gin.Context) {
 }
 
 // GetDiscomPowerGeneration godoc
+// @Param discom_id path string true "DISCOM ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/power-generation [get]
+// @Router /discoms/{discom_id}/power-generation [get]
 func GetDiscomPowerGeneration(c *gin.Context) {
 	sourceID := c.Query("source_id")
 	startDateStr := c.Query("start_date")
@@ -134,11 +136,12 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 }
 
 // GetDiscomConsumption godoc
+// @Param discom_id path string true "DISCOM ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/consumption [get]
+// @Router /discoms/{discom_id}/consumption [get]
 func GetDiscomConsumption(c *gin.Context) {
 	sourceID := c.Query("source_id")
 	gridID := c.Query("grid_id")
@@ -217,11 +220,12 @@ func GetDiscomConsumption(c *gin.Context) {
 }
 
 // GetDiscomRevenue godoc
+// @Param discom_id path string true "DISCOM ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/revenue [get]
+// @Router /discoms/{discom_id}/revenue [get]
 func GetDiscomRevenue(c *gin.Context) {
 	sourceID := c.Query("source_id")
 	startDateStr := c.Query("start_date")
@@ -317,10 +321,11 @@ type DiscomDemandForecastResponse struct {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param horizon_days query int false "Forecast horizon in days (default 90)"
 // @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/demand-forecast [get]
+// @Router /discoms/{discom_id}/demand-forecast [get]
 func GetDiscomDemandForecast(c *gin.Context) {
 	// Optional horizon override, defaults to 90 days to support 7/30/90 filters on the frontend.
 	horizonDays := 90
@@ -396,9 +401,10 @@ func GetDiscomDemandForecast(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Success 200 {array} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/credits [get]
+// @Router /discoms/{discom_id}/credits [get]
 func GetDiscomCredits(c *gin.Context) {
 	type CreditSummary struct {
 		TransactionType string  `json:"transaction_type"`

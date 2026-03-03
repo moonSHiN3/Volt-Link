@@ -16,11 +16,12 @@ import (
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-locations [get]
+// @Router /discoms/{discom_id}/grid-locations [get]
 func GetGridLocations(c *gin.Context) {
 	var locations []models.GridLocation
 	query := database.DB.Model(&models.GridLocation{}).Preload("Manager")
@@ -38,11 +39,12 @@ func GetGridLocations(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param id path string true "Grid Location ID"
 // @Success 200 {object} models.GridLocation
 // @Failure 404 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-locations/{id} [get]
+// @Router /discoms/{discom_id}/grid-locations/{id} [get]
 func GetGridLocation(c *gin.Context) {
 	id := c.Param("id")
 
@@ -64,11 +66,12 @@ func GetGridLocation(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param location body models.GridLocation true "Grid Location object"
 // @Success 201 {object} models.GridLocation
 // @Failure 400 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-locations [post]
+// @Router /discoms/{discom_id}/grid-locations [post]
 func CreateGridLocation(c *gin.Context) {
 	var location models.GridLocation
 	if err := c.ShouldBindJSON(&location); err != nil {
@@ -89,13 +92,14 @@ func CreateGridLocation(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param id path string true "Grid Location ID"
 // @Param location body models.GridLocation true "Updated Grid Location object"
 // @Success 200 {object} models.GridLocation
 // @Failure 400 {object} map[string]interface{}
 // @Failure 404 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-locations/{id} [put]
+// @Router /discoms/{discom_id}/grid-locations/{id} [put]
 func UpdateGridLocation(c *gin.Context) {
 	id := c.Param("id")
 
@@ -125,10 +129,11 @@ func UpdateGridLocation(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param id path string true "Grid Location ID"
 // @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-locations/{id} [delete]
+// @Router /discoms/{discom_id}/grid-locations/{id} [delete]
 func DeleteGridLocation(c *gin.Context) {
 	id := c.Param("id")
 	if err := database.DB.Delete(&models.GridLocation{}, "id = ?", id).Error; err != nil {
@@ -144,12 +149,13 @@ func DeleteGridLocation(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param location_id query string false "Filter by Location ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-tariffs [get]
+// @Router /discoms/{discom_id}/grid-tariffs [get]
 func GetGridTariffs(c *gin.Context) {
 	var tariffs []models.GridTariff
 	query := database.DB.Model(&models.GridTariff{}).Preload("EnergySource")
@@ -172,11 +178,12 @@ func GetGridTariffs(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param id path string true "Grid Tariff ID"
 // @Success 200 {object} models.GridTariff
 // @Failure 404 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-tariffs/{id} [get]
+// @Router /discoms/{discom_id}/grid-tariffs/{id} [get]
 func GetGridTariff(c *gin.Context) {
 	id := c.Param("id")
 
@@ -198,11 +205,12 @@ func GetGridTariff(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param tariff body models.GridTariff true "Grid Tariff object"
 // @Success 201 {object} models.GridTariff
 // @Failure 400 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-tariffs [post]
+// @Router /discoms/{discom_id}/grid-tariffs [post]
 func CreateGridTariff(c *gin.Context) {
 	var tariff models.GridTariff
 	if err := c.ShouldBindJSON(&tariff); err != nil {
@@ -223,13 +231,14 @@ func CreateGridTariff(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param id path string true "Grid Tariff ID"
 // @Param tariff body models.GridTariff true "Updated Grid Tariff object"
 // @Success 200 {object} models.GridTariff
 // @Failure 400 {object} map[string]interface{}
 // @Failure 404 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-tariffs/{id} [put]
+// @Router /discoms/{discom_id}/grid-tariffs/{id} [put]
 func UpdateGridTariff(c *gin.Context) {
 	id := c.Param("id")
 
@@ -259,10 +268,11 @@ func UpdateGridTariff(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param id path string true "Grid Tariff ID"
 // @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-tariffs/{id} [delete]
+// @Router /discoms/{discom_id}/grid-tariffs/{id} [delete]
 func DeleteGridTariff(c *gin.Context) {
 	id := c.Param("id")
 	if err := database.DB.Delete(&models.GridTariff{}, "id = ?", id).Error; err != nil {
@@ -278,12 +288,13 @@ func DeleteGridTariff(c *gin.Context) {
 // @Tags discom
 // @Accept json
 // @Produce json
+// @Param discom_id path string true "DISCOM ID"
 // @Param tariff_id query string false "Filter by Tariff ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discom/grid-pricing-change-logs [get]
+// @Router /discoms/{discom_id}/grid-pricing-change-logs [get]
 func GetGridPricingChangeLogs(c *gin.Context) {
 	var logs []models.GridPricingChangeLog
 	query := database.DB.Preload("ChangedBy")

@@ -294,23 +294,23 @@ const buildQueryString = (filters?: DiscomFilters) => {
   return str ? `?${str}` : '';
 }
 
-export function useDiscomDashboard(filters?: DiscomFilters) {
+export function useDiscomDashboard(discomId: string = 'DISCOM001', filters?: DiscomFilters) {
   return useQuery<DiscomDashboardInsights>({
-    queryKey: ['/api/v1/discom/dashboard', filters],
+    queryKey: ['/api/v1/discoms', discomId, 'dashboard', filters],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/discom/dashboard${buildQueryString(filters)}`);
+      const res = await fetch(`/api/v1/discoms/${discomId}/dashboard${buildQueryString(filters)}`);
       if (!res.ok) throw new Error('Failed to fetch dashboard');
       return res.json();
     }
   });
 }
 
-export function useDiscomPowerGeneration(filters?: DiscomFilters) {
+export function useDiscomPowerGeneration(discomId: string = 'DISCOM001', filters?: DiscomFilters) {
   return useQuery<DiscomPowerGeneration[]>({
-    queryKey: ['/api/v1/discom/power-generation', filters],
+    queryKey: ['/api/v1/discoms', discomId, 'power-generation', filters],
     queryFn: async () => {
       const qs = buildQueryString({ ...filters, page_size: 1000 });
-      const res = await fetch(`/api/v1/discom/power-generation${qs}`);
+      const res = await fetch(`/api/v1/discoms/${discomId}/power-generation${qs}`);
       if (!res.ok) throw new Error('Failed to fetch generation');
       const json = await res.json();
       return json?.data || [];
@@ -318,12 +318,12 @@ export function useDiscomPowerGeneration(filters?: DiscomFilters) {
   });
 }
 
-export function useDiscomConsumption(filters?: DiscomFilters) {
+export function useDiscomConsumption(discomId: string = 'DISCOM001', filters?: DiscomFilters) {
   return useQuery<CPOConsumption[]>({
-    queryKey: ['/api/v1/discom/consumption', filters],
+    queryKey: ['/api/v1/discoms', discomId, 'consumption', filters],
     queryFn: async () => {
       const qs = buildQueryString({ ...filters, page_size: 1000 });
-      const res = await fetch(`/api/v1/discom/consumption${qs}`);
+      const res = await fetch(`/api/v1/discoms/${discomId}/consumption${qs}`);
       if (!res.ok) throw new Error('Failed to fetch consumption');
       const json = await res.json();
       return json?.data || [];
@@ -331,12 +331,12 @@ export function useDiscomConsumption(filters?: DiscomFilters) {
   });
 }
 
-export function useDiscomRevenue(filters?: DiscomFilters) {
+export function useDiscomRevenue(discomId: string = 'DISCOM001', filters?: DiscomFilters) {
   return useQuery<DiscomRevenue[]>({
-    queryKey: ['/api/v1/discom/revenue', filters],
+    queryKey: ['/api/v1/discoms', discomId, 'revenue', filters],
     queryFn: async () => {
       const qs = buildQueryString({ ...filters, page_size: 1000 });
-      const res = await fetch(`/api/v1/discom/revenue${qs}`);
+      const res = await fetch(`/api/v1/discoms/${discomId}/revenue${qs}`);
       if (!res.ok) throw new Error('Failed to fetch revenue');
       const json = await res.json();
       return json?.data || [];
@@ -344,9 +344,14 @@ export function useDiscomRevenue(filters?: DiscomFilters) {
   });
 }
 
-export function useDiscomDemandForecast() {
+export function useDiscomDemandForecast(discomId: string = 'DISCOM001') {
   return useQuery<DiscomDemandForecastResponse>({
-    queryKey: ['/api/v1/discom/demand-forecast'],
+    queryKey: ['/api/v1/discoms', discomId, 'demand-forecast'],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/discoms/${discomId}/demand-forecast`);
+      if (!res.ok) throw new Error('Failed to fetch forecast');
+      return res.json();
+    }
   });
 }
 
@@ -368,9 +373,14 @@ export function useStationForecast(
   });
 }
 
-export function useDiscomCredits() {
+export function useDiscomCredits(discomId: string = 'DISCOM001') {
   return useQuery<DiscomCreditSummary[]>({
-    queryKey: ['/api/v1/discom/credits'],
+    queryKey: ['/api/v1/discoms', discomId, 'credits'],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/discoms/${discomId}/credits`);
+      if (!res.ok) throw new Error('Failed to fetch credits');
+      return res.json();
+    }
   });
 }
 

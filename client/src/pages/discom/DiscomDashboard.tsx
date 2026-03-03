@@ -22,9 +22,9 @@ export default function DiscomDashboard() {
         end_date: endDate
     };
 
-    const { data: dashboardData, isLoading: dashboardLoading } = useDiscomDashboard(filters);
-    const { data: consumptionData, isLoading: consumptionLoading } = useDiscomConsumption(filters);
-    const { data: revenueData, isLoading: revenueLoading } = useDiscomRevenue(filters);
+    const { data: dashboardData, isLoading: dashboardLoading } = useDiscomDashboard('DISCOM001', filters);
+    const { data: consumptionData, isLoading: consumptionLoading } = useDiscomConsumption('DISCOM001', filters);
+    const { data: revenueData, isLoading: revenueLoading } = useDiscomRevenue('DISCOM001', filters);
     const { data: sources, isLoading: sourcesLoading } = useEnergySources();
 
     if (dashboardLoading || consumptionLoading || revenueLoading || sourcesLoading) {

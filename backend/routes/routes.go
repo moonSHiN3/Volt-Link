@@ -94,7 +94,7 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/energy-credit-accounts", handlers.GetEnergyCreditAccounts)
 		v1.GET("/energy-credit-accounts/:id", handlers.GetEnergyCreditAccount)
 
-		discom := v1.Group("/discom")
+		discom := v1.Group("/discoms/:discom_id")
 		{
 			discom.GET("/dashboard", handlers.GetDiscomDashboard)
 			discom.GET("/power-generation", handlers.GetDiscomPowerGeneration)
