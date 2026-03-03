@@ -215,13 +215,13 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
           {Math.round(currentSoc)}%
         </span>
       </td>
-      <td className="p-4 text-neutral-teal-300 text-xs font-display tabular-nums">
+      <td className="p-4 text-neutral-teal-300 text-sm font-display tabular-nums">
         ~{estimatedRange} km
       </td>
-      <td className="p-4 text-neutral-teal-300 text-xs">{zone || "Unknown"}</td>
-      <td className="p-4 text-neutral-teal-300 text-xs">{driver?.name || "—"}</td>
+      <td className="p-4 text-neutral-teal-300 text-sm">{zone || "Unknown"}</td>
+      <td className="p-4 text-neutral-teal-300 text-sm">{driver?.name || "—"}</td>
       <td className="p-4">
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2 text-sm">
           <span
             className="w-1.5 h-1.5 rounded-full"
             style={{
@@ -240,7 +240,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
           </span>
         </div>
       </td>
-      <td className="p-4 text-neutral-teal-300 text-xs">{lastCharged}</td>
+      <td className="p-4 text-neutral-teal-300 text-sm">{lastCharged}</td>
     </tr>
   );
 }
