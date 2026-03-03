@@ -162,7 +162,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-neutral-teal-300">
+      <div className="flex items-center justify-between text-sm text-neutral-teal-300">
         <div className="flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5" weight="duotone" />
           <span>{session.stationName}</span>
