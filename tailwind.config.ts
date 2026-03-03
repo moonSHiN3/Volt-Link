@@ -169,7 +169,7 @@ export default {
         "body-md": ["1.438rem", { lineHeight: "1.35" }],
         "body-base": ["1.188rem", { lineHeight: "1.4" }],
         "body-sm": ["1rem", { lineHeight: "1.5" }],
-        xs: ["12px", { lineHeight: "16px" }],
+        xs: ["0.75rem", { lineHeight: "1rem" }],
         "body-xs": ["0.688rem", { lineHeight: "1.4" }],
         "3xl": ["2.5rem", { lineHeight: "1.2" }],
         micro: ["10px", { lineHeight: "1.4" }],
