@@ -125,7 +125,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
       </div>
 
       <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
-        <span className="text-xs text-neutral-teal-300">Battery</span>
+        <span className="text-sm text-neutral-teal-300">Battery</span>
         <span
           className="text-2xl font-black font-display tabular-nums"
           style={{ color: getBatteryColor(currentSoc) }}
