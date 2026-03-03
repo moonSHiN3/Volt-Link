@@ -167,7 +167,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
               <span className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
                 <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
               </span>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-[14px] text-[#a8b8c2]">
                 <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
               </span>
             </div>
