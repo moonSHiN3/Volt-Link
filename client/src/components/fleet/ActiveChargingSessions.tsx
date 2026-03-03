@@ -50,16 +50,10 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
       data-testid={`card-charging-${session.vehicleId}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-sm">{session.vehicleId}</span>
-          <span className={`text-2xl font-black font-display tabular-nums ${statusColor}`}>
-            {percentage}%
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
-          <Clock className="w-4 h-4" weight="duotone" />
-          {session.estimatedCompletion}
-        </div>
+        <span className="font-semibold text-sm">{session.vehicleId}</span>
+        <span className={`text-2xl font-black font-display tabular-nums ${statusColor}`}>
+          {percentage}%
+        </span>
       </div>
       <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
         <div
@@ -67,9 +61,15 @@ function ChargingSessionItem({ session }: { session: ChargingSession }) {
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <div className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
-        <MapPin className="w-4 h-4" weight="duotone" />
-        <span>{session.station}</span>
+      <div className="flex items-center justify-between text-sm text-neutral-teal-300">
+        <div className="flex items-center gap-1.5">
+          <MapPin className="w-4 h-4" weight="duotone" />
+          <span>{session.station}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Clock className="w-4 h-4" weight="duotone" />
+          {session.estimatedCompletion}
+        </div>
       </div>
     </div>
   );
