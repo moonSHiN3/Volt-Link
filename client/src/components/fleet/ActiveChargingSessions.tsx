@@ -1,48 +1,60 @@
 import { useEffect, useRef } from "react";
 import { Lightning, MapPin, Clock } from "@phosphor-icons/react";
-import { mockChargingSessions } from "@/shared/mock-data-charging";
-import type { ChargingSession } from "@/shared/mock-data-charging";
-import gsap from "gsap";
+
+import { useSessions } from "@/hooks/useApi";
+import { Loader2 } from "lucide-react";
 
 export function ActiveChargingSessions() {
+  const { data: sessions = [], isLoading } = useSessions();
+  const activeSessions = sessions.filter((s) => s.status === "active");
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
   return (
     <div data-testid="section-active-charging">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">
-          Active Charging Sessions
-        </h2>
+        <h2 className="text-lg font-semibold">Active Charging Sessions</h2>
         <span className="text-sm text-muted-foreground font-display tabular-nums">
-          {mockChargingSessions.length} vehicles
+          {activeSessions.length} vehicles
         </span>
       </div>
 
       <div className="card-with-corners p-6">
         <div className="corner-accents" />
         <div className="space-y-4">
-        {mockChargingSessions.slice(0, 5).map((session, i) => (
-          <ChargingSessionItem key={session.vehicleId} session={session} index={i} />
-        ))}
-      </div>
-
-      {mockChargingSessions.length > 5 && (
-        <button
-          className="w-full mt-4 py-2 text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors"
-          data-testid="button-view-all-sessions"
-        >
-          View All Sessions ({mockChargingSessions.length}) →
-        </button>
-      )}
+          {activeSessions.length > 0 ? (
+            activeSessions
+              .slice(0, 5)
+              .map((session) => (
+                <ChargingSessionItem key={session.id} session={session} />
+              ))
+          ) : (
+            <div className="text-center py-6 text-muted-foreground text-sm">
+              No active charging sessions
+            </div>
+          )}
+        </div>
+        {activeSessions.length > 5 && (
+          <button
+            className="w-full mt-4 py-2 text-sm font-semibold text-brand-green hover:text-brand-blue transition-colors"
+            data-testid="button-view-all-sessions"
+          >
+            View All Sessions ({activeSessions.length}) →
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession; index?: number }) {
-  const percentage = session.currentCharge;
-  const barRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-  const shimmerRef = useRef<HTMLDivElement>(null);
-
+function ChargingSessionItem({ session }: { session: any }) {
+  const percentage = Math.round(session.currentSoc);
   const statusColor =
     percentage === 100
       ? "text-green-500"
@@ -67,7 +79,7 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
         delay: staggerDelay,
         ease: "power3.out",
         transformOrigin: "left center",
-      }
+      },
     );
 
     if (percentage < 100 && shimmer) {
@@ -93,7 +105,7 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
           yoyo: true,
           ease: "sine.inOut",
           delay: staggerDelay + 0.5,
-        }
+        },
       );
     }
 
@@ -110,37 +122,15 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
       data-testid={`card-charging-${session.vehicleId}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <span className="font-semibold text-sm">{session.vehicleId}</span>
-        <span className={`text-2xl font-bold font-display tabular-nums ${statusColor}`}>
-          {percentage}%
-        </span>
-      </div>
-      <div className="relative h-2 rounded-full mb-2 overflow-hidden">
-        <div className="absolute inset-0 bg-white/10 rounded-full" />
-        {percentage < 100 && (
-          <div
-            ref={glowRef}
-            className="absolute top-0 left-0 h-full rounded-full blur-[6px] opacity-0"
-            style={{ width: `${percentage}%`, background: "linear-gradient(-136.286deg, #04eaaa, #10a6de)" }}
-          />
-        )}
-        <div className="absolute inset-0 rounded-full overflow-hidden">
-          <div
-            ref={barRef}
-            className="h-full bg-gradient-primary rounded-full relative overflow-hidden"
-            style={{ width: `${percentage}%` }}
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-sm">
+            {session.vehicleIdentifier}
+          </span>
+          <span
+            className={`text-2xl font-black font-display tabular-nums ${statusColor}`}
           >
-            {percentage < 100 && (
-              <div
-                ref={shimmerRef}
-                className="absolute top-0 h-full w-[40%]"
-                style={{
-                  background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent)",
-                  left: "-40%",
-                }}
-              />
-            )}
-          </div>
+            {percentage}%
+          </span>
         </div>
       </div>
       <div className="flex items-center justify-between text-sm text-neutral-teal-300">
@@ -152,6 +142,17 @@ function ChargingSessionItem({ session, index = 0 }: { session: ChargingSession;
           <Clock className="w-4 h-4" weight="duotone" />
           {session.estimatedCompletion}
         </div>
+      </div>
+      <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
+        <div
+          className="absolute top-0 left-0 h-full bg-gradient-primary transition-all duration-500"
+          style={{ width: `${percentage}%` }}
+        />
+      </div>
+
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <MapPin className="w-4 h-4" weight="duotone" />
+        <span>{session.stationName}</span>
       </div>
     </div>
   );

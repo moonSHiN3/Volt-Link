@@ -94,6 +94,28 @@ export function useFleetAnalytics(fleetId: string = 'FLEET001') {
   });
 }
 
+export function useActionRecommendations(fleetId: string = 'FLEET001') {
+  return useQuery<any[]>({
+    queryKey: ['/api/v1/fleets', fleetId, 'action-recommendations'],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/action-recommendations`);
+      if (!res.ok) throw new Error('Failed to fetch action recommendations');
+      return res.json();
+    },
+    select: (res: any) => (res?.data || []).map((item: any) => ({
+      ...item,
+      id: item.id,
+      priority: item.priority,
+      type: item.type,
+      vehicleId: item.vehicleId,
+      title: item.title,
+      description: item.description,
+      context: item.contextDataObj?.context || item.contextData || "",
+      actions: item.actions || [],
+    })),
+  });
+}
+
 export function useDrivers() {
   return useQuery<any[]>({
     queryKey: ['/api/v1/users?role=DRIVER'],

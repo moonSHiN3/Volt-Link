@@ -15,9 +15,19 @@ import {
   Truck,
 } from "@phosphor-icons/react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { mockActionItems, type ActionItem } from "@/shared/mock-data-actions";
-import { useAlerts } from "@/hooks/useApi";
-import type { Alert } from "@/shared/types";
+import { useActionRecommendations } from "@/hooks/useApi";
+import { Loader2 } from "lucide-react";
+
+export interface ActionItem {
+  id: string;
+  priority: "urgent" | "today" | "normal";
+  type: string;
+  vehicleId?: string;
+  title?: string;
+  description: string;
+  context?: string;
+  actions: { type: string; label: string; iconName: string | null }[];
+}
 
 const MAX_ITEMS = 3;
 
@@ -92,30 +102,16 @@ const defaultConfig = {
 
 export function FleetActionCenter() {
   const [expandedOnMobile, setExpandedOnMobile] = useState(false);
-  const { data: alerts = [] } = useAlerts();
+  const { data: recommendations = [], isLoading } = useActionRecommendations();
 
-  // Parse standard Alerts into ActionItems for the new Action Center UI
-  const allItems: ActionItem[] = alerts.map((alert) => {
-    // Determine visual style based on alert type
-    let itemType = "daily-report"; // info
-    if (alert.type === "critical") itemType = "critical-battery";
-    if (alert.type === "warning") itemType = "service-approaching";
+  // Filter pending items
+  const allItems: ActionItem[] = recommendations.filter(item => item.status !== 'completed' && item.status !== 'dismissed');
 
-    return {
-      id: alert.id,
-      priority: alert.type === "critical" ? "urgent" : "today",
-      type: itemType,
-      vehicleId: alert.vehicleId,
-      title: alert.title,
-      description: alert.message,
-      context: new Date(alert.timestamp).toLocaleString(undefined, {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      actions: [], // Remove static buttons since real alerts are just informational notifications
-    };
+  // Sort by priority (urgent first)
+  allItems.sort((a, b) => {
+    if (a.priority === 'urgent' && b.priority !== 'urgent') return -1;
+    if (a.priority !== 'urgent' && b.priority === 'urgent') return 1;
+    return 0;
   });
 
   const displayItems = allItems.slice(0, MAX_ITEMS);
@@ -132,9 +128,13 @@ export function FleetActionCenter() {
           <div className="flex items-center gap-2">
             <PhTarget className="w-5 h-5" weight="duotone" />
             <span className="font-bold">Action Center</span>
-            <span className="px-2 py-1 rounded-full bg-red-500/20 text-red-500 text-xs font-semibold">
-              {allItems.length}
-            </span>
+            {isLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground ml-2" />
+            ) : (
+              <span className="px-2 py-1 rounded-full bg-red-500/20 text-red-500 text-xs font-semibold">
+                {allItems.length}
+              </span>
+            )}
           </div>
           <CaretRight
             className={`w-5 h-5 transition-transform ${expandedOnMobile ? "rotate-90" : ""}`}
@@ -144,13 +144,13 @@ export function FleetActionCenter() {
 
         {expandedOnMobile && (
           <div className="mt-4">
-            <ActionCenterContent items={displayItems} total={allItems.length} />
+            <ActionCenterContent items={displayItems} total={allItems.length} isLoading={isLoading} />
           </div>
         )}
       </div>
 
       <div className="hidden lg:flex flex-col flex-1 min-h-0">
-        <ActionCenterContent items={displayItems} total={allItems.length} />
+        <ActionCenterContent items={displayItems} total={allItems.length} isLoading={isLoading} />
       </div>
     </div>
   );
@@ -159,9 +159,11 @@ export function FleetActionCenter() {
 function ActionCenterContent({
   items,
   total,
+  isLoading
 }: {
   items: ActionItem[];
   total: number;
+  isLoading?: boolean;
 }) {
   const remaining = total - MAX_ITEMS;
 
@@ -173,9 +175,19 @@ function ActionCenterContent({
       <div className="corner-accents" />
 
       <div className="flex-1 space-y-3">
-        {items.map((item) => (
-          <ActionItemCard key={item.id} item={item} />
-        ))}
+        {isLoading ? (
+          <div className="flex items-center justify-center h-full">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : items.length > 0 ? (
+          items.map((item) => (
+            <ActionItemCard key={item.id} item={item} />
+          ))
+        ) : (
+          <div className="text-center py-6 text-muted-foreground text-sm">
+            No pending actions
+          </div>
+        )}
       </div>
 
       {remaining > 0 && (
