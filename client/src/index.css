@@ -1227,7 +1227,7 @@
   }
 
   .dark .fleet-map-wrapper .leaflet-tile-pane {
-    filter: hue-rotate(170deg) saturate(0.35) brightness(0.75) contrast(1.1);
+    filter: sepia(1) hue-rotate(160deg) saturate(0.3) brightness(0.6);
   }
 
   :root .fleet-map-wrapper,

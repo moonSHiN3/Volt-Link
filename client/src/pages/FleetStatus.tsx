@@ -59,7 +59,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
 
     tileLayerRef.current = L.tileLayer(
       isDark
-        ? "https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png"
+        ? "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
         : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
       { maxZoom: 19 }
     ).addTo(map.current);
@@ -76,7 +76,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
     tileLayerRef.current.remove();
     tileLayerRef.current = L.tileLayer(
       isDark
-        ? "https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png"
+        ? "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
         : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
       { maxZoom: 19 }
     ).addTo(map.current);
