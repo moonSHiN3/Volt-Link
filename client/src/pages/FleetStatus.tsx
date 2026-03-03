@@ -205,7 +205,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                 <span data-testid="text-map-summary" className="text-[12px]">{vehicles.length} vehicles</span>
                 <span className="opacity-30">·</span>
                 <MapPin className="w-3 h-3" />
-                <span data-testid="text-station-count">{stations.length} stations</span>
+                <span data-testid="text-station-count" className="text-[12px]">{stations.length} stations</span>
               </div>
             </div>
           </Card>
