@@ -15,7 +15,7 @@ export default function Settings() {
 
   return (
     <div>
-      <div className="p-8 space-y-8 max-w-[900px] mx-auto">
+      <div className="page-container space-y-8">
         <div>
           <h1 className="text-heading-2xl font-heading" data-testid="text-settings-title">
             Settings

@@ -34,7 +34,7 @@ export default function DiscomCredits() {
     const totalCredits = chartData.reduce((acc: number, curr: any) => acc + curr.value, 0);
 
     return (
-        <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
+        <div className="page-container space-y-6">
             <header className="flex flex-col gap-1 mb-2">
                 <h1 className="text-heading-2xl font-heading">Credits Dashboard</h1>
                 <p className="text-base text-neutral-teal-300 tracking-[0.02em]">

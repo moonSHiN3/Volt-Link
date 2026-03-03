@@ -44,14 +44,6 @@ export default function Dashboard() {
     }
   }, [initialAlerts]);
 
-  useEffect(() => {
-    if (!headerRef.current) return;
-    gsap.fromTo(
-      headerRef.current,
-      { y: -30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }
-    );
-  }, []);
 
   const dismissAlert = (id: string) => {
     setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, isRead: true } : a)));
@@ -77,7 +69,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="p-8 max-w-[1600px] mx-auto">
+      <div className="page-container">
         <div ref={headerRef} className="mb-8">
           <h1 className="text-heading-2xl font-heading" data-testid="text-dashboard-title">
             Fleet Dashboard

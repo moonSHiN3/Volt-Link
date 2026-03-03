@@ -240,12 +240,6 @@ export default function FleetStatus() {
 
   useEffect(() => {
     if (!headerRef.current) return;
-    gsap.fromTo(
-      headerRef.current,
-      { y: -30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }
-    );
-
     const shimmer = headerRef.current.querySelector(".shimmer-overlay");
     if (shimmer) {
       gsap.to(shimmer, {
@@ -281,7 +275,7 @@ export default function FleetStatus() {
 
   return (
     <div>
-      <div className="p-8 max-w-[1600px] mx-auto space-y-8">
+      <div className="page-container space-y-8">
         <div ref={headerRef} className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <h1 className="text-heading-2xl font-heading" data-testid="text-dashboard-title">

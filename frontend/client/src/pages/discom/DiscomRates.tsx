@@ -67,7 +67,7 @@ export default function DiscomRates() {
     };
 
     return (
-        <div className="p-6 space-y-6 max-w-[1400px] mx-auto animate-in fade-in zoom-in-95 duration-500">
+        <div className="page-container space-y-6">
             <div>
                 <h1 className="text-heading-2xl font-heading">Rate Configuration</h1>
                 <p className="text-muted-foreground mt-2 tracking-[0.02em]">

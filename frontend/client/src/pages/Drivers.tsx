@@ -62,7 +62,7 @@ export default function Drivers() {
   }
 
   return (
-    <div className="px-6 pb-8 space-y-6">
+    <div className="page-container space-y-6">
       <div className="page-header-content flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">Drivers</h1>

@@ -42,7 +42,7 @@ export default function Alerts() {
 
   return (
     <div>
-      <div className="p-8 space-y-8 max-w-[1000px] mx-auto">
+      <div className="page-container space-y-8">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-3">

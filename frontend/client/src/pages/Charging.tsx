@@ -26,7 +26,7 @@ export default function Charging() {
 
   return (
     <div>
-      <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
+      <div className="page-container space-y-8">
         <div>
           <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
             Charging Sessions
