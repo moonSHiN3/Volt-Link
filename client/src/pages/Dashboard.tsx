@@ -28,7 +28,8 @@ export default function Dashboard() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null);
 
-  const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
+  const { data: response, isLoading: vehiclesLoading } = useVehicles(1, 1000);
+  const vehicles = response?.data || [];
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
   const { data: recommendations = [] } = useRecommendations(selectedVehicle || undefined);
   const { data: analytics } = useFleetAnalytics();

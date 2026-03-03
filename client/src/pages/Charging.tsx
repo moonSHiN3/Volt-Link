@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
 
-  const { data: vehicles = [] } = useVehicles();
+  const { data: response } = useVehicles(1, 1000);
+  const vehicles = response?.data || [];
   const { data: sessions = [], isLoading } = useSessions();
 
   const chargingVehicles = vehicles.filter(v => v.status === 'charging');

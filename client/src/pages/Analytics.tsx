@@ -27,7 +27,8 @@ const tremorColors = ["emerald", "cyan", "amber", "slate"];
 export default function Analytics() {
   useDocumentTitle("Analytics");
 
-  const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
+  const { data: response, isLoading: vehiclesLoading } = useVehicles(1, 1000);
+  const vehicles = response?.data || [];
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics();
   const { data: mockCostData = [] } = useCosts();
   const { data: mockUsageData = [] } = useUsage();

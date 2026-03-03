@@ -254,7 +254,10 @@ export default function Fleet() {
   const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
-  const { data: mockVehiclesExtended = [] } = useVehicles();
+  const { data: response } = useVehicles(currentPage, ITEMS_PER_PAGE);
+
+  const mockVehiclesExtended = response?.data || [];
+  const pagination = response?.pagination;
 
   const filteredVehicles = useMemo(() => {
     return filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
@@ -262,11 +265,8 @@ export default function Fleet() {
 
   const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), [mockVehiclesExtended]);
 
-  const totalPages = Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE);
-  const paginatedVehicles = filteredVehicles.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
+  const totalPages = pagination?.totalPages || 1;
+  const paginatedVehicles = filteredVehicles;
 
   useEffect(() => {
     setCurrentPage(1);

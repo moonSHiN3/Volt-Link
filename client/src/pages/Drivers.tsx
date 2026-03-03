@@ -17,7 +17,8 @@ export default function Drivers() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const { data: apiDrivers = [], isLoading: driversLoading } = useDrivers();
-  const { data: vehicles = [] } = useVehicles();
+  const { data: response } = useVehicles(1, 1000);
+  const vehicles = response?.data || [];
 
   const drivers = apiDrivers.map((d: any, index: number) => {
     const assignedVehicle = vehicles.length > 0 ? vehicles[index % vehicles.length] : null;

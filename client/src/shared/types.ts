@@ -1,6 +1,16 @@
 export type UserRole = 'FLEET_MGR' | 'CPO_MGR' | 'DISCOM_MGR' | 'DRIVER' | 'NORMAL_USER' | 'SUPER_ADMIN';
 
-export interface User {
+export interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: PaginationMeta;
+}export interface User {
   id: string;
   name: string;
   email: string;

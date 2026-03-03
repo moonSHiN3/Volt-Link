@@ -2,13 +2,30 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession, mapComplianceLog } from '@/lib/api';
 import type {
   Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle,
-  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecastResponse, CPODemandForecast, DiscomCreditSummary, EnergySource
+  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecastResponse, CPODemandForecast, DiscomCreditSummary, EnergySource, PaginatedResponse
 } from '@/shared/types';
 
-export function useVehicles() {
-  return useQuery<Vehicle[]>({
-    queryKey: ['/api/v1/vehicles'],
-    select: (res: any) => (res?.data || []).map(mapVehicle),
+export function useVehicles(page: number = 1, pageSize: number = 20, status?: string) {
+  return useQuery<PaginatedResponse<Vehicle>>({
+    queryKey: ['/api/v1/vehicles', page, pageSize, status],
+    queryFn: async () => {
+      let url = `/api/v1/vehicles?page=${page}&page_size=${pageSize}`;
+      if (status && status !== 'all') {
+        url += `&status=${status}`;
+      }
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch vehicles');
+      const json = await res.json();
+      return {
+        data: (json?.data || []).map(mapVehicle),
+        pagination: json?.pagination ? {
+          page: json.pagination.page,
+          pageSize: json.pagination.page_size,
+          total: json.pagination.total,
+          totalPages: json.pagination.total_pages
+        } : { page: 1, pageSize: 20, total: 0, totalPages: 0 }
+      };
+    }
   });
 }
 
@@ -210,18 +227,26 @@ export function useExtendedVehicle(id?: string) {
   });
 }
 
-export function useFleetComplianceLogs(fleetId: string = 'FLEET001', status?: string) {
-  return useQuery<any[]>({
-    queryKey: ['/api/v1/fleets', fleetId, 'compliance-logs', status],
+export function useFleetComplianceLogs(fleetId: string = 'FLEET001', page: number = 1, pageSize: number = 20, status?: string) {
+  return useQuery<PaginatedResponse<any>>({
+    queryKey: ['/api/v1/fleets', fleetId, 'compliance-logs', page, pageSize, status],
     queryFn: async () => {
-      let url = `/api/v1/fleets/${fleetId}/compliance-logs?page_size=100`;
+      let url = `/api/v1/fleets/${fleetId}/compliance-logs?page=${page}&page_size=${pageSize}`;
       if (status && status !== 'all') {
         url += `&status=${status}`;
       }
       const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch compliance logs');
       const json = await res.json();
-      return (json?.data || []).map(mapComplianceLog);
+      return {
+        data: (json?.data || []).map(mapComplianceLog),
+        pagination: json?.pagination ? {
+          page: json.pagination.page,
+          pageSize: json.pagination.page_size,
+          total: json.pagination.total,
+          totalPages: json.pagination.total_pages
+        } : { page: 1, pageSize: 20, total: 0, totalPages: 0 }
+      };
     }
   });
 }

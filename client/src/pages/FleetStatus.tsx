@@ -231,7 +231,8 @@ export default function FleetStatus() {
   const [, navigate] = useLocation();
   const headerRef = useRef<HTMLDivElement>(null);
 
-  const { data: vehicles = [], isLoading: vehiclesLoading } = useVehicles();
+  const { data: response, isLoading: vehiclesLoading } = useVehicles(1, 1000);
+  const vehicles = response?.data || [];
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
 
   useEffect(() => {

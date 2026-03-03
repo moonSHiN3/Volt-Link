@@ -189,7 +189,15 @@ export default function FleetLogs() {
   const fleetId = 'FLEET001';
 
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics(fleetId);
-  const { data: logsData = [], isLoading: logsLoading, refetch } = useFleetComplianceLogs(fleetId, statusFilter === 'all' ? undefined : statusFilter);
+  const { data: response, isLoading: logsLoading, refetch } = useFleetComplianceLogs(
+    fleetId,
+    currentPage,
+    ITEMS_PER_PAGE,
+    statusFilter === 'all' ? undefined : statusFilter
+  );
+
+  const logsData = response?.data || [];
+  const pagination = response?.pagination;
 
   const isLoading = analyticsLoading || logsLoading;
 
@@ -220,11 +228,8 @@ export default function FleetLogs() {
     return list;
   }, [logsData, searchQuery, dateFilter]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / ITEMS_PER_PAGE));
-  const paginatedLogs = filteredLogs.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
+  const totalPages = pagination?.totalPages || 1;
+  const paginatedLogs = filteredLogs; // Server already paginates, we just apply local quick filters on the current page for instant UX or trigger refetch if we wanted full backend search.
 
   useEffect(() => { setCurrentPage(1); }, [searchQuery, statusFilter, dateFilter]);
 
@@ -479,7 +484,7 @@ export default function FleetLogs() {
             <div className="p-4 border-t border-border/40">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
-                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredLogs.length)} of {filteredLogs.length} logs
+                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, pagination?.total || 0)} of {pagination?.total || 0} logs
                 </span>
               </div>
             </div>
