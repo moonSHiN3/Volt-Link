@@ -211,6 +211,10 @@
     @apply border-border;
   }
 
+  .text-sm {
+    font-weight: 600;
+  }
+
   html {
     scroll-behavior: smooth;
   }
