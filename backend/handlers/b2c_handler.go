@@ -201,16 +201,16 @@ func GetSustainabilityScore(c *gin.Context) {
 	c.JSON(http.StatusOK, score)
 }
 
-// GetActiveSession godoc
-// @Summary Get active charging session
-// @Description Get the currently active charging session for a B2C user (live charging status)
+// GetUserSessions godoc
+// @Summary Get user charging sessions
+// @Description Get all charging sessions for a B2C user with optional status filtering
 // @Tags b2c
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
-// @Success 200 {object} models.Session
+// @Param status query string false "Filter by status (e.g., active, completed)"
+// @Success 200 {array} models.Session
 // @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /b2c/users/{id}/active-session [get]
 func GetActiveSession(c *gin.Context) {
@@ -220,18 +220,20 @@ func GetActiveSession(c *gin.Context) {
 		return
 	}
 
-	var session models.Session
-	if err := database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").
-		Where("user_id = ? AND status = ?", id, "active").
-		Order("start_time DESC").First(&session).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			c.JSON(http.StatusNotFound, gin.H{"error": "No active charging session"})
-			return
-		}
+	var sessions []models.Session
+	query := database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").
+		Where("user_id = ?", id)
+
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	if err := query.Order("start_time DESC").Find(&sessions).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, session)
+
+	c.JSON(http.StatusOK, sessions)
 }
 
 // --- Live Rates ---
