@@ -7,7 +7,6 @@ import { Link, useLocation } from "wouter";
 
 import { cn } from "@/lib/utils";
 import {
-  MapPin,
   ArrowRight,
   Loader2,
 } from "lucide-react";
@@ -18,6 +17,8 @@ import {
   Wrench as PhWrench,
   Pulse,
   Crosshair as PhTarget,
+  Plus as PhPlus,
+  Minus as PhMinus,
 } from "@phosphor-icons/react";
 
 import gsap from "gsap";
@@ -54,7 +55,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
     map.current = L.map(mapContainer.current, {
       center: [12.9716, 77.5946],
       zoom: 12,
-      zoomControl: true,
+      zoomControl: false,
       attributionControl: false,
     });
 
@@ -200,17 +201,31 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                 ))}
               </div>
             </div>
-            <div className="absolute bottom-4 right-4 z-[1000]">
-              <div className={cn(
-                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-micro font-display tabular-nums font-semibold",
-                isDark ? "bg-[#152128]/90 text-[#A8B8C2] shadow-lg" : "bg-white/95 text-black/50 shadow-md"
-              )}>
-                <PhCar className="w-3 h-3" weight="duotone" />
-                <span data-testid="text-map-summary" className="text-xs">{vehicles.length} vehicles</span>
-                <span className="opacity-30">·</span>
-                <MapPin className="w-3 h-3" />
-                <span data-testid="text-station-count" className="text-xs">{stations.length} stations</span>
-              </div>
+            <div className="absolute bottom-4 right-4 z-[1000] flex flex-col gap-0 rounded-xl overflow-hidden shadow-lg">
+              <button
+                className={cn(
+                  "w-9 h-9 flex items-center justify-center transition-colors border-b",
+                  isDark
+                    ? "bg-[#152128]/90 text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                    : "bg-white/95 text-neutral-700 hover:bg-neutral-100 border-black/10"
+                )}
+                onClick={() => map.current?.zoomIn()}
+                data-testid="button-map-zoom-in"
+              >
+                <PhPlus className="w-4 h-4" weight="bold" />
+              </button>
+              <button
+                className={cn(
+                  "w-9 h-9 flex items-center justify-center transition-colors",
+                  isDark
+                    ? "bg-[#152128]/90 text-[#E5EAED] hover:bg-[#243038]"
+                    : "bg-white/95 text-neutral-700 hover:bg-neutral-100"
+                )}
+                onClick={() => map.current?.zoomOut()}
+                data-testid="button-map-zoom-out"
+              >
+                <PhMinus className="w-4 h-4" weight="bold" />
+              </button>
             </div>
           </Card>
         </div>
