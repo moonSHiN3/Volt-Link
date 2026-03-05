@@ -190,7 +190,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
               data-testid={`img-vehicle-${vehicle.id}`}
             />
           </div>
-          <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
+          <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.licensePlate || vehicle.id}</span>
         </div>
         <span
           className="text-2xl font-bold font-display tabular-nums"
@@ -267,7 +267,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
               loading="lazy"
             />
           </div>
-          {vehicle.id}
+          {vehicle.licensePlate || vehicle.id}
         </div>
       </td>
       <td className="p-4">
