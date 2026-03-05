@@ -19,6 +19,8 @@ import {
   Crosshair as PhTarget,
   Plus as PhPlus,
   Minus as PhMinus,
+  ArrowsOut as PhArrowsOut,
+  ArrowsIn as PhArrowsIn,
 } from "@phosphor-icons/react";
 
 import gsap from "gsap";
@@ -39,6 +41,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
 
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "evs" | "stations">("all");
+  const [mapFullscreen, setMapFullscreen] = useState(false);
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
@@ -66,7 +69,14 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
       { maxZoom: 19 }
     ).addTo(map.current);
 
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) setMapFullscreen(false);
+      setTimeout(() => map.current?.invalidateSize(), 200);
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+
     return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
       clearMarkers();
       map.current?.remove();
       map.current = null;
@@ -216,15 +226,41 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
               </button>
               <button
                 className={cn(
-                  "w-9 h-9 flex items-center justify-center transition-colors",
+                  "w-9 h-9 flex items-center justify-center transition-colors border-b",
                   isDark
-                    ? "bg-[#152128]/90 text-[#E5EAED] hover:bg-[#243038]"
-                    : "bg-white/95 text-neutral-700 hover:bg-neutral-100"
+                    ? "bg-[#152128]/90 text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                    : "bg-white/95 text-neutral-700 hover:bg-neutral-100 border-black/10"
                 )}
                 onClick={() => map.current?.zoomOut()}
                 data-testid="button-map-zoom-out"
               >
                 <PhMinus className="w-4 h-4" weight="bold" />
+              </button>
+              <button
+                className={cn(
+                  "w-9 h-9 flex items-center justify-center transition-colors",
+                  isDark
+                    ? "bg-[#152128]/90 text-[#E5EAED] hover:bg-[#243038]"
+                    : "bg-white/95 text-neutral-700 hover:bg-neutral-100"
+                )}
+                onClick={() => {
+                  const wrapper = mapContainer.current?.closest('.fleet-map-wrapper') as HTMLElement | null;
+                  if (!wrapper) return;
+                  if (!document.fullscreenElement) {
+                    wrapper.requestFullscreen();
+                    setMapFullscreen(true);
+                  } else {
+                    document.exitFullscreen();
+                    setMapFullscreen(false);
+                  }
+                  setTimeout(() => map.current?.invalidateSize(), 200);
+                }}
+                data-testid="button-map-fullscreen"
+              >
+                {mapFullscreen
+                  ? <PhArrowsIn className="w-4 h-4" weight="bold" />
+                  : <PhArrowsOut className="w-4 h-4" weight="bold" />
+                }
               </button>
             </div>
           </Card>
