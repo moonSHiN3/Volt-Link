@@ -147,7 +147,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       Array.from(particles).forEach((particle, i) => {
         const el = particle as HTMLElement;
         const baseDelay = staggerDelay + 1.2 + i * 0.4;
-        const duration = 1.4 + Math.random() * 0.8;
+        const duration = 0.7 + Math.random() * 0.4;
 
         gsap.set(el, { left: "0%", opacity: 0, y: 0 });
 
