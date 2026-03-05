@@ -75,9 +75,10 @@ export function mapVehicle(apiData: any): Vehicle {
   const converted = snakeToCamel(apiData);
 
   return {
-    id: converted.id,
+    id: String(converted.id),
     fleetId: converted.fleetId,
-    vehicleIdentifier: converted.vehicleIdentifier,
+    // Prefer explicit vehicleIdentifier, fall back to backend licensePlate, then id
+    vehicleIdentifier: converted.vehicleIdentifier || converted.licensePlate || String(converted.id),
     batteryCapacityKwh: converted.batteryCapacityKwh,
     efficiencyKmPerKwh: converted.efficiencyKmPerKwh,
     currentSoc: converted.currentSoc,

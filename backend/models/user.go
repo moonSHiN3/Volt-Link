@@ -24,4 +24,5 @@ type User struct {
 	StationRatings       []StationRating       `json:"station_ratings,omitempty" gorm:"foreignKey:UserID"`
 	StationIssues        []StationIssueReport  `json:"station_issues,omitempty" gorm:"foreignKey:UserID"`
 	SustainabilityScore  *SustainabilityScore  `json:"sustainability_score,omitempty" gorm:"foreignKey:UserID"`
+	Vehicles             []Vehicle             `json:"vehicles,omitempty" gorm:"foreignKey:DriverID;references:ID"`
 }

@@ -184,13 +184,13 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           <div className="w-16 h-10 rounded-sm overflow-hidden shrink-0">
             <img
               src={getVehicleImageUrl(vehicle.id)}
-              alt={vehicle.id}
+              alt={vehicle.vehicleIdentifier}
               className="w-full h-full object-cover"
               loading="lazy"
               data-testid={`img-vehicle-${vehicle.id}`}
             />
           </div>
-          <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
+          <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.vehicleIdentifier}</span>
         </div>
         <span
           className="text-2xl font-bold font-display tabular-nums"
@@ -262,12 +262,12 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
           <div className="w-16 h-10 rounded-sm overflow-hidden shrink-0">
             <img
               src={getVehicleImageUrl(vehicle.id)}
-              alt={vehicle.id}
+              alt={vehicle.vehicleIdentifier}
               className="w-full h-full object-cover"
               loading="lazy"
             />
           </div>
-          {vehicle.id}
+          {vehicle.vehicleIdentifier}
         </div>
       </td>
       <td className="p-4">
