@@ -59,7 +59,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
   const shimmerRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const tipGlowRef = useRef<HTMLDivElement>(null);
-  const waveRef = useRef<SVGPathElement>(null);
+  const waveContainerRef = useRef<HTMLDivElement>(null);
   const percentage = Math.round(session.currentSoc);
   const statusColor =
     percentage === 100
@@ -143,30 +143,25 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       });
     }
 
-    const wave = waveRef.current;
-    if (percentage < 100 && wave) {
-      const totalLength = wave.getTotalLength();
-      gsap.set(wave, {
-        strokeDasharray: totalLength,
-        strokeDashoffset: totalLength,
-        opacity: 0,
-      });
+    const waveContainer = waveContainerRef.current;
+    if (percentage < 100 && waveContainer) {
+      const trailDelay = 0.2;
+      gsap.set(waveContainer, { left: "-40%", opacity: 0 });
 
-      const trailDelay = 0.15;
       const waveTl = gsap.timeline({
         repeat: -1,
         delay: staggerDelay + 1 + trailDelay,
-        repeatDelay: shimmerPause - trailDelay,
+        repeatDelay: shimmerPause,
       });
 
-      waveTl.to(wave, { opacity: 0.52, duration: 0.12 });
-      waveTl.to(wave, {
-        strokeDashoffset: -totalLength,
+      waveTl.to(waveContainer, { opacity: 0.52, duration: 0.1 });
+      waveTl.to(waveContainer, {
+        left: "140%",
         duration: shimmerDuration,
         ease: "power2.inOut",
       }, "<");
-      waveTl.to(wave, { opacity: 0, duration: 0.2 }, `-=${0.25}`);
-      waveTl.set(wave, { strokeDashoffset: totalLength });
+      waveTl.to(waveContainer, { opacity: 0, duration: 0.15 }, `-=${0.2}`);
+      waveTl.set(waveContainer, { left: "-40%" });
     }
 
     return () => {
@@ -174,7 +169,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       if (shimmer) gsap.killTweensOf(shimmer);
       if (glow) gsap.killTweensOf(glow);
       if (tipGlow) gsap.killTweensOf(tipGlow);
-      if (wave) gsap.killTweensOf(wave);
+      if (waveContainer) gsap.killTweensOf(waveContainer);
     };
   }, [percentage, index]);
 
@@ -229,23 +224,26 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
             />
           )}
           {percentage < 100 && (
-            <svg
-              className="absolute inset-0 pointer-events-none"
-              width="100%"
-              height="100%"
-              viewBox="0 0 200 8"
-              preserveAspectRatio="none"
+            <div
+              ref={waveContainerRef}
+              className="absolute top-0 h-full pointer-events-none"
+              style={{ width: "40%", left: "-40%", opacity: 0 }}
             >
-              <path
-                ref={waveRef}
-                d="M0,4 Q5,0 10,4 Q15,8 20,4 Q25,0 30,4 Q35,8 40,4 Q45,0 50,4 Q55,8 60,4 Q65,0 70,4 Q75,8 80,4 Q85,0 90,4 Q95,8 100,4 Q105,0 110,4 Q115,8 120,4 Q125,0 130,4 Q135,8 140,4 Q145,0 150,4 Q155,8 160,4 Q165,0 170,4 Q175,8 180,4 Q185,0 190,4 Q195,8 200,4"
-                fill="none"
-                stroke="rgba(255, 255, 255, 1)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                opacity="0"
-              />
-            </svg>
+              <svg
+                width="100%"
+                height="100%"
+                viewBox="0 0 80 8"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M0,4 Q5,0 10,4 Q15,8 20,4 Q25,0 30,4 Q35,8 40,4 Q45,0 50,4 Q55,8 60,4 Q65,0 70,4 Q75,8 80,4"
+                  fill="none"
+                  stroke="rgba(255, 255, 255, 1)"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
           )}
         </div>
       </div>
