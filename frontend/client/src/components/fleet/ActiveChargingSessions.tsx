@@ -60,7 +60,6 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
   const barRef = useRef<HTMLDivElement>(null);
   const shimmerRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
-  const tipGlowRef = useRef<HTMLDivElement>(null);
   const waveContainerRef = useRef<HTMLDivElement>(null);
   const percentage = Math.round(session.currentSoc);
   const statusColor =
@@ -80,7 +79,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
     const bar = barRef.current;
     const shimmer = shimmerRef.current;
     const glow = glowRef.current;
-    const tipGlow = tipGlowRef.current;
+
     if (!bar) return;
 
     const staggerDelay = index * 0.15;
@@ -128,29 +127,6 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       );
     }
 
-    if (percentage < 100 && tipGlow) {
-      gsap.fromTo(
-        tipGlow,
-        { opacity: 0, scale: 0.6 },
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.4,
-          delay: staggerDelay + 1,
-          ease: "back.out(2)",
-        },
-      );
-      gsap.to(tipGlow, {
-        scale: 1.3,
-        opacity: 0.5,
-        duration: 0.8,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        delay: staggerDelay + 1.4,
-      });
-    }
-
     const waveContainer = waveContainerRef.current;
     if (percentage < 100 && waveContainer) {
       gsap.set(waveContainer, { left: "-40%", opacity: 0 });
@@ -184,7 +160,6 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       gsap.killTweensOf(bar);
       if (shimmer) gsap.killTweensOf(shimmer);
       if (glow) gsap.killTweensOf(glow);
-      if (tipGlow) gsap.killTweensOf(tipGlow);
       if (waveContainer) gsap.killTweensOf(waveContainer);
     };
   }, [percentage, index]);
@@ -225,17 +200,6 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
               style={{
                 background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent)",
                 left: "-40%",
-              }}
-            />
-          )}
-          {percentage < 100 && (
-            <div
-              ref={tipGlowRef}
-              className="absolute top-0 right-0 h-full"
-              style={{
-                width: "6px",
-                background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.9))",
-                opacity: 0,
               }}
             />
           )}
