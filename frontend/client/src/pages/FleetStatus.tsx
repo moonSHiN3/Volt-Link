@@ -226,7 +226,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             <div ref={mapContainer} className="w-full h-full" />
             {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
             <div className="absolute top-3 right-3 z-[1000]">
-              <div className="tab-group">
+              <div className="tab-group tab-group-glass">
                 {(["all", "healthy", "low", "critical"] as const).map((f) => (
                   <button
                     key={f}

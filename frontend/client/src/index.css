@@ -555,6 +555,19 @@
     flex-shrink: 0;
   }
 
+  .tab-group-glass {
+    background: rgba(21, 33, 40, 0.75) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(36, 48, 56, 0.8) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  .tab-group-glass .tab-button.active {
+    background: rgba(10, 20, 25, 0.9) !important;
+    border-color: rgba(36, 48, 56, 0.8) !important;
+  }
+
   /* ============================================
      PAGE HEADER (PLATFORM-WIDE GLASSMORPHISM)
      ============================================ */
