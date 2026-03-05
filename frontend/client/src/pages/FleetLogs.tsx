@@ -126,7 +126,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
                   className="fixed z-[10000] -translate-x-1/2 -translate-y-full"
                   style={{ top: tooltipPos.top, left: tooltipPos.left }}
                 >
-                  <div className="rounded-xl overflow-hidden bg-[#152128]/90 backdrop-blur-[20px] border border-[#243038] shadow-xl w-64">
+                  <div className="voltlink-data-tooltip rounded-sm overflow-hidden w-64">
                     <div className="px-4 pt-3 pb-3">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[#ff4444] mb-2 font-display">
                         Decline Reason

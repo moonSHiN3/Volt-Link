@@ -28,7 +28,7 @@ export function DataTooltip({
   return (
     <div
       className={cn(
-        "voltlink-data-tooltip rounded-xl overflow-hidden min-w-[200px]",
+        "voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]",
         className,
       )}
       role="tooltip"
@@ -105,7 +105,7 @@ export function DataTooltipSimple({
   return (
     <div
       className={cn(
-        "voltlink-data-tooltip rounded-lg overflow-hidden px-3 py-2",
+        "voltlink-data-tooltip rounded-sm overflow-hidden px-3 py-2",
         className,
       )}
       role="tooltip"

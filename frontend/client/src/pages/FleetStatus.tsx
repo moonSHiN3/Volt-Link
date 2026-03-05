@@ -51,7 +51,7 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
       className="absolute z-[2000] pointer-events-none"
       style={{ left: data.x, top: data.y, transform: "translate(-50%, -100%)" }}
     >
-      <div className="voltlink-data-tooltip rounded-xl overflow-hidden min-w-[200px] mb-2" data-testid={`tooltip-map-${data.vehicleId}`}>
+      <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px] mb-2" data-testid={`tooltip-map-${data.vehicleId}`}>
         <div className="px-4 pt-3 pb-3">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="vdt-emphasis text-sm font-bold font-display">{data.vehicleId}</span>
