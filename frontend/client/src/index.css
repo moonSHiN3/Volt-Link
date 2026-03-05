@@ -901,10 +901,8 @@
   .status-label { color: rgba(10, 10, 10, 0.6); }
   .status-meta { color: rgba(10, 10, 10, 0.5); }
 
-  .status-action { color: #0a6486; }
-  .status-action:hover { color: #028c66; }
-  .variant-critical .status-action { color: #b91c1c; }
-  .variant-critical .status-action:hover { color: #c2410c; }
+  .status-action { color: rgba(10, 10, 10, 0.6); }
+  .status-action:hover { color: rgba(10, 10, 10, 0.95); }
 
   /* Light mode icon backgrounds */
   .variant-critical .status-icon-minimal {
@@ -1089,10 +1087,8 @@
   .dark .status-label { color: #A8B8C2; }
   .dark .status-meta { color: #7A8D9A; }
 
-  .dark .status-action { color: #10a6de; }
-  .dark .status-action:hover { color: #04eaaa; }
-  .dark .variant-critical .status-action { color: #ef4444; }
-  .dark .variant-critical .status-action:hover { color: #f97316; }
+  .dark .status-action { color: #A8B8C2; }
+  .dark .status-action:hover { color: #F2F5F7; }
 
   /* Dark mode icon backgrounds */
   .dark .variant-critical .status-icon-minimal {
