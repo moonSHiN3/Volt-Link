@@ -73,7 +73,6 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
     const shimmer = shimmerRef.current;
     const glow = glowRef.current;
     const tipGlow = tipGlowRef.current;
-    const particlesContainer = particlesRef.current;
     if (!bar) return;
 
     const staggerDelay = index * 0.15;
