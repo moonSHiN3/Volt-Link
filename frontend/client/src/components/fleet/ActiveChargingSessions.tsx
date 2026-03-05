@@ -251,14 +251,14 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
                 key={i}
                 className="absolute top-1/2 -translate-y-1/2 rounded-full"
                 style={{
-                  width: `${4 + Math.random() * 2}px`,
-                  height: `${4 + Math.random() * 2}px`,
+                  width: `${3 + Math.random() * 2}px`,
+                  height: `${3 + Math.random() * 2}px`,
                   background: i % 2 === 0
                     ? "#04eaaa"
                     : "#10a6de",
                   boxShadow: i % 2 === 0
-                    ? "0 0 8px 3px rgba(4, 234, 170, 0.9), 0 0 16px rgba(4, 234, 170, 0.5)"
-                    : "0 0 8px 3px rgba(16, 166, 222, 0.9), 0 0 16px rgba(16, 166, 222, 0.5)",
+                    ? "0 0 6px 3px rgba(4, 234, 170, 1), 0 0 14px 4px rgba(4, 234, 170, 0.7), 0 0 24px 6px rgba(4, 234, 170, 0.3)"
+                    : "0 0 6px 3px rgba(16, 166, 222, 1), 0 0 14px 4px rgba(16, 166, 222, 0.7), 0 0 24px 6px rgba(16, 166, 222, 0.3)",
                   opacity: 0,
                   left: "0%",
                 }}
