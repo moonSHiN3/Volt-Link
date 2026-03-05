@@ -199,63 +199,73 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
         </span>
       </div>
 
-      <div className="relative h-2 bg-white/10 rounded-full overflow-hidden mb-2">
+      <div className="relative mb-2" style={{ height: "20px", padding: "6px 0" }}>
+        <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+          {percentage < 100 && (
+            <div
+              ref={glowRef}
+              className="absolute top-0 left-0 h-full rounded-full bg-gradient-primary blur-sm"
+              style={{ width: `${percentage}%`, opacity: 0.4 }}
+            />
+          )}
+          <div
+            ref={barRef}
+            className="absolute top-0 left-0 h-full bg-gradient-primary rounded-full overflow-hidden"
+            style={{ width: `${percentage}%` }}
+          >
+            {percentage < 100 && (
+              <div
+                ref={shimmerRef}
+                className="absolute top-0 h-full w-[40%]"
+                style={{
+                  background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent)",
+                  left: "-40%",
+                }}
+              />
+            )}
+          </div>
+        </div>
         {percentage < 100 && (
           <div
-            ref={glowRef}
-            className="absolute top-0 left-0 h-full rounded-full bg-gradient-primary blur-sm"
-            style={{ width: `${percentage}%`, opacity: 0.4 }}
+            ref={tipGlowRef}
+            className="absolute top-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              width: "10px",
+              height: "10px",
+              left: `${percentage}%`,
+              marginLeft: "-5px",
+              background: "radial-gradient(circle, rgba(4,234,170,0.9) 0%, rgba(16,166,222,0.6) 40%, transparent 70%)",
+              filter: "blur(1px)",
+              opacity: 0,
+            }}
           />
         )}
-        <div
-          ref={barRef}
-          className="absolute top-0 left-0 h-full bg-gradient-primary rounded-full overflow-hidden"
-          style={{ width: `${percentage}%` }}
-        >
-          {percentage < 100 && (
-            <div
-              ref={shimmerRef}
-              className="absolute top-0 h-full w-[40%]"
-              style={{
-                background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent)",
-                left: "-40%",
-              }}
-            />
-          )}
-          {percentage < 100 && (
-            <div
-              ref={tipGlowRef}
-              className="absolute top-1/2 -translate-y-1/2 right-0 w-3 h-3 rounded-full"
-              style={{
-                background: "radial-gradient(circle, rgba(4,234,170,0.9) 0%, rgba(16,166,222,0.6) 40%, transparent 70%)",
-                filter: "blur(1px)",
-                opacity: 0,
-              }}
-            />
-          )}
-          {percentage < 100 && (
-            <div ref={particlesRef} className="absolute inset-0 pointer-events-none">
-              {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
-                <div
-                  key={i}
-                  className="absolute top-1/2 -translate-y-1/2 rounded-full"
-                  style={{
-                    width: `${3 + Math.random() * 2}px`,
-                    height: `${3 + Math.random() * 2}px`,
-                    background: i % 2 === 0
-                      ? "#04eaaa"
-                      : "#10a6de",
-                    boxShadow: i % 2 === 0
-                      ? "0 0 6px 2px rgba(4, 234, 170, 0.8), 0 0 12px rgba(4, 234, 170, 0.4)"
-                      : "0 0 6px 2px rgba(16, 166, 222, 0.8), 0 0 12px rgba(16, 166, 222, 0.4)",
-                    opacity: 0,
-                    left: "0%",
-                  }}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        {percentage < 100 && (
+          <div
+            ref={particlesRef}
+            className="absolute pointer-events-none"
+            style={{ top: 0, left: 0, width: `${percentage}%`, height: "100%" }}
+          >
+            {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
+              <div
+                key={i}
+                className="absolute top-1/2 -translate-y-1/2 rounded-full"
+                style={{
+                  width: `${4 + Math.random() * 2}px`,
+                  height: `${4 + Math.random() * 2}px`,
+                  background: i % 2 === 0
+                    ? "#04eaaa"
+                    : "#10a6de",
+                  boxShadow: i % 2 === 0
+                    ? "0 0 8px 3px rgba(4, 234, 170, 0.9), 0 0 16px rgba(4, 234, 170, 0.5)"
+                    : "0 0 8px 3px rgba(16, 166, 222, 0.9), 0 0 16px rgba(16, 166, 222, 0.5)",
+                  opacity: 0,
+                  left: "0%",
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between text-sm text-neutral-teal-300">
