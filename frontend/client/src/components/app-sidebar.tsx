@@ -1,4 +1,5 @@
 import {
+  Gauge,
   SquaresFour,
   Car,
   Lightning,
@@ -35,7 +36,7 @@ import {
 import { useRole } from "@/providers/RoleProvider";
 
 const mainNav = [
-  { title: "Fleet Status", url: "/", icon: SquaresFour },
+  { title: "Fleet Status", url: "/", icon: Gauge },
   { title: "Vehicle Management", url: "/fleet", icon: Car },
   { title: "Fleet Logs", url: "/fleet/logs", icon: FileText },
   { title: "Drivers", url: "/drivers", icon: Users },
