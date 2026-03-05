@@ -99,6 +99,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={location === item.url}
+                    tooltip={item.title}
                   >
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
                       <item.icon className="w-4 h-4" weight="duotone" />
@@ -112,7 +113,7 @@ export function AppSidebar() {
         </SidebarGroup>
         {currentInsightNav.length > 0 && (
           <>
-          <div className="mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038]" />
+          <div className="sidebar-nav-separator mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038] transition-all duration-200 group-data-[collapsible=icon]:mx-2 group-data-[collapsible=icon]:opacity-40" />
           <SidebarGroup>
             <SidebarGroupLabel className="text-micro uppercase tracking-widest text-muted-foreground">
               Insights
@@ -124,6 +125,7 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       asChild
                       isActive={location === item.url}
+                      tooltip={item.title}
                     >
                       <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
                         <item.icon className="w-4 h-4" weight="duotone" />
@@ -137,7 +139,7 @@ export function AppSidebar() {
           </SidebarGroup>
           </>
         )}
-        <div className="mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038]" />
+        <div className="sidebar-nav-separator mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038] transition-all duration-200 group-data-[collapsible=icon]:mx-2 group-data-[collapsible=icon]:opacity-40" />
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -146,6 +148,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={location === item.url}
+                    tooltip={item.title}
                   >
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
                       <item.icon className="w-4 h-4" weight="duotone" />

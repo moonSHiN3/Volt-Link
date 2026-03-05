@@ -1636,6 +1636,27 @@
     0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
+.voltlink-tooltip[data-side="right"] {
+  position: relative;
+}
+.voltlink-tooltip[data-side="right"]::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.dark .voltlink-tooltip[data-side="right"]::after {
+  background: rgba(21, 33, 40, 0.9);
+  border-left: 1px solid #243038;
+  border-bottom: 1px solid #243038;
+}
+
 /* ─── Map Tooltip — Simulated Glassmorphism ─── */
 .map-tooltip-glass {
   position: relative;
