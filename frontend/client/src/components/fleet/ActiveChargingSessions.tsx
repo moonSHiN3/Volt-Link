@@ -238,11 +238,13 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
               {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
                 <div
                   key={i}
-                  className="absolute top-1/2 -translate-y-1/2 rounded-full"
+                  className="absolute rounded-full"
                   style={{
-                    width: "2px",
-                    height: "2px",
-                    background: "#fff",
+                    width: "3px",
+                    height: "100%",
+                    top: 0,
+                    background: "rgba(255, 255, 255, 0.95)",
+                    borderRadius: "1px",
                     opacity: 0,
                     left: "0%",
                   }}
