@@ -380,7 +380,7 @@ export default function VehicleDetail() {
   const { data: vehicle, isLoading } = useExtendedVehicle(vehicleId);
   const extras = vehicle ? deriveVehicleExtras(vehicle) : null;
 
-  useDocumentTitle(vehicle ? `${vehicle.id} — Vehicle Detail` : "Vehicle Detail");
+  useDocumentTitle(vehicle ? `${vehicle.licensePlate || vehicle.id} — Vehicle Detail` : "Vehicle Detail");
   usePageEnter();
 
   useEffect(() => {
@@ -564,7 +564,7 @@ export default function VehicleDetail() {
             <div>
               <div className="flex items-center gap-3 mb-1 flex-wrap">
                 <h1 className="text-heading-2xl font-heading" data-testid="text-vehicle-id">
-                  {vehicle.id}
+                  {vehicle.licensePlate || vehicle.id}
                 </h1>
                 <span
                   className={cn(
