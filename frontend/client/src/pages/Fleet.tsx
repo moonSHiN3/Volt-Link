@@ -133,7 +133,7 @@ function getServiceStatus(vehicle: Vehicle) {
   } else {
     status = "up-to-date";
     label = "Up to Date";
-    color = "#04eaaa";
+    color = "";
     description = "No service needed";
   }
 
@@ -276,11 +276,16 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
       <td className="p-4 text-neutral-teal-300 text-sm">{driver?.name || "—"}</td>
       <td className="p-4">
         <div className="flex items-center gap-2 text-sm">
+          {serviceInfo.color && (
+            <span
+              className="w-1.5 h-1.5 rounded-full shrink-0"
+              style={{ backgroundColor: serviceInfo.color }}
+            />
+          )}
           <span
-            className="w-1.5 h-1.5 rounded-full shrink-0"
-            style={{ backgroundColor: serviceInfo.color }}
-          />
-          <span style={{ color: serviceInfo.color }} className="font-medium">
+            className={cn("font-medium", !serviceInfo.color && "text-neutral-teal-300")}
+            style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
+          >
             {serviceInfo.label}
           </span>
           <Tooltip>
