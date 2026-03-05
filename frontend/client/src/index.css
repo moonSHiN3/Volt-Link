@@ -1904,26 +1904,27 @@
   padding: 0 !important;
 }
 
-/* Hide accent bar during width transition, show after settled */
-[data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"]::before {
-  left: 0.25rem !important;
-  opacity: 0 !important;
-  animation: accent-show 0s step-end 0.2s forwards !important;
+/* Hide accent bar completely during sidebar width transitions.
+   The bar transitions between left:4px (collapsed) and left:4px (expanded)
+   but at intermediate widths it overlaps the icon. Solution: hide the
+   ::before bar entirely and use a box-shadow on the button instead,
+   which doesn't depend on the button's width. */
+[data-sidebar="menu-button"][data-active="true"] {
+  box-shadow: inset 3px 0 0 0 #04eaaa !important;
+  border-radius: 0.375rem !important;
 }
 
-/* Proxy accent bar on right for symmetry */
+[data-sidebar="menu-button"][data-active="true"]::before {
+  display: none !important;
+}
+
+/* Proxy accent bar on right for symmetry in collapsed state */
 [data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"]::after {
   content: '' !important;
   position: absolute !important;
-  right: 0.25rem !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
+  right: 0 !important;
+  top: 0 !important;
   width: 3px !important;
-  height: 1rem !important;
-  border-radius: 9999px !important;
+  height: 100% !important;
   background: transparent !important;
-}
-
-@keyframes accent-show {
-  to { opacity: 1; }
 }
