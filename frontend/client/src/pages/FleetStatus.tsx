@@ -47,13 +47,14 @@ interface MapTooltipData {
 function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean }) {
   const socColor = data.soc <= 20 ? "#ff4444" : data.soc <= 40 ? "#f97316" : "#04eaaa";
   const socBg = data.soc <= 20 ? "rgba(255,68,68,0.15)" : data.soc <= 40 ? "rgba(249,115,22,0.15)" : "rgba(4,234,170,0.15)";
+  const socVariant = data.soc <= 20 ? "soc-critical" : data.soc <= 40 ? "soc-warning" : "soc-healthy";
 
   return (
     <div
       className="absolute z-[2000] pointer-events-none"
       style={{ left: data.x, top: data.y, transform: "translate(-50%, -100%)" }}
     >
-      <div className="map-tooltip-glass map-tooltip-arrow rounded-sm min-w-[200px] mb-3" data-testid={`tooltip-map-${data.vehicleId}`}>
+      <div className={`map-tooltip-glass map-tooltip-arrow ${socVariant} rounded-sm min-w-[200px] mb-3`} data-testid={`tooltip-map-${data.vehicleId}`}>
         <div className="px-4 pt-3 pb-3">
           <div className="flex items-center justify-between gap-6 mb-3">
             <span className="vdt-emphasis text-sm font-bold font-heading">{data.vehicleId}</span>
