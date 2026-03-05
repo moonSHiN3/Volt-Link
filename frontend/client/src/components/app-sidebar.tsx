@@ -82,8 +82,8 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="p-5 group-data-[collapsible=icon]:p-2">
-        <Link href="/" className="flex items-center gap-3">
+      <SidebarHeader className="p-5">
+        <Link href="/" className="flex items-center gap-3 group-data-[collapsible=icon]:invisible">
           <img src="/VoltLink_Logo_Horizontal_1772529749206.png" alt="VoltLink" className="h-8 shrink-0 object-contain" data-testid="text-brand-name" />
         </Link>
       </SidebarHeader>
