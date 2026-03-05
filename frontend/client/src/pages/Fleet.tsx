@@ -245,6 +245,7 @@ export default function Fleet() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [activeTab, setActiveTab] = useState<"active" | "inactive">("active");
   const [currentPage, setCurrentPage] = useState(1);
   const { data: response } = useVehicles(currentPage, ITEMS_PER_PAGE);
 
@@ -292,14 +293,21 @@ export default function Fleet() {
       </header>
 
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div className="flex items-center gap-2">
-          <PhCar className="w-5 h-5 text-muted-foreground" weight="duotone" />
-          <span className="text-lg font-bold" data-testid="text-vehicle-count">
-            {filteredVehicles.length} Vehicle{filteredVehicles.length !== 1 ? "s" : ""}
-          </span>
-          {activeFilter !== "all" && (
-            <span className="text-sm text-muted-foreground">({activeFilter})</span>
-          )}
+        <div className="tab-group">
+          <button
+            className={cn("tab-button", activeTab === "active" && "active")}
+            onClick={() => setActiveTab("active")}
+            data-testid="tab-active"
+          >
+            Active
+          </button>
+          <button
+            className={cn("tab-button", activeTab === "inactive" && "active")}
+            onClick={() => setActiveTab("inactive")}
+            data-testid="tab-inactive"
+          >
+            Inactive
+          </button>
         </div>
 
         <div className="flex items-center gap-6">
@@ -345,64 +353,76 @@ export default function Fleet() {
         </div>
       </div>
 
-      {viewMode === "grid" ? (
-        <div className="vehicles-grid mb-8">
-          {paginatedVehicles.map((vehicle) => (
-            <VehicleCardItem
-              key={vehicle.id}
-              vehicle={vehicle}
-              onClick={() => handleVehicleClick(vehicle.id)}
-            />
-          ))}
-        </div>
-      ) : (
-        <Card className="rounded-lg overflow-hidden mb-8">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border/50">
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vehicle</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Battery</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Range</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Driver</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service</th>
-                  <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Charged</th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedVehicles.map((vehicle) => (
-                  <VehicleListRow
-                    key={vehicle.id}
-                    vehicle={vehicle}
-                    onClick={() => handleVehicleClick(vehicle.id)}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+      {activeTab === "active" ? (
+        <>
+          {viewMode === "grid" ? (
+            <div className="vehicles-grid mb-8">
+              {paginatedVehicles.map((vehicle) => (
+                <VehicleCardItem
+                  key={vehicle.id}
+                  vehicle={vehicle}
+                  onClick={() => handleVehicleClick(vehicle.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <Card className="rounded-lg overflow-hidden mb-8">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border/50">
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vehicle</th>
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Battery</th>
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Range</th>
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Driver</th>
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service</th>
+                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Charged</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedVehicles.map((vehicle) => (
+                      <VehicleListRow
+                        key={vehicle.id}
+                        vehicle={vehicle}
+                        onClick={() => handleVehicleClick(vehicle.id)}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
 
-      {filteredVehicles.length === 0 && (
-        <div className="text-center py-12">
+          {filteredVehicles.length === 0 && (
+            <div className="text-center py-12">
+              <PhCar className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" weight="duotone" />
+              <h3 className="text-xl font-bold mb-2">No vehicles found</h3>
+              <p className="text-muted-foreground">
+                {searchQuery
+                  ? `No vehicles match "${searchQuery}"`
+                  : "No vehicles in this status"}
+              </p>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <VehiclePagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          )}
+        </>
+      ) : (
+        <div className="text-center py-16" data-testid="inactive-tab-empty">
           <PhCar className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" weight="duotone" />
-          <h3 className="text-xl font-bold mb-2">No vehicles found</h3>
+          <h3 className="text-xl font-bold mb-2">No inactive vehicles</h3>
           <p className="text-muted-foreground">
-            {searchQuery
-              ? `No vehicles match "${searchQuery}"`
-              : "No vehicles in this status"}
+            All vehicles are currently active in the fleet
           </p>
         </div>
-      )}
-
-      {totalPages > 1 && (
-        <VehiclePagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
       )}
     </div>
   );
