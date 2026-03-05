@@ -98,7 +98,7 @@ function Router() {
 }
 const sidebarStyle = {
   "--sidebar-width": "14rem",
-  "--sidebar-width-icon": "3rem",
+  "--sidebar-width-icon": "4.5rem",
 };
 
 function App() {
