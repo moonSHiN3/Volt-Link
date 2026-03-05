@@ -293,7 +293,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
                 <PhInfo className="w-4 h-4" weight="duotone" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="top" className="voltlink-data-tooltip min-w-[220px]">
+            <TooltipContent side="top" className="voltlink-data-tooltip min-w-[220px] !p-0">
               <div className="px-4 pt-3 pb-3">
                 <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: serviceInfo.color }}>{serviceInfo.description}</span>
                 <div className="vdt-divider pt-3 mt-3">
