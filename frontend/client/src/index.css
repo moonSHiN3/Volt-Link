@@ -1867,6 +1867,10 @@
   display: none !important;
 }
 
+[data-collapsible="icon"] .sidebar-nav-separator {
+  display: none !important;
+}
+
 [data-collapsible="icon"] [data-sidebar="content"] {
   overflow: hidden !important;
   gap: 0.25rem !important;
@@ -1876,12 +1880,22 @@
   padding: 0.25rem !important;
 }
 
+[data-collapsible="icon"] [data-sidebar="menu-item"] {
+  display: flex !important;
+  justify-content: center !important;
+}
+
 [data-collapsible="icon"] [data-sidebar="menu-button"] {
-  width: 100% !important;
-  height: 2.5rem !important;
+  width: 2.75rem !important;
+  height: 2.75rem !important;
   padding: 0 !important;
   justify-content: center !important;
   border-radius: 0.375rem !important;
+  gap: 0 !important;
+}
+
+[data-collapsible="icon"] [data-sidebar="menu-button"] > span {
+  display: none !important;
 }
 
 [data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"] {
