@@ -1904,15 +1904,11 @@
   padding: 0 !important;
 }
 
-/* Hide accent bar during collapse transition, fade in after */
-[data-sidebar="menu-button"][data-active="true"]::before {
-  transition: opacity 0.15s ease 0s !important;
-}
-
+/* Hide accent bar during width transition, show after settled */
 [data-collapsible="icon"] [data-sidebar="menu-button"][data-active="true"]::before {
   left: 0.25rem !important;
   opacity: 0 !important;
-  animation: accent-fade-in 0.15s ease 0.2s forwards !important;
+  animation: accent-show 0s step-end 0.2s forwards !important;
 }
 
 /* Proxy accent bar on right for symmetry */
@@ -1928,6 +1924,6 @@
   background: transparent !important;
 }
 
-@keyframes accent-fade-in {
+@keyframes accent-show {
   to { opacity: 1; }
 }
