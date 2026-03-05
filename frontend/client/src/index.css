@@ -708,13 +708,15 @@
 
   .leaflet-container {
     z-index: 1 !important;
-    isolation: isolate;
   }
 
   .fleet-map-wrapper {
     position: relative;
     z-index: 1;
-    isolation: isolate;
+  }
+
+  .fleet-map-wrapper .leaflet-popup-pane {
+    display: none;
   }
 
   [data-radix-popper-content-wrapper] {
@@ -1244,9 +1246,6 @@
     background: linear-gradient(145deg, #040C10 0%, #0F1C23 50%, #040C10 100%);
   }
 
-  .dark .fleet-map-wrapper .leaflet-tile-pane {
-    filter: sepia(1) hue-rotate(160deg) saturate(0.3) brightness(0.6);
-  }
 
   :root .fleet-map-wrapper,
   .light .fleet-map-wrapper {
@@ -1637,6 +1636,36 @@
     0 8px 24px rgba(0, 0, 0, 0.4),
     0 2px 6px rgba(0, 0, 0, 0.2);
 }
+
+/* ─── Map Tooltip — Simulated Glassmorphism ─── */
+.map-tooltip-glass {
+  position: relative;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.dark .map-tooltip-glass {
+  background: rgba(10, 20, 25, 0.75);
+  border: 1px solid rgba(36, 48, 56, 0.6);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 40px rgba(21, 33, 40, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.map-tooltip-glass .vdt-muted { color: rgba(0, 0, 0, 0.5); }
+.map-tooltip-glass .vdt-emphasis { color: #1a1a1a; }
+.map-tooltip-glass .vdt-value { color: #333; }
+.map-tooltip-glass .vdt-divider { border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.dark .map-tooltip-glass .vdt-muted { color: #7A8D9A; }
+.dark .map-tooltip-glass .vdt-emphasis { color: #F2F5F7; }
+.dark .map-tooltip-glass .vdt-value { color: #E5EAED; }
+.dark .map-tooltip-glass .vdt-divider { border-top: 1px solid #243038; }
 
 /* ─── Unified Data Tooltip — Glassmorphism ─── */
 .voltlink-data-tooltip {
