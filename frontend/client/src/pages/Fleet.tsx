@@ -196,17 +196,17 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
         </div>
       </td>
       <td className="p-4">
-        <span className={cn(
-          "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
-          badgeStyles[badge.variant]
-        )}>
-          {badge.label}
-        </span>
-      </td>
-      <td className="p-4">
-        <span className="font-bold font-display tabular-nums" style={{ color: getBatteryColor(currentSoc) }}>
-          {Math.round(currentSoc)}%
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="font-bold font-display tabular-nums" style={{ color: getBatteryColor(currentSoc) }}>
+            {Math.round(currentSoc)}%
+          </span>
+          <span className={cn(
+            "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
+            badgeStyles[badge.variant]
+          )}>
+            {badge.label}
+          </span>
+        </div>
       </td>
       <td className="p-4 text-neutral-teal-300 text-sm font-display tabular-nums">
         ~{estimatedRange} km
@@ -372,7 +372,6 @@ export default function Fleet() {
                   <thead>
                     <tr className="border-b border-border/50">
                       <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vehicle</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
                       <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Battery</th>
                       <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Range</th>
                       <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
