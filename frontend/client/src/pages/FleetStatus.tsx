@@ -398,10 +398,10 @@ export default function FleetStatus() {
             <Button
               variant="link"
               onClick={() => navigate("/fleet?status=critical")}
-              className="status-action p-0 h-auto"
+              className="status-action p-0 h-auto no-underline justify-start"
               data-testid="link-view-critical"
             >
-              View All →
+              View →
             </Button>
           </div>
 
@@ -416,10 +416,10 @@ export default function FleetStatus() {
             <Button
               variant="link"
               onClick={() => navigate("/fleet?status=online")}
-              className="status-action p-0 h-auto"
+              className="status-action p-0 h-auto no-underline justify-start"
               data-testid="link-view-online"
             >
-              View All →
+              View →
             </Button>
           </div>
 
@@ -434,10 +434,10 @@ export default function FleetStatus() {
             <Button
               variant="link"
               onClick={() => navigate("/fleet?status=maintenance")}
-              className="status-action p-0 h-auto"
+              className="status-action p-0 h-auto no-underline justify-start"
               data-testid="link-view-maintenance"
             >
-              View All →
+              View →
             </Button>
           </div>
 
