@@ -39,7 +39,7 @@ function SummaryStatCard({ label, value }: { label: string; value: string }) {
     <div className="card-with-corners p-6">
       <div className="corner-accents" />
       <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">{label}</div>
-      <div className="text-3xl font-bold font-display tabular-nums">{value}</div>
+      <div className="text-3xl font-bold font-heading tabular-nums">{value}</div>
     </div>
   );
 }
@@ -94,7 +94,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
       data-testid={`row-log-${log.id}`}
     >
       <td className="p-4">
-        <span className="font-semibold font-display tabular-nums text-sm" data-testid={`text-vehicle-id-${log.id}`}>
+        <span className="font-semibold font-heading tabular-nums text-sm" data-testid={`text-vehicle-id-${log.id}`}>
           {log.vehicleId || log.vehicle?.id || '—'}
         </span>
       </td>
@@ -143,13 +143,13 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
       </td>
 
       <td className="p-4">
-        <span className="font-semibold font-display tabular-nums tabular-nums text-sm">
+        <span className="font-semibold font-heading tabular-nums tabular-nums text-sm">
           {energy > 0 ? energy.toFixed(1) : '—'}
         </span>
       </td>
 
       <td className="p-4">
-        <span className="font-semibold font-display tabular-nums tabular-nums text-sm">
+        <span className="font-semibold font-heading tabular-nums tabular-nums text-sm">
           {cost > 0 ? `₹${cost.toFixed(2)}` : (
             <span className="text-muted-foreground">—</span>
           )}
@@ -158,7 +158,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
 
       <td className="p-4">
         {potentialLoss > 0 ? (
-          <span className="font-semibold font-display tabular-nums tabular-nums text-sm text-volt-warning-red">
+          <span className="font-semibold font-heading tabular-nums tabular-nums text-sm text-volt-warning-red">
             ₹{potentialLoss.toFixed(2)}
           </span>
         ) : (
@@ -167,7 +167,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
       </td>
 
       <td className="p-4">
-        <span className="text-xs text-muted-foreground font-display tabular-nums tabular-nums">
+        <span className="text-xs text-muted-foreground font-heading tabular-nums tabular-nums">
           {new Date(log.createdAt).toLocaleString('en-IN', {
             month: 'short', day: 'numeric', year: 'numeric',
             hour: '2-digit', minute: '2-digit',

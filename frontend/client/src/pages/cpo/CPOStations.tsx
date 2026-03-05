@@ -333,7 +333,7 @@ Mall Road Station,456 Mall Rd,Mumbai,Maharashtra,400001,19.0760,72.8777,6,3,Publ
                     <PhFileText className="w-8 h-8 text-eco-green-500" weight="duotone" />
                     <div className="text-left">
                       <p className="text-sm font-medium">{file.name}</p>
-                      <p className="text-xs text-muted-foreground font-display tabular-nums">
+                      <p className="text-xs text-muted-foreground font-heading tabular-nums">
                         {(file.size / 1024).toFixed(2)} KB
                       </p>
                     </div>

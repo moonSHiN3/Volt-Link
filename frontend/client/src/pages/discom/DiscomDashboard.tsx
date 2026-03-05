@@ -136,7 +136,7 @@ export default function DiscomDashboard() {
                         onChange={e => setDraftStart(e.target.value)}
                         onBlur={() => { if (draftStart) setStartDate(draftStart); }}
                         onKeyDown={e => { if (e.key === 'Enter') { if (draftStart) setStartDate(draftStart); startRef.current?.blur(); } }}
-                        className="search-input w-full !pl-9 font-display tabular-nums text-sm"
+                        className="search-input w-full !pl-9 font-heading tabular-nums text-sm"
                         data-testid="input-start-date"
                     />
                 </div>
@@ -150,7 +150,7 @@ export default function DiscomDashboard() {
                         onChange={e => setDraftEnd(e.target.value)}
                         onBlur={() => { if (draftEnd) setEndDate(draftEnd); }}
                         onKeyDown={e => { if (e.key === 'Enter') { if (draftEnd) setEndDate(draftEnd); endRef.current?.blur(); } }}
-                        className="search-input w-full !pl-9 font-display tabular-nums text-sm"
+                        className="search-input w-full !pl-9 font-heading tabular-nums text-sm"
                         data-testid="input-end-date"
                     />
                 </div>
@@ -163,7 +163,7 @@ export default function DiscomDashboard() {
                         <Zap className="h-4 w-4 text-eco-green-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold font-display tabular-nums">{dashboardData?.total_generation_kw?.toFixed(2) || "0.00"} kW</div>
+                        <div className="text-2xl font-bold font-heading tabular-nums">{dashboardData?.total_generation_kw?.toFixed(2) || "0.00"} kW</div>
                     </CardContent>
                 </Card>
 
@@ -173,7 +173,7 @@ export default function DiscomDashboard() {
                         <Activity className="h-4 w-4 text-volt-warning-red" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold font-display tabular-nums">{dashboardData?.total_consumption_kw?.toFixed(2) || "0.00"} kW</div>
+                        <div className="text-2xl font-bold font-heading tabular-nums">{dashboardData?.total_consumption_kw?.toFixed(2) || "0.00"} kW</div>
                     </CardContent>
                 </Card>
 
@@ -183,7 +183,7 @@ export default function DiscomDashboard() {
                         <IndianRupee className="h-4 w-4 text-blue-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold font-display tabular-nums">
+                        <div className="text-2xl font-bold font-heading tabular-nums">
                             {((dashboardData?.total_generation_kw || 0) - (dashboardData?.total_consumption_kw || 0)).toFixed(2)} kW
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">Surplus/Deficit</p>

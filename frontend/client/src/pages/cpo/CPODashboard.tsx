@@ -318,7 +318,7 @@ export default function CPODashboard() {
               {mockStationBenchmarks.map((benchmark) => (
                 <div key={benchmark.label}>
                   <div className="text-xs uppercase tracking-wide text-muted-foreground">{benchmark.label}</div>
-                  <div className="text-2xl font-black font-display tabular-nums mt-1">{benchmark.value}</div>
+                  <div className="text-2xl font-black font-heading tabular-nums mt-1">{benchmark.value}</div>
                   <div className="text-xs text-muted-foreground mt-1">{benchmark.subtext}</div>
                 </div>
               ))}
@@ -363,11 +363,11 @@ export default function CPODashboard() {
                       {charger.status.toUpperCase()}
                     </Badge>
                   </TableCell>
-                  <TableCell className="font-display tabular-nums">{charger.energyDrawn.toFixed(1)} kWh</TableCell>
-                  <TableCell className="font-display tabular-nums">{charger.sessionDuration}</TableCell>
+                  <TableCell className="font-heading tabular-nums">{charger.energyDrawn.toFixed(1)} kWh</TableCell>
+                  <TableCell className="font-heading tabular-nums">{charger.sessionDuration}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <span className="font-display tabular-nums">{charger.queueLength}</span>
+                      <span className="font-heading tabular-nums">{charger.queueLength}</span>
                       <Progress value={Math.min(100, charger.queueLength * 20)} className="h-2 w-24" />
                     </div>
                   </TableCell>
@@ -641,9 +641,9 @@ export default function CPODashboard() {
                     </Badge>
                   </TableCell>
                   <TableCell>{record.station}</TableCell>
-                  <TableCell className="font-display tabular-nums">{record.durationMins} min</TableCell>
-                  <TableCell className="font-display tabular-nums">{record.energyKwh.toFixed(1)}</TableCell>
-                  <TableCell className="font-display tabular-nums">{formatCurrency(record.revenue)}</TableCell>
+                  <TableCell className="font-heading tabular-nums">{record.durationMins} min</TableCell>
+                  <TableCell className="font-heading tabular-nums">{record.energyKwh.toFixed(1)}</TableCell>
+                  <TableCell className="font-heading tabular-nums">{formatCurrency(record.revenue)}</TableCell>
                   <TableCell className="text-muted-foreground">{record.date}</TableCell>
                 </TableRow>
               ))}
@@ -691,7 +691,7 @@ export default function CPODashboard() {
               </div>
             </div>
             <div className="text-xs uppercase tracking-wide text-muted-foreground">Total Credits</div>
-            <div className="text-3xl font-black font-display tabular-nums mt-2">
+            <div className="text-3xl font-black font-heading tabular-nums mt-2">
               {greenCreditsSummary.totalCredits.toLocaleString()}
             </div>
             <div className="text-sm text-muted-foreground mt-1">
@@ -748,7 +748,7 @@ function MetricCard({ icon: Icon, label, value, trend, trendLabel, variant = "de
         </div>
       </div>
       <div className={cn(
-        "text-3xl font-black font-display tabular-nums mb-2",
+        "text-3xl font-black font-heading tabular-nums mb-2",
         variant === "warning" && "text-volt-warning-red"
       )}>
         {typeof value === "number" ? value.toLocaleString() : value}
@@ -789,15 +789,15 @@ function SegmentCard({
       <div className="grid grid-cols-3 gap-4 text-center">
         <div>
           <div className="text-xs text-muted-foreground">Energy</div>
-          <div className="text-lg font-bold font-display tabular-nums">{energy.toFixed(1)} kWh</div>
+          <div className="text-lg font-bold font-heading tabular-nums">{energy.toFixed(1)} kWh</div>
         </div>
         <div>
           <div className="text-xs text-muted-foreground">Avg Duration</div>
-          <div className="text-lg font-bold font-display tabular-nums">{avgDuration} min</div>
+          <div className="text-lg font-bold font-heading tabular-nums">{avgDuration} min</div>
         </div>
         <div>
           <div className="text-xs text-muted-foreground">Sessions</div>
-          <div className="text-lg font-bold font-display tabular-nums">{sessions}</div>
+          <div className="text-lg font-bold font-heading tabular-nums">{sessions}</div>
         </div>
       </div>
     </div>
