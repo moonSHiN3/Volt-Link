@@ -76,12 +76,13 @@ function getBadgeLabel(status: ExtendedVehicle["battery"]["status"]) {
 
 function deriveVehicleExtras(vehicle: ExtendedVehicle) {
   const idSuffix = vehicle.id.replace(/[^0-9]/g, "").slice(0, 4) || "0001";
+  const licensePlate = vehicle.licensePlate || "";
   return {
     vin: `1N4AZ1CP${idSuffix}LC${Math.abs(vehicle.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % 100000).toString().padStart(5, "0")}`,
     year: 2022 + (parseInt(idSuffix[0] || "1", 10) % 3),
     batteryCapacityKwh: vehicle.type === "long-range" ? 100 : vehicle.type === "compact" ? 40 : 62,
     epaRangeKm: vehicle.range.estimated,
-    licensePlate: `KA-01-AB-${idSuffix}`,
+    licensePlate,
     color: ["Pearl White", "Midnight Black", "Deep Blue", "Solid Red", "Silver"][parseInt(idSuffix, 10) % 5],
     fleetGroup: "Delivery Fleet",
     lastChargedLocation: `Station A-${(parseInt(idSuffix, 10) % 20) + 1}`,

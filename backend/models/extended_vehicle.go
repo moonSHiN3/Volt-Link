@@ -1,8 +1,9 @@
 package models
 
 type ExtendedVehicle struct {
-	ID      string `json:"id"`
-	Type    string `json:"type"`
+	ID           string `json:"id"`
+	Type         string `json:"type"`
+	LicensePlate string `json:"license_plate"`
 	Battery struct {
 		Percentage  int    `json:"percentage"`
 		Status      string `json:"status"`

@@ -164,6 +164,7 @@ export interface Alert {
 
 export type ExtendedVehicle = {
   id: string;
+  licensePlate?: string;
   type: 'standard' | 'long-range' | 'compact';
   battery: {
     percentage: number;

@@ -22,6 +22,19 @@ definitions:
       reason:
         type: string
     type: object
+  handlers.ConnectorSlots:
+    properties:
+      connector_id:
+        type: string
+      connector_type:
+        type: string
+      power_kw:
+        type: number
+      slots:
+        items:
+          $ref: '#/definitions/handlers.SlotInfo'
+        type: array
+    type: object
   handlers.CreateIssueReportRequest:
     properties:
       description:
@@ -52,6 +65,26 @@ definitions:
     - rating
     - user_id
     type: object
+  handlers.CreateSessionRequest:
+    properties:
+      booking_id:
+        type: string
+      connector_id:
+        type: string
+      session_type:
+        description: CHARGING or V2G, defaults to CHARGING
+        type: string
+      start_soc:
+        type: integer
+      user_id:
+        type: integer
+      vehicle_id:
+        type: integer
+    required:
+    - connector_id
+    - user_id
+    - vehicle_id
+    type: object
   handlers.CreateV2GSessionRequest:
     properties:
       connector_id:
@@ -63,7 +96,7 @@ definitions:
       user_id:
         type: integer
       vehicle_id:
-        type: string
+        type: integer
     required:
     - connector_id
     - kwh_to_sell
@@ -150,6 +183,15 @@ definitions:
     - account_id
     - amount
     type: object
+  handlers.SlotInfo:
+    properties:
+      available:
+        type: boolean
+      price_per_kwh:
+        type: number
+      time:
+        type: string
+    type: object
   handlers.TransferCreditsRequest:
     properties:
       amount:
@@ -194,7 +236,7 @@ definitions:
       vehicle:
         $ref: '#/definitions/models.Vehicle'
       vehicle_id:
-        type: string
+        type: integer
     type: object
   models.ActionRecommendation:
     properties:
@@ -259,7 +301,7 @@ definitions:
       vehicle:
         $ref: '#/definitions/models.Vehicle'
       vehicle_id:
-        type: string
+        type: integer
     type: object
   models.CPOConsumption:
     properties:
@@ -394,7 +436,7 @@ definitions:
       vehicle:
         $ref: '#/definitions/models.Vehicle'
       vehicle_id:
-        type: string
+        type: integer
     type: object
   models.EVSE:
     properties:
@@ -493,6 +535,8 @@ definitions:
       id:
         type: string
       lastUpdate:
+        type: string
+      license_plate:
         type: string
       location:
         properties:
@@ -706,7 +750,7 @@ definitions:
       vehicle:
         $ref: '#/definitions/models.Vehicle'
       vehicle_id:
-        type: string
+        type: integer
     type: object
   models.StationIssueReport:
     properties:
@@ -865,7 +909,7 @@ definitions:
       fleet_id:
         type: string
       id:
-        type: string
+        type: integer
       is_available:
         type: boolean
       last_location_update:
@@ -874,8 +918,14 @@ definitions:
         type: string
       latitude:
         type: number
+      license_plate:
+        type: string
       longitude:
         type: number
+      make:
+        type: string
+      model:
+        type: string
       next_service_due:
         type: string
       status:
@@ -883,8 +933,6 @@ definitions:
       type:
         type: string
       updated_at:
-        type: string
-      vehicle_identifier:
         type: string
       zone:
         type: string
@@ -1109,46 +1157,6 @@ paths:
       summary: Get live charging rates
       tags:
       - b2c
-  /b2c/users/{id}/active-session:
-    get:
-      consumes:
-      - application/json
-      description: Get the currently active charging session for a B2C user (live
-        charging status)
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.Session'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get active charging session
-      tags:
-      - b2c
   /b2c/users/{id}/credits:
     get:
       consumes:
@@ -1342,6 +1350,47 @@ paths:
       summary: Get B2C user profile
       tags:
       - b2c
+  /b2c/users/{id}/session:
+    get:
+      consumes:
+      - application/json
+      description: Get all charging sessions for a user with optional status filtering.
+        Works for both B2C and Driver users.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Filter by status (e.g., active, completed)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Session'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user charging sessions
+      tags:
+      - b2c
+      - sessions
   /b2c/users/{id}/sustainability:
     get:
       consumes:
@@ -1379,6 +1428,22 @@ paths:
               type: string
             type: object
       summary: Get sustainability score
+      tags:
+      - b2c
+  /b2c/v2g/rate:
+    get:
+      consumes:
+      - application/json
+      description: Get the current Vehicle-to-Grid rate per kWh
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get current V2G rate
       tags:
       - b2c
   /b2c/v2g/sessions:
@@ -1988,6 +2053,52 @@ paths:
               type: string
             type: object
       summary: Rate a charging station
+      tags:
+      - charging-stations
+  /charging-stations/{id}/slots:
+    get:
+      consumes:
+      - application/json
+      description: Get available time slots for each connector at a charging station
+        on a given date
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Date in YYYY-MM-DD format (defaults to today)
+        in: query
+        name: date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.ConnectorSlots'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get charging station slot availability
       tags:
       - charging-stations
   /discoms/{discom_id}/consumption:
@@ -3227,16 +3338,21 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get a list of charging sessions for a fleet
+      description: Get a list of charging sessions for a fleet, optionally filtered
+        by status and vehicle
       parameters:
       - description: Fleet ID
         in: path
         name: id
         required: true
         type: string
-      - description: Filter by status
+      - description: Filter by status (e.g., active, completed)
         in: query
         name: status
+        type: string
+      - description: Filter by vehicle ID
+        in: query
+        name: vehicle_id
         type: string
       - default: 1
         description: Page number
@@ -3485,6 +3601,86 @@ paths:
       summary: Update a Recommendation
       tags:
       - vehicle
+  /sessions:
+    post:
+      consumes:
+      - application/json
+      description: Create a new charging session, optionally linked to a booking
+      parameters:
+      - description: Session details
+        in: body
+        name: session
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateSessionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Session'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Start a charging session
+      tags:
+      - sessions
+  /sessions/{id}/stop:
+    patch:
+      consumes:
+      - application/json
+      description: Stop an active charging session by setting status to completed
+        and calculating final values
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Stop a charging session
+      tags:
+      - sessions
   /users:
     get:
       consumes:
@@ -3972,4 +4168,39 @@ paths:
       summary: Get recommendations for a vehicle
       tags:
       - vehicle
+  /vehicles/{id}/session:
+    get:
+      consumes:
+      - application/json
+      description: Get the currently active charging session for a vehicle. Returns
+        404 if no active session.
+      parameters:
+      - description: Vehicle ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get active session for a vehicle
+      tags:
+      - vehicle
+      - sessions
 swagger: "2.0"

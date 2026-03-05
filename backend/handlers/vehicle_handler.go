@@ -171,9 +171,10 @@ func GetExtendedVehicle(c *gin.Context) {
 	}
 
 	ev := models.ExtendedVehicle{
-		ID:     v.ID,
-		Type:   v.Type,
-		Status: v.Status,
+		ID:           fmt.Sprintf("%d", v.ID),
+		Type:         v.Type,
+		LicensePlate: v.LicensePlate,
+		Status:       v.Status,
 	}
 
 	// Battery status logic
@@ -213,6 +214,45 @@ func GetExtendedVehicle(c *gin.Context) {
 	ev.LastUpdate = formatRelativeTime(v.UpdatedAt)
 
 	c.JSON(http.StatusOK, gin.H{"data": ev})
+}
+
+// GetVehicleActiveSession godoc
+// @Summary Get active session for a vehicle
+// @Description Get the currently active charging session for a vehicle. Returns 404 if no active session.
+// @Tags vehicle, sessions
+// @Accept json
+// @Produce json
+// @Param id path string true "Vehicle ID"
+// @Success 200 {object} models.Session
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /vehicles/{id}/session [get]
+func GetVehicleActiveSession(c *gin.Context) {
+	id := c.Param("id")
+
+	var vehicle models.Vehicle
+	if err := database.DB.First(&vehicle, "license_plate = ?", id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Vehicle not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	var session models.Session
+	if err := database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").Preload("User").
+		Where("vehicle_id = ? AND status = ?", vehicle.ID, "active").
+		First(&session).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "No active session for this vehicle"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, session)
 }
 
 func formatRelativeTime(t time.Time) string {

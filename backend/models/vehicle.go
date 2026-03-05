@@ -3,9 +3,11 @@ package models
 import "time"
 
 type Vehicle struct {
-	ID                 string     `json:"id" gorm:"primaryKey;type:text"`
+	ID                 uint       `json:"id" gorm:"primaryKey;autoIncrement"`
 	FleetID            string     `json:"fleet_id" gorm:"type:text;not null"`
-	VehicleIdentifier  string     `json:"vehicle_identifier" gorm:"type:text;not null"`
+	LicensePlate       string     `json:"license_plate" gorm:"type:text;not null;index"`
+	Make               string     `json:"make,omitempty" gorm:"type:text"`
+	Model              string     `json:"model,omitempty" gorm:"type:text"`
 	BatteryCapacityKwh float64    `json:"battery_capacity_kwh" gorm:"type:numeric"`
 	EfficiencyKmPerKwh float64    `json:"efficiency_km_per_kwh" gorm:"type:numeric"`
 	CurrentSoc         float64    `json:"current_soc" gorm:"type:numeric"`

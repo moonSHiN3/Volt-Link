@@ -244,7 +244,12 @@ export function useExtendedVehicle(id?: string) {
       const res = await fetch(`/api/v1/vehicles/${id}/extended`);
       if (!res.ok) throw new Error('Failed to fetch extended vehicle');
       const json = await res.json();
-      return json?.data;
+      const raw: any = json?.data || {};
+      return {
+        ...raw,
+        // Map backend snake_case to frontend camelCase
+        licensePlate: raw.licensePlate ?? raw.license_plate ?? "",
+      } as ExtendedVehicle;
     }
   });
 }

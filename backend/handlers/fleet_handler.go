@@ -295,12 +295,13 @@ func GetFleetAnalytics(c *gin.Context) {
 
 // GetFleetSessions godoc
 // @Summary List fleet sessions
-// @Description Get a list of charging sessions for a fleet
+// @Description Get a list of charging sessions for a fleet, optionally filtered by status and vehicle
 // @Tags fleet
 // @Accept json
 // @Produce json
 // @Param id path string true "Fleet ID"
-// @Param status query string false "Filter by status"
+// @Param status query string false "Filter by status (e.g., active, completed)"
+// @Param vehicle_id query string false "Filter by vehicle ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
@@ -314,6 +315,10 @@ func GetFleetSessions(c *gin.Context) {
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
+	}
+
+	if vehicleID := c.Query("vehicle_id"); vehicleID != "" {
+		query = query.Where("vehicle_id = ?", vehicleID)
 	}
 
 	query = query.Order("start_time DESC")

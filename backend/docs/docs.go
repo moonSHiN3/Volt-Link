@@ -335,65 +335,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/b2c/users/{id}/active-session": {
-            "get": {
-                "description": "Get the currently active charging session for a B2C user (live charging status)",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Get active charging session",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "User ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/models.Session"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/b2c/users/{id}/credits": {
             "get": {
                 "description": "Get energy credit account with full transaction history for a B2C user",
@@ -682,6 +623,66 @@ const docTemplate = `{
                 }
             }
         },
+        "/b2c/users/{id}/session": {
+            "get": {
+                "description": "Get all charging sessions for a user with optional status filtering. Works for both B2C and Driver users.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "b2c",
+                    "sessions"
+                ],
+                "summary": "Get user charging sessions",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by status (e.g., active, completed)",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.Session"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/b2c/users/{id}/sustainability": {
             "get": {
                 "description": "Get the sustainability score and carbon ranking for a B2C user",
@@ -736,6 +737,30 @@ const docTemplate = `{
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "/b2c/v2g/rate": {
+            "get": {
+                "description": "Get the current Vehicle-to-Grid rate per kWh",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "b2c"
+                ],
+                "summary": "Get current V2G rate",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     }
                 }
@@ -1631,6 +1656,74 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/charging-stations/{id}/slots": {
+            "get": {
+                "description": "Get available time slots for each connector at a charging station on a given date",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "charging-stations"
+                ],
+                "summary": "Get charging station slot availability",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Station ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Date in YYYY-MM-DD format (defaults to today)",
+                        "name": "date",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.ConnectorSlots"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -3479,7 +3572,7 @@ const docTemplate = `{
         },
         "/fleets/{id}/sessions": {
             "get": {
-                "description": "Get a list of charging sessions for a fleet",
+                "description": "Get a list of charging sessions for a fleet, optionally filtered by status and vehicle",
                 "consumes": [
                     "application/json"
                 ],
@@ -3500,8 +3593,14 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "Filter by status",
+                        "description": "Filter by status (e.g., active, completed)",
                         "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by vehicle ID",
+                        "name": "vehicle_id",
                         "in": "query"
                     },
                     {
@@ -3859,6 +3958,126 @@ const docTemplate = `{
                         "schema": {
                             "type": "object",
                             "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions": {
+            "post": {
+                "description": "Create a new charging session, optionally linked to a booking",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Start a charging session",
+                "parameters": [
+                    {
+                        "description": "Session details",
+                        "name": "session",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CreateSessionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/models.Session"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/{id}/stop": {
+            "patch": {
+                "description": "Stop an active charging session by setting status to completed and calculating final values",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Stop a charging session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.Session"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
                         }
                     }
                 }
@@ -4594,6 +4813,57 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/vehicles/{id}/session": {
+            "get": {
+                "description": "Get the currently active charging session for a vehicle. Returns 404 if no active session.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "vehicle",
+                    "sessions"
+                ],
+                "summary": "Get active session for a vehicle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Vehicle ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.Session"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -4628,6 +4898,26 @@ const docTemplate = `{
             "properties": {
                 "reason": {
                     "type": "string"
+                }
+            }
+        },
+        "handlers.ConnectorSlots": {
+            "type": "object",
+            "properties": {
+                "connector_id": {
+                    "type": "string"
+                },
+                "connector_type": {
+                    "type": "string"
+                },
+                "power_kw": {
+                    "type": "number"
+                },
+                "slots": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handlers.SlotInfo"
+                    }
                 }
             }
         },
@@ -4674,6 +4964,35 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.CreateSessionRequest": {
+            "type": "object",
+            "required": [
+                "connector_id",
+                "user_id",
+                "vehicle_id"
+            ],
+            "properties": {
+                "booking_id": {
+                    "type": "string"
+                },
+                "connector_id": {
+                    "type": "string"
+                },
+                "session_type": {
+                    "description": "CHARGING or V2G, defaults to CHARGING",
+                    "type": "string"
+                },
+                "start_soc": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "vehicle_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "handlers.CreateV2GSessionRequest": {
             "type": "object",
             "required": [
@@ -4696,7 +5015,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "vehicle_id": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -4818,6 +5137,20 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.SlotInfo": {
+            "type": "object",
+            "properties": {
+                "available": {
+                    "type": "boolean"
+                },
+                "price_per_kwh": {
+                    "type": "number"
+                },
+                "time": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.TransferCreditsRequest": {
             "type": "object",
             "required": [
@@ -4883,7 +5216,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.Vehicle"
                 },
                 "vehicle_id": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -4982,7 +5315,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.Vehicle"
                 },
                 "vehicle_id": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -5187,7 +5520,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.Vehicle"
                 },
                 "vehicle_id": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -5337,6 +5670,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "lastUpdate": {
+                    "type": "string"
+                },
+                "license_plate": {
                     "type": "string"
                 },
                 "location": {
@@ -5660,7 +5996,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.Vehicle"
                 },
                 "vehicle_id": {
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -5898,7 +6234,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "is_available": {
                     "type": "boolean"
@@ -5912,8 +6248,17 @@ const docTemplate = `{
                 "latitude": {
                     "type": "number"
                 },
+                "license_plate": {
+                    "type": "string"
+                },
                 "longitude": {
                     "type": "number"
+                },
+                "make": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
                 },
                 "next_service_due": {
                     "type": "string"
@@ -5925,9 +6270,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updated_at": {
-                    "type": "string"
-                },
-                "vehicle_identifier": {
                     "type": "string"
                 },
                 "zone": {

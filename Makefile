@@ -43,9 +43,13 @@ clean:
 	rm -rf backend/tmp/
 	rm -rf frontend/dist/
 
-db-reset:
-	@echo "Resetting database and seeding fresh data..."
-	cd backend && go run scripts/db_fresh.go
+db-seed:
+	@echo "Seeding database data (without truncating tables)..."
+	cd backend && go run ./scripts/dbseed
+
+db-drop:
+	@echo "Dropping all configured database tables (no migrations, no seed)..."
+	cd backend && go run ./scripts/dbdrop
 
 help:
 	@echo "Volt-Link Makefile Commands:"
@@ -56,5 +60,6 @@ help:
 	@echo "  make build-frontend  - Build the production frontend"
 	@echo "  make dev-frontend    - Run the frontend development server"
 	@echo "  make dev             - Run the full stack locally"
-	@echo "  make db-reset        - Deletes and seeds fresh data for all tables"
+	@echo "  make db-seed         - Seed database data only (no truncation)"
+	@echo "  make db-drop         - Drop all configured tables only (no migrations, no seed)"
 	@echo "  make clean           - Remove build artifacts"

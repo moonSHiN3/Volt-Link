@@ -20,7 +20,7 @@ type CancelBookingRequest struct {
 
 type CreateV2GSessionRequest struct {
 	UserID      int64   `json:"user_id" binding:"required"`
-	VehicleID   string  `json:"vehicle_id" binding:"required"`
+	VehicleID   uint    `json:"vehicle_id" binding:"required"`
 	ConnectorID string  `json:"connector_id" binding:"required"`
 	KwhToSell   float64 `json:"kwh_to_sell" binding:"required,gt=0"`
 	StationName string  `json:"station_name"`
@@ -134,7 +134,7 @@ func CreateV2GSession(c *gin.Context) {
 		ID:                  "V2G-" + strconv.FormatInt(time.Now().UnixNano(), 36),
 		ConnectorID:         req.ConnectorID,
 		UserID:              req.UserID,
-		VehicleID:           req.VehicleID,
+		VehicleID:           vehicle.ID,
 		StartTime:           time.Now(),
 		Kwh:                 req.KwhToSell,
 		StationName:         req.StationName,
@@ -160,5 +160,24 @@ func CreateV2GSession(c *gin.Context) {
 		"credits_earned":  creditsEarned,
 		"carbon_saved_kg": session.CarbonSavedKg,
 		"message":         "V2G session started — selling power back to grid",
+	})
+}
+
+// GetV2GRate godoc
+// @Summary Get current V2G rate
+// @Description Get the current Vehicle-to-Grid rate per kWh
+// @Tags b2c
+// @Accept json
+// @Produce json
+// @Success 200 {object} map[string]interface{}
+// @Router /b2c/v2g/rate [get]
+func GetV2GRate(c *gin.Context) {
+	// In production this would come from a configuration or dynamic pricing service
+	validUntil := time.Now().Add(24 * time.Hour).UTC().Format(time.RFC3339)
+
+	c.JSON(http.StatusOK, gin.H{
+		"rate_per_kwh": 6.50,
+		"currency":     "INR",
+		"valid_until":  validUntil,
 	})
 }

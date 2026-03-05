@@ -7,7 +7,7 @@ import (
 type ActionRecommendation struct {
 	ID          string    `json:"id" gorm:"primaryKey;type:text"`
 	FleetID     string    `json:"fleet_id" gorm:"type:text;not null;index"`
-	VehicleID   *string   `json:"vehicle_id" gorm:"type:text;index"`  // Optional, if the action is specific to a vehicle
+	VehicleID   *uint     `json:"vehicle_id" gorm:"index"` // Optional, if the action is specific to a vehicle
 	Priority    string    `json:"priority" gorm:"type:text;not null"` // 'urgent', 'today', 'normal'
 	Type        string    `json:"type" gorm:"type:text;not null"`
 	Title       string    `json:"title" gorm:"type:text;not null"`

@@ -60,7 +60,7 @@ export function filterVehiclesExtended(
   if (searchQuery.trim()) {
     const query = searchQuery.toLowerCase();
     filtered = filtered.filter(v =>
-      v.id.toLowerCase().includes(query) ||
+      String(v.id).toLowerCase().includes(query) ||
       (v.zone || '').toLowerCase().includes(query) ||
       (v.driver?.name || '').toLowerCase().includes(query)
     );
@@ -110,7 +110,7 @@ const serviceItems = [
 ];
 
 function getServiceStatus(vehicle: Vehicle) {
-  const hash = vehicle.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const hash = String(vehicle.id).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
   const daysSince = (hash * 7 + 3) % 120;
   const lastServiceItem = serviceItems[hash % serviceItems.length];
 
@@ -356,7 +356,7 @@ function sortVehicles(vehicles: Vehicle[], column: SortColumn, direction: SortDi
     let cmp = 0;
     switch (column) {
       case "vehicle":
-        cmp = a.id.localeCompare(b.id);
+        cmp = String(a.id).localeCompare(String(b.id));
         break;
       case "battery":
         cmp = a.currentSoc - b.currentSoc;

@@ -58,6 +58,10 @@ func CreateBooking(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	// Reload with station details for the response
+	database.DB.Preload("User").Preload("Vehicle").Preload("Connector.EVSE").Preload("Connector.Tariff").First(&booking, "id = ?", booking.ID)
+
 	c.JSON(http.StatusCreated, booking)
 }
 

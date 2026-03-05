@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"fmt"
 	"math"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -354,4 +356,125 @@ func GetStationForecast(c *gin.Context) {
 			TotalPages: totalPages,
 		},
 	})
+}
+
+// --- Slot Availability ---
+
+type SlotInfo struct {
+	Time        string  `json:"time"`
+	Available   bool    `json:"available"`
+	PricePerKwh float64 `json:"price_per_kwh"`
+}
+
+type ConnectorSlots struct {
+	ConnectorID   string     `json:"connector_id"`
+	ConnectorType string     `json:"connector_type"`
+	PowerKw       float64    `json:"power_kw"`
+	Slots         []SlotInfo `json:"slots"`
+}
+
+// GetStationSlots godoc
+// @Summary Get charging station slot availability
+// @Description Get available time slots for each connector at a charging station on a given date
+// @Tags charging-stations
+// @Accept json
+// @Produce json
+// @Param id path int true "Station ID"
+// @Param date query string false "Date in YYYY-MM-DD format (defaults to today)"
+// @Success 200 {array} ConnectorSlots
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /charging-stations/{id}/slots [get]
+func GetStationSlots(c *gin.Context) {
+	stationID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid station ID"})
+		return
+	}
+
+	// Parse date, default to today
+	dateStr := c.Query("date")
+	var date time.Time
+	if dateStr != "" {
+		date, err = time.Parse("2006-01-02", dateStr)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid date format, use YYYY-MM-DD"})
+			return
+		}
+	} else {
+		now := time.Now()
+		date = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	}
+
+	// Load station with connectors and tariffs
+	var loc models.CPOLocation
+	if err := database.DB.Preload("EVSEs.Connectors.Tariff").First(&loc, stationID).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Station not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Load bookings for this station's connectors on the given date
+	var connectorIDs []string
+	for _, evse := range loc.EVSEs {
+		for _, conn := range evse.Connectors {
+			connectorIDs = append(connectorIDs, conn.ID)
+		}
+	}
+
+	var bookings []models.Booking
+	if len(connectorIDs) > 0 {
+		nextDay := date.AddDate(0, 0, 1)
+		database.DB.Where("connector_id IN ? AND booking_time >= ? AND booking_time < ? AND status NOT IN ?",
+			connectorIDs, date, nextDay, []string{"cancelled"}).
+			Find(&bookings)
+	}
+
+	// Index bookings by connector_id + time slot
+	bookedSlots := map[string]bool{}
+	for _, b := range bookings {
+		key := fmt.Sprintf("%s_%s", b.ConnectorID, b.BookingTime.Format("15:04"))
+		bookedSlots[key] = true
+	}
+
+	// Generate slots for each connector (06:00 to 22:00 in 30-min intervals)
+	var result []ConnectorSlots
+	for _, evse := range loc.EVSEs {
+		for _, conn := range evse.Connectors {
+			pricePerKwh := 12.0 // default
+			if conn.Tariff != nil {
+				pricePerKwh = conn.Tariff.BasePricePerKwh
+			}
+
+			var slots []SlotInfo
+			for hour := 6; hour < 22; hour++ {
+				for _, minute := range []int{0, 30} {
+					timeStr := fmt.Sprintf("%02d:%02d", hour, minute)
+					key := fmt.Sprintf("%s_%s", conn.ID, timeStr)
+					slots = append(slots, SlotInfo{
+						Time:        timeStr,
+						Available:   !bookedSlots[key],
+						PricePerKwh: pricePerKwh,
+					})
+				}
+			}
+
+			result = append(result, ConnectorSlots{
+				ConnectorID:   conn.ID,
+				ConnectorType: conn.ConnectorType,
+				PowerKw:       conn.PowerKw,
+				Slots:         slots,
+			})
+		}
+	}
+
+	if result == nil {
+		result = []ConnectorSlots{}
+	}
+
+	c.JSON(http.StatusOK, result)
 }

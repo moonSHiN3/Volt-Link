@@ -5,7 +5,7 @@ import "time"
 type AIRecommendation struct {
 	ID                   string    `json:"id" gorm:"primaryKey;type:text"`
 	UserID               int64     `json:"user_id" gorm:"not null"`
-	VehicleID            string    `json:"vehicle_id" gorm:"type:text"`
+	VehicleID            *uint     `json:"vehicle_id,omitempty"`
 	EVSEID               string    `json:"evse_id" gorm:"type:text"`
 	ReasonSummary        string    `json:"reason_summary" gorm:"type:text"`
 	CreatedAt            time.Time `json:"created_at" gorm:"autoCreateTime"`

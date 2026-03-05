@@ -3,13 +3,13 @@ package main
 import (
 	"fmt"
 	"log"
+
 	"voltlink-backend/config"
 	"voltlink-backend/database"
-	"voltlink-backend/seed"
 )
 
 func main() {
-	fmt.Println("Starting database reset and fresh seeding...")
+	fmt.Println("Dropping all configured database tables (no migrations, no seed)...")
 
 	cfg := config.Load()
 	if cfg.DatabaseURL == "" {
@@ -18,7 +18,6 @@ func main() {
 
 	database.Connect(cfg.DatabaseURL)
 
-	fmt.Println("Cleaning all tables...")
 	tables := []string{
 		"users", "fleets", "vehicles", "bookings", "cpo_locations",
 		"cpo_consumptions", "cpo_tariffs", "evses", "connectors",
@@ -33,16 +32,11 @@ func main() {
 	}
 
 	for _, table := range tables {
-		if err := database.DB.Exec(fmt.Sprintf("TRUNCATE TABLE %s RESTART IDENTITY CASCADE", table)).Error; err != nil {
-			log.Printf("Warning: Failed to truncate %s (it might not exist yet): %v", table, err)
+		if err := database.DB.Exec(fmt.Sprintf("DROP TABLE IF EXISTS %s CASCADE", table)).Error; err != nil {
+			log.Printf("Warning: Failed to drop %s: %v", table, err)
 		}
 	}
 
-	fmt.Println("Running migrations...")
-	database.Migrate()
-
-	fmt.Println("Seeding fresh data...")
-	seed.Run(database.DB)
-
-	fmt.Println("Database reset and seeding completed successfully!")
+	fmt.Println("Finished dropping tables. Database is now without these tables.")
 }
+

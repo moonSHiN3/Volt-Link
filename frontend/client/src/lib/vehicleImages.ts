@@ -22,8 +22,9 @@ const FALLBACK_IMAGES = [
   ...EV_IMAGES["compact"],
 ];
 
-function numericHash(id: string): number {
-  return Math.abs(id.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7)) >>> 0;
+function numericHash(id: unknown): number {
+  const str = String(id ?? "");
+  return Math.abs(str.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7)) >>> 0;
 }
 
 export function getVehicleImageUrl(

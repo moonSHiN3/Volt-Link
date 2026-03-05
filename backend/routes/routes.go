@@ -37,6 +37,7 @@ func SetupRouter() *gin.Engine {
 		v1.PUT("/users/:id", handlers.UpdateUser)
 		v1.DELETE("/users/:id", handlers.DeleteUser)
 		v1.GET("/users/:id/bookings", handlers.GetUserBookings)
+		v1.GET("/users/:id/sessions", handlers.GetUserSessions)
 		v1.GET("/users/:id/compliance-logs", handlers.GetUserComplianceLogs)
 
 		v1.GET("/fleets", handlers.GetFleets)
@@ -60,6 +61,7 @@ func SetupRouter() *gin.Engine {
 
 		v1.GET("/vehicles/:id", handlers.GetVehicle)
 		v1.GET("/vehicles/:id/extended", handlers.GetExtendedVehicle)
+		v1.GET("/vehicles/:id/session", handlers.GetVehicleActiveSession)
 		v1.POST("/vehicles", handlers.CreateVehicle)
 		v1.PUT("/vehicles/:id", handlers.UpdateVehicle)
 		v1.DELETE("/vehicles/:id", handlers.DeleteVehicle)
@@ -75,6 +77,7 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/charging-stations/:id/issues", handlers.ReportStationIssue)
 		v1.GET("/charging-stations/:id/issues", handlers.GetStationIssues)
 		v1.GET("/charging-stations/:id/rates", handlers.GetStationRates)
+		v1.GET("/charging-stations/:id/slots", handlers.GetStationSlots)
 		v1.GET("/charging-stations/:id/forecast", handlers.GetStationForecast)
 
 		v1.GET("/recommendations/:id", handlers.GetRecommendation)
@@ -86,6 +89,9 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/bookings", handlers.CreateBooking)
 		v1.PUT("/bookings/:id", handlers.UpdateBooking)
 		v1.DELETE("/bookings/:id", handlers.DeleteBooking)
+
+		v1.POST("/sessions", handlers.CreateSession)
+		v1.PATCH("/sessions/:id/stop", handlers.StopSession)
 
 		v1.GET("/energy-sources", handlers.GetEnergySources)
 		v1.GET("/energy-sources/:id", handlers.GetEnergySource)
@@ -131,7 +137,7 @@ func SetupRouter() *gin.Engine {
 			b2c.GET("/users/:id/sustainability", handlers.GetSustainabilityScore)
 
 			// Live Session
-			b2c.GET("/users/:id/active-session", handlers.GetActiveSession)
+			b2c.GET("/users/:id/session", handlers.GetUserSessions)
 
 			// Credits
 			b2c.GET("/users/:id/credits", handlers.GetUserCredits)
@@ -147,6 +153,7 @@ func SetupRouter() *gin.Engine {
 
 			// V2G
 			b2c.POST("/v2g/sessions", handlers.CreateV2GSession)
+			b2c.GET("/v2g/rate", handlers.GetV2GRate)
 
 		}
 	}

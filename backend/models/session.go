@@ -13,7 +13,7 @@ type Session struct {
 	Kwh                 float64    `json:"kwh" gorm:"type:numeric"`
 	TotalCost           float64    `json:"total_cost" gorm:"type:numeric"`
 	StationName         string     `json:"station_name" gorm:"type:text"`
-	VehicleID           string     `json:"vehicle_id" gorm:"type:text"`
+	VehicleID           uint       `json:"vehicle_id"`
 	StartSoc            int        `json:"start_soc" gorm:"type:integer"`
 	CurrentSoc          int        `json:"current_soc" gorm:"type:integer"`
 	ChargingRateKw      float64    `json:"charging_rate_kw" gorm:"type:numeric"`

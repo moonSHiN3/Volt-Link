@@ -203,8 +203,8 @@ func GetSustainabilityScore(c *gin.Context) {
 
 // GetUserSessions godoc
 // @Summary Get user charging sessions
-// @Description Get all charging sessions for a B2C user with optional status filtering
-// @Tags b2c
+// @Description Get all charging sessions for a user with optional status filtering. Works for both B2C and Driver users.
+// @Tags b2c, sessions
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -212,8 +212,8 @@ func GetSustainabilityScore(c *gin.Context) {
 // @Success 200 {array} models.Session
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/active-session [get]
-func GetActiveSession(c *gin.Context) {
+// @Router /b2c/users/{id}/session [get]
+func GetUserSessions(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
