@@ -1,16 +1,18 @@
 import {
-  LayoutDashboard,
+  SquaresFour,
   Car,
-  Zap,
-  BarChart3,
+  Lightning,
+  ChartBar,
   Bell,
-  Settings,
+  Gear,
   MapPin,
   BatteryCharging,
   Users,
   FileText,
-} from "lucide-react";
-import { Sliders as PhSliders } from "@phosphor-icons/react";
+  Sliders,
+  CurrencyCircleDollar,
+  CaretUp,
+} from "@phosphor-icons/react";
 import { useLocation, Link } from "wouter";
 import {
   Sidebar,
@@ -30,45 +32,44 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronUp } from "lucide-react";
 import { useRole } from "@/providers/RoleProvider";
 
 const mainNav = [
-  { title: "Fleet Status", url: "/", icon: LayoutDashboard },
+  { title: "Fleet Status", url: "/", icon: SquaresFour },
   { title: "Vehicle Management", url: "/fleet", icon: Car },
   { title: "Fleet Logs", url: "/fleet/logs", icon: FileText },
   { title: "Drivers", url: "/drivers", icon: Users },
 ];
 
 const insightNav = [
-  { title: "Analytics", url: "/analytics", icon: BarChart3 },
+  { title: "Analytics", url: "/analytics", icon: ChartBar },
   { title: "Charging", url: "/charging", icon: BatteryCharging },
   { title: "Alerts", url: "/alerts", icon: Bell },
 ];
 
 const settingsNav = [
-  { title: "Settings", url: "/settings", icon: Settings },
+  { title: "Settings", url: "/settings", icon: Gear },
 ];
 
 const discomMainNav = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Power Generation", url: "/discom/power", icon: Zap },
-  { title: "Demand & Load", url: "/discom/demand", icon: BarChart3 },
+  { title: "Dashboard", url: "/", icon: SquaresFour },
+  { title: "Power Generation", url: "/discom/power", icon: Lightning },
+  { title: "Demand & Load", url: "/discom/demand", icon: ChartBar },
 ];
 
 const discomInsightNav = [
-  { title: "Rate Config", url: "/discom/rates", icon: PhSliders },
-  { title: "Credits", url: "/discom/credits", icon: BatteryCharging },
+  { title: "Rate Config", url: "/discom/rates", icon: Sliders },
+  { title: "Credits", url: "/discom/credits", icon: CurrencyCircleDollar },
 ];
 
 const cpoMainNav = [
-  { title: "Charging Station Status", url: "/", icon: LayoutDashboard },
+  { title: "Charging Station Status", url: "/", icon: SquaresFour },
   { title: "Stations", url: "/stations", icon: MapPin },
 ];
 
 const cpoInsightNav = [
-  { title: "Performance", url: "/performance", icon: BarChart3 },
-  { title: "Revenue", url: "/revenue", icon: Zap },
+  { title: "Performance", url: "/performance", icon: ChartBar },
+  { title: "Revenue", url: "/revenue", icon: Lightning },
 ];
 
 export function AppSidebar() {
@@ -99,7 +100,7 @@ export function AppSidebar() {
                     isActive={location === item.url}
                   >
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                      <item.icon className="w-4 h-4" />
+                      <item.icon className="w-4 h-4" weight="duotone" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -122,7 +123,7 @@ export function AppSidebar() {
                       isActive={location === item.url}
                     >
                       <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                        <item.icon className="w-4 h-4" />
+                        <item.icon className="w-4 h-4" weight="duotone" />
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -142,7 +143,7 @@ export function AppSidebar() {
                     isActive={location === item.url}
                   >
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                      <item.icon className="w-4 h-4" />
+                      <item.icon className="w-4 h-4" weight="duotone" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -169,7 +170,7 @@ export function AppSidebar() {
                   {role === "CPO" ? "CPO001" : role === "DISCOM_MANAGER" ? "DISCOM001" : "FLEET001"}
                 </span>
               </div>
-              <ChevronUp className="w-4 h-4 text-muted-foreground ml-auto group-data-[collapsible=icon]:hidden" />
+              <CaretUp className="w-4 h-4 text-muted-foreground ml-auto group-data-[collapsible=icon]:hidden" weight="duotone" />
             </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-[200px]">
