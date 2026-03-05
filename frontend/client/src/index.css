@@ -1637,18 +1637,15 @@
 }
 
 .dark .voltlink-tooltip {
-  background: linear-gradient(
-    160deg,
-    rgba(18, 32, 40, 0.96) 0%,
-    rgba(12, 24, 30, 0.98) 100%
-  );
-  border: 1px solid rgba(48, 64, 76, 0.6);
+  background: rgba(10, 20, 25, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(48, 64, 76, 0.5);
   color: #F2F5F7;
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.5),
     0 2px 8px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .voltlink-tooltip[data-side="right"] {
@@ -1667,9 +1664,9 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 .dark .voltlink-tooltip[data-side="right"]::after {
-  background: rgba(18, 32, 40, 0.96);
-  border-left: 1px solid rgba(48, 64, 76, 0.6);
-  border-bottom: 1px solid rgba(48, 64, 76, 0.6);
+  background: rgba(10, 20, 25, 0.85);
+  border-left: 1px solid rgba(48, 64, 76, 0.5);
+  border-bottom: 1px solid rgba(48, 64, 76, 0.5);
 }
 
 /* ─── Map Tooltip — Simulated Glassmorphism ─── */
@@ -1795,17 +1792,14 @@
 }
 
 .dark .voltlink-data-tooltip {
-  background: linear-gradient(
-    160deg,
-    rgba(18, 32, 40, 0.96) 0%,
-    rgba(12, 24, 30, 0.98) 100%
-  ) !important;
-  border: 1px solid rgba(48, 64, 76, 0.6) !important;
+  background: rgba(10, 20, 25, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(48, 64, 76, 0.5) !important;
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.5),
     0 2px 8px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.04) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 .voltlink-data-tooltip .vdt-muted { color: rgba(0, 0, 0, 0.5); }

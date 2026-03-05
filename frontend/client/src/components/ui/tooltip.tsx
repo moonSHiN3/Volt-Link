@@ -21,7 +21,6 @@ const TooltipContent = React.forwardRef<
       sideOffset={sideOffset}
       className={cn(
         "voltlink-tooltip z-50 overflow-visible rounded-md px-3 py-1.5 text-sm font-medium",
-        "animate-in fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
         className
       )}
       {...props}
