@@ -148,42 +148,27 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
 
     if (percentage < 100 && particlesContainer) {
       const particles = particlesContainer.children;
+      const waitTime = cycleDuration - shimmerDuration;
+
       Array.from(particles).forEach((particle, i) => {
         const el = particle as HTMLElement;
-        const trailOffset = 0.15 + i * 0.08;
-        const particleDuration = 0.7 + Math.random() * 0.4;
+        const trailOffset = 0.15 + i * 0.1;
+        const particleSpeed = 0.7 + Math.random() * 0.3;
         const firstDelay = staggerDelay + 1 + trailOffset;
 
-        gsap.set(el, { left: "0%", opacity: 0, y: (Math.random() - 0.5) * 6 });
-
-        gsap.to(el, {
-          left: "100%",
-          duration: particleDuration,
-          delay: firstDelay,
+        const tl = gsap.timeline({
           repeat: -1,
-          repeatDelay: cycleDuration - particleDuration,
-          ease: "power1.out",
-          onRepeat: () => {
-            gsap.set(el, { y: (Math.random() - 0.5) * 6 });
-          },
+          delay: firstDelay,
+          repeatDelay: waitTime,
         });
 
-        gsap.fromTo(
-          el,
-          { opacity: 0 },
-          {
-            keyframes: [
-              { opacity: 0, duration: 0 },
-              { opacity: 1, duration: particleDuration * 0.12 },
-              { opacity: 1, duration: particleDuration * 0.58 },
-              { opacity: 0, duration: particleDuration * 0.3 },
-            ],
-            delay: firstDelay,
-            repeat: -1,
-            repeatDelay: cycleDuration - particleDuration,
-            ease: "none",
-          },
-        );
+        tl.set(el, { left: "5%", opacity: 0, y: (Math.random() - 0.5) * 4 });
+        tl.to(el, { opacity: 1, duration: 0.08 });
+        tl.to(el, { left: "90%", duration: particleSpeed, ease: "power1.out" }, "<");
+        tl.to(el, { opacity: 0, duration: 0.15 }, `-=${0.15}`);
+        tl.add(() => {
+          gsap.set(el, { y: (Math.random() - 0.5) * 4 });
+        });
       });
     }
 
