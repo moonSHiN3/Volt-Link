@@ -1,5 +1,9 @@
 package seed
 
+// Package seed initializes a fresh VoltLink database with demo data.
+// It is primarily intended for new development/test databases but is
+// reasonably safe to re-run thanks to basic idempotency checks.
+
 import (
 	"fmt"
 	"log"
@@ -11,94 +15,145 @@ import (
 )
 
 func Run(db *gorm.DB) {
-	fmt.Println("Checking database seeding...")
+	fmt.Println("Starting database seeding for fresh setup...")
 
-	var userCount int64
-	db.Model(&models.User{}).Count(&userCount)
-	if userCount == 0 {
+	seedCoreDomain(db)
+	seedChargingInfra(db)
+	seedOperationalData(db)
+	seedForecastsAndAnalytics(db)
+	seedB2CFeatures(db)
+
+	fmt.Println("Database seeding completed!")
+}
+
+// seedCoreDomain seeds core entities like users, energy sources, fleets and vehicles.
+func seedCoreDomain(db *gorm.DB) {
+	var count int64
+
+	db.Model(&models.User{}).Count(&count)
+	if count == 0 {
 		seedUsers(db)
 	}
 
-	var energySourceCount int64
-	db.Model(&models.EnergySource{}).Count(&energySourceCount)
-	if energySourceCount == 0 {
+	db.Model(&models.EnergySource{}).Count(&count)
+	if count == 0 {
 		seedEnergySources(db)
 	}
 
-	var fleetCount int64
-	db.Model(&models.Fleet{}).Count(&fleetCount)
-	if fleetCount == 0 {
+	db.Model(&models.Fleet{}).Count(&count)
+	if count == 0 {
 		seedFleets(db)
 	}
 
-	var vehicleCount int64
-	db.Model(&models.Vehicle{}).Count(&vehicleCount)
-	if vehicleCount == 0 {
+	db.Model(&models.Vehicle{}).Count(&count)
+	if count == 0 {
 		seedVehicles(db)
 	}
+}
 
-	var alertCount int64
-	db.Model(&models.Alert{}).Count(&alertCount)
-	if alertCount == 0 {
+// seedChargingInfra seeds grid locations/tariffs and CPO infrastructure.
+func seedChargingInfra(db *gorm.DB) {
+	var count int64
+
+	db.Model(&models.GridLocation{}).Count(&count)
+	if count == 0 {
+		seedGridLocations(db)
+	}
+
+	db.Model(&models.GridTariff{}).Count(&count)
+	if count == 0 {
+		seedGridTariffs(db)
+	}
+
+	db.Model(&models.CPOLocation{}).Count(&count)
+	if count == 0 {
+		seedCPOLocations(db)
+	}
+
+	db.Model(&models.CPOTariff{}).Count(&count)
+	if count == 0 {
+		seedCPOTariffs(db)
+	}
+
+	db.Model(&models.EVSE{}).Count(&count)
+	if count == 0 {
+		seedEVSEs(db)
+	}
+
+	db.Model(&models.Connector{}).Count(&count)
+	if count == 0 {
+		seedConnectors(db)
+	}
+}
+
+// seedOperationalData seeds alerts, usage/cost data, bookings, sessions, AI insights and credits.
+func seedOperationalData(db *gorm.DB) {
+	var count int64
+
+	db.Model(&models.Alert{}).Count(&count)
+	if count == 0 {
 		seedAlerts(db)
 	}
 
-	var costCount int64
-	db.Model(&models.CostDataPoint{}).Count(&costCount)
-	if costCount == 0 {
+	db.Model(&models.CostDataPoint{}).Count(&count)
+	if count == 0 {
 		seedCostData(db)
 	}
 
-	var usageCount int64
-	db.Model(&models.UsageDataPoint{}).Count(&usageCount)
-	if usageCount == 0 {
+	db.Model(&models.UsageDataPoint{}).Count(&count)
+	if count == 0 {
 		seedUsageData(db)
 	}
 
-	// For existing vehicles, we might want to update them with new fields if they are missing
-	// but for now, we'll stick to basic seeding of new tables.
+	db.Model(&models.Booking{}).Count(&count)
+	if count == 0 {
+		seedBookings(db)
+	}
 
-	seedGridLocations(db)
-	seedGridTariffs(db)
-	seedCPOLocations(db)
-	seedCPOTariffs(db)
-	seedEVSEs(db)
-	seedConnectors(db)
-	seedBookings(db)
-	seedSessions(db)
+	db.Model(&models.Session{}).Count(&count)
+	if count == 0 {
+		seedSessions(db)
+	}
+
 	seedAIRecommendations(db)
 	seedActionRecommendations(db)
 	seedDriverComplianceLogs(db)
 	seedEnergyCreditAccounts(db)
-	seedCPOConsumption(db)
 
-	var discomPowerGenerationCount int64
-	db.Model(&models.DiscomPowerGeneration{}).Count(&discomPowerGenerationCount)
-	if discomPowerGenerationCount == 0 {
+	db.Model(&models.CPOConsumption{}).Count(&count)
+	if count == 0 {
+		seedCPOConsumption(db)
+	}
+}
+
+// seedForecastsAndAnalytics seeds power generation and demand forecasts.
+func seedForecastsAndAnalytics(db *gorm.DB) {
+	var count int64
+
+	db.Model(&models.DiscomPowerGeneration{}).Count(&count)
+	if count == 0 {
 		seedDiscomPowerGeneration(db)
 	}
 
-	var discomDemandForecastCount int64
-	db.Model(&models.DiscomDemandForecast{}).Count(&discomDemandForecastCount)
-	if discomDemandForecastCount == 0 {
+	db.Model(&models.DiscomDemandForecast{}).Count(&count)
+	if count == 0 {
 		seedDiscomDemandForecast(db)
 	}
 
-	var cpoDemandForecastCount int64
-	db.Model(&models.CPODemandForecast{}).Count(&cpoDemandForecastCount)
-	if cpoDemandForecastCount == 0 {
+	db.Model(&models.CPODemandForecast{}).Count(&count)
+	if count == 0 {
 		seedCPODemandForecast(db)
 	}
+}
 
-	// B2C features seeding
+// seedB2CFeatures seeds B2C-specific entities and demo data.
+func seedB2CFeatures(db *gorm.DB) {
 	seedB2CFamilyMembers(db)
 	seedB2CStationRatings(db)
 	seedB2CSustainabilityScores(db)
 	seedB2CV2GSessions(db)
 	seedB2CStationIssueReports(db)
 	seedB2CCancelledBookings(db)
-
-	fmt.Println("Database check/seeding completed!")
 }
 
 func seedUsers(db *gorm.DB) {
@@ -154,7 +209,7 @@ func seedVehicles(db *gorm.DB) {
 	driver4 := int64(7)
 
 	vehicles := []models.Vehicle{
-		{FleetID: "FLEET001", LicensePlate: "KA04MS2045", BatteryCapacityKwh: 75.0, EfficiencyKmPerKwh: 6.2, CurrentSoc: 64, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver1, Latitude: 12.9716, Longitude: 77.5946, Zone: "Indiranagar HQ", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute)), LastServiceDate: timePtr(now.AddDate(0, -2, -15)), NextServiceDue: timePtr(now.AddDate(0, 3, 15))},
+		{FleetID: "FLEET001", LicensePlate: "KA04MS2045", Make: "Tata", Model: "Nexon EV Max", BatteryCapacityKwh: 75.0, EfficiencyKmPerKwh: 6.2, CurrentSoc: 64, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver1, Latitude: 12.9716, Longitude: 77.5946, Zone: "Indiranagar HQ", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute)), LastServiceDate: timePtr(now.AddDate(0, -2, -15)), NextServiceDue: timePtr(now.AddDate(0, 3, 15))},
 		{FleetID: "FLEET001", LicensePlate: "KA03DL1523", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 15, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver2, Latitude: 12.9352, Longitude: 77.6245, Zone: "Koramangala South", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
 		{FleetID: "FLEET001", LicensePlate: "KA01HS2992", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 18, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver3, Latitude: 12.9100, Longitude: 77.6400, Zone: "HSR Sector 2", LastLocationUpdate: timePtr(now.Add(-1 * time.Hour))},
 		{FleetID: "FLEET001", LicensePlate: "KA02BT4789", BatteryCapacityKwh: 45.0, EfficiencyKmPerKwh: 7.2, CurrentSoc: 32, Status: "active", IsAvailable: true, Type: "pro", DriverID: &driver4, Latitude: 12.9000, Longitude: 77.6000, Zone: "BTM Layout", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
@@ -181,15 +236,8 @@ func seedVehicles(db *gorm.DB) {
 	}
 
 	for _, v := range vehicles {
-		var existing models.Vehicle
-		if err := db.First(&existing, "license_plate = ?", v.LicensePlate).Error; err == nil {
-			if err := db.Model(&existing).Updates(v).Error; err != nil {
-				log.Printf("Error updating vehicle %s: %v", v.LicensePlate, err)
-			}
-		} else {
-			if err := db.Create(&v).Error; err != nil {
-				log.Printf("Error seeding vehicle %s: %v", v.LicensePlate, err)
-			}
+		if err := createOrUpdateVehicleByPlate(db, v); err != nil {
+			log.Printf("Error seeding vehicle %s: %v", v.LicensePlate, err)
 		}
 	}
 }
@@ -457,6 +505,38 @@ func seedAIRecommendations(db *gorm.DB) {
 		{ID: "REC004", UserID: 6, VehicleID: vehicleIDs["VH005"], EVSEID: "EVSE009", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 180, PredictedWaitTime: 0, PredictedRevenueLoss: 0},
 		{ID: "REC005", UserID: 7, VehicleID: vehicleIDs["VH008"], EVSEID: "EVSE010", ReasonSummary: "High load on current grid - shift to alternative station", Type: "CHARGE LATER", Status: "DECLINED", PredictedCost: 550, PredictedWaitTime: 45, PredictedRevenueLoss: 80},
 		{ID: "REC006", UserID: 4, VehicleID: vehicleIDs["VH009"], EVSEID: "EVSE002", ReasonSummary: "Backup station suggested due to congestion", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 310, PredictedWaitTime: 10, PredictedRevenueLoss: 0},
+	}
+
+	// Also attach a couple of sample recommendations directly to vehicle ID 25
+	// so that /vehicles/25/recommendations has demo data in a fresh DB.
+	var v25 models.Vehicle
+	if err := db.First(&v25, "id = ?", 25).Error; err == nil {
+		recs = append(recs,
+			models.AIRecommendation{
+				ID:                   "REC-V25-01",
+				UserID:               4,
+				VehicleID:            &v25.ID,
+				EVSEID:               "EVSE001",
+				ReasonSummary:        "Battery at 18% - charge now at nearest fast charger",
+				Type:                 "CHARGE NOW",
+				Status:               "WAITING",
+				PredictedCost:        320,
+				PredictedWaitTime:    5,
+				PredictedRevenueLoss: 90,
+			},
+			models.AIRecommendation{
+				ID:                   "REC-V25-02",
+				UserID:               4,
+				VehicleID:            &v25.ID,
+				EVSEID:               "EVSE004",
+				ReasonSummary:        "Shift to off-peak slot in 2 hours to save cost",
+				Type:                 "CHARGE LATER",
+				Status:               "WAITING",
+				PredictedCost:        210,
+				PredictedWaitTime:    120,
+				PredictedRevenueLoss: 40,
+			},
+		)
 	}
 	if err := db.Create(&recs).Error; err != nil {
 		log.Printf("Error seeding AI recommendations: %v", err)
@@ -866,7 +946,7 @@ func seedB2CV2GSessions(db *gorm.DB) {
 
 	// B2C personal vehicles
 	b2cVehicles := []models.Vehicle{
-		{FleetID: "FLEET001", LicensePlate: "KA04TN2045", BatteryCapacityKwh: 40.5, EfficiencyKmPerKwh: 7.5, CurrentSoc: 72, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(11), Latitude: 12.9350, Longitude: 77.6200, Zone: "Koramangala", LastLocationUpdate: timePtr(now)},
+		{FleetID: "FLEET001", LicensePlate: "KA04TN2045", Make: "Tata", Model: "Nexon EV Max", BatteryCapacityKwh: 40.5, EfficiencyKmPerKwh: 7.5, CurrentSoc: 72, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(11), Latitude: 12.9350, Longitude: 77.6200, Zone: "Koramangala", LastLocationUpdate: timePtr(now)},
 		{FleetID: "FLEET001", LicensePlate: "DE02MG3344", BatteryCapacityKwh: 50.3, EfficiencyKmPerKwh: 8.1, CurrentSoc: 55, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(12), Latitude: 12.9780, Longitude: 77.6410, Zone: "Indiranagar", LastLocationUpdate: timePtr(now)},
 		{FleetID: "FLEET001", LicensePlate: "WB05HI7788", BatteryCapacityKwh: 58.0, EfficiencyKmPerKwh: 9.0, CurrentSoc: 85, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(13), Latitude: 12.9120, Longitude: 77.6450, Zone: "HSR Layout", LastLocationUpdate: timePtr(now)},
 	}
@@ -874,20 +954,17 @@ func seedB2CV2GSessions(db *gorm.DB) {
 	// Upsert B2C vehicles and capture their IDs by license plate
 	b2cVehicleIDs := make(map[string]uint, len(b2cVehicles))
 	for _, v := range b2cVehicles {
-		var ex models.Vehicle
-		if err := db.First(&ex, "license_plate = ?", v.LicensePlate).Error; err != nil {
-			if err := db.Create(&v).Error; err != nil {
-				log.Printf("Error seeding B2C vehicle %s: %v", v.LicensePlate, err)
-				continue
-			}
-			b2cVehicleIDs[v.LicensePlate] = v.ID
-		} else {
-			if err := db.Model(&ex).Updates(v).Error; err != nil {
-				log.Printf("Error updating B2C vehicle %s: %v", v.LicensePlate, err)
-				continue
-			}
-			b2cVehicleIDs[v.LicensePlate] = ex.ID
+		if err := createOrUpdateVehicleByPlate(db, v); err != nil {
+			log.Printf("Error seeding B2C vehicle %s: %v", v.LicensePlate, err)
+			continue
 		}
+
+		var stored models.Vehicle
+		if err := db.First(&stored, "license_plate = ?", v.LicensePlate).Error; err != nil {
+			log.Printf("Error fetching B2C vehicle %s after upsert: %v", v.LicensePlate, err)
+			continue
+		}
+		b2cVehicleIDs[v.LicensePlate] = stored.ID
 	}
 
 	// Helper to get B2C vehicle ID by license plate
@@ -1239,6 +1316,16 @@ func seedB2CCancelledBookings(db *gorm.DB) {
 
 func int64Ptr(i int64) *int64 {
 	return &i
+}
+
+// createOrUpdateVehicleByPlate upserts a vehicle row based on its license plate.
+// This keeps demo data stable across fresh seeds while remaining re-runnable in dev.
+func createOrUpdateVehicleByPlate(db *gorm.DB, v models.Vehicle) error {
+	var existing models.Vehicle
+	if err := db.First(&existing, "license_plate = ?", v.LicensePlate).Error; err == nil {
+		return db.Model(&existing).Updates(v).Error
+	}
+	return db.Create(&v).Error
 }
 
 // buildVehicleIDMap maps legacy VHxxx codes used in seed data to concrete vehicle IDs

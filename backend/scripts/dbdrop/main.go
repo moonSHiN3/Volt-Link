@@ -22,7 +22,7 @@ func main() {
 		"users", "fleets", "vehicles", "bookings", "cpo_locations",
 		"cpo_consumptions", "cpo_tariffs", "evses", "connectors",
 		"energy_sources", "grid_locations", "grid_tariffs",
-		"grid_pricing_change_logs", "ai_recommendations", "sessions",
+		"grid_pricing_change_logs", "ai_recommendations", "action_recommendations", "sessions",
 		"energy_credit_accounts", "energy_credit_transactions",
 		"driver_compliance_logs", "alerts", "cost_data_points",
 		"usage_data_points", "discom_power_generations",

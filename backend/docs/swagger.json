@@ -5262,7 +5262,7 @@
                 },
                 "vehicle_id": {
                     "description": "Optional, if the action is specific to a vehicle",
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -5649,6 +5649,9 @@
                         }
                     }
                 },
+                "battery_capacity_kwh": {
+                    "type": "number"
+                },
                 "driver": {
                     "type": "object",
                     "properties": {
@@ -5659,6 +5662,12 @@
                             "type": "string"
                         }
                     }
+                },
+                "efficiency_km_per_kwh": {
+                    "type": "number"
+                },
+                "fleet_id": {
+                    "type": "string"
                 },
                 "id": {
                     "type": "string"
@@ -5687,6 +5696,12 @@
                             "type": "string"
                         }
                     }
+                },
+                "make": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
                 },
                 "range": {
                     "type": "object",

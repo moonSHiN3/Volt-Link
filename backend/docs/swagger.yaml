@@ -270,7 +270,7 @@ definitions:
         $ref: '#/definitions/models.Vehicle'
       vehicle_id:
         description: Optional, if the action is specific to a vehicle
-        type: string
+        type: integer
     type: object
   models.Booking:
     properties:
@@ -525,6 +525,8 @@ definitions:
           status:
             type: string
         type: object
+      battery_capacity_kwh:
+        type: number
       driver:
         properties:
           id:
@@ -532,6 +534,10 @@ definitions:
           name:
             type: string
         type: object
+      efficiency_km_per_kwh:
+        type: number
+      fleet_id:
+        type: string
       id:
         type: string
       lastUpdate:
@@ -550,6 +556,10 @@ definitions:
           zone:
             type: string
         type: object
+      make:
+        type: string
+      model:
+        type: string
       range:
         properties:
           estimated:

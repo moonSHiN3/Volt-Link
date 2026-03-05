@@ -5268,7 +5268,7 @@ const docTemplate = `{
                 },
                 "vehicle_id": {
                     "description": "Optional, if the action is specific to a vehicle",
-                    "type": "string"
+                    "type": "integer"
                 }
             }
         },
@@ -5655,6 +5655,9 @@ const docTemplate = `{
                         }
                     }
                 },
+                "battery_capacity_kwh": {
+                    "type": "number"
+                },
                 "driver": {
                     "type": "object",
                     "properties": {
@@ -5665,6 +5668,12 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
+                },
+                "efficiency_km_per_kwh": {
+                    "type": "number"
+                },
+                "fleet_id": {
+                    "type": "string"
                 },
                 "id": {
                     "type": "string"
@@ -5693,6 +5702,12 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
+                },
+                "make": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
                 },
                 "range": {
                     "type": "object",

@@ -172,8 +172,13 @@ func GetExtendedVehicle(c *gin.Context) {
 
 	ev := models.ExtendedVehicle{
 		ID:           fmt.Sprintf("%d", v.ID),
+		FleetID:      v.FleetID,
 		Type:         v.Type,
 		LicensePlate: v.LicensePlate,
+		Make:         v.Make,
+		Model:        v.Model,
+		CapacityKwh:  v.BatteryCapacityKwh,
+		Efficiency:   v.EfficiencyKmPerKwh,
 		Status:       v.Status,
 	}
 
