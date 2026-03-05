@@ -69,6 +69,12 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       : percentage <= 40
         ? "text-[#f97316]"
         : "text-[#04eaaa]";
+  const barGradient =
+    percentage <= 20
+      ? "linear-gradient(90deg, #b91c1c, #ff4444)"
+      : percentage <= 40
+        ? "linear-gradient(90deg, #c2410c, #f97316)"
+        : undefined;
 
   useEffect(() => {
     const bar = barRef.current;
@@ -203,14 +209,14 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
         {percentage < 100 && (
           <div
             ref={glowRef}
-            className="absolute top-0 left-0 h-full rounded-full bg-gradient-primary blur-sm"
-            style={{ width: `${percentage}%`, opacity: 0.4 }}
+            className={`absolute top-0 left-0 h-full rounded-full blur-sm ${barGradient ? '' : 'bg-gradient-primary'}`}
+            style={{ width: `${percentage}%`, opacity: 0.4, ...(barGradient ? { background: barGradient } : {}) }}
           />
         )}
         <div
           ref={barRef}
-          className="absolute top-0 left-0 h-full bg-gradient-primary rounded-full overflow-hidden"
-          style={{ width: `${percentage}%` }}
+          className={`absolute top-0 left-0 h-full rounded-full overflow-hidden ${barGradient ? '' : 'bg-gradient-primary'}`}
+          style={{ width: `${percentage}%`, ...(barGradient ? { background: barGradient } : {}) }}
         >
           {percentage < 100 && (
             <div
