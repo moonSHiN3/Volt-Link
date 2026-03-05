@@ -292,7 +292,7 @@ export default function Fleet() {
         </div>
       </header>
 
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div className="flex items-center justify-between mb-6 gap-3">
         <div className="tab-group">
           <button
             className={cn("tab-button", activeTab === "active" && "active")}
