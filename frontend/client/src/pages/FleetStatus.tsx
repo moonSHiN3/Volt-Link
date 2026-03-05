@@ -192,7 +192,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             <div className="absolute top-3 right-3 z-[1000]">
               <div className={cn(
                 "flex rounded-lg overflow-hidden shadow-lg backdrop-blur-[20px]",
-                isDark ? "bg-white/[0.08] border border-white/[0.15] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/[0.85] border border-black/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
+                isDark ? "bg-[#152128]/80 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/80 border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
               )}>
                 {(["all", "evs", "stations"] as const).map((f) => (
                   <button
@@ -213,14 +213,14 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             </div>
             <div className={cn(
               "absolute bottom-4 right-4 z-[1000] flex flex-col gap-0 rounded-xl overflow-hidden backdrop-blur-[20px]",
-              isDark ? "bg-white/[0.08] border border-white/[0.15] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/[0.85] border border-black/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
+              isDark ? "bg-[#152128]/80 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/80 border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
             )}>
               <button
                 className={cn(
                   "w-9 h-9 flex items-center justify-center transition-colors border-b",
                   isDark
-                    ? "text-[#E5EAED] hover:text-[#F2F5F7] hover:bg-white/[0.06] border-white/[0.1]"
-                    : "text-neutral-700 hover:bg-black/[0.04] border-black/[0.06]"
+                    ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                    : "text-neutral-700 hover:bg-neutral-100 border-black/10"
                 )}
                 onClick={() => map.current?.zoomIn()}
                 data-testid="button-map-zoom-in"
@@ -231,8 +231,8 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                 className={cn(
                   "w-9 h-9 flex items-center justify-center transition-colors border-b",
                   isDark
-                    ? "text-[#E5EAED] hover:text-[#F2F5F7] hover:bg-white/[0.06] border-white/[0.1]"
-                    : "text-neutral-700 hover:bg-black/[0.04] border-black/[0.06]"
+                    ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                    : "text-neutral-700 hover:bg-neutral-100 border-black/10"
                 )}
                 onClick={() => map.current?.zoomOut()}
                 data-testid="button-map-zoom-out"
@@ -243,8 +243,8 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                 className={cn(
                   "w-9 h-9 flex items-center justify-center transition-colors",
                   isDark
-                    ? "text-[#E5EAED] hover:text-[#F2F5F7] hover:bg-white/[0.06]"
-                    : "text-neutral-700 hover:bg-black/[0.04]"
+                    ? "text-[#E5EAED] hover:bg-[#243038]"
+                    : "text-neutral-700 hover:bg-neutral-100"
                 )}
                 onClick={() => {
                   const wrapper = mapContainer.current?.closest('.fleet-map-wrapper') as HTMLElement | null;
