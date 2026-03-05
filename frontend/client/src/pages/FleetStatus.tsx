@@ -38,6 +38,7 @@ interface MapTooltipData {
   vehicleId: string;
   soc: number;
   status: string;
+  driver: string;
   zone: string;
   x: number;
   y: number;
@@ -54,10 +55,10 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
     >
       <div className="map-tooltip-glass map-tooltip-arrow rounded-sm min-w-[200px] mb-3" data-testid={`tooltip-map-${data.vehicleId}`}>
         <div className="px-4 pt-3 pb-3">
-          <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center justify-between gap-6 mb-3">
             <span className="vdt-emphasis text-sm font-bold font-heading">{data.vehicleId}</span>
             <span
-              className="px-2 py-0.5 rounded-md text-xs font-semibold font-heading"
+              className="px-2 py-0.5 rounded-md text-sm font-semibold font-heading"
               style={{ background: socBg, color: socColor }}
             >
               {data.soc}%
@@ -68,8 +69,8 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
             style={{ borderTopWidth: "1px" }}
           >
             <div className="flex items-center justify-between gap-6">
-              <span className="vdt-muted text-sm">Status</span>
-              <span className="vdt-value text-sm font-semibold font-heading">{data.status}</span>
+              <span className="vdt-muted text-sm">Driver</span>
+              <span className="vdt-value text-sm font-semibold font-heading">{data.driver}</span>
             </div>
             <div className="flex items-center justify-between gap-6">
               <span className="vdt-muted text-sm">Zone</span>
@@ -108,6 +109,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
       vehicleId: vehicle.vehicleIdentifier,
       soc: vehicle.currentSoc,
       status: vehicle.status,
+      driver: vehicle.driver?.name || "Unassigned",
       zone: vehicle.zone || "Unknown",
       x: point.x,
       y: point.y - 8,
