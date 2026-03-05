@@ -150,8 +150,9 @@ function getServiceStatus(vehicle: Vehicle) {
 }
 
 export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () => void }) {
-  const { currentSoc, zone, driver, status } = vehicle;
+  const { currentSoc, zone, driver } = vehicle;
   const badge = getStatusBadge(vehicle);
+  const serviceInfo = getServiceStatus(vehicle);
 
   return (
     <Card
@@ -205,24 +206,18 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           </span>
           <span>Driver: {driver?.name || "Unassigned"}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+        <div className={cn("flex items-center gap-2.5 text-sm", serviceInfo.color ? "" : "text-neutral-teal-300")}>
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <span
               className="w-2 h-2 rounded-full"
-              style={{
-                backgroundColor:
-                  status === "maintenance" ? "#f97316"
-                    : status === "offline" ? "#94a3b8"
-                      : "#04eaaa",
-              }}
+              style={{ backgroundColor: serviceInfo.color || "currentColor" }}
             />
           </span>
-          <span>
-            {status === "active" || status === "charging"
-              ? "In Service"
-              : status === "offline"
-                ? "Offline"
-                : "Maintenance"}
+          <span
+            className="font-medium"
+            style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
+          >
+            {serviceInfo.label}
           </span>
         </div>
       </div>
