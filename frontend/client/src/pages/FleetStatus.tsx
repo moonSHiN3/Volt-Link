@@ -226,19 +226,11 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             <div ref={mapContainer} className="w-full h-full" />
             {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
             <div className="absolute top-3 right-3 z-[1000]">
-              <div className={cn(
-                "flex rounded-lg overflow-hidden shadow-lg backdrop-blur-[20px]",
-                isDark ? "bg-[#152128]/80 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/80 border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
-              )}>
+              <div className="tab-group">
                 {(["all", "healthy", "low", "critical"] as const).map((f) => (
                   <button
                     key={f}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors",
-                      mapFilter === f
-                        ? "bg-brand-green text-white"
-                        : isDark ? "text-[#7A8D9A] hover:text-[#E5EAED]" : "text-black/50 hover:text-black/80"
-                    )}
+                    className={cn("tab-button", mapFilter === f && "active")}
                     onClick={() => setMapFilter(f)}
                     data-testid={`button-map-filter-${f}`}
                   >
