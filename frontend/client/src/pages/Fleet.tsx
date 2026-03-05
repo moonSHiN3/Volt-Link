@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
@@ -11,6 +11,9 @@ import {
   Search,
   LayoutGrid,
   List,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import {
   Car as PhCar,
@@ -343,6 +346,80 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
   );
 }
 
+type SortColumn = "vehicle" | "battery" | "range" | "zone" | "driver" | "service" | "lastCharged";
+type SortDirection = "asc" | "desc";
+
+const serviceStatusOrder = { "overdue": 0, "due-soon": 1, "up-to-date": 2 };
+
+function sortVehicles(vehicles: Vehicle[], column: SortColumn, direction: SortDirection): Vehicle[] {
+  return [...vehicles].sort((a, b) => {
+    let cmp = 0;
+    switch (column) {
+      case "vehicle":
+        cmp = a.id.localeCompare(b.id);
+        break;
+      case "battery":
+        cmp = a.currentSoc - b.currentSoc;
+        break;
+      case "range": {
+        const rangeA = (a.currentSoc * a.batteryCapacityKwh * a.efficiencyKmPerKwh) / 100;
+        const rangeB = (b.currentSoc * b.batteryCapacityKwh * b.efficiencyKmPerKwh) / 100;
+        cmp = rangeA - rangeB;
+        break;
+      }
+      case "zone":
+        cmp = (a.zone || "").localeCompare(b.zone || "");
+        break;
+      case "driver":
+        cmp = (a.driver?.name || "").localeCompare(b.driver?.name || "");
+        break;
+      case "service": {
+        const sA = getServiceStatus(a);
+        const sB = getServiceStatus(b);
+        cmp = serviceStatusOrder[sA.status] - serviceStatusOrder[sB.status];
+        break;
+      }
+      case "lastCharged": {
+        const tA = a.lastLocationUpdate ? new Date(a.lastLocationUpdate).getTime() : 0;
+        const tB = b.lastLocationUpdate ? new Date(b.lastLocationUpdate).getTime() : 0;
+        cmp = tA - tB;
+        break;
+      }
+    }
+    return direction === "asc" ? cmp : -cmp;
+  });
+}
+
+function SortableHeader({ label, column, activeColumn, direction, onSort }: {
+  label: string;
+  column: SortColumn;
+  activeColumn: SortColumn | null;
+  direction: SortDirection;
+  onSort: (col: SortColumn) => void;
+}) {
+  const isActive = activeColumn === column;
+  return (
+    <th
+      className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors group"
+      onClick={() => onSort(column)}
+      data-testid={`sort-${column}`}
+    >
+      <span className="inline-flex items-center gap-1.5">
+        {label}
+        {isActive ? (
+          direction === "asc" ? (
+            <ArrowUp className="w-3.5 h-3.5 text-foreground" />
+          ) : (
+            <ArrowDown className="w-3.5 h-3.5 text-foreground" />
+          )
+        ) : (
+          <ArrowUpDown className="w-3.5 h-3.5 opacity-0 group-hover:opacity-40 transition-opacity" />
+        )}
+      </span>
+    </th>
+  );
+}
+
 export default function Fleet() {
   useDocumentTitle("Vehicle Management");
   usePageEnter();
@@ -352,14 +429,29 @@ export default function Fleet() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [activeTab, setActiveTab] = useState<"active" | "inactive">("active");
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const { data: response } = useVehicles(currentPage, ITEMS_PER_PAGE);
 
   const mockVehiclesExtended = response?.data || [];
   const pagination = response?.pagination;
 
+  const handleSort = useCallback((col: SortColumn) => {
+    if (sortColumn === col) {
+      setSortDirection(prev => prev === "asc" ? "desc" : "asc");
+    } else {
+      setSortColumn(col);
+      setSortDirection("asc");
+    }
+  }, [sortColumn]);
+
   const filteredVehicles = useMemo(() => {
-    return filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
-  }, [mockVehiclesExtended, activeFilter, searchQuery]);
+    const filtered = filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
+    if (sortColumn) {
+      return sortVehicles(filtered, sortColumn, sortDirection);
+    }
+    return filtered;
+  }, [mockVehiclesExtended, activeFilter, searchQuery, sortColumn, sortDirection]);
 
   const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), [mockVehiclesExtended]);
 
@@ -476,13 +568,13 @@ export default function Fleet() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border/50">
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vehicle</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Battery</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Range</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zone</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Driver</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service</th>
-                      <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Last Charged</th>
+                      <SortableHeader label="Vehicle" column="vehicle" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Battery" column="battery" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Range" column="range" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Zone" column="zone" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Driver" column="driver" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Service" column="service" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Last Charged" column="lastCharged" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>
