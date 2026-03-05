@@ -113,7 +113,7 @@ export function AppSidebar() {
         </SidebarGroup>
         {currentInsightNav.length > 0 && (
           <>
-          <div className="sidebar-nav-separator mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038] transition-all duration-200 group-data-[collapsible=icon]:mx-2 group-data-[collapsible=icon]:opacity-40" />
+          <div className="sidebar-nav-separator mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038] group-data-[collapsible=icon]:hidden" />
           <SidebarGroup>
             <SidebarGroupLabel className="text-micro uppercase tracking-widest text-muted-foreground">
               Insights
@@ -139,7 +139,7 @@ export function AppSidebar() {
           </SidebarGroup>
           </>
         )}
-        <div className="sidebar-nav-separator mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038] transition-all duration-200 group-data-[collapsible=icon]:mx-2 group-data-[collapsible=icon]:opacity-40" />
+        <div className="sidebar-nav-separator mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038] group-data-[collapsible=icon]:hidden" />
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
