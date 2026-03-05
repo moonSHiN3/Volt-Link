@@ -276,12 +276,12 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
       <td className="p-4 text-neutral-teal-300 text-sm">{driver?.name || "—"}</td>
       <td className="p-4">
         <div className="flex items-center gap-2 text-sm">
-          {serviceInfo.color && (
+          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
             <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: serviceInfo.color }}
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: serviceInfo.color || "currentColor" }}
             />
-          )}
+          </span>
           <span
             className={cn("font-medium", !serviceInfo.color && "text-neutral-teal-300")}
             style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
