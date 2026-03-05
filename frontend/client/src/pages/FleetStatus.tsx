@@ -395,13 +395,14 @@ export default function FleetStatus() {
               </div>
             </div>
             <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
-            <button
+            <Button
+              variant="link"
               onClick={() => navigate("/fleet?status=critical")}
-              className="status-action"
+              className="status-action p-0 h-auto"
               data-testid="link-view-critical"
             >
               View All →
-            </button>
+            </Button>
           </div>
 
           <div className="status-card-gradient variant-success" data-testid="card-status-online">
@@ -412,13 +413,14 @@ export default function FleetStatus() {
               </div>
             </div>
             <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
-            <button
+            <Button
+              variant="link"
               onClick={() => navigate("/fleet?status=online")}
-              className="status-action"
+              className="status-action p-0 h-auto"
               data-testid="link-view-online"
             >
               View All →
-            </button>
+            </Button>
           </div>
 
           <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
@@ -429,13 +431,14 @@ export default function FleetStatus() {
               </div>
             </div>
             <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
-            <button
+            <Button
+              variant="link"
               onClick={() => navigate("/fleet?status=maintenance")}
-              className="status-action"
+              className="status-action p-0 h-auto"
               data-testid="link-view-maintenance"
             >
               View All →
-            </button>
+            </Button>
           </div>
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
