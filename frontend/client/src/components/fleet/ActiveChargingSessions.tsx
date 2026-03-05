@@ -145,23 +145,31 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
 
     const waveContainer = waveContainerRef.current;
     if (percentage < 100 && waveContainer) {
-      const trailDelay = 0.35;
-      gsap.set(waveContainer, { left: "-50%", opacity: 0 });
-
-      const waveTl = gsap.timeline({
-        repeat: -1,
-        delay: staggerDelay + 1 + trailDelay,
-        repeatDelay: shimmerPause + trailDelay,
-      });
-
-      waveTl.to(waveContainer, { opacity: 0.52, duration: 0.1 });
-      waveTl.to(waveContainer, {
-        left: "150%",
+      gsap.set(waveContainer, { left: "-40%", opacity: 0 });
+      gsap.to(waveContainer, {
+        left: "140%",
         duration: shimmerDuration,
+        delay: staggerDelay + 1,
+        repeat: -1,
+        repeatDelay: shimmerPause,
         ease: "power2.inOut",
-      }, "<");
-      waveTl.to(waveContainer, { opacity: 0, duration: 0.15 }, `-=${0.2}`);
-      waveTl.set(waveContainer, { left: "-50%" });
+      });
+      gsap.fromTo(
+        waveContainer,
+        { opacity: 0 },
+        {
+          keyframes: [
+            { opacity: 0, duration: 0 },
+            { opacity: 0.52, duration: shimmerDuration * 0.1 },
+            { opacity: 0.52, duration: shimmerDuration * 0.75 },
+            { opacity: 0, duration: shimmerDuration * 0.15 },
+          ],
+          delay: staggerDelay + 1,
+          repeat: -1,
+          repeatDelay: shimmerPause,
+          ease: "none",
+        },
+      );
     }
 
     return () => {
@@ -227,7 +235,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
             <div
               ref={waveContainerRef}
               className="absolute top-0 h-full pointer-events-none"
-              style={{ width: "30%", left: "-50%", opacity: 0 }}
+              style={{ width: "40%", left: "-40%", opacity: 0 }}
             >
               <svg
                 width="100%"
