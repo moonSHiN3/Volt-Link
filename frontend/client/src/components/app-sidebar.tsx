@@ -102,7 +102,7 @@ export function AppSidebar() {
                     tooltip={item.title}
                   >
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                      <item.icon className="w-4 h-4" weight="duotone" />
+                      <item.icon className="w-5 h-5" weight="duotone" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -128,7 +128,7 @@ export function AppSidebar() {
                       tooltip={item.title}
                     >
                       <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                        <item.icon className="w-4 h-4" weight="duotone" />
+                        <item.icon className="w-5 h-5" weight="duotone" />
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -151,7 +151,7 @@ export function AppSidebar() {
                     tooltip={item.title}
                   >
                     <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                      <item.icon className="w-4 h-4" weight="duotone" />
+                      <item.icon className="w-5 h-5" weight="duotone" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
