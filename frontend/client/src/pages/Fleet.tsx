@@ -299,14 +299,14 @@ export default function Fleet() {
             onClick={() => setActiveTab("active")}
             data-testid="tab-active"
           >
-            Active <span className="font-display tabular-nums">({mockVehiclesExtended.length})</span>
+            <span className="inline-flex items-center gap-1">Active <span className="font-display tabular-nums">({mockVehiclesExtended.length})</span></span>
           </button>
           <button
             className={cn("tab-button", activeTab === "inactive" && "active")}
             onClick={() => setActiveTab("inactive")}
             data-testid="tab-inactive"
           >
-            Inactive <span className="font-display tabular-nums">(0)</span>
+            <span className="inline-flex items-center gap-1">Inactive <span className="font-display tabular-nums">(0)</span></span>
           </button>
         </div>
 
