@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
@@ -43,13 +44,19 @@ interface MapTooltipData {
   y: number;
 }
 
-function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean }) {
+function MapTooltip({ data, isDark, containerRef }: { data: MapTooltipData; isDark: boolean; containerRef: React.RefObject<HTMLDivElement | null> }) {
   const socColor = data.soc <= 20 ? "#ff4444" : data.soc <= 40 ? "#f97316" : "#04eaaa";
   const socBg = data.soc <= 20 ? "rgba(255,68,68,0.15)" : data.soc <= 40 ? "rgba(249,115,22,0.15)" : "rgba(4,234,170,0.15)";
-  return (
+
+  const el = containerRef?.current;
+  const rect = el ? el.getBoundingClientRect() : null;
+  const fixedX = (rect?.left ?? 0) + data.x;
+  const fixedY = (rect?.top ?? 0) + data.y;
+
+  return createPortal(
     <div
-      className="absolute z-[2000] pointer-events-none"
-      style={{ left: data.x, top: data.y, transform: "translate(-50%, -100%)" }}
+      className="fixed z-[10000] pointer-events-none"
+      style={{ left: fixedX, top: fixedY, transform: "translate(-50%, -100%)" }}
     >
       <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px] mb-2" data-testid={`tooltip-map-${data.vehicleId}`}>
         <div className="px-4 pt-3 pb-3">
@@ -87,7 +94,8 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
           }}
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -231,7 +239,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           </div>
           <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
             <div ref={mapContainer} className="w-full h-full" />
-            {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
+            {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} containerRef={mapContainer} />}
             <div className="absolute top-3 right-3 z-[1000]">
               <div className={cn(
                 "flex rounded-lg overflow-hidden shadow-lg backdrop-blur-[20px]",
