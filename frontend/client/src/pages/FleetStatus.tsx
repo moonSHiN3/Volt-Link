@@ -131,7 +131,6 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
       { maxZoom: 19 }
     ).addTo(map.current);
 
-    map.current.on("click", () => setTooltipData(null));
     map.current.on("movestart", () => setTooltipData(null));
     map.current.on("zoomstart", () => setTooltipData(null));
 
@@ -192,9 +191,11 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
 
       const marker = L.marker([vehicle.latitude, vehicle.longitude], { icon })
         .addTo(map.current!);
-      marker.on("click", (e: L.LeafletMouseEvent) => {
-        L.DomEvent.stopPropagation(e);
+      marker.on("mouseover", () => {
         showTooltipForVehicle(vehicle, marker);
+      });
+      marker.on("mouseout", () => {
+        setTooltipData(null);
       });
       markersRef.current.push(marker);
     });
