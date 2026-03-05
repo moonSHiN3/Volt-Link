@@ -1,844 +1,853 @@
 package seed
 
 import (
-	"fmt"
-	"log"
-	"time"
+        "fmt"
+        "log"
+        "time"
 
-	"gorm.io/gorm"
+        "gorm.io/gorm"
 
-	"voltlink-backend/models"
+        "voltlink-backend/models"
 )
 
 func Run(db *gorm.DB) {
-	fmt.Println("Checking database seeding...")
+        fmt.Println("Checking database seeding...")
 
-	var userCount int64
-	db.Model(&models.User{}).Count(&userCount)
-	if userCount == 0 {
-		seedUsers(db)
-	}
+        var userCount int64
+        db.Model(&models.User{}).Count(&userCount)
+        if userCount == 0 {
+                seedUsers(db)
+        }
 
-	var energySourceCount int64
-	db.Model(&models.EnergySource{}).Count(&energySourceCount)
-	if energySourceCount == 0 {
-		seedEnergySources(db)
-	}
+        var energySourceCount int64
+        db.Model(&models.EnergySource{}).Count(&energySourceCount)
+        if energySourceCount == 0 {
+                seedEnergySources(db)
+        }
 
-	var fleetCount int64
-	db.Model(&models.Fleet{}).Count(&fleetCount)
-	if fleetCount == 0 {
-		seedFleets(db)
-	}
+        var fleetCount int64
+        db.Model(&models.Fleet{}).Count(&fleetCount)
+        if fleetCount == 0 {
+                seedFleets(db)
+        }
 
-	var vehicleCount int64
-	db.Model(&models.Vehicle{}).Count(&vehicleCount)
-	if vehicleCount == 0 {
-		seedVehicles(db)
-	}
+        var vehicleCount int64
+        db.Model(&models.Vehicle{}).Count(&vehicleCount)
+        if vehicleCount == 0 {
+                seedVehicles(db)
+        }
 
-	var alertCount int64
-	db.Model(&models.Alert{}).Count(&alertCount)
-	if alertCount == 0 {
-		seedAlerts(db)
-	}
+        var alertCount int64
+        db.Model(&models.Alert{}).Count(&alertCount)
+        if alertCount == 0 {
+                seedAlerts(db)
+        }
 
-	var costCount int64
-	db.Model(&models.CostDataPoint{}).Count(&costCount)
-	if costCount == 0 {
-		seedCostData(db)
-	}
+        var costCount int64
+        db.Model(&models.CostDataPoint{}).Count(&costCount)
+        if costCount == 0 {
+                seedCostData(db)
+        }
 
-	var usageCount int64
-	db.Model(&models.UsageDataPoint{}).Count(&usageCount)
-	if usageCount == 0 {
-		seedUsageData(db)
-	}
+        var usageCount int64
+        db.Model(&models.UsageDataPoint{}).Count(&usageCount)
+        if usageCount == 0 {
+                seedUsageData(db)
+        }
 
-	// For existing vehicles, we might want to update them with new fields if they are missing
-	// but for now, we'll stick to basic seeding of new tables.
+        // For existing vehicles, we might want to update them with new fields if they are missing
+        // but for now, we'll stick to basic seeding of new tables.
 
-	seedGridLocations(db)
-	seedGridTariffs(db)
-	seedCPOLocations(db)
-	seedCPOTariffs(db)
-	seedEVSEs(db)
-	seedConnectors(db)
-	seedBookings(db)
-	seedSessions(db)
-	seedAIRecommendations(db)
-	seedActionRecommendations(db)
-	seedDriverComplianceLogs(db)
-	seedEnergyCreditAccounts(db)
-	seedCPOConsumption(db)
+        seedGridLocations(db)
+        seedGridTariffs(db)
+        seedCPOLocations(db)
+        seedCPOTariffs(db)
+        seedEVSEs(db)
+        seedConnectors(db)
+        seedBookings(db)
+        seedSessions(db)
+        seedAIRecommendations(db)
+        seedActionRecommendations(db)
+        seedDriverComplianceLogs(db)
+        seedEnergyCreditAccounts(db)
+        seedCPOConsumption(db)
 
-	var discomPowerGenerationCount int64
-	db.Model(&models.DiscomPowerGeneration{}).Count(&discomPowerGenerationCount)
-	if discomPowerGenerationCount == 0 {
-		seedDiscomPowerGeneration(db)
-	}
+        var discomPowerGenerationCount int64
+        db.Model(&models.DiscomPowerGeneration{}).Count(&discomPowerGenerationCount)
+        if discomPowerGenerationCount == 0 {
+                seedDiscomPowerGeneration(db)
+        }
 
-	var discomDemandForecastCount int64
-	db.Model(&models.DiscomDemandForecast{}).Count(&discomDemandForecastCount)
-	if discomDemandForecastCount == 0 {
-		seedDiscomDemandForecast(db)
-	}
+        var discomDemandForecastCount int64
+        db.Model(&models.DiscomDemandForecast{}).Count(&discomDemandForecastCount)
+        if discomDemandForecastCount == 0 {
+                seedDiscomDemandForecast(db)
+        }
 
-	var cpoDemandForecastCount int64
-	db.Model(&models.CPODemandForecast{}).Count(&cpoDemandForecastCount)
-	if cpoDemandForecastCount == 0 {
-		seedCPODemandForecast(db)
-	}
+        var cpoDemandForecastCount int64
+        db.Model(&models.CPODemandForecast{}).Count(&cpoDemandForecastCount)
+        if cpoDemandForecastCount == 0 {
+                seedCPODemandForecast(db)
+        }
 
-	// B2C features seeding
-	seedB2CFamilyMembers(db)
-	seedB2CStationRatings(db)
-	seedB2CSustainabilityScores(db)
-	seedB2CV2GSessions(db)
-	seedB2CStationIssueReports(db)
-	seedB2CCancelledBookings(db)
+        // B2C features seeding
+        seedB2CFamilyMembers(db)
+        seedB2CStationRatings(db)
+        seedB2CSustainabilityScores(db)
+        seedB2CV2GSessions(db)
+        seedB2CStationIssueReports(db)
+        seedB2CCancelledBookings(db)
 
-	fmt.Println("Database check/seeding completed!")
+        fmt.Println("Database check/seeding completed!")
 }
 
 func seedUsers(db *gorm.DB) {
-	users := []models.User{
-		{ID: 1, Name: "Rajesh Kumar", Email: "rajesh@voltlink.io", Role: "FLEET_MGR", IsActive: true},
-		{ID: 2, Name: "Priya Sharma", Email: "priya@voltlink.io", Role: "CPO_MGR", IsActive: true},
-		{ID: 3, Name: "Amit Patel", Email: "amit@voltlink.io", Role: "DISCOM_MGR", IsActive: true},
-		{ID: 4, Name: "Suresh Reddy", Email: "suresh@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 5, Name: "Deepa Nair", Email: "deepa@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 6, Name: "Vikram Singh", Email: "vikram@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 7, Name: "Anita Desai", Email: "anita@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 8, Name: "Kiran Joshi", Email: "kiran@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 9, Name: "Meera Gupta", Email: "meera@voltlink.io", Role: "CPO_MGR", IsActive: true},
-		{ID: 10, Name: "Arjun Menon", Email: "arjun@voltlink.io", Role: "FLEET_MGR", IsActive: true},
-		// B2C Customers
-		{ID: 11, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
-		{ID: 12, Name: "Sneha Iyer", Email: "sneha@gmail.com", Phone: "+91-9876543211", Role: "B2C_CUSTOMER", V2GEnabled: false, IsActive: true},
-		{ID: 13, Name: "Arun Krishnan", Email: "arun@gmail.com", Phone: "+91-9876543212", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
-	}
-	if err := db.Create(&users).Error; err != nil {
-		log.Printf("Error seeding users: %v", err)
-	}
+        users := []models.User{
+                {ID: 1, Name: "Rajesh Kumar", Email: "rajesh@voltlink.io", Role: "FLEET_MGR", IsActive: true},
+                {ID: 2, Name: "Priya Sharma", Email: "priya@voltlink.io", Role: "CPO_MGR", IsActive: true},
+                {ID: 3, Name: "Amit Patel", Email: "amit@voltlink.io", Role: "DISCOM_MGR", IsActive: true},
+                {ID: 4, Name: "Suresh Reddy", Email: "suresh@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 5, Name: "Deepa Nair", Email: "deepa@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 6, Name: "Vikram Singh", Email: "vikram@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 7, Name: "Anita Desai", Email: "anita@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 8, Name: "Kiran Joshi", Email: "kiran@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 9, Name: "Meera Gupta", Email: "meera@voltlink.io", Role: "CPO_MGR", IsActive: true},
+                {ID: 10, Name: "Arjun Menon", Email: "arjun@voltlink.io", Role: "FLEET_MGR", IsActive: true},
+                // B2C Customers
+                {ID: 11, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+                {ID: 12, Name: "Sneha Iyer", Email: "sneha@gmail.com", Phone: "+91-9876543211", Role: "B2C_CUSTOMER", V2GEnabled: false, IsActive: true},
+                {ID: 13, Name: "Arun Krishnan", Email: "arun@gmail.com", Phone: "+91-9876543212", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+        }
+        if err := db.Create(&users).Error; err != nil {
+                log.Printf("Error seeding users: %v", err)
+        }
 }
 
 func seedEnergySources(db *gorm.DB) {
-	sources := []models.EnergySource{
-		{ID: "ES001", Name: "Solar", Category: "renewable", CarbonIntensity: 0.05, IsActive: true},
-		{ID: "ES002", Name: "Wind", Category: "renewable", CarbonIntensity: 0.03, IsActive: true},
-		{ID: "ES003", Name: "Grid (Coal)", Category: "non-renewable", CarbonIntensity: 0.95, IsActive: true},
-		{ID: "ES004", Name: "Grid (Natural Gas)", Category: "non-renewable", CarbonIntensity: 0.55, IsActive: true},
-		{ID: "ES005", Name: "Hydro", Category: "renewable", CarbonIntensity: 0.02, IsActive: true},
-	}
-	if err := db.Create(&sources).Error; err != nil {
-		log.Printf("Error seeding energy sources: %v", err)
-	}
+        sources := []models.EnergySource{
+                {ID: "ES001", Name: "Solar", Category: "renewable", CarbonIntensity: 0.05, IsActive: true},
+                {ID: "ES002", Name: "Wind", Category: "renewable", CarbonIntensity: 0.03, IsActive: true},
+                {ID: "ES003", Name: "Grid (Coal)", Category: "non-renewable", CarbonIntensity: 0.95, IsActive: true},
+                {ID: "ES004", Name: "Grid (Natural Gas)", Category: "non-renewable", CarbonIntensity: 0.55, IsActive: true},
+                {ID: "ES005", Name: "Hydro", Category: "renewable", CarbonIntensity: 0.02, IsActive: true},
+        }
+        if err := db.Create(&sources).Error; err != nil {
+                log.Printf("Error seeding energy sources: %v", err)
+        }
 }
 
 func seedFleets(db *gorm.DB) {
-	fleets := []models.Fleet{
-		{ID: "FLEET001", FleetManagerID: 1, Name: "Bangalore Urban Fleet", Description: "Primary urban delivery fleet covering Bangalore metro area"},
-		{ID: "FLEET002", FleetManagerID: 10, Name: "Chennai Express Fleet", Description: "Express delivery fleet for Chennai operations"},
-	}
-	if err := db.Create(&fleets).Error; err != nil {
-		log.Printf("Error seeding fleets: %v", err)
-	}
+        fleets := []models.Fleet{
+                {ID: "FLEET001", FleetManagerID: 1, Name: "Bangalore Urban Fleet", Description: "Primary urban delivery fleet covering Bangalore metro area"},
+                {ID: "FLEET002", FleetManagerID: 10, Name: "Chennai Express Fleet", Description: "Express delivery fleet for Chennai operations"},
+        }
+        if err := db.Create(&fleets).Error; err != nil {
+                log.Printf("Error seeding fleets: %v", err)
+        }
 }
 
 func seedVehicles(db *gorm.DB) {
-	now := time.Now()
-	driver1 := int64(4)
-	driver2 := int64(5)
-	driver3 := int64(6)
-	driver4 := int64(7)
+        now := time.Now()
+        driver1 := int64(4)
+        driver2 := int64(5)
+        driver3 := int64(6)
+        driver4 := int64(7)
 
-	vehicles := []models.Vehicle{
-		{ID: "VH001", FleetID: "FLEET001", VehicleIdentifier: "VEH-B159", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 12, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver1, Latitude: 12.9716, Longitude: 77.5946, Zone: "Zone A-12", LastLocationUpdate: timePtr(now.Add(-2 * time.Hour))},
-		{ID: "VH002", FleetID: "FLEET001", VehicleIdentifier: "VEH-D523", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 15, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver2, Latitude: 12.9352, Longitude: 77.6245, Zone: "Zone B-04", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
-		{ID: "VH003", FleetID: "FLEET001", VehicleIdentifier: "VEH-C992", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 18, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver3, Latitude: 12.9100, Longitude: 77.6400, Zone: "Zone C-01", LastLocationUpdate: timePtr(now.Add(-1 * time.Hour))},
-		{ID: "VH004", FleetID: "FLEET001", VehicleIdentifier: "VEH-F789", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 32, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver4, Latitude: 12.9000, Longitude: 77.6000, Zone: "Zone D-08", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
-		{ID: "VH005", FleetID: "FLEET001", VehicleIdentifier: "VEH-G456", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver3, Latitude: 12.9650, Longitude: 77.5950, Zone: "Zone G-09", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute))},
-		{ID: "VH006", FleetID: "FLEET001", VehicleIdentifier: "VEH-H234", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 38, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver1, Latitude: 12.9500, Longitude: 77.6200, Zone: "Zone H-02", LastLocationUpdate: timePtr(now.Add(-6 * time.Hour))},
-		{ID: "VH007", FleetID: "FLEET001", VehicleIdentifier: "VEH-J567", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 42, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver2, Latitude: 12.9800, Longitude: 77.6300, Zone: "Zone J-01", LastLocationUpdate: timePtr(now.Add(-5 * time.Hour))},
-		{ID: "VH008", FleetID: "FLEET001", VehicleIdentifier: "VEH-K890", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 48, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver4, Latitude: 12.9400, Longitude: 77.6700, Zone: "Zone K-05", LastLocationUpdate: timePtr(now.Add(-8 * time.Hour))},
-		{ID: "VH009", FleetID: "FLEET001", VehicleIdentifier: "VEH-A112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 85, Status: "charging", IsAvailable: true, Type: "standard", DriverID: &driver1, Latitude: 12.9200, Longitude: 77.5800, Zone: "Zone A-03", LastLocationUpdate: timePtr(now.Add(-30 * time.Minute))},
-		{ID: "VH010", FleetID: "FLEET001", VehicleIdentifier: "VEH-B334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 62, Status: "charging", IsAvailable: true, Type: "long-range", DriverID: &driver2, Latitude: 12.9900, Longitude: 77.6000, Zone: "Zone B-02", LastLocationUpdate: timePtr(now.Add(-20 * time.Minute))},
-		{ID: "VH011", FleetID: "FLEET001", VehicleIdentifier: "VEH-C556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "charging", IsAvailable: true, Type: "compact", DriverID: &driver3, Latitude: 12.9300, Longitude: 77.6100, Zone: "Zone C-10", LastLocationUpdate: timePtr(now.Add(-15 * time.Minute))},
-		{ID: "VH012", FleetID: "FLEET001", VehicleIdentifier: "VEH-D778", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 78, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver4, Latitude: 12.9600, Longitude: 77.6500, Zone: "Zone D-12", LastLocationUpdate: timePtr(now.Add(-12 * time.Hour))},
-		{ID: "VH013", FleetID: "FLEET001", VehicleIdentifier: "VEH-E991", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 92, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver1, Latitude: 12.9100, Longitude: 77.6200, Zone: "Zone E-04", LastLocationUpdate: timePtr(now.Add(-10 * time.Hour))},
-		{ID: "VH014", FleetID: "FLEET001", VehicleIdentifier: "VEH-F223", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 67, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver3, Latitude: 12.9500, Longitude: 77.5700, Zone: "Zone F-08", LastLocationUpdate: timePtr(now.Add(-7 * time.Hour))},
-		{ID: "VH015", FleetID: "FLEET001", VehicleIdentifier: "VEH-G445", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 88, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver2, Latitude: 12.9700, Longitude: 77.6000, Zone: "Zone G-01", LastLocationUpdate: timePtr(now.Add(-9 * time.Hour))},
-		{ID: "VH016", FleetID: "FLEET001", VehicleIdentifier: "VEH-H667", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 55, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver4, Latitude: 12.9400, Longitude: 77.5900, Zone: "Zone H-06", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
-		{ID: "VH017", FleetID: "FLEET001", VehicleIdentifier: "VEH-J889", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 73, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver1, Latitude: 12.9800, Longitude: 77.6600, Zone: "Zone J-09", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
-		{ID: "VH018", FleetID: "FLEET001", VehicleIdentifier: "VEH-K112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 60, Status: "idle", IsAvailable: true, Type: "standard", DriverID: &driver3, Latitude: 12.9200, Longitude: 77.6400, Zone: "Zone K-02", LastLocationUpdate: timePtr(now.Add(-24 * time.Hour))},
-		{ID: "VH019", FleetID: "FLEET001", VehicleIdentifier: "VEH-L334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 82, Status: "idle", IsAvailable: true, Type: "long-range", Latitude: 12.9000, Longitude: 77.6100, Zone: "Zone L-04", LastLocationUpdate: timePtr(now.Add(-36 * time.Hour))},
-		{ID: "VH020", FleetID: "FLEET001", VehicleIdentifier: "VEH-M556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 70, Status: "idle", IsAvailable: true, Type: "compact", Latitude: 12.9300, Longitude: 77.5600, Zone: "Zone M-01", LastLocationUpdate: timePtr(now.Add(-48 * time.Hour))},
-		{ID: "VH021", FleetID: "FLEET001", VehicleIdentifier: "VEH-N778", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 95, Status: "idle", IsAvailable: true, Type: "standard", DriverID: &driver2, Latitude: 12.9600, Longitude: 77.6300, Zone: "Zone N-08", LastLocationUpdate: timePtr(now.Add(-18 * time.Hour))},
-		{ID: "VH022", FleetID: "FLEET001", VehicleIdentifier: "VEH-P991", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 50, Status: "maintenance", IsAvailable: false, Type: "compact", Latitude: 12.9400, Longitude: 77.6200, Zone: "Zone P-03", LastLocationUpdate: timePtr(now.Add(-72 * time.Hour))},
-		{ID: "VH023", FleetID: "FLEET001", VehicleIdentifier: "VEH-Q223", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 35, Status: "maintenance", IsAvailable: false, Type: "long-range", Latitude: 12.9900, Longitude: 77.6800, Zone: "Zone Q-12", LastLocationUpdate: timePtr(now.Add(-96 * time.Hour))},
-		{ID: "VH024", FleetID: "FLEET001", VehicleIdentifier: "VEH-R445", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 40, Status: "maintenance", IsAvailable: false, Type: "standard", Latitude: 12.9200, Longitude: 77.6500, Zone: "Zone R-05", LastLocationUpdate: timePtr(now.Add(-120 * time.Hour))},
-	}
+        vehicles := []models.Vehicle{
+                {ID: "VH001", FleetID: "FLEET001", VehicleIdentifier: "VEH-B159", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 12, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver1, Latitude: 12.9716, Longitude: 77.5946, Zone: "Zone A-12", LastLocationUpdate: timePtr(now.Add(-2 * time.Hour))},
+                {ID: "VH002", FleetID: "FLEET001", VehicleIdentifier: "VEH-D523", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 15, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver2, Latitude: 12.9352, Longitude: 77.6245, Zone: "Zone B-04", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
+                {ID: "VH003", FleetID: "FLEET001", VehicleIdentifier: "VEH-C992", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 18, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver3, Latitude: 12.9100, Longitude: 77.6400, Zone: "Zone C-01", LastLocationUpdate: timePtr(now.Add(-1 * time.Hour))},
+                {ID: "VH004", FleetID: "FLEET001", VehicleIdentifier: "VEH-F789", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 32, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver4, Latitude: 12.9000, Longitude: 77.6000, Zone: "Zone D-08", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
+                {ID: "VH005", FleetID: "FLEET001", VehicleIdentifier: "VEH-G456", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver3, Latitude: 12.9650, Longitude: 77.5950, Zone: "Zone G-09", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute))},
+                {ID: "VH006", FleetID: "FLEET001", VehicleIdentifier: "VEH-H234", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 38, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver1, Latitude: 12.9500, Longitude: 77.6200, Zone: "Zone H-02", LastLocationUpdate: timePtr(now.Add(-6 * time.Hour))},
+                {ID: "VH007", FleetID: "FLEET001", VehicleIdentifier: "VEH-J567", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 42, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver2, Latitude: 12.9800, Longitude: 77.6300, Zone: "Zone J-01", LastLocationUpdate: timePtr(now.Add(-5 * time.Hour))},
+                {ID: "VH008", FleetID: "FLEET001", VehicleIdentifier: "VEH-K890", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 48, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver4, Latitude: 12.9400, Longitude: 77.6700, Zone: "Zone K-05", LastLocationUpdate: timePtr(now.Add(-8 * time.Hour))},
+                {ID: "VH009", FleetID: "FLEET001", VehicleIdentifier: "VEH-A112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 85, Status: "charging", IsAvailable: true, Type: "standard", DriverID: &driver1, Latitude: 12.9200, Longitude: 77.5800, Zone: "Zone A-03", LastLocationUpdate: timePtr(now.Add(-30 * time.Minute))},
+                {ID: "VH010", FleetID: "FLEET001", VehicleIdentifier: "VEH-B334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 62, Status: "charging", IsAvailable: true, Type: "long-range", DriverID: &driver2, Latitude: 12.9900, Longitude: 77.6000, Zone: "Zone B-02", LastLocationUpdate: timePtr(now.Add(-20 * time.Minute))},
+                {ID: "VH011", FleetID: "FLEET001", VehicleIdentifier: "VEH-C556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 45, Status: "charging", IsAvailable: true, Type: "compact", DriverID: &driver3, Latitude: 12.9300, Longitude: 77.6100, Zone: "Zone C-10", LastLocationUpdate: timePtr(now.Add(-15 * time.Minute))},
+                {ID: "VH012", FleetID: "FLEET001", VehicleIdentifier: "VEH-D778", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 78, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver4, Latitude: 12.9600, Longitude: 77.6500, Zone: "Zone D-12", LastLocationUpdate: timePtr(now.Add(-12 * time.Hour))},
+                {ID: "VH013", FleetID: "FLEET001", VehicleIdentifier: "VEH-E991", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 92, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver1, Latitude: 12.9100, Longitude: 77.6200, Zone: "Zone E-04", LastLocationUpdate: timePtr(now.Add(-10 * time.Hour))},
+                {ID: "VH014", FleetID: "FLEET001", VehicleIdentifier: "VEH-F223", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 67, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver3, Latitude: 12.9500, Longitude: 77.5700, Zone: "Zone F-08", LastLocationUpdate: timePtr(now.Add(-7 * time.Hour))},
+                {ID: "VH015", FleetID: "FLEET001", VehicleIdentifier: "VEH-G445", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 88, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver2, Latitude: 12.9700, Longitude: 77.6000, Zone: "Zone G-01", LastLocationUpdate: timePtr(now.Add(-9 * time.Hour))},
+                {ID: "VH016", FleetID: "FLEET001", VehicleIdentifier: "VEH-H667", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 55, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver4, Latitude: 12.9400, Longitude: 77.5900, Zone: "Zone H-06", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
+                {ID: "VH017", FleetID: "FLEET001", VehicleIdentifier: "VEH-J889", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 73, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver1, Latitude: 12.9800, Longitude: 77.6600, Zone: "Zone J-09", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
+                {ID: "VH018", FleetID: "FLEET001", VehicleIdentifier: "VEH-K112", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 60, Status: "idle", IsAvailable: true, Type: "standard", DriverID: &driver3, Latitude: 12.9200, Longitude: 77.6400, Zone: "Zone K-02", LastLocationUpdate: timePtr(now.Add(-24 * time.Hour))},
+                {ID: "VH019", FleetID: "FLEET001", VehicleIdentifier: "VEH-L334", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 82, Status: "idle", IsAvailable: true, Type: "long-range", Latitude: 12.9000, Longitude: 77.6100, Zone: "Zone L-04", LastLocationUpdate: timePtr(now.Add(-36 * time.Hour))},
+                {ID: "VH020", FleetID: "FLEET001", VehicleIdentifier: "VEH-M556", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 70, Status: "idle", IsAvailable: true, Type: "compact", Latitude: 12.9300, Longitude: 77.5600, Zone: "Zone M-01", LastLocationUpdate: timePtr(now.Add(-48 * time.Hour))},
+                {ID: "VH021", FleetID: "FLEET001", VehicleIdentifier: "VEH-N778", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 95, Status: "idle", IsAvailable: true, Type: "standard", DriverID: &driver2, Latitude: 12.9600, Longitude: 77.6300, Zone: "Zone N-08", LastLocationUpdate: timePtr(now.Add(-18 * time.Hour))},
+                {ID: "VH022", FleetID: "FLEET001", VehicleIdentifier: "VEH-P991", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 50, Status: "maintenance", IsAvailable: false, Type: "compact", Latitude: 12.9400, Longitude: 77.6200, Zone: "Zone P-03", LastLocationUpdate: timePtr(now.Add(-72 * time.Hour))},
+                {ID: "VH023", FleetID: "FLEET001", VehicleIdentifier: "VEH-Q223", BatteryCapacityKwh: 40.0, EfficiencyKmPerKwh: 7.12, CurrentSoc: 35, Status: "maintenance", IsAvailable: false, Type: "long-range", Latitude: 12.9900, Longitude: 77.6800, Zone: "Zone Q-12", LastLocationUpdate: timePtr(now.Add(-96 * time.Hour))},
+                {ID: "VH024", FleetID: "FLEET001", VehicleIdentifier: "VEH-R445", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 6.59, CurrentSoc: 40, Status: "maintenance", IsAvailable: false, Type: "standard", Latitude: 12.9200, Longitude: 77.6500, Zone: "Zone R-05", LastLocationUpdate: timePtr(now.Add(-120 * time.Hour))},
+        }
 
-	for _, v := range vehicles {
-		// Try to find by ID, if exists, update it with coordinates/zone if they are missing
-		var existing models.Vehicle
-		if err := db.First(&existing, "id = ?", v.ID).Error; err == nil {
-			if existing.Latitude == 0 {
-				db.Model(&existing).Updates(map[string]interface{}{
-					"latitude":  v.Latitude,
-					"longitude": v.Longitude,
-					"zone":      v.Zone,
-					"type":      v.Type,
-					"driver_id": v.DriverID,
-				})
-			}
-		} else {
-			db.Create(&v)
-		}
-	}
+        for _, v := range vehicles {
+                // Try to find by ID, if exists, update it with coordinates/zone if they are missing
+                var existing models.Vehicle
+                if err := db.First(&existing, "id = ?", v.ID).Error; err == nil {
+                        if existing.Latitude == 0 {
+                                db.Model(&existing).Updates(map[string]interface{}{
+                                        "latitude":  v.Latitude,
+                                        "longitude": v.Longitude,
+                                        "zone":      v.Zone,
+                                        "type":      v.Type,
+                                        "driver_id": v.DriverID,
+                                })
+                        }
+                } else {
+                        db.Create(&v)
+                }
+        }
 }
 
 func seedGridLocations(db *gorm.DB) {
-	locations := []models.GridLocation{
-		{ID: "GRID001", DiscomManagerUserID: 3, OperatorID: "BESCOM", Name: "BESCOM Bangalore Central", City: "Bangalore", Country: "India", Latitude: 12.9716, Longitude: 77.5946},
-		{ID: "GRID002", DiscomManagerUserID: 3, OperatorID: "BESCOM", Name: "BESCOM Bangalore South", City: "Bangalore", Country: "India", Latitude: 12.9100, Longitude: 77.6400},
-	}
-	if err := db.Create(&locations).Error; err != nil {
-		log.Printf("Error seeding grid locations: %v", err)
-	}
+        locations := []models.GridLocation{
+                {ID: "GRID001", DiscomManagerUserID: 3, OperatorID: "BESCOM", Name: "BESCOM Bangalore Central", City: "Bangalore", Country: "India", Latitude: 12.9716, Longitude: 77.5946},
+                {ID: "GRID002", DiscomManagerUserID: 3, OperatorID: "BESCOM", Name: "BESCOM Bangalore South", City: "Bangalore", Country: "India", Latitude: 12.9100, Longitude: 77.6400},
+        }
+        if err := db.Create(&locations).Error; err != nil {
+                log.Printf("Error seeding grid locations: %v", err)
+        }
 }
 
 func seedGridTariffs(db *gorm.DB) {
-	now := time.Now()
-	endDate := now.AddDate(1, 0, 0)
-	tariffs := []models.GridTariff{
-		{ID: "GT001", LocationID: "GRID001", EnergySourceID: "ES003", BasePricePerKwh: 6.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 8.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
-		{ID: "GT002", LocationID: "GRID001", EnergySourceID: "ES001", BasePricePerKwh: 4.20, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 5.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
-		{ID: "GT003", LocationID: "GRID002", EnergySourceID: "ES003", BasePricePerKwh: 7.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 9.00, PeakStartTime: "17:00", PeakEndTime: "21:00"},
-		{ID: "GT004", LocationID: "GRID002", EnergySourceID: "ES001", BasePricePerKwh: 4.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 5.80, PeakStartTime: "17:00", PeakEndTime: "21:00"},
-	}
-	if err := db.Create(&tariffs).Error; err != nil {
-		log.Printf("Error seeding grid tariffs: %v", err)
-	}
+        now := time.Now()
+        endDate := now.AddDate(1, 0, 0)
+        tariffs := []models.GridTariff{
+                {ID: "GT001", LocationID: "GRID001", EnergySourceID: "ES003", BasePricePerKwh: 6.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 8.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
+                {ID: "GT002", LocationID: "GRID001", EnergySourceID: "ES001", BasePricePerKwh: 4.20, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 5.50, PeakStartTime: "18:00", PeakEndTime: "22:00"},
+                {ID: "GT003", LocationID: "GRID002", EnergySourceID: "ES003", BasePricePerKwh: 7.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 9.00, PeakStartTime: "17:00", PeakEndTime: "21:00"},
+                {ID: "GT004", LocationID: "GRID002", EnergySourceID: "ES001", BasePricePerKwh: 4.50, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 3, PeakPricePerKwh: 5.80, PeakStartTime: "17:00", PeakEndTime: "21:00"},
+        }
+        if err := db.Create(&tariffs).Error; err != nil {
+                log.Printf("Error seeding grid tariffs: %v", err)
+        }
 }
 
 func seedCPOLocations(db *gorm.DB) {
-	locations := []models.CPOLocation{
-		{ID: 1, CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Statiq Koramangala Hub", City: "Bangalore", Country: "India", Latitude: 12.9352, Longitude: 77.6191},
-		{ID: 2, CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Tata Power HSR Layout", City: "Bangalore", Country: "India", Latitude: 12.9121, Longitude: 77.6446},
-		{ID: 3, CPOManagerUserID: 9, GridLocationID: "GRID001", OperatorID: "ATHER", Name: "Ather Grid Indiranagar", City: "Bangalore", Country: "India", Latitude: 12.9784, Longitude: 77.6408},
-		{ID: 4, CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "ChargeZone Whitefield", City: "Bangalore", Country: "India", Latitude: 12.9698, Longitude: 77.7500},
-	}
-	if err := db.Create(&locations).Error; err != nil {
-		log.Printf("Error seeding CPO locations: %v", err)
-	}
+        locations := []models.CPOLocation{
+                {ID: 1, CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Statiq Koramangala Hub", City: "Bangalore", Country: "India", Latitude: 12.9352, Longitude: 77.6191},
+                {ID: 2, CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Tata Power HSR Layout", City: "Bangalore", Country: "India", Latitude: 12.9121, Longitude: 77.6446},
+                {ID: 3, CPOManagerUserID: 9, GridLocationID: "GRID001", OperatorID: "ATHER", Name: "Ather Grid Indiranagar", City: "Bangalore", Country: "India", Latitude: 12.9784, Longitude: 77.6408},
+                {ID: 4, CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "ChargeZone Whitefield", City: "Bangalore", Country: "India", Latitude: 12.9698, Longitude: 77.7500},
+        }
+        if err := db.Create(&locations).Error; err != nil {
+                log.Printf("Error seeding CPO locations: %v", err)
+        }
 }
 
 func seedCPOTariffs(db *gorm.DB) {
-	now := time.Now()
-	endDate := now.AddDate(1, 0, 0)
-	tariffs := []models.CPOTariff{
-		{ID: "CT001", LocationID: "1", EnergySourceID: "ES003", BasePricePerKwh: 12.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 2},
-		{ID: "CT002", LocationID: "2", EnergySourceID: "ES001", BasePricePerKwh: 8.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 2},
-		{ID: "CT003", LocationID: "3", EnergySourceID: "ES002", BasePricePerKwh: 10.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 9},
-		{ID: "CT004", LocationID: "4", EnergySourceID: "ES003", BasePricePerKwh: 14.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 9},
-	}
-	if err := db.Create(&tariffs).Error; err != nil {
-		log.Printf("Error seeding CPO tariffs: %v", err)
-	}
+        now := time.Now()
+        endDate := now.AddDate(1, 0, 0)
+        tariffs := []models.CPOTariff{
+                {ID: "CT001", LocationID: "1", EnergySourceID: "ES003", BasePricePerKwh: 12.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 2},
+                {ID: "CT002", LocationID: "2", EnergySourceID: "ES001", BasePricePerKwh: 8.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 2},
+                {ID: "CT003", LocationID: "3", EnergySourceID: "ES002", BasePricePerKwh: 10.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 9},
+                {ID: "CT004", LocationID: "4", EnergySourceID: "ES003", BasePricePerKwh: 14.00, Currency: "INR", StartDate: &now, EndDate: &endDate, CreatedBy: 9},
+        }
+        if err := db.Create(&tariffs).Error; err != nil {
+                log.Printf("Error seeding CPO tariffs: %v", err)
+        }
 }
 
 func seedEVSEs(db *gorm.DB) {
-	evses := []models.EVSE{
-		{ID: "EVSE001", LocationID: "1", EnergySourceID: "ES003", Status: "available"},
-		{ID: "EVSE002", LocationID: "1", EnergySourceID: "ES003", Status: "available"},
-		{ID: "EVSE003", LocationID: "1", EnergySourceID: "ES001", Status: "occupied"},
-		{ID: "EVSE004", LocationID: "2", EnergySourceID: "ES001", Status: "available"},
-		{ID: "EVSE005", LocationID: "2", EnergySourceID: "ES003", Status: "available"},
-		{ID: "EVSE006", LocationID: "3", EnergySourceID: "ES002", Status: "available"},
-		{ID: "EVSE007", LocationID: "3", EnergySourceID: "ES002", Status: "available"},
-		{ID: "EVSE008", LocationID: "3", EnergySourceID: "ES001", Status: "occupied"},
-		{ID: "EVSE009", LocationID: "4", EnergySourceID: "ES003", Status: "available"},
-		{ID: "EVSE010", LocationID: "4", EnergySourceID: "ES003", Status: "out_of_service"},
-	}
-	if err := db.Create(&evses).Error; err != nil {
-		log.Printf("Error seeding EVSEs: %v", err)
-	}
+        evses := []models.EVSE{
+                {ID: "EVSE001", LocationID: "1", EnergySourceID: "ES003", Status: "available"},
+                {ID: "EVSE002", LocationID: "1", EnergySourceID: "ES003", Status: "available"},
+                {ID: "EVSE003", LocationID: "1", EnergySourceID: "ES001", Status: "occupied"},
+                {ID: "EVSE004", LocationID: "2", EnergySourceID: "ES001", Status: "available"},
+                {ID: "EVSE005", LocationID: "2", EnergySourceID: "ES003", Status: "available"},
+                {ID: "EVSE006", LocationID: "3", EnergySourceID: "ES002", Status: "available"},
+                {ID: "EVSE007", LocationID: "3", EnergySourceID: "ES002", Status: "available"},
+                {ID: "EVSE008", LocationID: "3", EnergySourceID: "ES001", Status: "occupied"},
+                {ID: "EVSE009", LocationID: "4", EnergySourceID: "ES003", Status: "available"},
+                {ID: "EVSE010", LocationID: "4", EnergySourceID: "ES003", Status: "out_of_service"},
+        }
+        if err := db.Create(&evses).Error; err != nil {
+                log.Printf("Error seeding EVSEs: %v", err)
+        }
 }
 
 func seedConnectors(db *gorm.DB) {
-	connectors := []models.Connector{
-		{ID: "CON001", EVSEID: "EVSE001", ConnectorType: "CCS2", PowerKw: 50.0, Status: "available", TariffID: "CT001"},
-		{ID: "CON002", EVSEID: "EVSE001", ConnectorType: "CHAdeMO", PowerKw: 50.0, Status: "available", TariffID: "CT001"},
-		{ID: "CON003", EVSEID: "EVSE002", ConnectorType: "Type2", PowerKw: 22.0, Status: "available", TariffID: "CT001"},
-		{ID: "CON004", EVSEID: "EVSE003", ConnectorType: "CCS2", PowerKw: 50.0, Status: "occupied", TariffID: "CT001"},
-		{ID: "CON005", EVSEID: "EVSE003", ConnectorType: "Type2", PowerKw: 7.4, Status: "available", TariffID: "CT001"},
-		{ID: "CON006", EVSEID: "EVSE004", ConnectorType: "CCS2", PowerKw: 60.0, Status: "available", TariffID: "CT002"},
-		{ID: "CON007", EVSEID: "EVSE005", ConnectorType: "Type2", PowerKw: 22.0, Status: "available", TariffID: "CT002"},
-		{ID: "CON008", EVSEID: "EVSE005", ConnectorType: "CCS2", PowerKw: 50.0, Status: "occupied", TariffID: "CT002"},
-		{ID: "CON009", EVSEID: "EVSE006", ConnectorType: "CCS2", PowerKw: 50.0, Status: "available", TariffID: "CT003"},
-		{ID: "CON010", EVSEID: "EVSE007", ConnectorType: "Type2", PowerKw: 22.0, Status: "available", TariffID: "CT003"},
-		{ID: "CON011", EVSEID: "EVSE008", ConnectorType: "CCS2", PowerKw: 50.0, Status: "occupied", TariffID: "CT003"},
-		{ID: "CON012", EVSEID: "EVSE008", ConnectorType: "CHAdeMO", PowerKw: 50.0, Status: "available", TariffID: "CT003"},
-		{ID: "CON013", EVSEID: "EVSE009", ConnectorType: "CCS2", PowerKw: 50.0, Status: "available", TariffID: "CT004"},
-		{ID: "CON014", EVSEID: "EVSE010", ConnectorType: "Type2", PowerKw: 22.0, Status: "out_of_service", TariffID: "CT004"},
-	}
-	if err := db.Create(&connectors).Error; err != nil {
-		log.Printf("Error seeding connectors: %v", err)
-	}
+        connectors := []models.Connector{
+                {ID: "CON001", EVSEID: "EVSE001", ConnectorType: "CCS2", PowerKw: 50.0, Status: "available", TariffID: "CT001"},
+                {ID: "CON002", EVSEID: "EVSE001", ConnectorType: "CHAdeMO", PowerKw: 50.0, Status: "available", TariffID: "CT001"},
+                {ID: "CON003", EVSEID: "EVSE002", ConnectorType: "Type2", PowerKw: 22.0, Status: "available", TariffID: "CT001"},
+                {ID: "CON004", EVSEID: "EVSE003", ConnectorType: "CCS2", PowerKw: 50.0, Status: "occupied", TariffID: "CT001"},
+                {ID: "CON005", EVSEID: "EVSE003", ConnectorType: "Type2", PowerKw: 7.4, Status: "available", TariffID: "CT001"},
+                {ID: "CON006", EVSEID: "EVSE004", ConnectorType: "CCS2", PowerKw: 60.0, Status: "available", TariffID: "CT002"},
+                {ID: "CON007", EVSEID: "EVSE005", ConnectorType: "Type2", PowerKw: 22.0, Status: "available", TariffID: "CT002"},
+                {ID: "CON008", EVSEID: "EVSE005", ConnectorType: "CCS2", PowerKw: 50.0, Status: "occupied", TariffID: "CT002"},
+                {ID: "CON009", EVSEID: "EVSE006", ConnectorType: "CCS2", PowerKw: 50.0, Status: "available", TariffID: "CT003"},
+                {ID: "CON010", EVSEID: "EVSE007", ConnectorType: "Type2", PowerKw: 22.0, Status: "available", TariffID: "CT003"},
+                {ID: "CON011", EVSEID: "EVSE008", ConnectorType: "CCS2", PowerKw: 50.0, Status: "occupied", TariffID: "CT003"},
+                {ID: "CON012", EVSEID: "EVSE008", ConnectorType: "CHAdeMO", PowerKw: 50.0, Status: "available", TariffID: "CT003"},
+                {ID: "CON013", EVSEID: "EVSE009", ConnectorType: "CCS2", PowerKw: 50.0, Status: "available", TariffID: "CT004"},
+                {ID: "CON014", EVSEID: "EVSE010", ConnectorType: "Type2", PowerKw: 22.0, Status: "out_of_service", TariffID: "CT004"},
+        }
+        if err := db.Create(&connectors).Error; err != nil {
+                log.Printf("Error seeding connectors: %v", err)
+        }
 }
 
 func seedBookings(db *gorm.DB) {
-	bookings := []models.Booking{
-		{ID: "BK001", UserID: 4, VehicleID: "VH009", ConnectorID: "CON004", BookingTime: time.Now().Add(-2 * time.Hour), Status: "active"},
-		{ID: "BK002", UserID: 5, VehicleID: "VH010", ConnectorID: "CON008", BookingTime: time.Now().Add(-1 * time.Hour), Status: "active"},
-		{ID: "BK003", UserID: 6, VehicleID: "VH011", ConnectorID: "CON011", BookingTime: time.Now().Add(-30 * time.Minute), Status: "active"},
-		{ID: "BK004", UserID: 7, VehicleID: "VH001", ConnectorID: "CON001", BookingTime: time.Now().Add(1 * time.Hour), Status: "pending"},
-	}
-	if err := db.Create(&bookings).Error; err != nil {
-		log.Printf("Error seeding bookings: %v", err)
-	}
+        bookings := []models.Booking{
+                {ID: "BK001", UserID: 4, VehicleID: "VH009", ConnectorID: "CON004", BookingTime: time.Now().Add(-2 * time.Hour), Status: "active"},
+                {ID: "BK002", UserID: 5, VehicleID: "VH010", ConnectorID: "CON008", BookingTime: time.Now().Add(-1 * time.Hour), Status: "active"},
+                {ID: "BK003", UserID: 6, VehicleID: "VH011", ConnectorID: "CON011", BookingTime: time.Now().Add(-30 * time.Minute), Status: "active"},
+                {ID: "BK004", UserID: 7, VehicleID: "VH001", ConnectorID: "CON001", BookingTime: time.Now().Add(1 * time.Hour), Status: "pending"},
+                {ID: "BK005", UserID: 4, VehicleID: "VH006", ConnectorID: "CON006", BookingTime: time.Now().Add(-20 * time.Minute), Status: "active"},
+                {ID: "BK006", UserID: 5, VehicleID: "VH007", ConnectorID: "CON009", BookingTime: time.Now().Add(-15 * time.Minute), Status: "active"},
+        }
+        for _, b := range bookings {
+                var existing models.Booking
+                if err := db.First(&existing, "id = ?", b.ID).Error; err == nil {
+                        db.Model(&existing).Updates(b)
+                } else {
+                        db.Create(&b)
+                }
+        }
 }
 
 func seedSessions(db *gorm.DB) {
-	sessions := []models.Session{
-		{ID: "SES001", BookingID: "BK001", ConnectorID: "CON004", UserID: 4, FleetID: "FLEET001", VehicleID: "VH002", StartSoc: 42, CurrentSoc: 85, ChargingRateKw: 7.4, EstimatedCompletion: "25 min", StationName: "Statiq Koramangala Hub", StartTime: time.Now().Add(-1 * time.Hour), Kwh: 18.5, TotalCost: 180.0, SessionType: "CHARGING", Status: "active"},
-		{ID: "SES002", BookingID: "BK002", ConnectorID: "CON008", UserID: 5, FleetID: "FLEET001", VehicleID: "VH004", StartSoc: 30, CurrentSoc: 95, ChargingRateKw: 0, EstimatedCompletion: "Complete", StationName: "Tata Power HSR Layout", StartTime: time.Now().Add(-2 * time.Hour), EndTime: timePtr(time.Now().Add(-15 * time.Minute)), Kwh: 42.0, TotalCost: 420.0, SessionType: "CHARGING", Status: "completed"},
-		{ID: "SES003", BookingID: "BK003", ConnectorID: "CON011", UserID: 6, FleetID: "FLEET001", VehicleID: "VH003", StartSoc: 45, CurrentSoc: 55, ChargingRateKw: 22.0, EstimatedCompletion: "45 min", StationName: "Ather Grid Indiranagar", StartTime: time.Now().Add(-30 * time.Minute), Kwh: 5.2, TotalCost: 85.0, SessionType: "CHARGING", Status: "active"},
-		{ID: "SES004", ConnectorID: "CON006", UserID: 4, FleetID: "FLEET001", VehicleID: "VH001", StartSoc: 10, CurrentSoc: 100, ChargingRateKw: 0, EstimatedCompletion: "Finished", StationName: "Statiq Koramangala Hub", StartTime: time.Now().Add(-48 * time.Hour), EndTime: timePtr(time.Now().Add(-46 * time.Hour)), Kwh: 25.0, TotalCost: 200.0, SessionType: "CHARGING", Status: "completed"},
-	}
+        sessions := []models.Session{
+                {ID: "SES001", BookingID: "BK001", ConnectorID: "CON004", UserID: 4, FleetID: "FLEET001", VehicleID: "VH002", StartSoc: 42, CurrentSoc: 85, ChargingRateKw: 7.4, EstimatedCompletion: "25 min", StationName: "Statiq Koramangala Hub", StartTime: time.Now().Add(-1 * time.Hour), Kwh: 18.5, TotalCost: 180.0, SessionType: "CHARGING", Status: "active"},
+                {ID: "SES002", BookingID: "BK002", ConnectorID: "CON008", UserID: 5, FleetID: "FLEET001", VehicleID: "VH004", StartSoc: 30, CurrentSoc: 95, ChargingRateKw: 0, EstimatedCompletion: "Complete", StationName: "Tata Power HSR Layout", StartTime: time.Now().Add(-2 * time.Hour), EndTime: timePtr(time.Now().Add(-15 * time.Minute)), Kwh: 42.0, TotalCost: 420.0, SessionType: "CHARGING", Status: "completed"},
+                {ID: "SES003", BookingID: "BK003", ConnectorID: "CON011", UserID: 6, FleetID: "FLEET001", VehicleID: "VH003", StartSoc: 45, CurrentSoc: 55, ChargingRateKw: 22.0, EstimatedCompletion: "45 min", StationName: "Ather Grid Indiranagar", StartTime: time.Now().Add(-30 * time.Minute), Kwh: 5.2, TotalCost: 85.0, SessionType: "CHARGING", Status: "active"},
+                {ID: "SES004", ConnectorID: "CON006", UserID: 4, FleetID: "FLEET001", VehicleID: "VH001", StartSoc: 10, CurrentSoc: 100, ChargingRateKw: 0, EstimatedCompletion: "Finished", StationName: "Statiq Koramangala Hub", StartTime: time.Now().Add(-48 * time.Hour), EndTime: timePtr(time.Now().Add(-46 * time.Hour)), Kwh: 25.0, TotalCost: 200.0, SessionType: "CHARGING", Status: "completed"},
+                {ID: "SES005", BookingID: "BK005", ConnectorID: "CON006", UserID: 4, FleetID: "FLEET001", VehicleID: "VH006", StartSoc: 5, CurrentSoc: 15, ChargingRateKw: 50.0, EstimatedCompletion: "55 min", StationName: "Tata Power MG Road", StartTime: time.Now().Add(-20 * time.Minute), Kwh: 3.8, TotalCost: 45.0, SessionType: "CHARGING", Status: "active"},
+                {ID: "SES006", BookingID: "BK006", ConnectorID: "CON009", UserID: 5, FleetID: "FLEET001", VehicleID: "VH007", StartSoc: 18, CurrentSoc: 35, ChargingRateKw: 22.0, EstimatedCompletion: "40 min", StationName: "ChargeZone Whitefield", StartTime: time.Now().Add(-15 * time.Minute), Kwh: 6.1, TotalCost: 72.0, SessionType: "CHARGING", Status: "active"},
+        }
 
-	for _, s := range sessions {
-		var existing models.Session
-		if err := db.First(&existing, "id = ?", s.ID).Error; err == nil {
-			db.Model(&existing).Updates(s)
-		} else {
-			db.Create(&s)
-		}
-	}
+        for _, s := range sessions {
+                var existing models.Session
+                if err := db.First(&existing, "id = ?", s.ID).Error; err == nil {
+                        db.Model(&existing).Updates(s)
+                } else {
+                        db.Create(&s)
+                }
+        }
 }
 
 func seedAIRecommendations(db *gorm.DB) {
-	var count int64
-	db.Model(&models.AIRecommendation{}).Count(&count)
-	if count > 0 {
-		return
-	}
+        var count int64
+        db.Model(&models.AIRecommendation{}).Count(&count)
+        if count > 0 {
+                return
+        }
 
-	recs := []models.AIRecommendation{
-		{ID: "REC001", UserID: 4, VehicleID: "VH001", EVSEID: "EVSE001", ReasonSummary: "Charge now at peak pricing", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 450, PredictedWaitTime: 0, PredictedRevenueLoss: 120},
-		{ID: "REC002", UserID: 4, VehicleID: "VH001", EVSEID: "EVSE004", ReasonSummary: "Wait 2 hours for off-peak pricing and save Rs.170", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 280, PredictedWaitTime: 120, PredictedRevenueLoss: 50},
-		{ID: "REC003", UserID: 5, VehicleID: "VH002", EVSEID: "EVSE006", ReasonSummary: "Critical battery - charge immediately at nearest station", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 320, PredictedWaitTime: 5, PredictedRevenueLoss: 200},
-		{ID: "REC004", UserID: 6, VehicleID: "VH005", EVSEID: "EVSE009", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 180, PredictedWaitTime: 0, PredictedRevenueLoss: 0},
-		{ID: "REC005", UserID: 7, VehicleID: "VH008", EVSEID: "EVSE010", ReasonSummary: "High load on current grid - shift to alternative station", Type: "CHARGE LATER", Status: "DECLINED", PredictedCost: 550, PredictedWaitTime: 45, PredictedRevenueLoss: 80},
-		{ID: "REC006", UserID: 4, VehicleID: "VH009", EVSEID: "EVSE002", ReasonSummary: "Backup station suggested due to congestion", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 310, PredictedWaitTime: 10, PredictedRevenueLoss: 0},
-	}
-	if err := db.Create(&recs).Error; err != nil {
-		log.Printf("Error seeding AI recommendations: %v", err)
-	}
+        recs := []models.AIRecommendation{
+                {ID: "REC001", UserID: 4, VehicleID: "VH001", EVSEID: "EVSE001", ReasonSummary: "Charge now at peak pricing", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 450, PredictedWaitTime: 0, PredictedRevenueLoss: 120},
+                {ID: "REC002", UserID: 4, VehicleID: "VH001", EVSEID: "EVSE004", ReasonSummary: "Wait 2 hours for off-peak pricing and save Rs.170", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 280, PredictedWaitTime: 120, PredictedRevenueLoss: 50},
+                {ID: "REC003", UserID: 5, VehicleID: "VH002", EVSEID: "EVSE006", ReasonSummary: "Critical battery - charge immediately at nearest station", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 320, PredictedWaitTime: 5, PredictedRevenueLoss: 200},
+                {ID: "REC004", UserID: 6, VehicleID: "VH005", EVSEID: "EVSE009", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 180, PredictedWaitTime: 0, PredictedRevenueLoss: 0},
+                {ID: "REC005", UserID: 7, VehicleID: "VH008", EVSEID: "EVSE010", ReasonSummary: "High load on current grid - shift to alternative station", Type: "CHARGE LATER", Status: "DECLINED", PredictedCost: 550, PredictedWaitTime: 45, PredictedRevenueLoss: 80},
+                {ID: "REC006", UserID: 4, VehicleID: "VH009", EVSEID: "EVSE002", ReasonSummary: "Backup station suggested due to congestion", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 310, PredictedWaitTime: 10, PredictedRevenueLoss: 0},
+        }
+        if err := db.Create(&recs).Error; err != nil {
+                log.Printf("Error seeding AI recommendations: %v", err)
+        }
 }
 
 func seedActionRecommendations(db *gorm.DB) {
-	var count int64
-	db.Model(&models.ActionRecommendation{}).Count(&count)
-	if count > 0 {
-		return
-	}
+        var count int64
+        db.Model(&models.ActionRecommendation{}).Count(&count)
+        if count > 0 {
+                return
+        }
 
-	vh012 := "VH012"
-	vh002 := "VH002"
-	vh013 := "VH013"
+        vh012 := "VH012"
+        vh002 := "VH002"
+        vh013 := "VH013"
 
-	actions := []models.ActionRecommendation{
-		{
-			ID:          "ACT001",
-			FleetID:     "FLEET001",
-			VehicleID:   &vh012,
-			Priority:    "urgent",
-			Type:        "critical-battery",
-			Title:       "Critical battery (12%) - needs immediate charging",
-			Description: "Critical battery (12%) - needs immediate charging",
-			ContextData: `{"context": "Zone A-12 • Tech Park Station (8 min away)"}`,
-			Status:      "pending",
-		},
-		{
-			ID:          "ACT002",
-			FleetID:     "FLEET001",
-			VehicleID:   &vh002,
-			Priority:    "urgent",
-			Type:        "service-overdue",
-			Title:       "Service overdue by 50 km - brake inspection required",
-			Description: "Service overdue by 50 km - brake inspection required",
-			ContextData: `{"context": "Last service: 45 days ago"}`,
-			Status:      "pending",
-		},
-		{
-			ID:          "ACT003",
-			FleetID:     "FLEET001",
-			VehicleID:   &vh013,
-			Priority:    "urgent",
-			Type:        "charging-complete",
-			Title:       "Charging complete (100%) - ready for dispatch",
-			Description: "Charging complete (100%) - ready for dispatch",
-			ContextData: `{"context": "Tech Park Station • Available since 15 min ago"}`,
-			Status:      "pending",
-		},
-		{
-			ID:          "ACT004",
-			FleetID:     "FLEET001",
-			Priority:    "today",
-			Type:        "unassigned-vehicles",
-			Title:       "3 vehicles need drivers",
-			Description: "VEH-045, VEH-067, VEH-089 are ready but unassigned",
-			ContextData: `{"context": "All vehicles fully charged and available"}`,
-			Status:      "pending",
-		},
-		{
-			ID:          "ACT005",
-			FleetID:     "FLEET001",
-			Priority:    "today",
-			Type:        "declined-recommendations",
-			Title:       "2 charging recommendations declined",
-			Description: "Drivers declined optimal charging suggestions",
-			ContextData: `{"context": "VEH-012 (maintenance), VEH-025 (traffic delay)"}`,
-			Status:      "pending",
-		},
-		{
-			ID:          "ACT006",
-			FleetID:     "FLEET001",
-			Priority:    "today",
-			Type:        "peak-charging-soon",
-			Title:       "Peak charging window in 2 hours",
-			Description: "Off-peak rates ending soon - 5 vehicles need charging",
-			ContextData: `{"context": "Current rate: ₹6.20/kWh • Peak rate: ₹8.50/kWh"}`,
-			Status:      "pending",
-		},
-	}
+        actions := []models.ActionRecommendation{
+                {
+                        ID:          "ACT001",
+                        FleetID:     "FLEET001",
+                        VehicleID:   &vh012,
+                        Priority:    "urgent",
+                        Type:        "critical-battery",
+                        Title:       "Critical battery (12%) - needs immediate charging",
+                        Description: "Critical battery (12%) - needs immediate charging",
+                        ContextData: `{"context": "Zone A-12 • Tech Park Station (8 min away)"}`,
+                        Status:      "pending",
+                },
+                {
+                        ID:          "ACT002",
+                        FleetID:     "FLEET001",
+                        VehicleID:   &vh002,
+                        Priority:    "urgent",
+                        Type:        "service-overdue",
+                        Title:       "Service overdue by 50 km - brake inspection required",
+                        Description: "Service overdue by 50 km - brake inspection required",
+                        ContextData: `{"context": "Last service: 45 days ago"}`,
+                        Status:      "pending",
+                },
+                {
+                        ID:          "ACT003",
+                        FleetID:     "FLEET001",
+                        VehicleID:   &vh013,
+                        Priority:    "urgent",
+                        Type:        "charging-complete",
+                        Title:       "Charging complete (100%) - ready for dispatch",
+                        Description: "Charging complete (100%) - ready for dispatch",
+                        ContextData: `{"context": "Tech Park Station • Available since 15 min ago"}`,
+                        Status:      "pending",
+                },
+                {
+                        ID:          "ACT004",
+                        FleetID:     "FLEET001",
+                        Priority:    "today",
+                        Type:        "unassigned-vehicles",
+                        Title:       "3 vehicles need drivers",
+                        Description: "VEH-045, VEH-067, VEH-089 are ready but unassigned",
+                        ContextData: `{"context": "All vehicles fully charged and available"}`,
+                        Status:      "pending",
+                },
+                {
+                        ID:          "ACT005",
+                        FleetID:     "FLEET001",
+                        Priority:    "today",
+                        Type:        "declined-recommendations",
+                        Title:       "2 charging recommendations declined",
+                        Description: "Drivers declined optimal charging suggestions",
+                        ContextData: `{"context": "VEH-012 (maintenance), VEH-025 (traffic delay)"}`,
+                        Status:      "pending",
+                },
+                {
+                        ID:          "ACT006",
+                        FleetID:     "FLEET001",
+                        Priority:    "today",
+                        Type:        "peak-charging-soon",
+                        Title:       "Peak charging window in 2 hours",
+                        Description: "Off-peak rates ending soon - 5 vehicles need charging",
+                        ContextData: `{"context": "Current rate: ₹6.20/kWh • Peak rate: ₹8.50/kWh"}`,
+                        Status:      "pending",
+                },
+        }
 
-	if err := db.Create(&actions).Error; err != nil {
-		log.Printf("Error seeding action recommendations: %v", err)
-	}
+        if err := db.Create(&actions).Error; err != nil {
+                log.Printf("Error seeding action recommendations: %v", err)
+        }
 }
 
 func seedDriverComplianceLogs(db *gorm.DB) {
-	var count int64
-	db.Model(&models.DriverComplianceLog{}).Count(&count)
-	if count > 0 {
-		return
-	}
+        var count int64
+        db.Model(&models.DriverComplianceLog{}).Count(&count)
+        if count > 0 {
+                return
+        }
 
-	declineReasons := []string{
-		"Vehicle scheduled for maintenance at the requested time",
-		"Driver was reassigned to urgent delivery route",
-		"Station was at full capacity upon arrival",
-		"Driver experienced traffic delay, missed booking window",
-		"Preferred a closer station due to low battery warning",
-		"Emergency reroute for priority cargo",
-		"Station connector type mismatch with vehicle",
-		"Driver requested same-day off for personal emergency",
-		"Fleet manager override — vehicle needed for inspection",
-		"Route change made recommended station impractical",
-	}
+        declineReasons := []string{
+                "Vehicle scheduled for maintenance at the requested time",
+                "Driver was reassigned to urgent delivery route",
+                "Station was at full capacity upon arrival",
+                "Driver experienced traffic delay, missed booking window",
+                "Preferred a closer station due to low battery warning",
+                "Emergency reroute for priority cargo",
+                "Station connector type mismatch with vehicle",
+                "Driver requested same-day off for personal emergency",
+                "Fleet manager override — vehicle needed for inspection",
+                "Route change made recommended station impractical",
+        }
 
-	logs := []models.DriverComplianceLog{
-		{UserID: 4, VehicleID: "VH001", RecommendationID: "REC001", CostDifference: 170, ComplianceStatus: "non_compliant", Reason: declineReasons[0]},
-		{UserID: 6, VehicleID: "VH005", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver followed AI recommendation for off-peak charging"},
-		{UserID: 7, VehicleID: "VH008", RecommendationID: "REC005", CostDifference: -80, ComplianceStatus: "non_compliant", Reason: declineReasons[1]},
-		{UserID: 4, VehicleID: "VH009", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Accepted backup station to avoid wait times"},
-		{UserID: 5, VehicleID: "VH002", RecommendationID: "REC003", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-		{UserID: 4, VehicleID: "VH001", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-		{UserID: 8, VehicleID: "VH010", RecommendationID: "REC002", CostDifference: 120, ComplianceStatus: "non_compliant", Reason: declineReasons[2]},
-		{UserID: 4, VehicleID: "VH012", RecommendationID: "REC001", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-		{UserID: 5, VehicleID: "VH014", RecommendationID: "REC003", CostDifference: 95, ComplianceStatus: "non_compliant", Reason: declineReasons[3]},
-		{UserID: 6, VehicleID: "VH015", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Efficient charging session completed as planned"},
-		{UserID: 7, VehicleID: "VH016", RecommendationID: "REC005", CostDifference: 150, ComplianceStatus: "non_compliant", Reason: declineReasons[4]},
-		{UserID: 8, VehicleID: "VH017", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-		{UserID: 4, VehicleID: "VH006", RecommendationID: "REC001", CostDifference: 210, ComplianceStatus: "non_compliant", Reason: declineReasons[5]},
-		{UserID: 5, VehicleID: "VH007", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver switched to off-peak charging successfully"},
-		{UserID: 6, VehicleID: "VH003", RecommendationID: "REC001", CostDifference: 140, ComplianceStatus: "non_compliant", Reason: declineReasons[6]},
-		{UserID: 7, VehicleID: "VH004", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-		{UserID: 8, VehicleID: "VH011", RecommendationID: "REC003", CostDifference: 110, ComplianceStatus: "non_compliant", Reason: declineReasons[7]},
-		{UserID: 4, VehicleID: "VH013", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Compliance confirmed for eco-mode charging"},
-		{UserID: 5, VehicleID: "VH018", RecommendationID: "REC005", CostDifference: 185, ComplianceStatus: "non_compliant", Reason: declineReasons[8]},
-		{UserID: 6, VehicleID: "VH019", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-		{UserID: 7, VehicleID: "VH020", RecommendationID: "REC001", CostDifference: 90, ComplianceStatus: "non_compliant", Reason: declineReasons[9]},
-		{UserID: 8, VehicleID: "VH021", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Successfully migrated to green energy source during peak"},
-		{UserID: 4, VehicleID: "VH005", RecommendationID: "REC003", CostDifference: 130, ComplianceStatus: "non_compliant", Reason: declineReasons[0]},
-		{UserID: 5, VehicleID: "VH001", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-		{UserID: 6, VehicleID: "VH008", RecommendationID: "REC005", CostDifference: -50, ComplianceStatus: "non_compliant", Reason: declineReasons[1]},
-		{UserID: 7, VehicleID: "VH009", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Optimized charging schedule followed accurately"},
-	}
-	if err := db.Create(&logs).Error; err != nil {
-		log.Printf("Error seeding driver compliance logs: %v", err)
-	}
+        logs := []models.DriverComplianceLog{
+                {UserID: 4, VehicleID: "VH001", RecommendationID: "REC001", CostDifference: 170, ComplianceStatus: "non_compliant", Reason: declineReasons[0]},
+                {UserID: 6, VehicleID: "VH005", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver followed AI recommendation for off-peak charging"},
+                {UserID: 7, VehicleID: "VH008", RecommendationID: "REC005", CostDifference: -80, ComplianceStatus: "non_compliant", Reason: declineReasons[1]},
+                {UserID: 4, VehicleID: "VH009", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Accepted backup station to avoid wait times"},
+                {UserID: 5, VehicleID: "VH002", RecommendationID: "REC003", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
+                {UserID: 4, VehicleID: "VH001", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
+                {UserID: 8, VehicleID: "VH010", RecommendationID: "REC002", CostDifference: 120, ComplianceStatus: "non_compliant", Reason: declineReasons[2]},
+                {UserID: 4, VehicleID: "VH012", RecommendationID: "REC001", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
+                {UserID: 5, VehicleID: "VH014", RecommendationID: "REC003", CostDifference: 95, ComplianceStatus: "non_compliant", Reason: declineReasons[3]},
+                {UserID: 6, VehicleID: "VH015", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Efficient charging session completed as planned"},
+                {UserID: 7, VehicleID: "VH016", RecommendationID: "REC005", CostDifference: 150, ComplianceStatus: "non_compliant", Reason: declineReasons[4]},
+                {UserID: 8, VehicleID: "VH017", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
+                {UserID: 4, VehicleID: "VH006", RecommendationID: "REC001", CostDifference: 210, ComplianceStatus: "non_compliant", Reason: declineReasons[5]},
+                {UserID: 5, VehicleID: "VH007", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver switched to off-peak charging successfully"},
+                {UserID: 6, VehicleID: "VH003", RecommendationID: "REC001", CostDifference: 140, ComplianceStatus: "non_compliant", Reason: declineReasons[6]},
+                {UserID: 7, VehicleID: "VH004", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
+                {UserID: 8, VehicleID: "VH011", RecommendationID: "REC003", CostDifference: 110, ComplianceStatus: "non_compliant", Reason: declineReasons[7]},
+                {UserID: 4, VehicleID: "VH013", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Compliance confirmed for eco-mode charging"},
+                {UserID: 5, VehicleID: "VH018", RecommendationID: "REC005", CostDifference: 185, ComplianceStatus: "non_compliant", Reason: declineReasons[8]},
+                {UserID: 6, VehicleID: "VH019", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
+                {UserID: 7, VehicleID: "VH020", RecommendationID: "REC001", CostDifference: 90, ComplianceStatus: "non_compliant", Reason: declineReasons[9]},
+                {UserID: 8, VehicleID: "VH021", RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Successfully migrated to green energy source during peak"},
+                {UserID: 4, VehicleID: "VH005", RecommendationID: "REC003", CostDifference: 130, ComplianceStatus: "non_compliant", Reason: declineReasons[0]},
+                {UserID: 5, VehicleID: "VH001", RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
+                {UserID: 6, VehicleID: "VH008", RecommendationID: "REC005", CostDifference: -50, ComplianceStatus: "non_compliant", Reason: declineReasons[1]},
+                {UserID: 7, VehicleID: "VH009", RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Optimized charging schedule followed accurately"},
+        }
+        if err := db.Create(&logs).Error; err != nil {
+                log.Printf("Error seeding driver compliance logs: %v", err)
+        }
 }
 
 func seedEnergyCreditAccounts(db *gorm.DB) {
-	accounts := []models.EnergyCreditAccount{
-		{ID: "ECA001", UserID: 4, CurrentBalance: 1250.50},
-		{ID: "ECA002", UserID: 5, CurrentBalance: 890.00},
-		{ID: "ECA003", UserID: 6, CurrentBalance: 2100.75},
-	}
-	if err := db.Create(&accounts).Error; err != nil {
-		log.Printf("Error seeding energy credit accounts: %v", err)
-	}
+        accounts := []models.EnergyCreditAccount{
+                {ID: "ECA001", UserID: 4, CurrentBalance: 1250.50},
+                {ID: "ECA002", UserID: 5, CurrentBalance: 890.00},
+                {ID: "ECA003", UserID: 6, CurrentBalance: 2100.75},
+        }
+        if err := db.Create(&accounts).Error; err != nil {
+                log.Printf("Error seeding energy credit accounts: %v", err)
+        }
 
-	transactions := []models.EnergyCreditTransaction{
-		{AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "v2g_credit"},
-		{AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "energy_credit"},
-		{AccountID: "ECA001", ReferenceSessionID: "SES006", CreditAmount: -30.0, TransactionType: "energy_credit", CounterpartyAccountID: "ECA002"},
-		{AccountID: "ECA003", ReferenceSessionID: "SES002", CreditAmount: 25.0, TransactionType: "battery_credit"},
-		{AccountID: "ECA003", ReferenceSessionID: "SES003", CreditAmount: 15.0, TransactionType: "green_credit"},
-	}
-	if err := db.Create(&transactions).Error; err != nil {
-		log.Printf("Error seeding energy credit transactions: %v", err)
-	}
+        transactions := []models.EnergyCreditTransaction{
+                {AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "v2g_credit"},
+                {AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "energy_credit"},
+                {AccountID: "ECA001", ReferenceSessionID: "SES006", CreditAmount: -30.0, TransactionType: "energy_credit", CounterpartyAccountID: "ECA002"},
+                {AccountID: "ECA003", ReferenceSessionID: "SES002", CreditAmount: 25.0, TransactionType: "battery_credit"},
+                {AccountID: "ECA003", ReferenceSessionID: "SES003", CreditAmount: 15.0, TransactionType: "green_credit"},
+        }
+        if err := db.Create(&transactions).Error; err != nil {
+                log.Printf("Error seeding energy credit transactions: %v", err)
+        }
 }
 
 func seedCPOConsumption(db *gorm.DB) {
-	now := time.Now()
-	consumption := []models.CPOConsumption{
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 85.5, NetConsumption: 420.0, ACConsumption: 180.0, DCConsumption: 240.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -6), ConsumptionRate: 72.3, NetConsumption: 380.0, ACConsumption: 160.0, DCConsumption: 220.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -5), ConsumptionRate: 90.1, NetConsumption: 450.0, ACConsumption: 200.0, DCConsumption: 250.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 68.7, NetConsumption: 350.0, ACConsumption: 150.0, DCConsumption: 200.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 95.2, NetConsumption: 480.0, ACConsumption: 210.0, DCConsumption: 270.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -4), ConsumptionRate: 82.0, NetConsumption: 410.0, ACConsumption: 175.0, DCConsumption: 235.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -3), ConsumptionRate: 78.5, NetConsumption: 395.0, ACConsumption: 170.0, DCConsumption: 225.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 88.2, NetConsumption: 440.0, ACConsumption: 190.0, DCConsumption: 250.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 92.4, NetConsumption: 460.0, ACConsumption: 200.0, DCConsumption: 260.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -2), ConsumptionRate: 75.6, NetConsumption: 370.0, ACConsumption: 160.0, DCConsumption: 210.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -1), ConsumptionRate: 80.0, NetConsumption: 400.0, ACConsumption: 170.0, DCConsumption: 230.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -1), ConsumptionRate: 84.5, NetConsumption: 425.0, ACConsumption: 185.0, DCConsumption: 240.0},
-		{CPOLocationID: 1, EnergySourceID: "ES001", Date: now, ConsumptionRate: 88.0, NetConsumption: 440.0, ACConsumption: 190.0, DCConsumption: 250.0},
-		{CPOLocationID: 1, EnergySourceID: "ES003", Date: now, ConsumptionRate: 92.0, NetConsumption: 460.0, ACConsumption: 200.0, DCConsumption: 260.0},
+        now := time.Now()
+        consumption := []models.CPOConsumption{
+                {CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 85.5, NetConsumption: 420.0, ACConsumption: 180.0, DCConsumption: 240.0},
+                {CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -6), ConsumptionRate: 72.3, NetConsumption: 380.0, ACConsumption: 160.0, DCConsumption: 220.0},
+                {CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -5), ConsumptionRate: 90.1, NetConsumption: 450.0, ACConsumption: 200.0, DCConsumption: 250.0},
+                {CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 68.7, NetConsumption: 350.0, ACConsumption: 150.0, DCConsumption: 200.0},
+                {CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 95.2, NetConsumption: 480.0, ACConsumption: 210.0, DCConsumption: 270.0},
+                {CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -4), ConsumptionRate: 82.0, NetConsumption: 410.0, ACConsumption: 175.0, DCConsumption: 235.0},
+                {CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -3), ConsumptionRate: 78.5, NetConsumption: 395.0, ACConsumption: 170.0, DCConsumption: 225.0},
+                {CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 88.2, NetConsumption: 440.0, ACConsumption: 190.0, DCConsumption: 250.0},
+                {CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 92.4, NetConsumption: 460.0, ACConsumption: 200.0, DCConsumption: 260.0},
+                {CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -2), ConsumptionRate: 75.6, NetConsumption: 370.0, ACConsumption: 160.0, DCConsumption: 210.0},
+                {CPOLocationID: 1, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -1), ConsumptionRate: 80.0, NetConsumption: 400.0, ACConsumption: 170.0, DCConsumption: 230.0},
+                {CPOLocationID: 1, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -1), ConsumptionRate: 84.5, NetConsumption: 425.0, ACConsumption: 185.0, DCConsumption: 240.0},
+                {CPOLocationID: 1, EnergySourceID: "ES001", Date: now, ConsumptionRate: 88.0, NetConsumption: 440.0, ACConsumption: 190.0, DCConsumption: 250.0},
+                {CPOLocationID: 1, EnergySourceID: "ES003", Date: now, ConsumptionRate: 92.0, NetConsumption: 460.0, ACConsumption: 200.0, DCConsumption: 260.0},
 
-		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 60.2, NetConsumption: 310.0, ACConsumption: 130.0, DCConsumption: 180.0},
-		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 55.8, NetConsumption: 280.0, ACConsumption: 120.0, DCConsumption: 160.0},
-		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 62.5, NetConsumption: 320.0, ACConsumption: 135.0, DCConsumption: 185.0},
-		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 58.0, NetConsumption: 290.0, ACConsumption: 125.0, DCConsumption: 165.0},
-		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 64.0, NetConsumption: 325.0, ACConsumption: 140.0, DCConsumption: 185.0},
-		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -1), ConsumptionRate: 59.5, NetConsumption: 300.0, ACConsumption: 130.0, DCConsumption: 170.0},
-		{CPOLocationID: 2, EnergySourceID: "ES001", Date: now, ConsumptionRate: 65.3, NetConsumption: 330.0, ACConsumption: 140.0, DCConsumption: 190.0},
-		{CPOLocationID: 2, EnergySourceID: "ES003", Date: now, ConsumptionRate: 61.2, NetConsumption: 315.0, ACConsumption: 135.0, DCConsumption: 180.0},
-	}
-	if err := db.Create(&consumption).Error; err != nil {
-		log.Printf("Error seeding CPO consumption: %v", err)
-	}
+                {CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -6), ConsumptionRate: 60.2, NetConsumption: 310.0, ACConsumption: 130.0, DCConsumption: 180.0},
+                {CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -5), ConsumptionRate: 55.8, NetConsumption: 280.0, ACConsumption: 120.0, DCConsumption: 160.0},
+                {CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -4), ConsumptionRate: 62.5, NetConsumption: 320.0, ACConsumption: 135.0, DCConsumption: 185.0},
+                {CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -3), ConsumptionRate: 58.0, NetConsumption: 290.0, ACConsumption: 125.0, DCConsumption: 165.0},
+                {CPOLocationID: 2, EnergySourceID: "ES001", Date: now.AddDate(0, 0, -2), ConsumptionRate: 64.0, NetConsumption: 325.0, ACConsumption: 140.0, DCConsumption: 185.0},
+                {CPOLocationID: 2, EnergySourceID: "ES003", Date: now.AddDate(0, 0, -1), ConsumptionRate: 59.5, NetConsumption: 300.0, ACConsumption: 130.0, DCConsumption: 170.0},
+                {CPOLocationID: 2, EnergySourceID: "ES001", Date: now, ConsumptionRate: 65.3, NetConsumption: 330.0, ACConsumption: 140.0, DCConsumption: 190.0},
+                {CPOLocationID: 2, EnergySourceID: "ES003", Date: now, ConsumptionRate: 61.2, NetConsumption: 315.0, ACConsumption: 135.0, DCConsumption: 180.0},
+        }
+        if err := db.Create(&consumption).Error; err != nil {
+                log.Printf("Error seeding CPO consumption: %v", err)
+        }
 }
 
 func seedAlerts(db *gorm.DB) {
-	now := time.Now()
-	alerts := []models.Alert{
-		{ID: "ALT001", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-B159 battery at 12% - immediate charging recommended", VehicleID: "VH001", Timestamp: now, IsRead: false},
-		{ID: "ALT002", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-D523 battery at 15% - immediate charging required", VehicleID: "VH002", Timestamp: now, IsRead: false},
-		{ID: "ALT003", FleetID: "FLEET001", Type: "warning", Title: "Peak Pricing Alert", Message: "Grid pricing entering peak window - consider delaying non-urgent charging", Timestamp: now.Add(-30 * time.Minute), IsRead: false},
-		{ID: "ALT004", FleetID: "FLEET001", Type: "info", Title: "Cost Optimization", Message: "Off-peak window starting in 2 hours - 3 vehicles queued for optimal charging", Timestamp: now.Add(-60 * time.Minute), IsRead: true},
-	}
-	if err := db.Create(&alerts).Error; err != nil {
-		log.Printf("Error seeding alerts: %v", err)
-	}
+        now := time.Now()
+        alerts := []models.Alert{
+                {ID: "ALT001", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-B159 battery at 12% - immediate charging recommended", VehicleID: "VH001", Timestamp: now, IsRead: false},
+                {ID: "ALT002", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle VEH-D523 battery at 15% - immediate charging required", VehicleID: "VH002", Timestamp: now, IsRead: false},
+                {ID: "ALT003", FleetID: "FLEET001", Type: "warning", Title: "Peak Pricing Alert", Message: "Grid pricing entering peak window - consider delaying non-urgent charging", Timestamp: now.Add(-30 * time.Minute), IsRead: false},
+                {ID: "ALT004", FleetID: "FLEET001", Type: "info", Title: "Cost Optimization", Message: "Off-peak window starting in 2 hours - 3 vehicles queued for optimal charging", Timestamp: now.Add(-60 * time.Minute), IsRead: true},
+        }
+        if err := db.Create(&alerts).Error; err != nil {
+                log.Printf("Error seeding alerts: %v", err)
+        }
 }
 
 func seedCostData(db *gorm.DB) {
-	costs := []models.CostDataPoint{
-		{FleetID: "FLEET001", Date: "Mon", Actual: 1800, Predicted: 2200, Savings: 400},
-		{FleetID: "FLEET001", Date: "Tue", Actual: 2100, Predicted: 2600, Savings: 500},
-		{FleetID: "FLEET001", Date: "Wed", Actual: 1650, Predicted: 2100, Savings: 450},
-		{FleetID: "FLEET001", Date: "Thu", Actual: 1900, Predicted: 2400, Savings: 500},
-		{FleetID: "FLEET001", Date: "Fri", Actual: 2300, Predicted: 2800, Savings: 500},
-		{FleetID: "FLEET001", Date: "Sat", Actual: 1200, Predicted: 1500, Savings: 300},
-		{FleetID: "FLEET001", Date: "Sun", Actual: 980, Predicted: 1200, Savings: 220},
-	}
-	if err := db.Create(&costs).Error; err != nil {
-		log.Printf("Error seeding cost data: %v", err)
-	}
+        costs := []models.CostDataPoint{
+                {FleetID: "FLEET001", Date: "Mon", Actual: 1800, Predicted: 2200, Savings: 400},
+                {FleetID: "FLEET001", Date: "Tue", Actual: 2100, Predicted: 2600, Savings: 500},
+                {FleetID: "FLEET001", Date: "Wed", Actual: 1650, Predicted: 2100, Savings: 450},
+                {FleetID: "FLEET001", Date: "Thu", Actual: 1900, Predicted: 2400, Savings: 500},
+                {FleetID: "FLEET001", Date: "Fri", Actual: 2300, Predicted: 2800, Savings: 500},
+                {FleetID: "FLEET001", Date: "Sat", Actual: 1200, Predicted: 1500, Savings: 300},
+                {FleetID: "FLEET001", Date: "Sun", Actual: 980, Predicted: 1200, Savings: 220},
+        }
+        if err := db.Create(&costs).Error; err != nil {
+                log.Printf("Error seeding cost data: %v", err)
+        }
 }
 
 func seedUsageData(db *gorm.DB) {
-	usage := []models.UsageDataPoint{
-		{FleetID: "FLEET001", Hour: "6AM", Kwh: 45, Vehicles: 3},
-		{FleetID: "FLEET001", Hour: "8AM", Kwh: 120, Vehicles: 8},
-		{FleetID: "FLEET001", Hour: "10AM", Kwh: 85, Vehicles: 5},
-		{FleetID: "FLEET001", Hour: "12PM", Kwh: 65, Vehicles: 4},
-		{FleetID: "FLEET001", Hour: "2PM", Kwh: 95, Vehicles: 6},
-		{FleetID: "FLEET001", Hour: "4PM", Kwh: 140, Vehicles: 9},
-		{FleetID: "FLEET001", Hour: "6PM", Kwh: 180, Vehicles: 12},
-		{FleetID: "FLEET001", Hour: "8PM", Kwh: 110, Vehicles: 7},
-		{FleetID: "FLEET001", Hour: "10PM", Kwh: 55, Vehicles: 3},
-	}
-	if err := db.Create(&usage).Error; err != nil {
-		log.Printf("Error seeding usage data: %v", err)
-	}
+        usage := []models.UsageDataPoint{
+                {FleetID: "FLEET001", Hour: "6AM", Kwh: 45, Vehicles: 3},
+                {FleetID: "FLEET001", Hour: "8AM", Kwh: 120, Vehicles: 8},
+                {FleetID: "FLEET001", Hour: "10AM", Kwh: 85, Vehicles: 5},
+                {FleetID: "FLEET001", Hour: "12PM", Kwh: 65, Vehicles: 4},
+                {FleetID: "FLEET001", Hour: "2PM", Kwh: 95, Vehicles: 6},
+                {FleetID: "FLEET001", Hour: "4PM", Kwh: 140, Vehicles: 9},
+                {FleetID: "FLEET001", Hour: "6PM", Kwh: 180, Vehicles: 12},
+                {FleetID: "FLEET001", Hour: "8PM", Kwh: 110, Vehicles: 7},
+                {FleetID: "FLEET001", Hour: "10PM", Kwh: 55, Vehicles: 3},
+        }
+        if err := db.Create(&usage).Error; err != nil {
+                log.Printf("Error seeding usage data: %v", err)
+        }
 }
 
 func timePtr(t time.Time) *time.Time {
-	return &t
+        return &t
 }
 
 func seedDiscomPowerGeneration(db *gorm.DB) {
-	now := time.Now()
-	generations := []models.DiscomPowerGeneration{
-		{Date: now, EnergySourceID: "ES001", GenerationKw: 45000, TimeOfDay: "Morning"},
-		{Date: now, EnergySourceID: "ES002", GenerationKw: 22000, TimeOfDay: "Afternoon"},
-		{Date: now, EnergySourceID: "ES003", GenerationKw: 115000, TimeOfDay: "Night"},
-		{Date: now, EnergySourceID: "ES004", GenerationKw: 65000, TimeOfDay: "Evening"},
-		{Date: now, EnergySourceID: "ES005", GenerationKw: 35000, TimeOfDay: "Morning"},
+        now := time.Now()
+        generations := []models.DiscomPowerGeneration{
+                {Date: now, EnergySourceID: "ES001", GenerationKw: 45000, TimeOfDay: "Morning"},
+                {Date: now, EnergySourceID: "ES002", GenerationKw: 22000, TimeOfDay: "Afternoon"},
+                {Date: now, EnergySourceID: "ES003", GenerationKw: 115000, TimeOfDay: "Night"},
+                {Date: now, EnergySourceID: "ES004", GenerationKw: 65000, TimeOfDay: "Evening"},
+                {Date: now, EnergySourceID: "ES005", GenerationKw: 35000, TimeOfDay: "Morning"},
 
-		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES001", GenerationKw: 42000, TimeOfDay: "Morning"},
-		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES002", GenerationKw: 25000, TimeOfDay: "Afternoon"},
-		{Date: now.AddDate(0, 0, -1), EnergySourceID: "ES003", GenerationKw: 110000, TimeOfDay: "Night"},
-	}
-	if err := db.Create(&generations).Error; err != nil {
-		log.Printf("Error seeding power generation: %v", err)
-	}
+                {Date: now.AddDate(0, 0, -1), EnergySourceID: "ES001", GenerationKw: 42000, TimeOfDay: "Morning"},
+                {Date: now.AddDate(0, 0, -1), EnergySourceID: "ES002", GenerationKw: 25000, TimeOfDay: "Afternoon"},
+                {Date: now.AddDate(0, 0, -1), EnergySourceID: "ES003", GenerationKw: 110000, TimeOfDay: "Night"},
+        }
+        if err := db.Create(&generations).Error; err != nil {
+                log.Printf("Error seeding power generation: %v", err)
+        }
 }
 
 func seedDiscomDemandForecast(db *gorm.DB) {
-	now := time.Now()
-	forecasts := []models.DiscomDemandForecast{
-		{Date: now.AddDate(0, 0, 1), GridLocationID: "GRID001", ForecastKw: 145000},
-		{Date: now.AddDate(0, 0, 2), GridLocationID: "GRID001", ForecastKw: 148000},
-		{Date: now.AddDate(0, 0, 3), GridLocationID: "GRID001", ForecastKw: 152000},
-		{Date: now.AddDate(0, 0, 4), GridLocationID: "GRID001", ForecastKw: 146000},
-		{Date: now.AddDate(0, 0, 5), GridLocationID: "GRID001", ForecastKw: 139000},
-		{Date: now.AddDate(0, 0, 6), GridLocationID: "GRID001", ForecastKw: 130000},
-		{Date: now.AddDate(0, 0, 7), GridLocationID: "GRID001", ForecastKw: 125000},
-	}
-	if err := db.Create(&forecasts).Error; err != nil {
-		log.Printf("Error seeding demand forecast: %v", err)
-	}
+        now := time.Now()
+        forecasts := []models.DiscomDemandForecast{
+                {Date: now.AddDate(0, 0, 1), GridLocationID: "GRID001", ForecastKw: 145000},
+                {Date: now.AddDate(0, 0, 2), GridLocationID: "GRID001", ForecastKw: 148000},
+                {Date: now.AddDate(0, 0, 3), GridLocationID: "GRID001", ForecastKw: 152000},
+                {Date: now.AddDate(0, 0, 4), GridLocationID: "GRID001", ForecastKw: 146000},
+                {Date: now.AddDate(0, 0, 5), GridLocationID: "GRID001", ForecastKw: 139000},
+                {Date: now.AddDate(0, 0, 6), GridLocationID: "GRID001", ForecastKw: 130000},
+                {Date: now.AddDate(0, 0, 7), GridLocationID: "GRID001", ForecastKw: 125000},
+        }
+        if err := db.Create(&forecasts).Error; err != nil {
+                log.Printf("Error seeding demand forecast: %v", err)
+        }
 }
 
 func seedCPODemandForecast(db *gorm.DB) {
-	now := time.Now()
+        now := time.Now()
 
-	// Simple illustrative forecasts for each CPO location over the next 7 days.
-	var cpoLocations []models.CPOLocation
-	if err := db.Find(&cpoLocations).Error; err != nil {
-		log.Printf("Error fetching CPO locations for demand forecast seeding: %v", err)
-		return
-	}
-	if len(cpoLocations) == 0 {
-		return
-	}
+        // Simple illustrative forecasts for each CPO location over the next 7 days.
+        var cpoLocations []models.CPOLocation
+        if err := db.Find(&cpoLocations).Error; err != nil {
+                log.Printf("Error fetching CPO locations for demand forecast seeding: %v", err)
+                return
+        }
+        if len(cpoLocations) == 0 {
+                return
+        }
 
-	var forecasts []models.CPODemandForecast
-	for _, loc := range cpoLocations {
-		for i := 1; i <= 7; i++ {
-			day := now.AddDate(0, 0, i)
-			base := 15000.0
-			switch loc.ID {
-			case 1:
-				base = 22000.0
-			case 2:
-				base = 18000.0
-			case 3:
-				base = 14000.0
-			case 4:
-				base = 12000.0
-			}
-			forecasts = append(forecasts, models.CPODemandForecast{
-				Date:          day,
-				CPOLocationID: loc.ID,
-				ForecastKw:    base + float64(i*500),
-			})
-		}
-	}
+        var forecasts []models.CPODemandForecast
+        for _, loc := range cpoLocations {
+                for i := 1; i <= 7; i++ {
+                        day := now.AddDate(0, 0, i)
+                        base := 15000.0
+                        switch loc.ID {
+                        case 1:
+                                base = 22000.0
+                        case 2:
+                                base = 18000.0
+                        case 3:
+                                base = 14000.0
+                        case 4:
+                                base = 12000.0
+                        }
+                        forecasts = append(forecasts, models.CPODemandForecast{
+                                Date:          day,
+                                CPOLocationID: loc.ID,
+                                ForecastKw:    base + float64(i*500),
+                        })
+                }
+        }
 
-	if err := db.Create(&forecasts).Error; err != nil {
-		log.Printf("Error seeding CPO demand forecast: %v", err)
-	}
+        if err := db.Create(&forecasts).Error; err != nil {
+                log.Printf("Error seeding CPO demand forecast: %v", err)
+        }
 }
 
 // ========== B2C Feature Seed Functions ==========
 
 func seedB2CFamilyMembers(db *gorm.DB) {
-	var count int64
-	db.Model(&models.FamilyMember{}).Count(&count)
-	if count > 0 {
-		return
-	}
+        var count int64
+        db.Model(&models.FamilyMember{}).Count(&count)
+        if count > 0 {
+                return
+        }
 
-	members := []models.FamilyMember{
-		{UserID: 11, Name: "Kavita Mehta", Email: "kavita@gmail.com", Phone: "+91-9876543220", Relation: "spouse"},
-		{UserID: 11, Name: "Aarav Mehta", Email: "aarav@gmail.com", Phone: "+91-9876543221", Relation: "child"},
-		{UserID: 12, Name: "Ravi Iyer", Email: "ravi@gmail.com", Phone: "+91-9876543230", Relation: "spouse"},
-		{UserID: 13, Name: "Preethi Krishnan", Email: "preethi@gmail.com", Phone: "+91-9876543240", Relation: "spouse"},
-		{UserID: 13, Name: "Nandini Krishnan", Email: "nandini@gmail.com", Phone: "+91-9876543241", Relation: "parent"},
-	}
-	if err := db.Create(&members).Error; err != nil {
-		log.Printf("Error seeding family members: %v", err)
-	}
+        members := []models.FamilyMember{
+                {UserID: 11, Name: "Kavita Mehta", Email: "kavita@gmail.com", Phone: "+91-9876543220", Relation: "spouse"},
+                {UserID: 11, Name: "Aarav Mehta", Email: "aarav@gmail.com", Phone: "+91-9876543221", Relation: "child"},
+                {UserID: 12, Name: "Ravi Iyer", Email: "ravi@gmail.com", Phone: "+91-9876543230", Relation: "spouse"},
+                {UserID: 13, Name: "Preethi Krishnan", Email: "preethi@gmail.com", Phone: "+91-9876543240", Relation: "spouse"},
+                {UserID: 13, Name: "Nandini Krishnan", Email: "nandini@gmail.com", Phone: "+91-9876543241", Relation: "parent"},
+        }
+        if err := db.Create(&members).Error; err != nil {
+                log.Printf("Error seeding family members: %v", err)
+        }
 }
 
 func seedB2CStationRatings(db *gorm.DB) {
-	var count int64
-	db.Model(&models.StationRating{}).Count(&count)
-	if count > 0 {
-		return
-	}
+        var count int64
+        db.Model(&models.StationRating{}).Count(&count)
+        if count > 0 {
+                return
+        }
 
-	ratings := []models.StationRating{
-		{UserID: 11, StationID: 1, SessionID: "SES004", Rating: 5, Comment: "Excellent charging speed and clean station!"},
-		{UserID: 11, StationID: 2, Rating: 4, Comment: "Good station but sometimes busy during peak hours"},
-		{UserID: 12, StationID: 1, Rating: 4, Comment: "Reliable and well-maintained"},
-		{UserID: 12, StationID: 3, Rating: 3, Comment: "Average experience, could be better maintained"},
-		{UserID: 13, StationID: 2, Rating: 5, Comment: "Love the solar-powered option!"},
-		{UserID: 13, StationID: 4, Rating: 2, Comment: "One charger was out of service"},
-		{UserID: 11, StationID: 3, Rating: 4, Comment: "Nice location, fast charging"},
-	}
-	if err := db.Create(&ratings).Error; err != nil {
-		log.Printf("Error seeding station ratings: %v", err)
-	}
+        ratings := []models.StationRating{
+                {UserID: 11, StationID: 1, SessionID: "SES004", Rating: 5, Comment: "Excellent charging speed and clean station!"},
+                {UserID: 11, StationID: 2, Rating: 4, Comment: "Good station but sometimes busy during peak hours"},
+                {UserID: 12, StationID: 1, Rating: 4, Comment: "Reliable and well-maintained"},
+                {UserID: 12, StationID: 3, Rating: 3, Comment: "Average experience, could be better maintained"},
+                {UserID: 13, StationID: 2, Rating: 5, Comment: "Love the solar-powered option!"},
+                {UserID: 13, StationID: 4, Rating: 2, Comment: "One charger was out of service"},
+                {UserID: 11, StationID: 3, Rating: 4, Comment: "Nice location, fast charging"},
+        }
+        if err := db.Create(&ratings).Error; err != nil {
+                log.Printf("Error seeding station ratings: %v", err)
+        }
 }
 
 func seedB2CSustainabilityScores(db *gorm.DB) {
-	var count int64
-	db.Model(&models.SustainabilityScore{}).Count(&count)
-	if count > 0 {
-		return
-	}
+        var count int64
+        db.Model(&models.SustainabilityScore{}).Count(&count)
+        if count > 0 {
+                return
+        }
 
-	scores := []models.SustainabilityScore{
-		{UserID: 11, GreenScore: 82.5, CarbonSavedKg: 145.2, RenewablePercent: 72.0, TotalSessionCount: 28, CarbonRank: 1},
-		{UserID: 12, GreenScore: 65.3, CarbonSavedKg: 89.7, RenewablePercent: 55.0, TotalSessionCount: 18, CarbonRank: 3},
-		{UserID: 13, GreenScore: 78.1, CarbonSavedKg: 132.4, RenewablePercent: 68.0, TotalSessionCount: 25, CarbonRank: 2},
-	}
-	if err := db.Create(&scores).Error; err != nil {
-		log.Printf("Error seeding sustainability scores: %v", err)
-	}
+        scores := []models.SustainabilityScore{
+                {UserID: 11, GreenScore: 82.5, CarbonSavedKg: 145.2, RenewablePercent: 72.0, TotalSessionCount: 28, CarbonRank: 1},
+                {UserID: 12, GreenScore: 65.3, CarbonSavedKg: 89.7, RenewablePercent: 55.0, TotalSessionCount: 18, CarbonRank: 3},
+                {UserID: 13, GreenScore: 78.1, CarbonSavedKg: 132.4, RenewablePercent: 68.0, TotalSessionCount: 25, CarbonRank: 2},
+        }
+        if err := db.Create(&scores).Error; err != nil {
+                log.Printf("Error seeding sustainability scores: %v", err)
+        }
 }
 
 func seedB2CV2GSessions(db *gorm.DB) {
-	var existing models.Session
-	if err := db.First(&existing, "id = ?", "V2G-001").Error; err == nil {
-		return
-	}
+        var existing models.Session
+        if err := db.First(&existing, "id = ?", "V2G-001").Error; err == nil {
+                return
+        }
 
-	now := time.Now()
+        now := time.Now()
 
-	// B2C personal vehicles
-	b2cVehicles := []models.Vehicle{
-		{ID: "B2C-VH001", FleetID: "FLEET001", VehicleIdentifier: "TATA-NEXON-B2C1", BatteryCapacityKwh: 40.5, EfficiencyKmPerKwh: 7.5, CurrentSoc: 72, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(11), Latitude: 12.9350, Longitude: 77.6200, Zone: "Koramangala", LastLocationUpdate: timePtr(now)},
-		{ID: "B2C-VH002", FleetID: "FLEET001", VehicleIdentifier: "MG-ZS-B2C2", BatteryCapacityKwh: 50.3, EfficiencyKmPerKwh: 8.1, CurrentSoc: 55, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(12), Latitude: 12.9780, Longitude: 77.6410, Zone: "Indiranagar", LastLocationUpdate: timePtr(now)},
-		{ID: "B2C-VH003", FleetID: "FLEET001", VehicleIdentifier: "HYUNDAI-IONIQ-B2C3", BatteryCapacityKwh: 58.0, EfficiencyKmPerKwh: 9.0, CurrentSoc: 85, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(13), Latitude: 12.9120, Longitude: 77.6450, Zone: "HSR Layout", LastLocationUpdate: timePtr(now)},
-	}
-	for _, v := range b2cVehicles {
-		var ex models.Vehicle
-		if err := db.First(&ex, "id = ?", v.ID).Error; err != nil {
-			db.Create(&v)
-		}
-	}
+        // B2C personal vehicles
+        b2cVehicles := []models.Vehicle{
+                {ID: "B2C-VH001", FleetID: "FLEET001", VehicleIdentifier: "TATA-NEXON-B2C1", BatteryCapacityKwh: 40.5, EfficiencyKmPerKwh: 7.5, CurrentSoc: 72, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(11), Latitude: 12.9350, Longitude: 77.6200, Zone: "Koramangala", LastLocationUpdate: timePtr(now)},
+                {ID: "B2C-VH002", FleetID: "FLEET001", VehicleIdentifier: "MG-ZS-B2C2", BatteryCapacityKwh: 50.3, EfficiencyKmPerKwh: 8.1, CurrentSoc: 55, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(12), Latitude: 12.9780, Longitude: 77.6410, Zone: "Indiranagar", LastLocationUpdate: timePtr(now)},
+                {ID: "B2C-VH003", FleetID: "FLEET001", VehicleIdentifier: "HYUNDAI-IONIQ-B2C3", BatteryCapacityKwh: 58.0, EfficiencyKmPerKwh: 9.0, CurrentSoc: 85, Status: "active", IsAvailable: true, Type: "personal", DriverID: int64Ptr(13), Latitude: 12.9120, Longitude: 77.6450, Zone: "HSR Layout", LastLocationUpdate: timePtr(now)},
+        }
+        for _, v := range b2cVehicles {
+                var ex models.Vehicle
+                if err := db.First(&ex, "id = ?", v.ID).Error; err != nil {
+                        db.Create(&v)
+                }
+        }
 
-	// Create bookings first (sessions require valid booking_id FK)
-	b2cBookings := []models.Booking{
-		{ID: "BK-V2G-001", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON006", BookingTime: now.Add(-4 * time.Hour), Status: "completed"},
-		{ID: "BK-V2G-002", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON009", BookingTime: now.Add(-2 * time.Hour), Status: "active"},
-		{ID: "BK-B2C-001", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON001", BookingTime: now.Add(-25 * time.Hour), Status: "completed"},
-		{ID: "BK-B2C-002", UserID: 12, VehicleID: "B2C-VH002", ConnectorID: "CON006", BookingTime: now.Add(-7 * time.Hour), Status: "completed"},
-		{ID: "BK-B2C-003", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON009", BookingTime: now.Add(-1 * time.Hour), Status: "active"},
-	}
-	for _, b := range b2cBookings {
-		var ex models.Booking
-		if err := db.First(&ex, "id = ?", b.ID).Error; err != nil {
-			db.Create(&b)
-		}
-	}
+        // Create bookings first (sessions require valid booking_id FK)
+        b2cBookings := []models.Booking{
+                {ID: "BK-V2G-001", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON006", BookingTime: now.Add(-4 * time.Hour), Status: "completed"},
+                {ID: "BK-V2G-002", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON009", BookingTime: now.Add(-2 * time.Hour), Status: "active"},
+                {ID: "BK-B2C-001", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON001", BookingTime: now.Add(-25 * time.Hour), Status: "completed"},
+                {ID: "BK-B2C-002", UserID: 12, VehicleID: "B2C-VH002", ConnectorID: "CON006", BookingTime: now.Add(-7 * time.Hour), Status: "completed"},
+                {ID: "BK-B2C-003", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON009", BookingTime: now.Add(-1 * time.Hour), Status: "active"},
+        }
+        for _, b := range b2cBookings {
+                var ex models.Booking
+                if err := db.First(&ex, "id = ?", b.ID).Error; err != nil {
+                        db.Create(&b)
+                }
+        }
 
-	// V2G sessions (with valid booking references)
-	v2gSessions := []models.Session{
-		{ID: "V2G-001", BookingID: "BK-V2G-001", ConnectorID: "CON006", UserID: 11, VehicleID: "B2C-VH001", StartTime: now.Add(-3 * time.Hour), EndTime: timePtr(now.Add(-1 * time.Hour)), Kwh: 12.5, TotalCost: -187.50, StationName: "Tata Power HSR Layout", StartSoc: 80, CurrentSoc: 49, ChargingRateKw: -7.4, EstimatedCompletion: "Complete", SessionType: "V2G", Status: "completed", CarbonSavedKg: 10.25},
-		{ID: "V2G-002", BookingID: "BK-V2G-002", ConnectorID: "CON009", UserID: 13, VehicleID: "B2C-VH003", StartTime: now.Add(-1 * time.Hour), Kwh: 5.0, StationName: "ChargeZone Whitefield", StartSoc: 85, CurrentSoc: 76, ChargingRateKw: -7.4, EstimatedCompletion: "40 min", SessionType: "V2G", Status: "active", CarbonSavedKg: 4.10},
-	}
-	for _, s := range v2gSessions {
-		var ex models.Session
-		if err := db.First(&ex, "id = ?", s.ID).Error; err != nil {
-			db.Create(&s)
-		}
-	}
+        // V2G sessions (with valid booking references)
+        v2gSessions := []models.Session{
+                {ID: "V2G-001", BookingID: "BK-V2G-001", ConnectorID: "CON006", UserID: 11, VehicleID: "B2C-VH001", StartTime: now.Add(-3 * time.Hour), EndTime: timePtr(now.Add(-1 * time.Hour)), Kwh: 12.5, TotalCost: -187.50, StationName: "Tata Power HSR Layout", StartSoc: 80, CurrentSoc: 49, ChargingRateKw: -7.4, EstimatedCompletion: "Complete", SessionType: "V2G", Status: "completed", CarbonSavedKg: 10.25},
+                {ID: "V2G-002", BookingID: "BK-V2G-002", ConnectorID: "CON009", UserID: 13, VehicleID: "B2C-VH003", StartTime: now.Add(-1 * time.Hour), Kwh: 5.0, StationName: "ChargeZone Whitefield", StartSoc: 85, CurrentSoc: 76, ChargingRateKw: -7.4, EstimatedCompletion: "40 min", SessionType: "V2G", Status: "active", CarbonSavedKg: 4.10},
+        }
+        for _, s := range v2gSessions {
+                var ex models.Session
+                if err := db.First(&ex, "id = ?", s.ID).Error; err != nil {
+                        db.Create(&s)
+                }
+        }
 
-	// B2C charging sessions (with valid booking references)
-	b2cSessions := []models.Session{
-		{ID: "B2C-SES001", BookingID: "BK-B2C-001", ConnectorID: "CON001", UserID: 11, VehicleID: "B2C-VH001", StartTime: now.Add(-24 * time.Hour), EndTime: timePtr(now.Add(-22 * time.Hour)), Kwh: 28.0, TotalCost: 336.0, StationName: "Statiq Koramangala Hub", StartSoc: 15, CurrentSoc: 84, ChargingRateKw: 0, EstimatedCompletion: "Complete", SessionType: "CHARGING", Status: "completed", CarbonSavedKg: 5.6},
-		{ID: "B2C-SES002", BookingID: "BK-B2C-002", ConnectorID: "CON006", UserID: 12, VehicleID: "B2C-VH002", StartTime: now.Add(-6 * time.Hour), EndTime: timePtr(now.Add(-4 * time.Hour)), Kwh: 35.0, TotalCost: 280.0, StationName: "Tata Power HSR Layout", StartSoc: 20, CurrentSoc: 90, ChargingRateKw: 0, EstimatedCompletion: "Complete", SessionType: "CHARGING", Status: "completed", CarbonSavedKg: 7.0},
-		{ID: "B2C-SES003", BookingID: "BK-B2C-003", ConnectorID: "CON009", UserID: 13, VehicleID: "B2C-VH003", StartTime: now.Add(-30 * time.Minute), Kwh: 8.0, TotalCost: 112.0, StationName: "ChargeZone Whitefield", StartSoc: 45, CurrentSoc: 59, ChargingRateKw: 50.0, EstimatedCompletion: "30 min", SessionType: "CHARGING", Status: "active", CarbonSavedKg: 1.6},
-	}
-	for _, s := range b2cSessions {
-		var ex models.Session
-		if err := db.First(&ex, "id = ?", s.ID).Error; err != nil {
-			db.Create(&s)
-		}
-	}
+        // B2C charging sessions (with valid booking references)
+        b2cSessions := []models.Session{
+                {ID: "B2C-SES001", BookingID: "BK-B2C-001", ConnectorID: "CON001", UserID: 11, VehicleID: "B2C-VH001", StartTime: now.Add(-24 * time.Hour), EndTime: timePtr(now.Add(-22 * time.Hour)), Kwh: 28.0, TotalCost: 336.0, StationName: "Statiq Koramangala Hub", StartSoc: 15, CurrentSoc: 84, ChargingRateKw: 0, EstimatedCompletion: "Complete", SessionType: "CHARGING", Status: "completed", CarbonSavedKg: 5.6},
+                {ID: "B2C-SES002", BookingID: "BK-B2C-002", ConnectorID: "CON006", UserID: 12, VehicleID: "B2C-VH002", StartTime: now.Add(-6 * time.Hour), EndTime: timePtr(now.Add(-4 * time.Hour)), Kwh: 35.0, TotalCost: 280.0, StationName: "Tata Power HSR Layout", StartSoc: 20, CurrentSoc: 90, ChargingRateKw: 0, EstimatedCompletion: "Complete", SessionType: "CHARGING", Status: "completed", CarbonSavedKg: 7.0},
+                {ID: "B2C-SES003", BookingID: "BK-B2C-003", ConnectorID: "CON009", UserID: 13, VehicleID: "B2C-VH003", StartTime: now.Add(-30 * time.Minute), Kwh: 8.0, TotalCost: 112.0, StationName: "ChargeZone Whitefield", StartSoc: 45, CurrentSoc: 59, ChargingRateKw: 50.0, EstimatedCompletion: "30 min", SessionType: "CHARGING", Status: "active", CarbonSavedKg: 1.6},
+        }
+        for _, s := range b2cSessions {
+                var ex models.Session
+                if err := db.First(&ex, "id = ?", s.ID).Error; err != nil {
+                        db.Create(&s)
+                }
+        }
 
-	// B2C energy credit accounts
-	b2cAccounts := []models.EnergyCreditAccount{
-		{ID: "ECA-B2C001", UserID: 11, CurrentBalance: 3250.00},
-		{ID: "ECA-B2C002", UserID: 12, CurrentBalance: 1450.50},
-		{ID: "ECA-B2C003", UserID: 13, CurrentBalance: 2780.25},
-	}
-	for _, a := range b2cAccounts {
-		var ex models.EnergyCreditAccount
-		if err := db.First(&ex, "id = ?", a.ID).Error; err != nil {
-			db.Create(&a)
-		}
-	}
+        // B2C energy credit accounts
+        b2cAccounts := []models.EnergyCreditAccount{
+                {ID: "ECA-B2C001", UserID: 11, CurrentBalance: 3250.00},
+                {ID: "ECA-B2C002", UserID: 12, CurrentBalance: 1450.50},
+                {ID: "ECA-B2C003", UserID: 13, CurrentBalance: 2780.25},
+        }
+        for _, a := range b2cAccounts {
+                var ex models.EnergyCreditAccount
+                if err := db.First(&ex, "id = ?", a.ID).Error; err != nil {
+                        db.Create(&a)
+                }
+        }
 
-	// B2C credit transactions (reference existing B2C session IDs only)
-	b2cTransactions := []models.EnergyCreditTransaction{
-		{AccountID: "ECA-B2C001", ReferenceSessionID: "V2G-001", CreditAmount: 25.0, TransactionType: "v2g_credit", Description: "V2G session at Tata Power HSR Layout"},
-		{AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "energy_credit", Description: "Energy credit from charging session"},
-		{AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
-		{AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
-		{AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
-		{AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "energy_credit", Description: "Energy credit from solar charging"},
-		{AccountID: "ECA-B2C003", ReferenceSessionID: "V2G-002", CreditAmount: 10.0, TransactionType: "v2g_credit", Description: "V2G session at ChargeZone Whitefield"},
-		{AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
-		{AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
-	}
-	for _, t := range b2cTransactions {
-		db.Create(&t)
-	}
+        // B2C credit transactions (reference existing B2C session IDs only)
+        b2cTransactions := []models.EnergyCreditTransaction{
+                {AccountID: "ECA-B2C001", ReferenceSessionID: "V2G-001", CreditAmount: 25.0, TransactionType: "v2g_credit", Description: "V2G session at Tata Power HSR Layout"},
+                {AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "energy_credit", Description: "Energy credit from charging session"},
+                {AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
+                {AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
+                {AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
+                {AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "energy_credit", Description: "Energy credit from solar charging"},
+                {AccountID: "ECA-B2C003", ReferenceSessionID: "V2G-002", CreditAmount: 10.0, TransactionType: "v2g_credit", Description: "V2G session at ChargeZone Whitefield"},
+                {AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
+                {AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
+        }
+        for _, t := range b2cTransactions {
+                db.Create(&t)
+        }
 }
 
 func seedB2CStationIssueReports(db *gorm.DB) {
-	var count int64
-	db.Model(&models.StationIssueReport{}).Count(&count)
-	if count > 0 {
-		return
-	}
+        var count int64
+        db.Model(&models.StationIssueReport{}).Count(&count)
+        if count > 0 {
+                return
+        }
 
-	issues := []models.StationIssueReport{
-		{UserID: 11, StationID: 4, IssueType: "not_working", Description: "EVSE010 connector shows out_of_service, unable to charge", Status: "open"},
-		{UserID: 12, StationID: 3, IssueType: "billing_issue", Description: "Was charged for 35 kWh but my car only received 28 kWh", Status: "acknowledged"},
-		{UserID: 13, StationID: 1, IssueType: "safety_hazard", Description: "Loose cable on connector CON002, potential trip hazard", Status: "resolved"},
-	}
-	if err := db.Create(&issues).Error; err != nil {
-		log.Printf("Error seeding station issue reports: %v", err)
-	}
+        issues := []models.StationIssueReport{
+                {UserID: 11, StationID: 4, IssueType: "not_working", Description: "EVSE010 connector shows out_of_service, unable to charge", Status: "open"},
+                {UserID: 12, StationID: 3, IssueType: "billing_issue", Description: "Was charged for 35 kWh but my car only received 28 kWh", Status: "acknowledged"},
+                {UserID: 13, StationID: 1, IssueType: "safety_hazard", Description: "Loose cable on connector CON002, potential trip hazard", Status: "resolved"},
+        }
+        if err := db.Create(&issues).Error; err != nil {
+                log.Printf("Error seeding station issue reports: %v", err)
+        }
 }
 
 func seedB2CCancelledBookings(db *gorm.DB) {
-	var existing models.Booking
-	if err := db.First(&existing, "id = ?", "BK-B2C-CANCEL").Error; err == nil {
-		return
-	}
+        var existing models.Booking
+        if err := db.First(&existing, "id = ?", "BK-B2C-CANCEL").Error; err == nil {
+                return
+        }
 
-	now := time.Now()
-	cancelledAt := now.Add(-5 * time.Hour)
-	missedAt := now.Add(-24 * time.Hour)
+        now := time.Now()
+        cancelledAt := now.Add(-5 * time.Hour)
+        missedAt := now.Add(-24 * time.Hour)
 
-	bookings := []models.Booking{
-		{ID: "BK-B2C-CANCEL", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON003", BookingTime: now.Add(-4 * time.Hour), Status: "cancelled", CancelledAt: &cancelledAt, PenaltyAmount: 50.0, CancellationReason: "Found a cheaper station nearby"},
-		{ID: "BK-B2C-MISS", UserID: 12, VehicleID: "B2C-VH002", ConnectorID: "CON007", BookingTime: now.Add(-25 * time.Hour), Status: "missed", MissedAt: &missedAt, PenaltyAmount: 75.0, CancellationReason: "No-show"},
-		{ID: "BK-B2C-ACTIVE", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON013", BookingTime: now.Add(-30 * time.Minute), Status: "active"},
-	}
-	for _, b := range bookings {
-		db.Create(&b)
-	}
+        bookings := []models.Booking{
+                {ID: "BK-B2C-CANCEL", UserID: 11, VehicleID: "B2C-VH001", ConnectorID: "CON003", BookingTime: now.Add(-4 * time.Hour), Status: "cancelled", CancelledAt: &cancelledAt, PenaltyAmount: 50.0, CancellationReason: "Found a cheaper station nearby"},
+                {ID: "BK-B2C-MISS", UserID: 12, VehicleID: "B2C-VH002", ConnectorID: "CON007", BookingTime: now.Add(-25 * time.Hour), Status: "missed", MissedAt: &missedAt, PenaltyAmount: 75.0, CancellationReason: "No-show"},
+                {ID: "BK-B2C-ACTIVE", UserID: 13, VehicleID: "B2C-VH003", ConnectorID: "CON013", BookingTime: now.Add(-30 * time.Minute), Status: "active"},
+        }
+        for _, b := range bookings {
+                db.Create(&b)
+        }
 }
 
 func int64Ptr(i int64) *int64 {
-	return &i
+        return &i
 }
