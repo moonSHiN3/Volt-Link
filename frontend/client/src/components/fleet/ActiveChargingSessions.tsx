@@ -239,17 +239,11 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
                 ref={waveRef}
                 d="M0,4 Q5,0 10,4 Q15,8 20,4 Q25,0 30,4 Q35,8 40,4 Q45,0 50,4 Q55,8 60,4 Q65,0 70,4 Q75,8 80,4 Q85,0 90,4 Q95,8 100,4 Q105,0 110,4 Q115,8 120,4 Q125,0 130,4 Q135,8 140,4 Q145,0 150,4 Q155,8 160,4 Q165,0 170,4 Q175,8 180,4 Q185,0 190,4 Q195,8 200,4"
                 fill="none"
-                stroke={`url(#waveGrad-${session.id})`}
+                stroke="rgba(255, 255, 255, 0.7)"
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 opacity="0"
               />
-              <defs>
-                <linearGradient id={`waveGrad-${session.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#04eaaa" />
-                  <stop offset="100%" stopColor="#10a6de" />
-                </linearGradient>
-              </defs>
             </svg>
           )}
         </div>
