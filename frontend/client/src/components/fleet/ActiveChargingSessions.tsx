@@ -242,7 +242,8 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
                   style={{
                     width: "3px",
                     height: "100%",
-                    top: 0,
+                    top: "50%",
+                    transform: "translateY(-50%)",
                     background: "rgba(255, 255, 255, 0.95)",
                     borderRadius: "1px",
                     opacity: 0,
