@@ -208,7 +208,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
           </span>
         </div>
       </td>
-      <td className="p-4 text-neutral-teal-300 text-sm font-display tabular-nums">
+      <td className="p-4 text-neutral-teal-300 text-sm tabular-nums">
         ~{estimatedRange} km
       </td>
       <td className="p-4 text-neutral-teal-300 text-sm">{zone || "Unknown"}</td>
