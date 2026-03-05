@@ -187,7 +187,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
                   <button
                     key={f}
                     className={cn(
-                      "px-3 py-1.5 text-micro font-semibold transition-colors",
+                      "px-3 py-1.5 text-xs font-semibold transition-colors",
                       mapFilter === f
                         ? "bg-brand-green text-white"
                         : isDark ? "text-[#7A8D9A] hover:text-[#E5EAED]" : "text-black/50 hover:text-black/80"
