@@ -380,7 +380,7 @@ export default function VehicleDetail() {
   const { data: vehicle, isLoading } = useExtendedVehicle(vehicleId);
   const extras = vehicle ? deriveVehicleExtras(vehicle) : null;
 
-  useDocumentTitle(vehicle ? `${vehicle.id} — Vehicle Detail` : "Vehicle Detail");
+  useDocumentTitle(vehicle ? `${vehicle.licensePlate || vehicle.id} — Vehicle Detail` : "Vehicle Detail");
   usePageEnter();
 
   useEffect(() => {
