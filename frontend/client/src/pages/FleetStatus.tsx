@@ -34,6 +34,63 @@ import { FleetActionCenter } from "@/components/fleet/FleetActionCenter";
 import { ActiveChargingSessions } from "@/components/fleet/ActiveChargingSessions";
 
 
+interface MapTooltipData {
+  vehicleId: string;
+  soc: number;
+  status: string;
+  zone: string;
+  x: number;
+  y: number;
+}
+
+function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean }) {
+  const socColor = data.soc <= 20 ? "#ff4444" : data.soc <= 40 ? "#f97316" : "#04eaaa";
+  const socBg = data.soc <= 20 ? "rgba(255,68,68,0.15)" : data.soc <= 40 ? "rgba(249,115,22,0.15)" : "rgba(4,234,170,0.15)";
+  return (
+    <div
+      className="absolute z-[2000] pointer-events-none"
+      style={{ left: data.x, top: data.y, transform: "translate(-50%, -100%)" }}
+    >
+      <div className="voltlink-data-tooltip rounded-xl overflow-hidden min-w-[200px] mb-2" data-testid={`tooltip-map-${data.vehicleId}`}>
+        <div className="px-4 pt-3 pb-3">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <span className="vdt-emphasis text-sm font-bold font-display">{data.vehicleId}</span>
+            <span
+              className="px-2 py-0.5 rounded-md text-xs font-semibold font-display tabular-nums"
+              style={{ background: socBg, color: socColor }}
+            >
+              {data.soc}%
+            </span>
+          </div>
+          <div
+            className="vdt-divider pt-3 space-y-2"
+            style={{ borderTopWidth: "1px" }}
+          >
+            <div className="flex items-center justify-between gap-6">
+              <span className="vdt-muted text-sm">Status</span>
+              <span className="vdt-value text-sm font-semibold font-display">{data.status}</span>
+            </div>
+            <div className="flex items-center justify-between gap-6">
+              <span className="vdt-muted text-sm">Zone</span>
+              <span className="vdt-value text-sm font-semibold font-display">{data.zone}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="flex justify-center -mt-2">
+        <div
+          className="w-0 h-0"
+          style={{
+            borderLeft: "6px solid transparent",
+            borderRight: "6px solid transparent",
+            borderTop: isDark ? "6px solid rgba(21,33,40,0.9)" : "6px solid rgba(255,255,255,0.88)",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
   const { data: recommendations = [] } = useActionRecommendations();
@@ -42,6 +99,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "healthy" | "low" | "critical">("all");
   const [mapFullscreen, setMapFullscreen] = useState(false);
+  const [tooltipData, setTooltipData] = useState<MapTooltipData | null>(null);
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
@@ -50,6 +108,19 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
   const clearMarkers = useCallback(() => {
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
+  }, []);
+
+  const showTooltipForVehicle = useCallback((vehicle: Vehicle, marker: L.Marker) => {
+    if (!map.current) return;
+    const point = map.current.latLngToContainerPoint(marker.getLatLng());
+    setTooltipData({
+      vehicleId: vehicle.vehicleIdentifier,
+      soc: vehicle.currentSoc,
+      status: vehicle.status,
+      zone: vehicle.zone || "Unknown",
+      x: point.x,
+      y: point.y - 8,
+    });
   }, []);
 
   useEffect(() => {
@@ -68,6 +139,10 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
         : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
       { maxZoom: 19 }
     ).addTo(map.current);
+
+    map.current.on("click", () => setTooltipData(null));
+    map.current.on("movestart", () => setTooltipData(null));
+    map.current.on("zoomstart", () => setTooltipData(null));
 
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) setMapFullscreen(false);
@@ -97,6 +172,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
   useEffect(() => {
     if (!map.current) return;
     clearMarkers();
+    setTooltipData(null);
 
     vehicles.forEach((vehicle) => {
       if (!vehicle.latitude || !vehicle.longitude) return;
@@ -123,54 +199,15 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
         iconAnchor: [16, 16],
       });
 
-      const socClass = vehicle.currentSoc <= 20 ? "critical" : vehicle.currentSoc <= 40 ? "warning" : "good";
-      const popupContent = `
-        <div class="fleet-popup-content">
-          <div class="fleet-popup-header">
-            <strong>${vehicle.vehicleIdentifier}</strong>
-            <span class="fleet-popup-badge ${socClass}">${vehicle.currentSoc}%</span>
-          </div>
-          <div class="fleet-popup-details">
-            <div class="fleet-popup-row"><span>Status</span><span>${vehicle.status}</span></div>
-            <div class="fleet-popup-row"><span>Zone</span><span>${vehicle.zone || "Unknown"}</span></div>
-          </div>
-        </div>
-      `;
-
       const marker = L.marker([vehicle.latitude, vehicle.longitude], { icon })
-        .bindPopup(popupContent, { className: "fleet-popup", closeButton: false, offset: [0, -8] })
         .addTo(map.current!);
-      markersRef.current.push(marker);
-    });
-
-    /* Station markers — commented out, EVs only for now
-    stations.forEach((station) => {
-      const icon = L.divIcon({
-        html: `<div class="fleet-station-icon" data-testid="marker-station-${station.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/></svg></div>`,
-        className: "fleet-marker-container",
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
+      marker.on("click", (e: L.LeafletMouseEvent) => {
+        L.DomEvent.stopPropagation(e);
+        showTooltipForVehicle(vehicle, marker);
       });
-
-      const popupContent = `
-        <div class="fleet-popup-content">
-          <div class="fleet-popup-header">
-            <strong>${station.name}</strong>
-          </div>
-          <div class="fleet-popup-details">
-            <div class="fleet-popup-row"><span>Available</span><span>${station.availableChargers}/${station.totalChargers}</span></div>
-            <div class="fleet-popup-row"><span>Price</span><span>${station.pricePerKwh}/kWh</span></div>
-          </div>
-        </div>
-      `;
-
-      const marker = L.marker([station.latitude, station.longitude], { icon })
-        .bindPopup(popupContent, { className: "fleet-popup", closeButton: false, offset: [0, -12] })
-        .addTo(map.current!);
       markersRef.current.push(marker);
     });
-    */
-  }, [mapFilter, clearMarkers, vehicles, stations]);
+  }, [mapFilter, clearMarkers, vehicles, stations, showTooltipForVehicle]);
 
   return (
     <div className="space-y-4">
@@ -194,6 +231,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
           </div>
           <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
             <div ref={mapContainer} className="w-full h-full" />
+            {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
             <div className="absolute top-3 right-3 z-[1000]">
               <div className={cn(
                 "flex rounded-lg overflow-hidden shadow-lg backdrop-blur-[20px]",
