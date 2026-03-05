@@ -111,6 +111,8 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         {currentInsightNav.length > 0 && (
+          <>
+          <div className="mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038]" />
           <SidebarGroup>
             <SidebarGroupLabel className="text-micro uppercase tracking-widest text-muted-foreground">
               Insights
@@ -133,7 +135,9 @@ export function AppSidebar() {
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
+          </>
         )}
+        <div className="mx-4 border-t border-[rgba(0,0,0,0.08)] dark:border-[#243038]" />
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
