@@ -54,10 +54,14 @@ export function ActiveChargingSessions() {
   );
 }
 
+const PARTICLE_COUNT = 6;
+
 function ChargingSessionItem({ session, index }: { session: any; index: number }) {
   const barRef = useRef<HTMLDivElement>(null);
   const shimmerRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+  const tipGlowRef = useRef<HTMLDivElement>(null);
+  const particlesRef = useRef<HTMLDivElement>(null);
   const percentage = Math.round(session.currentSoc);
   const statusColor =
     percentage === 100
@@ -70,6 +74,8 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
     const bar = barRef.current;
     const shimmer = shimmerRef.current;
     const glow = glowRef.current;
+    const tipGlow = tipGlowRef.current;
+    const particlesContainer = particlesRef.current;
     if (!bar) return;
 
     const staggerDelay = index * 0.15;
@@ -113,10 +119,77 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       );
     }
 
+    if (percentage < 100 && tipGlow) {
+      gsap.fromTo(
+        tipGlow,
+        { opacity: 0, scale: 0.6 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.4,
+          delay: staggerDelay + 1,
+          ease: "back.out(2)",
+        },
+      );
+      gsap.to(tipGlow, {
+        scale: 1.3,
+        opacity: 0.5,
+        duration: 0.8,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: staggerDelay + 1.4,
+      });
+    }
+
+    if (percentage < 100 && particlesContainer) {
+      const particles = particlesContainer.children;
+      Array.from(particles).forEach((particle, i) => {
+        const el = particle as HTMLElement;
+        const baseDelay = staggerDelay + 1.2 + i * 0.4;
+        const duration = 1.4 + Math.random() * 0.8;
+
+        gsap.set(el, { left: "0%", opacity: 0, y: 0 });
+
+        gsap.to(el, {
+          left: "100%",
+          opacity: 0,
+          duration,
+          delay: baseDelay,
+          repeat: -1,
+          repeatDelay: Math.random() * 1.5 + 0.5,
+          ease: "power1.in",
+          onRepeat: () => {
+            gsap.set(el, { y: (Math.random() - 0.5) * 6 });
+          },
+        });
+
+        gsap.fromTo(
+          el,
+          { opacity: 0 },
+          {
+            keyframes: [
+              { opacity: 0, duration: 0 },
+              { opacity: 0.9, duration: duration * 0.3 },
+              { opacity: 0, duration: duration * 0.7 },
+            ],
+            delay: baseDelay,
+            repeat: -1,
+            repeatDelay: Math.random() * 1.5 + 0.5,
+            ease: "none",
+          },
+        );
+      });
+    }
+
     return () => {
       gsap.killTweensOf(bar);
       if (shimmer) gsap.killTweensOf(shimmer);
       if (glow) gsap.killTweensOf(glow);
+      if (tipGlow) gsap.killTweensOf(tipGlow);
+      if (particlesContainer) {
+        Array.from(particlesContainer.children).forEach((p) => gsap.killTweensOf(p));
+      }
     };
   }, [percentage, index]);
 
@@ -158,6 +231,39 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
                 left: "-40%",
               }}
             />
+          )}
+          {percentage < 100 && (
+            <div
+              ref={tipGlowRef}
+              className="absolute top-1/2 -translate-y-1/2 right-0 w-3 h-3 rounded-full"
+              style={{
+                background: "radial-gradient(circle, rgba(4,234,170,0.9) 0%, rgba(16,166,222,0.6) 40%, transparent 70%)",
+                filter: "blur(1px)",
+                opacity: 0,
+              }}
+            />
+          )}
+          {percentage < 100 && (
+            <div ref={particlesRef} className="absolute inset-0 pointer-events-none">
+              {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute top-1/2 -translate-y-1/2 rounded-full"
+                  style={{
+                    width: `${2 + Math.random() * 2}px`,
+                    height: `${2 + Math.random() * 2}px`,
+                    background: i % 2 === 0
+                      ? "rgba(4, 234, 170, 0.9)"
+                      : "rgba(16, 166, 222, 0.9)",
+                    boxShadow: i % 2 === 0
+                      ? "0 0 4px rgba(4, 234, 170, 0.6)"
+                      : "0 0 4px rgba(16, 166, 222, 0.6)",
+                    opacity: 0,
+                    left: "0%",
+                  }}
+                />
+              ))}
+            </div>
           )}
         </div>
       </div>
