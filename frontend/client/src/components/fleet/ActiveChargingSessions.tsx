@@ -92,14 +92,18 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       },
     );
 
+    const shimmerDuration = 1.2;
+    const shimmerPause = 1.6;
+    const cycleDuration = shimmerDuration + shimmerPause;
+
     if (percentage < 100 && shimmer) {
       gsap.set(shimmer, { left: "-40%" });
       gsap.to(shimmer, {
         left: "140%",
-        duration: 1.2,
+        duration: shimmerDuration,
         delay: staggerDelay + 1,
         repeat: -1,
-        repeatDelay: 1.6,
+        repeatDelay: shimmerPause,
         ease: "power2.inOut",
       });
     }
@@ -146,19 +150,19 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       const particles = particlesContainer.children;
       Array.from(particles).forEach((particle, i) => {
         const el = particle as HTMLElement;
-        const baseDelay = staggerDelay + 1.2 + i * 0.4;
-        const duration = 0.7 + Math.random() * 0.4;
+        const trailOffset = 0.15 + i * 0.08;
+        const particleDuration = 0.7 + Math.random() * 0.4;
+        const firstDelay = staggerDelay + 1 + trailOffset;
 
-        gsap.set(el, { left: "0%", opacity: 0, y: 0 });
+        gsap.set(el, { left: "0%", opacity: 0, y: (Math.random() - 0.5) * 6 });
 
         gsap.to(el, {
           left: "100%",
-          opacity: 0,
-          duration,
-          delay: baseDelay,
+          duration: particleDuration,
+          delay: firstDelay,
           repeat: -1,
-          repeatDelay: Math.random() * 1.5 + 0.5,
-          ease: "power1.in",
+          repeatDelay: cycleDuration - particleDuration,
+          ease: "power1.out",
           onRepeat: () => {
             gsap.set(el, { y: (Math.random() - 0.5) * 6 });
           },
@@ -170,13 +174,13 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
           {
             keyframes: [
               { opacity: 0, duration: 0 },
-              { opacity: 1, duration: duration * 0.15 },
-              { opacity: 1, duration: duration * 0.55 },
-              { opacity: 0, duration: duration * 0.3 },
+              { opacity: 1, duration: particleDuration * 0.12 },
+              { opacity: 1, duration: particleDuration * 0.58 },
+              { opacity: 0, duration: particleDuration * 0.3 },
             ],
-            delay: baseDelay,
+            delay: firstDelay,
             repeat: -1,
-            repeatDelay: Math.random() * 1.2 + 0.3,
+            repeatDelay: cycleDuration - particleDuration,
             ease: "none",
           },
         );
