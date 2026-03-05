@@ -64,11 +64,11 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
   const waveContainerRef = useRef<HTMLDivElement>(null);
   const percentage = Math.round(session.currentSoc);
   const statusColor =
-    percentage === 100
-      ? "text-green-500"
-      : percentage < 50
-        ? "text-orange-500"
-        : "text-blue-500";
+    percentage <= 20
+      ? "text-[#ff4444]"
+      : percentage <= 40
+        ? "text-[#f97316]"
+        : "text-[#04eaaa]";
 
   useEffect(() => {
     const bar = barRef.current;
