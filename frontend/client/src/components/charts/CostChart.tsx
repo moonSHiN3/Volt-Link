@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { AreaChart } from "@tremor/react";
 import { Card } from "@/components/ui/card";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import gsap from "gsap";
 import type { CostDataPoint } from "@/shared/types";
 
@@ -10,6 +11,7 @@ interface CostChartProps {
 
 export function CostChart({ data }: CostChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
+  const tooltip = useMemo(() => createChartTooltip((v) => `Rs.${v}`, ["emerald", "slate"]), []);
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -39,6 +41,7 @@ export function CostChart({ data }: CostChartProps) {
           valueFormatter={(v) => `Rs.${v}`}
           showLegend={true}
           showAnimation={true}
+          customTooltip={tooltip}
         />
       </div>
     </Card>

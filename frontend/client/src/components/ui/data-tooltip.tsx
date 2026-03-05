@@ -130,3 +130,89 @@ export function DataTooltipSimple({
     </div>
   );
 }
+
+const TREMOR_COLOR_MAP: Record<string, string> = {
+  emerald: "#04eaaa",
+  cyan: "#10a6de",
+  slate: "#94a3b8",
+  amber: "#f59e0b",
+  teal: "#207071",
+  violet: "#8b5cf6",
+  rose: "#f43f5e",
+  blue: "#3b82f6",
+  green: "#22c55e",
+  red: "#ef4444",
+  orange: "#f97316",
+  yellow: "#eab308",
+  indigo: "#6366f1",
+  purple: "#a855f7",
+  pink: "#ec4899",
+  sky: "#0ea5e9",
+  lime: "#84cc16",
+  fuchsia: "#d946ef",
+  stone: "#78716c",
+  zinc: "#71717a",
+  gray: "#6b7280",
+  neutral: "#737373",
+};
+
+interface ChartTooltipProps {
+  active?: boolean;
+  payload?: Array<{
+    value: number;
+    dataKey: string;
+    color?: string;
+    name?: string;
+    payload?: Record<string, unknown>;
+  }>;
+  label?: string;
+  valueFormatter?: (value: number) => string;
+  colors?: string[];
+}
+
+export function ChartTooltip({
+  active,
+  payload,
+  label,
+  valueFormatter,
+  colors,
+}: ChartTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+
+  const items: DataTooltipItem[] = payload.map((entry, i) => {
+    let color = entry.color || "#04eaaa";
+    if (colors && colors[i]) {
+      color = TREMOR_COLOR_MAP[colors[i]] || colors[i];
+    }
+    const formattedValue = valueFormatter
+      ? valueFormatter(entry.value)
+      : String(entry.value);
+
+    return {
+      color,
+      label: entry.name || entry.dataKey,
+      value: formattedValue,
+    };
+  });
+
+  return (
+    <DataTooltip label={label ? String(label) : undefined} items={items} />
+  );
+}
+
+export function createChartTooltip(
+  valueFormatter?: (value: number) => string,
+  colors?: string[],
+) {
+  return function TremorChartTooltip({ active, payload, label }: ChartTooltipProps) {
+    return (
+      <ChartTooltip
+        active={active}
+        payload={payload}
+        label={label}
+        valueFormatter={valueFormatter}
+        colors={colors}
+      />
+    );
+  };
+}

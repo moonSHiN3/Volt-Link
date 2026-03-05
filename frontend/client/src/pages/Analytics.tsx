@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useVehicles, useFleetAnalytics, useCosts, useUsage } from "@/hooks/useApi";
 import { DonutChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 
 const statusColorMap: Record<string, string> = {
   Active: "bg-emerald-500",
@@ -137,6 +138,7 @@ export default function Analytics() {
                     showTooltip={true}
                     showLabel={false}
                     className="h-[200px] w-[200px]"
+                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors)}
                   />
                 </div>
                 <div className="space-y-4 flex-1">

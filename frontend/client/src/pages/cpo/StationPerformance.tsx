@@ -13,6 +13,7 @@ import {
   CaretDown,
 } from "@phosphor-icons/react";
 import { AreaChart, DonutChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { mockCPOStations } from "@/shared/mock-data-stations";
 import {
   mockPerformanceData,
@@ -305,6 +306,7 @@ export default function StationPerformance() {
             colors={["emerald"]}
             curveType="monotone"
             showLegend={false}
+            customTooltip={createChartTooltip((v) => `${v} sessions`, ["emerald"])}
           />
         </div>
 
@@ -319,6 +321,7 @@ export default function StationPerformance() {
               index="name"
               colors={["emerald", "cyan"]}
               showLabel={false}
+              customTooltip={createChartTooltip((v) => `${v} bookings`, ["emerald", "cyan"])}
             />
             <div className="space-y-4 flex-1">
               {pieData.map((item, idx) => (

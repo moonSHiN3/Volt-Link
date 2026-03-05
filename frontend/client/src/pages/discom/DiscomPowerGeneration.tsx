@@ -3,6 +3,7 @@ import { useDiscomPowerGeneration } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { format } from "date-fns";
 import { Zap, Timer } from "lucide-react";
 
@@ -62,6 +63,7 @@ export default function DiscomPowerGeneration() {
                             colors={["emerald", "cyan", "amber", "teal", "violet"]}
                             stack={true}
                             className="h-full"
+                            customTooltip={createChartTooltip((v) => `${v.toFixed(0)} MW`, ["emerald", "cyan", "amber", "teal", "violet"])}
                         />
                     </CardContent>
                 </Card>

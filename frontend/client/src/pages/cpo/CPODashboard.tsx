@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { AreaChart, BarChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import {
   Activity,
   AlertTriangle,
@@ -307,6 +308,7 @@ export default function CPODashboard() {
               colors={["emerald", "cyan"]}
               valueFormatter={(value) => `${value}%`}
               showLegend
+              customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"])}
             />
           </div>
           <div className="card-with-corners p-6" data-testid="benchmarks-panel">
@@ -481,6 +483,7 @@ export default function CPODashboard() {
               valueFormatter={(value) => `${value}%`}
               showLegend={false}
               curveType="monotone"
+              customTooltip={createChartTooltip((v) => `${v}%`, ["emerald"])}
             />
           </div>
           <div className="card-with-corners p-6" data-testid="chart-revenue">
@@ -501,6 +504,7 @@ export default function CPODashboard() {
               valueFormatter={(value) => formatCurrency(value)}
               showLegend={false}
               curveType="monotone"
+              customTooltip={createChartTooltip((v) => formatCurrency(v), ["cyan"])}
             />
           </div>
         </div>
@@ -710,6 +714,7 @@ export default function CPODashboard() {
               colors={["emerald"]}
               valueFormatter={(value) => `${value.toLocaleString()} credits`}
               showLegend={false}
+              customTooltip={createChartTooltip((v) => `${v.toLocaleString()} credits`, ["emerald"])}
             />
           </div>
         </div>

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { BarChart } from "@tremor/react";
 import { Card } from "@/components/ui/card";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import gsap from "gsap";
 import type { UsageDataPoint } from "@/shared/types";
 
@@ -10,6 +11,7 @@ interface UsageChartProps {
 
 export function UsageChart({ data }: UsageChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
+  const tooltip = useMemo(() => createChartTooltip((v) => `${v} kWh`, ["emerald"]), []);
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -37,6 +39,7 @@ export function UsageChart({ data }: UsageChartProps) {
           colors={["emerald"]}
           valueFormatter={(v) => `${v} kWh`}
           showAnimation={true}
+          customTooltip={tooltip}
         />
       </div>
     </Card>

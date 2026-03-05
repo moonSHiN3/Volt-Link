@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Search, MapPin, Filter, Plug, IndianRupee, Navigation, Loader2 } from "lucide-react";
 import { AreaChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useStationForecast } from "@/hooks/useApi";
 import type { ChargingStation } from "@/shared/types";
 
@@ -200,6 +201,7 @@ export default function Stations() {
                           showLegend={false}
                           showXAxis={false}
                           curveType="natural"
+                          customTooltip={createChartTooltip((v) => `${v.toFixed(0)} kW`, ["emerald"])}
                         />
                       )}
                     </div>

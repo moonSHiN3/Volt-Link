@@ -83,7 +83,7 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
           style={{
             borderLeft: "6px solid transparent",
             borderRight: "6px solid transparent",
-            borderTop: isDark ? "6px solid rgba(21,33,40,0.9)" : "6px solid rgba(255,255,255,0.88)",
+            borderTop: isDark ? "6px solid rgba(21,33,40,0.85)" : "6px solid rgba(255,255,255,0.88)",
           }}
         />
       </div>

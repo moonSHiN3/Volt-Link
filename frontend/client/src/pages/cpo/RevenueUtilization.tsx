@@ -17,6 +17,7 @@ import {
   Pulse,
 } from "@phosphor-icons/react";
 import { AreaChart, BarChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { mockCPOStations } from "@/shared/mock-data-stations";
 import {
   mockRevenueData,
@@ -257,6 +258,7 @@ export default function RevenueUtilization() {
             valueFormatter={(v) => `₹${(v / 1000).toFixed(0)}K`}
             showLegend={false}
             curveType="monotone"
+            customTooltip={createChartTooltip((v) => `₹${(v / 1000).toFixed(0)}K`, ["emerald"])}
           />
         </div>
 
@@ -299,6 +301,7 @@ export default function RevenueUtilization() {
             colors={["cyan"]}
             valueFormatter={(v) => `${v}%`}
             showLegend={false}
+            customTooltip={createChartTooltip((v) => `${v}%`, ["cyan"])}
           />
         </div>
 

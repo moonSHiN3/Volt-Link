@@ -2,6 +2,7 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { useDiscomCredits } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { DonutChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { BatteryCharging, ShieldCheck, Zap, Leaf } from "lucide-react";
 
 export default function DiscomCredits() {
@@ -106,6 +107,7 @@ export default function DiscomCredits() {
                             colors={["emerald", "cyan", "amber", "violet"]}
                             valueFormatter={(v) => `${v.toFixed(2)} CR`}
                             className="h-full"
+                            customTooltip={createChartTooltip((v) => `${v.toFixed(2)} CR`, ["emerald", "cyan", "amber", "violet"])}
                         />
                     </CardContent>
                 </Card>

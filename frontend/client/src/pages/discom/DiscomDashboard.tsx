@@ -4,6 +4,7 @@ import { useDiscomDashboard, useDiscomConsumption, useDiscomRevenue, useEnergySo
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Zap, Activity, IndianRupee, ChevronDown, Calendar } from "lucide-react";
 import { BarChart, LineChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { format, subDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -205,6 +206,7 @@ export default function DiscomDashboard() {
                             stack={true}
                             showLegend={true}
                             className="h-full"
+                            customTooltip={createChartTooltip((v) => `${v.toFixed(0)} kWh`, tremorColors.slice(0, cpoKeys.length))}
                         />
                     </CardContent>
                 </Card>
@@ -223,6 +225,7 @@ export default function DiscomDashboard() {
                             showLegend={true}
                             valueFormatter={(v) => `₹${v.toFixed(2)}`}
                             className="h-full"
+                            customTooltip={createChartTooltip((v) => `₹${v.toFixed(2)}`, tremorColors.slice(0, revCpoKeys.length))}
                         />
                     </CardContent>
                 </Card>

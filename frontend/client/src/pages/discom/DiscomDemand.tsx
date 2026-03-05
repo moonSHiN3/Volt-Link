@@ -3,6 +3,7 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { useDiscomDemandForecast } from "@/hooks/useApi";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AreaChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { format } from "date-fns";
 import { Activity, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -163,6 +164,7 @@ export default function DiscomDemand() {
                             categories={["grid_forecast_kw", ...visibleCpoKeys]}
                             colors={tremorColors.slice(0, 1 + visibleCpoKeys.length)}
                             className="h-full"
+                            customTooltip={createChartTooltip((v) => `${v.toFixed(0)} kW`, tremorColors.slice(0, 1 + visibleCpoKeys.length))}
                         />
                     </CardContent>
                 </Card>
