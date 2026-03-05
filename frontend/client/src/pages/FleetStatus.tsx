@@ -396,9 +396,9 @@ export default function FleetStatus() {
             </div>
             <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
             <Button
-              variant="outline"
+              variant="link"
               onClick={() => navigate("/fleet?status=critical")}
-              className="status-action"
+              className="status-action p-0 h-auto"
               data-testid="link-view-critical"
             >
               View All →
@@ -414,9 +414,9 @@ export default function FleetStatus() {
             </div>
             <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
             <Button
-              variant="outline"
+              variant="link"
               onClick={() => navigate("/fleet?status=online")}
-              className="status-action"
+              className="status-action p-0 h-auto"
               data-testid="link-view-online"
             >
               View All →
@@ -432,9 +432,9 @@ export default function FleetStatus() {
             </div>
             <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
             <Button
-              variant="outline"
+              variant="link"
               onClick={() => navigate("/fleet?status=maintenance")}
-              className="status-action"
+              className="status-action p-0 h-auto"
               data-testid="link-view-maintenance"
             >
               View All →
