@@ -293,12 +293,16 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
                 <PhInfo className="w-4 h-4" weight="duotone" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="top" className="voltlink-tooltip max-w-[240px]">
-              <div className="space-y-1.5">
-                <p className="font-semibold text-xs" style={{ color: serviceInfo.color }}>{serviceInfo.description}</p>
-                <div className="text-xs text-muted-foreground space-y-0.5">
-                  <p>Last serviced: {serviceInfo.lastServiceDate}</p>
-                  <p>Service done: {serviceInfo.lastServiceItem}</p>
+            <TooltipContent side="top" className="voltlink-tooltip max-w-[260px] p-3">
+              <p className="font-bold text-sm mb-2" style={{ color: serviceInfo.color }}>{serviceInfo.description}</p>
+              <div className="border-t border-current/10 pt-2 space-y-1.5">
+                <div className="flex justify-between gap-4">
+                  <span className="text-xs text-muted-foreground font-medium">Last Serviced</span>
+                  <span className="text-xs font-semibold">{serviceInfo.lastServiceDate}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-xs text-muted-foreground font-medium">Service Done</span>
+                  <span className="text-xs font-semibold">{serviceInfo.lastServiceItem}</span>
                 </div>
               </div>
             </TooltipContent>
