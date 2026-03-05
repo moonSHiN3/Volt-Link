@@ -54,14 +54,12 @@ export function ActiveChargingSessions() {
   );
 }
 
-const PARTICLE_COUNT = 6;
-
 function ChargingSessionItem({ session, index }: { session: any; index: number }) {
   const barRef = useRef<HTMLDivElement>(null);
   const shimmerRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const tipGlowRef = useRef<HTMLDivElement>(null);
-  const particlesRef = useRef<HTMLDivElement>(null);
+  const waveRef = useRef<SVGPathElement>(null);
   const percentage = Math.round(session.currentSoc);
   const statusColor =
     percentage === 100
@@ -146,30 +144,29 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       });
     }
 
-    if (percentage < 100 && particlesContainer) {
-      const particles = particlesContainer.children;
-      const waitTime = cycleDuration - shimmerDuration;
-
-      Array.from(particles).forEach((particle, i) => {
-        const el = particle as HTMLElement;
-        const trailOffset = 0.15 + i * 0.1;
-        const particleSpeed = 0.7 + Math.random() * 0.3;
-        const firstDelay = staggerDelay + 1 + trailOffset;
-
-        const tl = gsap.timeline({
-          repeat: -1,
-          delay: firstDelay,
-          repeatDelay: waitTime,
-        });
-
-        tl.set(el, { left: "5%", opacity: 0, y: (Math.random() - 0.5) * 4 });
-        tl.to(el, { opacity: 1, duration: 0.08 });
-        tl.to(el, { left: "90%", duration: particleSpeed, ease: "power1.out" }, "<");
-        tl.to(el, { opacity: 0, duration: 0.15 }, `-=${0.15}`);
-        tl.add(() => {
-          gsap.set(el, { y: (Math.random() - 0.5) * 4 });
-        });
+    const wave = waveRef.current;
+    if (percentage < 100 && wave) {
+      const totalLength = wave.getTotalLength();
+      gsap.set(wave, {
+        strokeDasharray: totalLength,
+        strokeDashoffset: totalLength,
+        opacity: 0,
       });
+
+      const waveTl = gsap.timeline({
+        repeat: -1,
+        delay: staggerDelay + 1,
+        repeatDelay: shimmerPause - 0.3,
+      });
+
+      waveTl.to(wave, { opacity: 0.9, duration: 0.15 });
+      waveTl.to(wave, {
+        strokeDashoffset: -totalLength,
+        duration: shimmerDuration,
+        ease: "power2.inOut",
+      }, "<");
+      waveTl.to(wave, { opacity: 0, duration: 0.2 }, `-=${0.25}`);
+      waveTl.set(wave, { strokeDashoffset: totalLength });
     }
 
     return () => {
@@ -177,9 +174,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
       if (shimmer) gsap.killTweensOf(shimmer);
       if (glow) gsap.killTweensOf(glow);
       if (tipGlow) gsap.killTweensOf(tipGlow);
-      if (particlesContainer) {
-        Array.from(particlesContainer.children).forEach((p) => gsap.killTweensOf(p));
-      }
+      if (wave) gsap.killTweensOf(wave);
     };
   }, [percentage, index]);
 
@@ -234,24 +229,29 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
             />
           )}
           {percentage < 100 && (
-            <div ref={particlesRef} className="absolute inset-0 pointer-events-none">
-              {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
-                <div
-                  key={i}
-                  className="absolute rounded-full"
-                  style={{
-                    width: "3px",
-                    height: "100%",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "rgba(255, 255, 255, 0.95)",
-                    borderRadius: "1px",
-                    opacity: 0,
-                    left: "0%",
-                  }}
-                />
-              ))}
-            </div>
+            <svg
+              className="absolute inset-0 pointer-events-none"
+              width="100%"
+              height="100%"
+              viewBox="0 0 200 8"
+              preserveAspectRatio="none"
+            >
+              <path
+                ref={waveRef}
+                d="M0,4 Q5,0 10,4 Q15,8 20,4 Q25,0 30,4 Q35,8 40,4 Q45,0 50,4 Q55,8 60,4 Q65,0 70,4 Q75,8 80,4 Q85,0 90,4 Q95,8 100,4 Q105,0 110,4 Q115,8 120,4 Q125,0 130,4 Q135,8 140,4 Q145,0 150,4 Q155,8 160,4 Q165,0 170,4 Q175,8 180,4 Q185,0 190,4 Q195,8 200,4"
+                fill="none"
+                stroke={`url(#waveGrad-${session.id})`}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                opacity="0"
+              />
+              <defs>
+                <linearGradient id={`waveGrad-${session.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#04eaaa" />
+                  <stop offset="100%" stopColor="#10a6de" />
+                </linearGradient>
+              </defs>
+            </svg>
           )}
         </div>
       </div>
