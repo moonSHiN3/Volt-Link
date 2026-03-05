@@ -52,7 +52,7 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
       className="absolute z-[2000] pointer-events-none"
       style={{ left: data.x, top: data.y, transform: "translate(-50%, -100%)" }}
     >
-      <div className="map-tooltip-glass rounded-sm overflow-hidden min-w-[200px] mb-2" data-testid={`tooltip-map-${data.vehicleId}`}>
+      <div className="map-tooltip-glass map-tooltip-arrow rounded-sm min-w-[200px] mb-3" data-testid={`tooltip-map-${data.vehicleId}`}>
         <div className="px-4 pt-3 pb-3">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="vdt-emphasis text-sm font-bold font-heading">{data.vehicleId}</span>
@@ -77,16 +77,6 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
             </div>
           </div>
         </div>
-      </div>
-      <div className="flex justify-center -mt-2">
-        <div
-          className="w-0 h-0"
-          style={{
-            borderLeft: "6px solid transparent",
-            borderRight: "6px solid transparent",
-            borderTop: isDark ? "6px solid rgba(10,20,25,0.75)" : "6px solid rgba(255,255,255,0.92)",
-          }}
-        />
       </div>
     </div>
   );
