@@ -372,6 +372,7 @@ export default function VehicleDetail() {
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [showStickyActionsMenu, setShowStickyActionsMenu] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const { state: sidebarState } = useSidebar();
 
@@ -382,11 +383,12 @@ export default function VehicleDetail() {
   usePageEnter();
 
   useEffect(() => {
-    const el = headerRef.current;
+    const el = sentinelRef.current;
     if (!el) return;
+    const scrollContainer = el.closest(".overflow-y-auto");
     const observer = new IntersectionObserver(
       ([entry]) => setStickyVisible(!entry.isIntersecting),
-      { threshold: 0, rootMargin: "-60px 0px 0px 0px" }
+      { threshold: 0, root: scrollContainer || null }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -543,6 +545,7 @@ export default function VehicleDetail() {
       </div>
 
       <div className="page-container">
+        <div ref={sentinelRef} className="h-0 w-0" aria-hidden="true" />
         <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
           <button
             onClick={() => navigate("/fleet")}
