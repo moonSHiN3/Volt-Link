@@ -1879,15 +1879,8 @@
   overflow: hidden !important;
 }
 
-/* Center the button in its list item */
-[data-collapsible="icon"] [data-sidebar="menu-item"] {
-  display: flex !important;
-  justify-content: center !important;
-}
-
-/* Button: same height as expanded, icon-only, centered */
+/* Button: full width, icon centered inside, shrinks from the right */
 [data-collapsible="icon"] [data-sidebar="menu-button"] {
-  width: 2.75rem !important;
   padding: 0 !important;
   justify-content: center !important;
   border-radius: 0.375rem !important;
