@@ -51,7 +51,7 @@ export function AlertBanner({ alert, onDismiss, onMarkRead }: AlertBannerProps) 
             {alert.message}
           </p>
         </div>
-        <span className="text-micro text-muted-foreground font-heading tabular-nums shrink-0">
+        <span className="text-micro text-muted-foreground font-display tabular-nums shrink-0">
           {new Date(alert.timestamp).toLocaleTimeString()}
         </span>
       </div>

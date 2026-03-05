@@ -62,8 +62,8 @@ function PricingCard({
         {isGreen && <Leaf className="w-4 h-4 text-eco-green-500" weight="duotone" />}
       </div>
       <div className="flex items-baseline gap-3 mb-2">
-        <div className="text-2xl font-bold font-heading tabular-nums">₹{newPrice.toFixed(2)}</div>
-        <div className="text-sm text-muted-foreground line-through font-heading tabular-nums">₹{oldPrice.toFixed(2)}</div>
+        <div className="text-2xl font-bold font-display tabular-nums">₹{newPrice.toFixed(2)}</div>
+        <div className="text-sm text-muted-foreground line-through font-display tabular-nums">₹{oldPrice.toFixed(2)}</div>
       </div>
       <div className={cn("text-sm font-semibold", isIncrease ? "text-volt-warning-red" : "text-eco-green-500")}>
         {isIncrease ? <TrendingUp className="w-3 h-3 inline mr-1" /> : <TrendingDown className="w-3 h-3 inline mr-1" />}
@@ -94,7 +94,7 @@ function SliderField({ label, value, onChange, min, max, step = 1, unit = "%", c
           {Icon && <Icon className="w-4 h-4" weight="duotone" />}
           {label}
         </label>
-        <span className="text-xl font-bold font-heading tabular-nums">
+        <span className="text-xl font-bold font-display tabular-nums">
           {step < 1 ? value.toFixed(1) : value}
           {unit}
         </span>
@@ -224,17 +224,17 @@ export default function PricingManagement() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="p-4 rounded-lg bg-muted/30">
                   <div className="text-xs text-muted-foreground mb-1">Grid Power</div>
-                  <div className="text-2xl font-bold font-heading tabular-nums">₹{DISCOM_RATES.grid.toFixed(2)}/kWh</div>
+                  <div className="text-2xl font-bold font-display tabular-nums">₹{DISCOM_RATES.grid.toFixed(2)}/kWh</div>
                 </div>
                 <div className="p-4 rounded-lg bg-eco-green-500/10 border border-eco-green-500/20">
                   <div className="text-xs text-muted-foreground mb-1">Renewable Energy</div>
-                  <div className="text-2xl font-bold font-heading tabular-nums text-eco-green-700 dark:text-eco-green-500">
+                  <div className="text-2xl font-bold font-display tabular-nums text-eco-green-700 dark:text-eco-green-500">
                     ₹{DISCOM_RATES.renewable.toFixed(2)}/kWh
                   </div>
                 </div>
                 <div className="p-4 rounded-lg bg-orange-500/10 border border-orange-500/20">
                   <div className="text-xs text-muted-foreground mb-1">Peak Surcharge</div>
-                  <div className="text-2xl font-bold font-heading tabular-nums text-orange-600 dark:text-orange-500">
+                  <div className="text-2xl font-bold font-display tabular-nums text-orange-600 dark:text-orange-500">
                     +₹{DISCOM_RATES.peakSurcharge.toFixed(2)}/kWh
                   </div>
                 </div>
@@ -371,13 +371,13 @@ export default function PricingManagement() {
                     <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-muted-foreground">Fleet Partners</span>
-                        <span className="text-lg font-bold font-heading tabular-nums text-eco-blue-500">{fleetDiscount}% off</span>
+                        <span className="text-lg font-bold font-display tabular-nums text-eco-blue-500">{fleetDiscount}% off</span>
                       </div>
                     </div>
                     <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-muted-foreground">RE Preference</span>
-                        <span className="text-lg font-bold font-heading tabular-nums text-eco-green-500">{reDiscount}% off</span>
+                        <span className="text-lg font-bold font-display tabular-nums text-eco-green-500">{reDiscount}% off</span>
                       </div>
                     </div>
                   </div>

@@ -106,11 +106,11 @@ export default function Settings() {
           <div className="space-y-5">
             <div className="space-y-2">
               <Label className="text-sm">Fleet ID</Label>
-              <Input value="FLEET001" readOnly className="font-heading text-xs rounded-md" data-testid="input-fleet-id" />
+              <Input value="FLEET001" readOnly className="font-display text-xs rounded-md" data-testid="input-fleet-id" />
             </div>
             <div className="space-y-2">
               <Label className="text-sm">Low Battery Threshold (%)</Label>
-              <Input type="number" defaultValue={20} className="font-heading text-xs rounded-md" data-testid="input-battery-threshold" />
+              <Input type="number" defaultValue={20} className="font-display text-xs rounded-md" data-testid="input-battery-threshold" />
             </div>
             <div className="space-y-2">
               <Label className="text-sm">Cost Optimization Mode</Label>
@@ -138,7 +138,7 @@ export default function Settings() {
               <Input
                 value="https://api.voltlink.io/v1"
                 readOnly
-                className="font-heading text-xs rounded-md"
+                className="font-display text-xs rounded-md"
                 data-testid="input-api-endpoint"
               />
             </div>

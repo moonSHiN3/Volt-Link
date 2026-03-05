@@ -74,11 +74,12 @@ export function StationCard({ station, viewMode, onClick }: StationCardProps) {
 
           <div className="flex items-center gap-8 flex-shrink-0 ml-4">
             <div className="text-center">
-              <div className="text-heading-xl font-heading font-heading tabular-nums">{station.availability.available}</div>
+              <div className="text-heading-xl font-display tabular-nums">{station.availability.available}</div>
               <div className="text-caption">Available</div>
             </div>
             <div className="text-center">
-              <div className="text-heading-xl font-heading font-heading tabular-nums">{station.utilization}%</div>
+              <div className="text-heading-xl font-display tabular-nums">{station.utilization}%</div>
+
               <div className="text-caption">Utilization</div>
             </div>
           </div>
@@ -117,19 +118,19 @@ export function StationCard({ station, viewMode, onClick }: StationCardProps) {
       <div className="px-6 pb-6 space-y-3">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Charging Points</span>
-          <span className="font-heading tabular-nums font-semibold">{station.chargingPoints.total}</span>
+          <span className="font-display tabular-nums font-semibold">{station.chargingPoints.total}</span>
         </div>
 
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Available</span>
-          <span className="font-heading tabular-nums font-semibold text-eco-green-500">
+          <span className="font-display tabular-nums font-semibold text-eco-green-500">
             {station.availability.available}/{station.chargingPoints.total}
           </span>
         </div>
 
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">Utilization</span>
-          <span className="font-heading tabular-nums font-semibold">{station.utilization}%</span>
+          <span className="font-display tabular-nums font-semibold">{station.utilization}%</span>
         </div>
 
         <div className="relative h-1.5 bg-muted/60 rounded-full overflow-hidden mt-3">

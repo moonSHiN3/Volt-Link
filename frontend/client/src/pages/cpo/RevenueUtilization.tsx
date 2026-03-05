@@ -54,7 +54,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
           <Icon className="w-5 h-5 text-muted-foreground" weight="duotone" />
         </div>
       </div>
-      <div className="text-3xl font-bold font-heading tabular-nums mb-2">{value}</div>
+      <div className="text-3xl font-bold font-display tabular-nums mb-2">{value}</div>
       {trend !== undefined && trendLabel && (
         <div
           className={cn(
@@ -69,7 +69,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
           ) : (
             <Minus className="w-4 h-4" />
           )}
-          <span className="font-heading tabular-nums">
+          <span className="font-display tabular-nums">
             {trend > 0 ? "+" : ""}
             {trend}%
           </span>
@@ -270,7 +270,7 @@ export default function RevenueUtilization() {
               <div key={index}>
                 <div className="flex items-center justify-between text-sm mb-2">
                   <span className="font-semibold">{station.name}</span>
-                  <span className="text-muted-foreground font-heading tabular-nums">
+                  <span className="text-muted-foreground font-display tabular-nums">
                     ₹{station.revenue.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -320,15 +320,15 @@ export default function RevenueUtilization() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Sessions</span>
-                  <span className="font-semibold font-heading tabular-nums">{stats.peakSessions}</span>
+                  <span className="font-semibold font-display tabular-nums">{stats.peakSessions}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Revenue</span>
-                  <span className="font-semibold font-heading tabular-nums">₹{stats.peakRevenue.toLocaleString("en-IN")}</span>
+                  <span className="font-semibold font-display tabular-nums">₹{stats.peakRevenue.toLocaleString("en-IN")}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Avg. Rate</span>
-                  <span className="font-semibold font-heading tabular-nums">₹{stats.peakRate}/kWh</span>
+                  <span className="font-semibold font-display tabular-nums">₹{stats.peakRate}/kWh</span>
                 </div>
               </div>
             </div>
@@ -346,15 +346,15 @@ export default function RevenueUtilization() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Sessions</span>
-                  <span className="font-semibold font-heading tabular-nums">{stats.offPeakSessions}</span>
+                  <span className="font-semibold font-display tabular-nums">{stats.offPeakSessions}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Revenue</span>
-                  <span className="font-semibold font-heading tabular-nums">₹{stats.offPeakRevenue.toLocaleString("en-IN")}</span>
+                  <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRevenue.toLocaleString("en-IN")}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Avg. Rate</span>
-                  <span className="font-semibold font-heading tabular-nums">₹{stats.offPeakRate}/kWh</span>
+                  <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRate}/kWh</span>
                 </div>
               </div>
             </div>
@@ -382,7 +382,7 @@ export default function RevenueUtilization() {
                     <div className="text-xs text-muted-foreground">Non-renewable energy</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold font-heading tabular-nums">₹6.50</div>
+                    <div className="text-lg font-bold font-display tabular-nums">₹6.50</div>
                     <div className="text-xs text-muted-foreground">/kWh</div>
                   </div>
                 </div>
@@ -393,7 +393,7 @@ export default function RevenueUtilization() {
                     <div className="text-xs text-muted-foreground">Renewable energy</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold font-heading tabular-nums text-eco-green-700 dark:text-eco-green-500">₹5.20</div>
+                    <div className="text-lg font-bold font-display tabular-nums text-eco-green-700 dark:text-eco-green-500">₹5.20</div>
                     <div className="text-xs text-muted-foreground">/kWh</div>
                   </div>
                 </div>
@@ -404,7 +404,7 @@ export default function RevenueUtilization() {
                     <div className="text-xs text-muted-foreground">6 PM – 10 PM</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold font-heading tabular-nums text-orange-600 dark:text-orange-500">+₹2.00</div>
+                    <div className="text-lg font-bold font-display tabular-nums text-orange-600 dark:text-orange-500">+₹2.00</div>
                     <div className="text-xs text-muted-foreground">/kWh</div>
                   </div>
                 </div>
@@ -420,12 +420,12 @@ export default function RevenueUtilization() {
                     className="flex items-center justify-between p-3 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="text-sm font-semibold font-heading tabular-nums min-w-[56px]">{forecast.date}</div>
+                      <div className="text-sm font-semibold font-display tabular-nums min-w-[56px]">{forecast.date}</div>
                       <div className="text-xs text-muted-foreground">{forecast.day}</div>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <div className="text-sm font-semibold font-heading tabular-nums">{forecast.sessions}</div>
+                        <div className="text-sm font-semibold font-display tabular-nums">{forecast.sessions}</div>
                         <div className="text-xs text-muted-foreground">sessions</div>
                       </div>
                       <div

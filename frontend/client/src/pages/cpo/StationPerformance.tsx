@@ -57,7 +57,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
           <Icon className="w-5 h-5 text-muted-foreground" weight="duotone" />
         </div>
       </div>
-      <div className="text-3xl font-bold font-heading tabular-nums mb-2">{value}</div>
+      <div className="text-3xl font-bold font-display tabular-nums mb-2">{value}</div>
       {trend !== undefined && trendLabel && (
         <div
           className={cn(
@@ -72,7 +72,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
           ) : (
             <Minus className="w-4 h-4" />
           )}
-          <span className="font-heading tabular-nums">
+          <span className="font-display tabular-nums">
             {trend > 0 ? "+" : ""}
             {trend}%
           </span>
@@ -330,7 +330,7 @@ export default function StationPerformance() {
                     <div className={cn("w-2.5 h-2.5 rounded-full", idx === 0 ? "bg-emerald-500" : "bg-cyan-500")} />
                     <span className="text-xs text-muted-foreground">{item.name}</span>
                   </div>
-                  <span className="text-xs font-heading tabular-nums font-semibold">{item.value}%</span>
+                  <span className="text-xs font-display tabular-nums font-semibold">{item.value}%</span>
                 </div>
               ))}
             </div>
@@ -361,13 +361,13 @@ export default function StationPerformance() {
                     <span className="text-sm font-semibold">{trend.date}</span>
                   </td>
                   <td className="p-4 text-right">
-                    <span className="font-semibold font-heading tabular-nums">{trend.sessions}</span>
+                    <span className="font-semibold font-display tabular-nums">{trend.sessions}</span>
                   </td>
                   <td className="p-4 text-right">
-                    <span className="font-semibold font-heading tabular-nums">{trend.energy.toFixed(1)}</span>
+                    <span className="font-semibold font-display tabular-nums">{trend.energy.toFixed(1)}</span>
                   </td>
                   <td className="p-4 text-right">
-                    <span className="font-semibold font-heading tabular-nums">{trend.utilization}%</span>
+                    <span className="font-semibold font-display tabular-nums">{trend.utilization}%</span>
                   </td>
                   <td className="p-4 text-right">
                     <span className="text-sm text-muted-foreground">{trend.peakHour}</span>
@@ -395,19 +395,19 @@ export default function StationPerformance() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Total Credits Earned</div>
-            <div className="text-3xl font-bold font-heading tabular-nums mb-1">
+            <div className="text-3xl font-bold font-display tabular-nums mb-1">
               {stats.greenCredits.toLocaleString()}
             </div>
             <div className="text-sm text-muted-foreground">kg CO₂ offset</div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Renewable Energy %</div>
-            <div className="text-3xl font-bold font-heading tabular-nums mb-1">{stats.renewablePercent}%</div>
+            <div className="text-3xl font-bold font-display tabular-nums mb-1">{stats.renewablePercent}%</div>
             <div className="text-sm text-muted-foreground">of total energy</div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Trees Equivalent</div>
-            <div className="text-3xl font-bold font-heading tabular-nums mb-1">
+            <div className="text-3xl font-bold font-display tabular-nums mb-1">
               {Math.round(stats.greenCredits / 21)}
             </div>
             <div className="text-sm text-muted-foreground">trees planted</div>

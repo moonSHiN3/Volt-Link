@@ -113,7 +113,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           <span data-testid={`text-vehicle-id-${vehicle.id}`}>{vehicle.id}</span>
         </div>
         <span
-          className="text-2xl font-bold font-heading tabular-nums"
+          className="text-2xl font-bold font-display tabular-nums"
           style={{ color: getBatteryColor(currentSoc) }}
           data-testid={`text-battery-${vehicle.id}`}
         >
@@ -204,11 +204,11 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
         </span>
       </td>
       <td className="p-4">
-        <span className="font-bold font-heading tabular-nums" style={{ color: getBatteryColor(currentSoc) }}>
+        <span className="font-bold font-display tabular-nums" style={{ color: getBatteryColor(currentSoc) }}>
           {Math.round(currentSoc)}%
         </span>
       </td>
-      <td className="p-4 text-neutral-teal-300 text-sm font-heading tabular-nums">
+      <td className="p-4 text-neutral-teal-300 text-sm font-display tabular-nums">
         ~{estimatedRange} km
       </td>
       <td className="p-4 text-neutral-teal-300 text-sm">{zone || "Unknown"}</td>

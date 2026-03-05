@@ -22,7 +22,7 @@ export function ActiveChargingSessions() {
       <div className="flex items-center mb-4">
         <h2 className="text-lg font-semibold flex items-baseline gap-2">
           Active Charging Sessions
-          <span className="text-sm text-muted-foreground font-heading tabular-nums font-normal">
+          <span className="text-sm text-muted-foreground font-heading font-normal">
             ({activeSessions.length})
           </span>
         </h2>
@@ -193,7 +193,7 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
           {session.vehicleIdentifier}
         </span>
         <span
-          className={`text-2xl font-bold font-heading tabular-nums ${statusColor}`}
+          className={`text-2xl font-bold font-display tabular-nums ${statusColor}`}
         >
           {percentage}%
         </span>

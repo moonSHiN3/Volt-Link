@@ -150,7 +150,7 @@ export default function Analytics() {
                         />
                         <span className="text-xs text-muted-foreground">{item.name}</span>
                       </div>
-                      <span className="text-xs font-heading tabular-nums font-semibold">{item.value}</span>
+                      <span className="text-xs font-display tabular-nums font-semibold">{item.value}</span>
                     </div>
                   ))}
                 </div>

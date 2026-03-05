@@ -152,7 +152,7 @@ function ChargingPointCard({ connector }: { connector: StationConnector }) {
             <Lightning className={cn("w-5 h-5", config.color)} weight="duotone" />
           </div>
           <div>
-            <div className="font-bold font-heading tabular-nums">{connector.id}</div>
+            <div className="font-bold font-display tabular-nums">{connector.id}</div>
             <div className="text-xs text-muted-foreground">{connector.type}</div>
           </div>
         </div>
@@ -170,7 +170,7 @@ function ChargingPointCard({ connector }: { connector: StationConnector }) {
       </div>
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">Power</span>
-        <span className="font-semibold font-heading tabular-nums">{connector.power}</span>
+        <span className="font-semibold font-display tabular-nums">{connector.power}</span>
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ function DetailsTab({ station, extras }: { station: CPOStation; extras: StationE
             <div className="text-center p-8">
               <PhMapPin className="w-24 h-24 mx-auto mb-4 text-muted-foreground opacity-20" weight="duotone" />
               <p className="text-sm text-muted-foreground">Station Location Map</p>
-              <p className="text-xs text-muted-foreground mt-1 font-heading tabular-nums">
+              <p className="text-xs text-muted-foreground mt-1 font-display tabular-nums">
                 {station.location.coordinates.lat.toFixed(4)}, {station.location.coordinates.lng.toFixed(4)}
               </p>
             </div>
@@ -237,7 +237,7 @@ function DetailsTab({ station, extras }: { station: CPOStation; extras: StationE
             <div className="space-y-5">
               <div>
                 <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Utilization</div>
-                <div className="text-3xl font-bold font-heading tabular-nums mb-2">{station.utilization}%</div>
+                <div className="text-3xl font-bold font-display tabular-nums mb-2">{station.utilization}%</div>
                 <div className="relative h-2.5 bg-muted/60 rounded-full overflow-hidden">
                   <div
                     className="absolute top-0 left-0 h-full bg-gradient-to-r from-eco-green-500 to-eco-blue-500 transition-all duration-500 rounded-full"
@@ -249,10 +249,10 @@ function DetailsTab({ station, extras }: { station: CPOStation; extras: StationE
               <div>
                 <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Availability</div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold font-heading tabular-nums text-eco-green-500">
+                  <span className="text-2xl font-bold font-display tabular-nums text-eco-green-500">
                     {station.availability.available}
                   </span>
-                  <span className="text-muted-foreground font-heading tabular-nums">/ {station.chargingPoints.total}</span>
+                  <span className="text-muted-foreground font-display tabular-nums">/ {station.chargingPoints.total}</span>
                 </div>
               </div>
 
@@ -260,11 +260,11 @@ function DetailsTab({ station, extras }: { station: CPOStation; extras: StationE
                 <div className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Power Source</div>
                 <div className="flex items-center gap-2 text-sm mt-2">
                   <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                  <span>Grid: <span className="font-heading tabular-nums">{extras.powerSource.grid}%</span></span>
+                  <span>Grid: <span className="font-display tabular-nums">{extras.powerSource.grid}%</span></span>
                 </div>
                 <div className="flex items-center gap-2 text-sm mt-1">
                   <Leaf className="w-4 h-4 text-eco-green-500" weight="duotone" />
-                  <span>Solar: <span className="font-heading tabular-nums">{extras.powerSource.solar}%</span></span>
+                  <span>Solar: <span className="font-display tabular-nums">{extras.powerSource.solar}%</span></span>
                 </div>
               </div>
 

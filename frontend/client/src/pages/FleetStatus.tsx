@@ -309,7 +309,7 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
             <h2 className="text-lg font-semibold" data-testid="text-action-center-title">
               Action Center
             </h2>
-            <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-heading tabular-nums">
+            <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-display tabular-nums">
               {pendingItems.length}
             </span>
           </div>
@@ -458,7 +458,7 @@ export default function FleetStatus() {
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <h2 className="text-lg font-semibold flex items-baseline gap-2" data-testid="text-vehicles-title">
               Vehicles
-              <span className="text-sm text-muted-foreground font-heading tabular-nums font-normal">
+              <span className="text-sm text-muted-foreground font-heading font-normal">
                 ({vehicles.length})
               </span>
             </h2>
