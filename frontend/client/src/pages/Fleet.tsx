@@ -11,9 +11,6 @@ import {
   Search,
   LayoutGrid,
   List,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
 } from "lucide-react";
 import {
   Car as PhCar,
@@ -22,6 +19,9 @@ import {
   UploadSimple,
   Plus as PhPlus,
   Info as PhInfo,
+  ArrowUp as PhArrowUp,
+  ArrowDown as PhArrowDown,
+  ArrowsDownUp as PhArrowsDownUp,
 } from "@phosphor-icons/react";
 import {
   Tooltip,
@@ -408,12 +408,12 @@ function SortableHeader({ label, column, activeColumn, direction, onSort }: {
         {label}
         {isActive ? (
           direction === "asc" ? (
-            <ArrowUp className="w-3.5 h-3.5 text-foreground" />
+            <PhArrowUp className="w-3.5 h-3.5 text-foreground" weight="duotone" />
           ) : (
-            <ArrowDown className="w-3.5 h-3.5 text-foreground" />
+            <PhArrowDown className="w-3.5 h-3.5 text-foreground" weight="duotone" />
           )
         ) : (
-          <ArrowUpDown className="w-3.5 h-3.5 opacity-0 group-hover:opacity-40 transition-opacity" />
+          <PhArrowsDownUp className="w-3.5 h-3.5 opacity-0 group-hover:opacity-40 transition-opacity" weight="duotone" />
         )}
       </span>
     </th>
@@ -438,12 +438,17 @@ export default function Fleet() {
 
   const handleSort = useCallback((col: SortColumn) => {
     if (sortColumn === col) {
-      setSortDirection(prev => prev === "asc" ? "desc" : "asc");
+      if (sortDirection === "asc") {
+        setSortDirection("desc");
+      } else {
+        setSortColumn(null);
+        setSortDirection("asc");
+      }
     } else {
       setSortColumn(col);
       setSortDirection("asc");
     }
-  }, [sortColumn]);
+  }, [sortColumn, sortDirection]);
 
   const filteredVehicles = useMemo(() => {
     const filtered = filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
