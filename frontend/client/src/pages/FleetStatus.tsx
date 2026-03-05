@@ -65,15 +65,13 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
             </span>
           </div>
           <div
-            className="vdt-divider pt-3 space-y-2"
+            className="vdt-divider pt-3"
             style={{ borderTopWidth: "1px" }}
           >
-            <div className="flex items-center justify-between gap-6">
-              <span className="vdt-muted text-sm">Driver</span>
+            <div className="grid gap-y-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+              <span className="vdt-muted text-sm pr-6">Driver</span>
               <span className="vdt-value text-sm font-semibold font-heading">{data.driver}</span>
-            </div>
-            <div className="flex items-center justify-between gap-6">
-              <span className="vdt-muted text-sm">Zone</span>
+              <span className="vdt-muted text-sm pr-6">Zone</span>
               <span className="vdt-value text-sm font-semibold font-heading">{data.zone}</span>
             </div>
           </div>
