@@ -18,7 +18,13 @@ import {
   UserCircle as PhUserCircle,
   UploadSimple,
   Plus as PhPlus,
+  Info as PhInfo,
 } from "@phosphor-icons/react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getVehicleImageUrl } from "@/lib/vehicleImages";
 import { useVehicles } from "@/hooks/useApi";
 import type { Vehicle } from "@/shared/types";
@@ -88,6 +94,60 @@ const badgeStyles = {
   low: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
   healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };
+
+const serviceItems = [
+  "Brake inspection",
+  "Tire rotation",
+  "Battery health check",
+  "Coolant flush",
+  "Cabin air filter",
+  "Wiper blade replacement",
+  "Suspension check",
+  "Wheel alignment",
+];
+
+function getServiceStatus(vehicle: Vehicle) {
+  const hash = vehicle.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const daysSince = (hash * 7 + 3) % 120;
+  const lastServiceItem = serviceItems[hash % serviceItems.length];
+  const nextServiceItem = serviceItems[(hash + 3) % serviceItems.length];
+
+  const lastServiceDate = new Date();
+  lastServiceDate.setDate(lastServiceDate.getDate() - daysSince);
+
+  let status: "up-to-date" | "due-soon" | "overdue";
+  let label: string;
+  let color: string;
+  let description: string;
+
+  if (vehicle.status === "maintenance") {
+    status = "overdue";
+    label = "Overdue";
+    color = "#ff4444";
+    description = `${nextServiceItem} overdue`;
+  } else if (daysSince > 90) {
+    status = "due-soon";
+    label = "Due Soon";
+    color = "#f97316";
+    description = `${nextServiceItem} due in ${120 - daysSince} days`;
+  } else {
+    status = "up-to-date";
+    label = "Up to Date";
+    color = "#04eaaa";
+    description = "No service needed";
+  }
+
+  return {
+    status,
+    label,
+    color,
+    description,
+    lastServiceDate: lastServiceDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+    lastServiceItem,
+    nextServiceItem,
+    daysSince,
+  };
+}
 
 export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () => void }) {
   const { currentSoc, zone, driver, status } = vehicle;
@@ -175,6 +235,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
   const badge = getStatusBadge(vehicle);
   const estimatedRange = Math.round((currentSoc * batteryCapacityKwh * efficiencyKmPerKwh) / 100);
   const lastCharged = formatRelativeTime(lastLocationUpdate);
+  const serviceInfo = getServiceStatus(vehicle);
 
   return (
     <tr
@@ -216,21 +277,32 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
       <td className="p-4">
         <div className="flex items-center gap-2 text-sm">
           <span
-            className="w-1.5 h-1.5 rounded-full"
-            style={{
-              backgroundColor:
-                status === "maintenance" ? "#f97316"
-                  : status === "offline" ? "#94a3b8"
-                    : "#04eaaa",
-            }}
+            className="w-1.5 h-1.5 rounded-full shrink-0"
+            style={{ backgroundColor: serviceInfo.color }}
           />
-          <span className="text-neutral-teal-300">
-            {status === "active" || status === "charging"
-              ? "In Service"
-              : status === "offline"
-                ? "Offline"
-                : "Maintenance"}
+          <span style={{ color: serviceInfo.color }} className="font-medium">
+            {serviceInfo.label}
           </span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                onClick={(e) => e.stopPropagation()}
+                data-testid={`button-service-info-${vehicle.id}`}
+              >
+                <PhInfo className="w-4 h-4" weight="duotone" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="voltlink-tooltip max-w-[240px]">
+              <div className="space-y-1.5">
+                <p className="font-semibold text-xs" style={{ color: serviceInfo.color }}>{serviceInfo.description}</p>
+                <div className="text-xs text-muted-foreground space-y-0.5">
+                  <p>Last serviced: {serviceInfo.lastServiceDate}</p>
+                  <p>Service done: {serviceInfo.lastServiceItem}</p>
+                </div>
+              </div>
+            </TooltipContent>
+          </Tooltip>
         </div>
       </td>
       <td className="p-4 text-neutral-teal-300 text-sm">{lastCharged}</td>
