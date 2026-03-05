@@ -110,7 +110,6 @@ function getServiceStatus(vehicle: Vehicle) {
   const hash = vehicle.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
   const daysSince = (hash * 7 + 3) % 120;
   const lastServiceItem = serviceItems[hash % serviceItems.length];
-  const nextServiceItem = serviceItems[(hash + 3) % serviceItems.length];
 
   const lastServiceDate = new Date();
   lastServiceDate.setDate(lastServiceDate.getDate() - daysSince);
@@ -119,17 +118,33 @@ function getServiceStatus(vehicle: Vehicle) {
   let label: string;
   let color: string;
   let description: string;
+  let dueDate: string | null = null;
+  let servicesRequired: string[] = [];
 
   if (vehicle.status === "maintenance") {
     status = "overdue";
     label = "Overdue";
     color = "#ff4444";
-    description = `${nextServiceItem} overdue`;
+    const overdueDate = new Date();
+    overdueDate.setDate(overdueDate.getDate() - (daysSince - 90));
+    dueDate = overdueDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const numServices = 1 + (hash % 3);
+    for (let i = 0; i < numServices; i++) {
+      servicesRequired.push(serviceItems[(hash + i * 3) % serviceItems.length]);
+    }
+    description = `${servicesRequired.length} service${servicesRequired.length > 1 ? "s" : ""} overdue`;
   } else if (daysSince > 90) {
     status = "due-soon";
     label = "Due Soon";
     color = "#f97316";
-    description = `${nextServiceItem} due in ${120 - daysSince} days`;
+    const dueSoonDate = new Date();
+    dueSoonDate.setDate(dueSoonDate.getDate() + (120 - daysSince));
+    dueDate = dueSoonDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const numServices = 1 + ((hash + 1) % 3);
+    for (let i = 0; i < numServices; i++) {
+      servicesRequired.push(serviceItems[(hash + i * 3 + 1) % serviceItems.length]);
+    }
+    description = `Service due in ${120 - daysSince} days`;
   } else {
     status = "up-to-date";
     label = "Up to Date";
@@ -144,7 +159,8 @@ function getServiceStatus(vehicle: Vehicle) {
     description,
     lastServiceDate: lastServiceDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
     lastServiceItem,
-    nextServiceItem,
+    dueDate,
+    servicesRequired,
     daysSince,
   };
 }
@@ -297,12 +313,25 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
               <div className="px-3 pt-2.5 pb-2.5">
                 <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: serviceInfo.color }}>{serviceInfo.description}</span>
                 <div className="vdt-divider pt-2.5 mt-2.5">
-                  <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
-                    <span className="vdt-muted text-sm pr-6">Last Serviced</span>
-                    <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceDate}</span>
-                    <span className="vdt-muted text-sm pr-6">Service Done</span>
-                    <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceItem}</span>
-                  </div>
+                  {serviceInfo.status === "up-to-date" ? (
+                    <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
+                      <span className="vdt-muted text-sm pr-6">Last Serviced</span>
+                      <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceDate}</span>
+                      <span className="vdt-muted text-sm pr-6">Service Done</span>
+                      <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceItem}</span>
+                    </div>
+                  ) : (
+                    <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
+                      <span className="vdt-muted text-sm pr-6">Due Date</span>
+                      <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.dueDate}</span>
+                      <span className="vdt-muted text-sm pr-6 self-start">Service Required</span>
+                      <div className="flex flex-col gap-0.5">
+                        {serviceInfo.servicesRequired.map((svc, i) => (
+                          <span key={i} className="vdt-value text-sm font-semibold font-heading">{svc}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </TooltipContent>
