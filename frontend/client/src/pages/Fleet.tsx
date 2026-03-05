@@ -293,16 +293,16 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
                 <PhInfo className="w-4 h-4" weight="duotone" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="top" className="voltlink-tooltip max-w-[260px] p-3">
-              <p className="font-bold text-sm mb-2" style={{ color: serviceInfo.color }}>{serviceInfo.description}</p>
-              <div className="border-t border-current/10 pt-2 space-y-1.5">
-                <div className="flex justify-between gap-4">
-                  <span className="text-xs text-muted-foreground font-medium">Last Serviced</span>
-                  <span className="text-xs font-semibold">{serviceInfo.lastServiceDate}</span>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-xs text-muted-foreground font-medium">Service Done</span>
-                  <span className="text-xs font-semibold">{serviceInfo.lastServiceItem}</span>
+            <TooltipContent side="top" className="voltlink-tooltip min-w-[220px] p-0">
+              <div className="px-4 pt-3 pb-3">
+                <span className="text-sm font-bold font-heading" style={{ color: serviceInfo.color }}>{serviceInfo.description}</span>
+                <div className="vdt-divider pt-3 mt-3" style={{ borderTopWidth: "1px" }}>
+                  <div className="grid gap-y-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+                    <span className="vdt-muted text-sm pr-6">Last Serviced</span>
+                    <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceDate}</span>
+                    <span className="vdt-muted text-sm pr-6">Service Done</span>
+                    <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceItem}</span>
+                  </div>
                 </div>
               </div>
             </TooltipContent>
