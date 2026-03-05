@@ -126,13 +126,14 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
                   className="fixed z-[10000] -translate-x-1/2 -translate-y-full"
                   style={{ top: tooltipPos.top, left: tooltipPos.left }}
                 >
-                  <div className="card-with-corners p-4 w-64 shadow-xl">
-                    <div className="corner-accents" />
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-volt-warning-red mb-2">
-                      Decline Reason
-                    </h4>
-                    <p className="text-sm text-foreground mb-2">{log.reason}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(log.createdAt).toLocaleString()}</p>
+                  <div className="rounded-xl overflow-hidden bg-[#152128]/90 backdrop-blur-[20px] border border-[#243038] shadow-xl w-64">
+                    <div className="px-4 pt-3 pb-3">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#ff4444] mb-2 font-display">
+                        Decline Reason
+                      </h4>
+                      <p className="text-sm text-[#F2F5F7] mb-2">{log.reason}</p>
+                      <p className="text-xs text-[#7A8D9A] font-display tabular-nums">{new Date(log.createdAt).toLocaleString()}</p>
+                    </div>
                   </div>
                 </div>
               )}

@@ -1441,16 +1441,26 @@
 
   .leaflet-popup-content-wrapper {
     padding: 0 !important;
-    border-radius: var(--radius) !important;
+    border-radius: 0.75rem !important;
     overflow: hidden;
   }
   .light .leaflet-popup-content-wrapper {
-    background: white !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.1),
+      0 2px 6px rgba(0, 0, 0, 0.04) !important;
   }
   .dark .leaflet-popup-content-wrapper {
-    background: #152128 !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+    background: rgba(21, 33, 40, 0.9) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid #243038 !important;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.4),
+      0 2px 6px rgba(0, 0, 0, 0.2) !important;
   }
   .leaflet-popup-content {
     margin: 0 !important;
@@ -1703,42 +1713,115 @@
   font-size: 11px !important;
 }
 
-/* ─── Tremor Chart Tooltip — Glassmorphism ─── */
+/* ─── Unified Label Tooltip — Glassmorphism ─── */
+.voltlink-tooltip {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #1a1a1a;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.dark .voltlink-tooltip {
+  background: rgba(21, 33, 40, 0.9);
+  border: 1px solid #243038;
+  color: #F2F5F7;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* ─── Unified Data Tooltip — Glassmorphism ─── */
+.voltlink-data-tooltip {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.dark .voltlink-data-tooltip {
+  background: rgba(21, 33, 40, 0.9);
+  border: 1px solid #243038;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.voltlink-data-tooltip .vdt-muted { color: rgba(0, 0, 0, 0.5); }
+.voltlink-data-tooltip .vdt-emphasis { color: #1a1a1a; }
+.voltlink-data-tooltip .vdt-value { color: #333; }
+.voltlink-data-tooltip .vdt-divider { border-top: 1px solid rgba(0, 0, 0, 0.08); }
+
+.dark .voltlink-data-tooltip .vdt-muted { color: #7A8D9A; }
+.dark .voltlink-data-tooltip .vdt-emphasis { color: #F2F5F7; }
+.dark .voltlink-data-tooltip .vdt-value { color: #E5EAED; }
+.dark .voltlink-data-tooltip .vdt-divider { border-top: 1px solid #243038; }
+
+/* ─── Unified Chart Tooltip — Glassmorphism (Tremor/Recharts) ─── */
 .recharts-tooltip-wrapper .rounded-tremor-default,
 .recharts-tooltip-wrapper [class*="bg-tremor-background"],
 .recharts-tooltip-wrapper [class*="bg-dark-tremor-background"] {
-  background: rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
   border-radius: 0.75rem !important;
   box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.08),
-    0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    0 8px 24px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.04) !important;
 }
 
 .dark .recharts-tooltip-wrapper .rounded-tremor-default,
 .dark .recharts-tooltip-wrapper [class*="bg-tremor-background"],
 .dark .recharts-tooltip-wrapper [class*="bg-dark-tremor-background"] {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  background: rgba(21, 33, 40, 0.9) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid #243038 !important;
   box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.3),
-    0 1px 4px rgba(0, 0, 0, 0.2),
-    0 0 12px rgba(4, 234, 170, 0.06) !important;
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+.recharts-tooltip-wrapper [class*="text-tremor-content"],
+.recharts-tooltip-wrapper [class*="text-dark-tremor-content"] {
+  color: rgba(0, 0, 0, 0.55) !important;
+}
+
+.recharts-tooltip-wrapper [class*="text-tremor-content-emphasis"],
+.recharts-tooltip-wrapper [class*="text-dark-tremor-content-emphasis"] {
+  color: #1a1a1a !important;
+  font-weight: 600 !important;
 }
 
 .dark .recharts-tooltip-wrapper [class*="text-tremor-content"],
 .dark .recharts-tooltip-wrapper [class*="text-dark-tremor-content"] {
-  color: #A8B8C2 !important;
+  color: #7A8D9A !important;
 }
 
 .dark .recharts-tooltip-wrapper [class*="text-tremor-content-emphasis"],
 .dark .recharts-tooltip-wrapper [class*="text-dark-tremor-content-emphasis"] {
   color: #F2F5F7 !important;
+  font-weight: 600 !important;
+}
+
+.recharts-tooltip-wrapper [class*="border-tremor-border"],
+.recharts-tooltip-wrapper [class*="border-dark-tremor-border"] {
+  border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
 .dark .recharts-tooltip-wrapper [class*="border-tremor-border"],
 .dark .recharts-tooltip-wrapper [class*="border-dark-tremor-border"] {
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: #243038 !important;
+}
+
+.recharts-tooltip-wrapper * {
+  font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
+  font-feature-settings: "tnum" !important;
 }
