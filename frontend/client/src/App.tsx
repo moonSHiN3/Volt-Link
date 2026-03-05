@@ -9,6 +9,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { RoleProvider, useRole, type Role } from "@/providers/RoleProvider";
+import { useGlobalCardHover } from "@/hooks/useCardHoverGsap";
 import NotFound from "@/pages/not-found";
 // Fleet Manager Pages
 import FleetStatus from "@/pages/FleetStatus";
@@ -101,6 +102,8 @@ const sidebarStyle = {
 };
 
 function App() {
+  useGlobalCardHover();
+
   return (
     <ThemeProvider defaultTheme="dark">
       <QueryClientProvider client={queryClient}>
