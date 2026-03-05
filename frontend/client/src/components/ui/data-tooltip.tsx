@@ -36,13 +36,13 @@ export function DataTooltip({
       {(label || headline || children) && (
         <div className="px-4 pt-3 pb-3">
           {label && (
-            <p className="vdt-muted text-xs font-display tabular-nums mb-1">
+            <p className="vdt-muted text-xs font-heading mb-1">
               {label}
             </p>
           )}
           {headline && (
             <div className="flex items-baseline justify-between gap-3">
-              <p className="vdt-emphasis text-lg font-bold font-display tabular-nums">
+              <p className="vdt-emphasis text-lg font-bold font-heading">
                 {headline}
                 {headlineUnit && (
                   <span className="vdt-muted text-xs font-medium ml-1">
@@ -53,7 +53,7 @@ export function DataTooltip({
               {change && (
                 <span
                   className={cn(
-                    "text-sm font-semibold font-display tabular-nums",
+                    "text-sm font-semibold font-heading",
                     change.positive ? "text-[#04eaaa]" : "text-[#ff4444]",
                   )}
                 >
@@ -77,7 +77,7 @@ export function DataTooltip({
                   />
                   <span className="vdt-muted text-sm">{item.label}</span>
                 </div>
-                <span className="vdt-value text-sm font-semibold font-display tabular-nums">
+                <span className="vdt-value text-sm font-semibold font-heading">
                   {item.value}
                 </span>
               </div>
@@ -120,7 +120,7 @@ export function DataTooltipSimple({
             style={{ backgroundColor: color }}
           />
         )}
-        <span className="vdt-emphasis text-sm font-semibold font-display tabular-nums">
+        <span className="vdt-emphasis text-sm font-semibold font-heading">
           {value}
           {unit && (
             <span className="vdt-muted text-xs font-medium ml-1">{unit}</span>

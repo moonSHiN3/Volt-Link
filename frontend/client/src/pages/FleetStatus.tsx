@@ -55,9 +55,9 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
       <div className="map-tooltip-glass rounded-sm overflow-hidden min-w-[200px] mb-2" data-testid={`tooltip-map-${data.vehicleId}`}>
         <div className="px-4 pt-3 pb-3">
           <div className="flex items-center justify-between gap-3 mb-3">
-            <span className="vdt-emphasis text-sm font-bold font-display">{data.vehicleId}</span>
+            <span className="vdt-emphasis text-sm font-bold font-heading">{data.vehicleId}</span>
             <span
-              className="px-2 py-0.5 rounded-md text-xs font-semibold font-display tabular-nums"
+              className="px-2 py-0.5 rounded-md text-xs font-semibold font-heading"
               style={{ background: socBg, color: socColor }}
             >
               {data.soc}%
@@ -69,11 +69,11 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
           >
             <div className="flex items-center justify-between gap-6">
               <span className="vdt-muted text-sm">Status</span>
-              <span className="vdt-value text-sm font-semibold font-display">{data.status}</span>
+              <span className="vdt-value text-sm font-semibold font-heading">{data.status}</span>
             </div>
             <div className="flex items-center justify-between gap-6">
               <span className="vdt-muted text-sm">Zone</span>
-              <span className="vdt-value text-sm font-semibold font-display">{data.zone}</span>
+              <span className="vdt-value text-sm font-semibold font-heading">{data.zone}</span>
             </div>
           </div>
         </div>

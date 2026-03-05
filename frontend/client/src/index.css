@@ -1618,6 +1618,7 @@
 
 /* ─── Unified Label Tooltip — Glassmorphism ─── */
 .voltlink-tooltip {
+  font-family: 'Montserrat', -apple-system, sans-serif;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1640,6 +1641,7 @@
 /* ─── Map Tooltip — Simulated Glassmorphism ─── */
 .map-tooltip-glass {
   position: relative;
+  font-family: 'Montserrat', -apple-system, sans-serif;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow:
@@ -1669,6 +1671,7 @@
 
 /* ─── Unified Data Tooltip — Glassmorphism ─── */
 .voltlink-data-tooltip {
+  font-family: 'Montserrat', -apple-system, sans-serif;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1758,6 +1761,5 @@
 }
 
 .recharts-tooltip-wrapper * {
-  font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
-  font-feature-settings: "tnum" !important;
+  font-family: 'Montserrat', -apple-system, sans-serif !important;
 }

@@ -128,11 +128,11 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
                 >
                   <div className="voltlink-data-tooltip rounded-sm overflow-hidden w-64">
                     <div className="px-4 pt-3 pb-3">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#ff4444] mb-2 font-display">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#ff4444] mb-2 font-heading">
                         Decline Reason
                       </h4>
                       <p className="text-sm text-[#F2F5F7] mb-2">{log.reason}</p>
-                      <p className="text-xs text-[#7A8D9A] font-display tabular-nums">{new Date(log.createdAt).toLocaleString()}</p>
+                      <p className="text-xs text-[#7A8D9A] font-heading">{new Date(log.createdAt).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
