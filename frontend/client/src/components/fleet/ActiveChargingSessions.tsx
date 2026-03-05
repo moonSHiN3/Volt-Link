@@ -170,12 +170,13 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
           {
             keyframes: [
               { opacity: 0, duration: 0 },
-              { opacity: 0.9, duration: duration * 0.3 },
-              { opacity: 0, duration: duration * 0.7 },
+              { opacity: 1, duration: duration * 0.15 },
+              { opacity: 1, duration: duration * 0.55 },
+              { opacity: 0, duration: duration * 0.3 },
             ],
             delay: baseDelay,
             repeat: -1,
-            repeatDelay: Math.random() * 1.5 + 0.5,
+            repeatDelay: Math.random() * 1.2 + 0.3,
             ease: "none",
           },
         );
@@ -250,14 +251,14 @@ function ChargingSessionItem({ session, index }: { session: any; index: number }
                   key={i}
                   className="absolute top-1/2 -translate-y-1/2 rounded-full"
                   style={{
-                    width: `${2 + Math.random() * 2}px`,
-                    height: `${2 + Math.random() * 2}px`,
+                    width: `${3 + Math.random() * 2}px`,
+                    height: `${3 + Math.random() * 2}px`,
                     background: i % 2 === 0
-                      ? "rgba(4, 234, 170, 0.9)"
-                      : "rgba(16, 166, 222, 0.9)",
+                      ? "#04eaaa"
+                      : "#10a6de",
                     boxShadow: i % 2 === 0
-                      ? "0 0 4px rgba(4, 234, 170, 0.6)"
-                      : "0 0 4px rgba(16, 166, 222, 0.6)",
+                      ? "0 0 6px 2px rgba(4, 234, 170, 0.8), 0 0 12px rgba(4, 234, 170, 0.4)"
+                      : "0 0 6px 2px rgba(16, 166, 222, 0.8), 0 0 12px rgba(16, 166, 222, 0.4)",
                     opacity: 0,
                     left: "0%",
                   }}
