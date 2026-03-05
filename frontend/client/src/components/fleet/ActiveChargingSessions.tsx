@@ -19,11 +19,13 @@ export function ActiveChargingSessions() {
 
   return (
     <div data-testid="section-active-charging">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Active Charging Sessions</h2>
-        <span className="text-sm text-muted-foreground font-heading tabular-nums">
-          {activeSessions.length} vehicles
-        </span>
+      <div className="flex items-center mb-4">
+        <h2 className="text-lg font-semibold flex items-baseline gap-2">
+          Active Charging Sessions
+          <span className="text-sm text-muted-foreground font-heading tabular-nums font-normal">
+            ({activeSessions.length})
+          </span>
+        </h2>
       </div>
 
       <div className="card-with-corners p-6">

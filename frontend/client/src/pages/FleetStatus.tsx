@@ -456,9 +456,9 @@ export default function FleetStatus() {
 
         <div id="vehicles" className="space-y-5">
           <div className="flex items-center justify-between gap-4 flex-wrap">
-            <h2 className="text-lg font-semibold" data-testid="text-vehicles-title">
+            <h2 className="text-lg font-semibold flex items-baseline gap-2" data-testid="text-vehicles-title">
               Vehicles
-              <span className="text-sm text-muted-foreground font-heading tabular-nums ml-2">
+              <span className="text-sm text-muted-foreground font-heading tabular-nums font-normal">
                 ({vehicles.length})
               </span>
             </h2>
