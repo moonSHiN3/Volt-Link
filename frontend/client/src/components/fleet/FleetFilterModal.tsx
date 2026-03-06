@@ -530,7 +530,7 @@ export function FleetFilterModal({
             <Button
               size="sm"
               onClick={handleApply}
-              className="font-semibold px-5"
+              className="bg-eco-green-500 hover:bg-eco-green-500/90 text-neutral-teal-950 font-semibold px-5"
               data-testid="button-filter-apply"
             >
               Apply
