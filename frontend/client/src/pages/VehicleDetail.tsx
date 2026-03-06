@@ -382,35 +382,32 @@ export default function VehicleDetail() {
   useDocumentTitle(vehicle ? `${vehicle.licensePlate || vehicle.id} — Vehicle Detail` : "Vehicle Detail");
   usePageEnter();
 
+  const stickyReadyRef = useRef(false);
+
   useEffect(() => {
+    stickyReadyRef.current = false;
+    setStickyVisible(false);
     const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
     if (scrollRoot) scrollRoot.scrollTop = 0;
-    setStickyVisible(false);
+    const timer = setTimeout(() => { stickyReadyRef.current = true; }, 300);
+    return () => clearTimeout(timer);
   }, [vehicleId]);
 
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
 
-    const scrollRoot = el.closest("[class*='overflow-y']") as HTMLElement | null;
-    const target = scrollRoot || document.querySelector(".overflow-y-auto") || window;
-    let rafId = 0;
+    const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
+    if (!scrollRoot) return;
 
     const handleScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        if (!el) return;
-        const elRect = el.getBoundingClientRect();
-        setStickyVisible(elRect.bottom < 60);
-      });
+      if (!stickyReadyRef.current || !el) return;
+      const elRect = el.getBoundingClientRect();
+      setStickyVisible(elRect.bottom < 60);
     };
 
-    target.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => {
-      target.removeEventListener("scroll", handleScroll);
-      cancelAnimationFrame(rafId);
-    };
+    scrollRoot.addEventListener("scroll", handleScroll, { passive: true });
+    return () => scrollRoot.removeEventListener("scroll", handleScroll);
   }, [vehicleId, vehicle]);
 
   if (isLoading) {
