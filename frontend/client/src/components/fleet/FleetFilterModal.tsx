@@ -14,15 +14,19 @@ import {
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/shared/types";
 
+export type BatteryStatus = "critical" | "low" | "healthy";
+
 export interface FleetFilters {
   manufacturers: string[];
   models: string[];
+  batteryStatuses: BatteryStatus[];
   socRange: [number, number];
 }
 
 export const DEFAULT_FILTERS: FleetFilters = {
   manufacturers: [],
   models: [],
+  batteryStatuses: [],
   socRange: [0, 100],
 };
 
@@ -30,9 +34,16 @@ export function hasActiveFilters(filters: FleetFilters): boolean {
   return (
     filters.manufacturers.length > 0 ||
     filters.models.length > 0 ||
+    filters.batteryStatuses.length > 0 ||
     filters.socRange[0] > 0 ||
     filters.socRange[1] < 100
   );
+}
+
+function getVehicleBatteryStatus(v: Vehicle): BatteryStatus {
+  if (v.currentSoc <= 20) return "critical";
+  if (v.currentSoc <= 40) return "low";
+  return "healthy";
 }
 
 export function applyFleetFilters(vehicles: Vehicle[], filters: FleetFilters): Vehicle[] {
@@ -43,11 +54,55 @@ export function applyFleetFilters(vehicles: Vehicle[], filters: FleetFilters): V
     if (filters.models.length > 0 && !filters.models.includes(v.model || "")) {
       return false;
     }
+    if (filters.batteryStatuses.length > 0 && !filters.batteryStatuses.includes(getVehicleBatteryStatus(v))) {
+      return false;
+    }
     if (v.currentSoc < filters.socRange[0] || v.currentSoc > filters.socRange[1]) {
       return false;
     }
     return true;
   });
+}
+
+export function getActiveFilterPills(filters: FleetFilters): { key: string; label: string; field: keyof FleetFilters; value?: string }[] {
+  const pills: { key: string; label: string; field: keyof FleetFilters; value?: string }[] = [];
+
+  const statusLabels: Record<BatteryStatus, string> = { critical: "Critical", low: "Low", healthy: "Healthy" };
+  filters.batteryStatuses.forEach((s) => {
+    pills.push({ key: `status-${s}`, label: statusLabels[s], field: "batteryStatuses", value: s });
+  });
+
+  filters.manufacturers.forEach((m) => {
+    pills.push({ key: `make-${m}`, label: m, field: "manufacturers", value: m });
+  });
+
+  filters.models.forEach((m) => {
+    pills.push({ key: `model-${m}`, label: m, field: "models", value: m });
+  });
+
+  if (filters.socRange[0] > 0 || filters.socRange[1] < 100) {
+    pills.push({ key: "soc-range", label: `${filters.socRange[0]}%–${filters.socRange[1]}%`, field: "socRange" });
+  }
+
+  return pills;
+}
+
+export function removeFilterPill(
+  filters: FleetFilters,
+  field: keyof FleetFilters,
+  value?: string
+): FleetFilters {
+  const next = { ...filters };
+  if (field === "manufacturers") {
+    next.manufacturers = filters.manufacturers.filter((m) => m !== value);
+  } else if (field === "models") {
+    next.models = filters.models.filter((m) => m !== value);
+  } else if (field === "batteryStatuses") {
+    next.batteryStatuses = filters.batteryStatuses.filter((s) => s !== value);
+  } else if (field === "socRange") {
+    next.socRange = [0, 100];
+  }
+  return next;
 }
 
 interface ChecklistGroupProps {
@@ -169,6 +224,12 @@ function RangeSlider({ label, range, onChange, min, max, unit }: RangeSliderProp
   );
 }
 
+const BATTERY_STATUS_OPTIONS: { value: BatteryStatus; label: string; color: string }[] = [
+  { value: "critical", label: "Critical (≤ 20%)", color: "#ff4444" },
+  { value: "low", label: "Low (21–40%)", color: "#f97316" },
+  { value: "healthy", label: "Healthy (> 40%)", color: "#04eaaa" },
+];
+
 interface FleetFilterModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -189,6 +250,14 @@ export function FleetFilterModal({
   const resetToApplied = useCallback(() => {
     setDraft(filters);
   }, [filters]);
+
+  const statusCounts = useMemo(() => {
+    return {
+      critical: vehicles.filter((v) => v.currentSoc <= 20).length,
+      low: vehicles.filter((v) => v.currentSoc > 20 && v.currentSoc <= 40).length,
+      healthy: vehicles.filter((v) => v.currentSoc > 40).length,
+    };
+  }, [vehicles]);
 
   const manufacturerOptions = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -251,6 +320,55 @@ export function FleetFilterModal({
         </DialogHeader>
 
         <div className="px-6 py-5 space-y-6 max-h-[60vh] overflow-y-auto">
+          <div>
+            <h4 className="text-sm font-semibold text-foreground mb-3 tracking-[0.02em]">Battery Status</h4>
+            <div className="space-y-1">
+              {BATTERY_STATUS_OPTIONS.map((opt) => {
+                const isChecked = draft.batteryStatuses.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setDraft((prev) => ({
+                        ...prev,
+                        batteryStatuses: isChecked
+                          ? prev.batteryStatuses.filter((s) => s !== opt.value)
+                          : [...prev.batteryStatuses, opt.value],
+                      }));
+                    }}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+                      isChecked
+                        ? "bg-eco-green-500/10 text-foreground"
+                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                    )}
+                    data-testid={`filter-status-${opt.value}`}
+                  >
+                    <div
+                      className={cn(
+                        "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                        isChecked
+                          ? "bg-eco-green-500 border-eco-green-500"
+                          : "border-neutral-teal-700"
+                      )}
+                    >
+                      {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+                    </div>
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: opt.color }}
+                    />
+                    <span className="flex-1 text-left">{opt.label}</span>
+                    <span className="font-display tabular-nums text-xs text-muted-foreground">
+                      {statusCounts[opt.value]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <ChecklistGroup
             label="Manufacturer"
             options={manufacturerOptions}

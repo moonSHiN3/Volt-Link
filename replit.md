@@ -56,7 +56,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 
 ### Core Features and Pages
 - **Fleet Status (`/`)**: Command center dashboard with status cards, Leaflet live map (8-col) + Fleet Action Center sidebar (4-col), Active Charging Sessions, Station Status, and vehicle grid. No analytics charts on this page.
-- **Vehicle Management (`/fleet`)**: List and management of vehicles with search and filter capabilities.
+- **Vehicle Management (`/fleet`)**: List and management of vehicles with search, unified filter modal (Battery Status, Manufacturer, Model, Battery Level range), dismissible filter pills, and column sorting in list view.
 - **Vehicle Detail (`/fleet/:vehicleId`)**: Detailed view of a single vehicle, including status, assignments, and statistics.
 - **Drivers (`/drivers`)**: Management of drivers with cards, search, filter, and assignments.
 - **Charging Stations (`/stations`)**: List and management of charging stations.

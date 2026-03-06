@@ -2,12 +2,13 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { FilterDropdown } from "@/components/ui/FilterDropdown";
 import { VehiclePagination } from "@/components/ui/VehiclePagination";
 import {
   FleetFilterModal,
   hasActiveFilters,
   applyFleetFilters,
+  getActiveFilterPills,
+  removeFilterPill,
   DEFAULT_FILTERS,
   type FleetFilters,
 } from "@/components/fleet/FleetFilterModal";
@@ -30,6 +31,7 @@ import {
   ArrowDown as PhArrowDown,
   ArrowsDownUp as PhArrowsDownUp,
   Faders as PhFaders,
+  X as PhX,
 } from "@phosphor-icons/react";
 import {
   Tooltip,
@@ -54,40 +56,18 @@ export function formatRelativeTime(dateString?: string): string {
   return `${Math.max(0, mins)}m ago`;
 }
 
-export function filterVehiclesExtended(
-  vehicles: Vehicle[],
-  filter: 'all' | 'critical' | 'low' | 'healthy',
-  searchQuery: string = ''
-): Vehicle[] {
-  let filtered = vehicles;
-
-  if (filter !== 'all') {
-    filtered = filtered.filter(v => getStatusBadge(v).variant === filter);
-  }
-
-  if (searchQuery.trim()) {
-    const query = searchQuery.toLowerCase();
-    filtered = filtered.filter(v =>
-      String(v.id).toLowerCase().includes(query) ||
-      (v.vehicleIdentifier || '').toLowerCase().includes(query) ||
-      (v.licensePlate || '').toLowerCase().includes(query) ||
-      (v.make || '').toLowerCase().includes(query) ||
-      (v.model || '').toLowerCase().includes(query) ||
-      (v.zone || '').toLowerCase().includes(query) ||
-      (v.driver?.name || '').toLowerCase().includes(query)
-    );
-  }
-
-  return filtered;
-}
-
-export function getExtendedFilterCounts(vehicles: Vehicle[]) {
-  return {
-    all: vehicles.length,
-    critical: vehicles.filter(v => v.currentSoc <= 20).length,
-    low: vehicles.filter(v => v.currentSoc > 20 && v.currentSoc <= 40).length,
-    healthy: vehicles.filter(v => v.currentSoc > 40).length,
-  };
+function searchVehicles(vehicles: Vehicle[], searchQuery: string): Vehicle[] {
+  if (!searchQuery.trim()) return vehicles;
+  const query = searchQuery.toLowerCase();
+  return vehicles.filter(v =>
+    String(v.id).toLowerCase().includes(query) ||
+    (v.vehicleIdentifier || '').toLowerCase().includes(query) ||
+    (v.licensePlate || '').toLowerCase().includes(query) ||
+    (v.make || '').toLowerCase().includes(query) ||
+    (v.model || '').toLowerCase().includes(query) ||
+    (v.zone || '').toLowerCase().includes(query) ||
+    (v.driver?.name || '').toLowerCase().includes(query)
+  );
 }
 
 const ITEMS_PER_PAGE = 20;
@@ -437,7 +417,6 @@ export default function Fleet() {
   usePageEnter();
   const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState<"all" | "critical" | "low" | "healthy">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [activeTab, setActiveTab] = useState<"active" | "inactive">("active");
   const [currentPage, setCurrentPage] = useState(1);
@@ -467,22 +446,22 @@ export default function Fleet() {
   }, [sortColumn, sortDirection]);
 
   const filteredVehicles = useMemo(() => {
-    let filtered = filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
+    let filtered = searchVehicles(mockVehiclesExtended, searchQuery);
     filtered = applyFleetFilters(filtered, fleetFilters);
     if (sortColumn) {
       return sortVehicles(filtered, sortColumn, sortDirection);
     }
     return filtered;
-  }, [mockVehiclesExtended, activeFilter, searchQuery, fleetFilters, sortColumn, sortDirection]);
+  }, [mockVehiclesExtended, searchQuery, fleetFilters, sortColumn, sortDirection]);
 
-  const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), [mockVehiclesExtended]);
+  const filterPills = useMemo(() => getActiveFilterPills(fleetFilters), [fleetFilters]);
 
   const totalPages = pagination?.totalPages || 1;
   const paginatedVehicles = filteredVehicles;
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeFilter, searchQuery, fleetFilters]);
+  }, [searchQuery, fleetFilters]);
 
   const handleVehicleClick = (vehicleId: string) => {
     navigate(`/fleet/${vehicleId}`);
@@ -543,12 +522,6 @@ export default function Fleet() {
               />
             </div>
 
-            <FilterDropdown
-              activeFilter={activeFilter}
-              onFilterChange={setActiveFilter}
-              counts={filterCounts}
-              iconOnly
-            />
             <Button
               variant="outline"
               size="icon"
@@ -586,6 +559,32 @@ export default function Fleet() {
           </div>
         </div>
       </div>
+
+      {filterPills.length > 0 && (
+        <div className="flex items-center gap-2 mb-5 flex-wrap" data-testid="filter-pills">
+          <span className="text-xs text-muted-foreground mr-1">Filtered by</span>
+          {filterPills.map((pill) => (
+            <button
+              key={pill.key}
+              type="button"
+              onClick={() => setFleetFilters(removeFilterPill(fleetFilters, pill.field, pill.value))}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-teal-800/60 text-neutral-teal-300 hover:bg-neutral-teal-700/60 hover:text-foreground transition-colors"
+              data-testid={`pill-${pill.key}`}
+            >
+              {pill.label}
+              <PhX weight="bold" className="w-3 h-3 opacity-60" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setFleetFilters(DEFAULT_FILTERS)}
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors ml-1"
+            data-testid="button-clear-all-filters"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
 
       {activeTab === "active" ? (
         <>
