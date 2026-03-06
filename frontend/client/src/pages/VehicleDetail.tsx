@@ -3,7 +3,6 @@ import { useParams, useLocation } from "wouter";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { useExtendedVehicle } from "@/hooks/useApi";
-import { useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -372,9 +371,9 @@ export default function VehicleDetail() {
   const [activeTab, setActiveTab] = useState<TabType>("details");
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [showStickyActionsMenu, setShowStickyActionsMenu] = useState(false);
-  const [stickyVisible, setStickyVisible] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const { state: sidebarState } = useSidebar();
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [isStuck, setIsStuck] = useState(false);
 
   const { data: vehicle, isLoading } = useExtendedVehicle(vehicleId);
   const extras = vehicle ? deriveVehicleExtras(vehicle) : null;
@@ -382,23 +381,30 @@ export default function VehicleDetail() {
   useDocumentTitle(vehicle ? `${vehicle.licensePlate || vehicle.id} — Vehicle Detail` : "Vehicle Detail");
   usePageEnter();
 
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [pageHeaderHeight, setPageHeaderHeight] = useState(0);
 
   useEffect(() => {
-    setStickyVisible(false);
-    const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
-    if (scrollRoot) scrollRoot.scrollTop = 0;
+    const scrollArea = document.getElementById("main-scroll-area");
+    if (scrollArea) scrollArea.scrollTop = 0;
+    setIsStuck(false);
+
+    const pageHeader = document.querySelector(".page-header") as HTMLElement | null;
+    if (pageHeader) setPageHeaderHeight(pageHeader.offsetHeight);
   }, [vehicleId]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 
+    const scrollArea = document.getElementById("main-scroll-area");
+    if (!scrollArea) return;
+
+    const pageHeader = document.querySelector(".page-header") as HTMLElement | null;
+    const headerH = pageHeader ? pageHeader.offsetHeight : 0;
+
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setStickyVisible(!entry.isIntersecting);
-      },
-      { threshold: 0 }
+      ([entry]) => setIsStuck(!entry.isIntersecting),
+      { root: scrollArea, rootMargin: `-${headerH}px 0px 0px 0px`, threshold: 0 }
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
@@ -445,115 +451,8 @@ export default function VehicleDetail() {
     { key: "documents", label: "Documents" },
   ];
 
-  const sidebarPaddingLeft = sidebarState === "collapsed" ? "var(--sidebar-width-icon)" : "var(--sidebar-width)";
-
   return (
     <>
-      {/* ── Sticky bar (fixed, slides in on scroll) ─────────────────── */}
-      <div
-        className={cn(
-          "fixed left-0 right-0 z-[9]",
-          "transition-all duration-200",
-          stickyVisible
-            ? "opacity-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 -translate-y-1 pointer-events-none"
-        )}
-        style={{ top: "60px", paddingLeft: sidebarPaddingLeft }}
-        aria-hidden={!stickyVisible}
-      >
-        <div
-          className="flex items-center justify-between gap-4 px-8 py-2.5 border-b"
-          style={{
-            backdropFilter: "blur(24px) saturate(180%)",
-            WebkitBackdropFilter: "blur(24px) saturate(180%)",
-            background: "hsl(var(--background) / 0.88)",
-            borderColor: "hsl(var(--border) / 0.3)",
-          }}
-        >
-          {/* Left: breadcrumb + vehicle chip */}
-          <div className="flex items-center gap-2 text-sm min-w-0">
-            <button
-              onClick={() => navigate("/fleet")}
-              className="text-muted-foreground hover:text-foreground transition-colors font-medium shrink-0"
-              tabIndex={stickyVisible ? 0 : -1}
-            >
-              Vehicle Management
-            </button>
-            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-            <span className="font-semibold truncate">{extras.licensePlate}</span>
-            <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
-            <span className="hidden sm:inline font-heading text-xs text-muted-foreground truncate">{vehicle.id}</span>
-            <span
-              className={cn(
-                "inline-flex px-2 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wide border shrink-0",
-                badgeStyleClass
-              )}
-            >
-              {badgeLabel}
-            </span>
-          </div>
-
-          {/* Right: icon-only action buttons */}
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Edit — icon-only gradient button */}
-            <button
-              className="w-9 h-9 rounded-md flex items-center justify-center transition-all duration-200"
-              style={{
-                backgroundImage: "linear-gradient(135deg, #04eaaa 0%, #10a6de 100%)",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.1), 0 4px 12px rgba(4,234,170,0.2)",
-              }}
-              onClick={() => console.log("Edit vehicle:", vehicle.id)}
-              aria-label="Edit vehicle details"
-              title="Edit Details"
-              tabIndex={stickyVisible ? 0 : -1}
-              data-testid="button-sticky-edit"
-            >
-              <Edit className="w-4 h-4 text-[#0a0a0a]" />
-            </button>
-
-            {/* Actions — icon-only outlined button */}
-            <div className="relative">
-              <button
-                className="w-9 h-9 rounded-md flex items-center justify-center border transition-all duration-200"
-                style={{
-                  background: "transparent",
-                  borderColor: "hsl(var(--border) / 0.5)",
-                  color: "hsl(var(--foreground))",
-                }}
-                onClick={() => setShowStickyActionsMenu(!showStickyActionsMenu)}
-                aria-label="More actions"
-                title="Actions"
-                tabIndex={stickyVisible ? 0 : -1}
-                data-testid="button-sticky-actions"
-              >
-                <MoreVertical className="w-4 h-4" />
-              </button>
-
-              {showStickyActionsMenu && (
-                <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setShowStickyActionsMenu(false)} />
-                  <div className="absolute top-full right-0 mt-2 w-52 z-[1000]">
-                    <div className="card-with-corners p-1.5">
-                      <div className="corner-accents" />
-                      <button className="action-menu-item" onClick={() => { console.log("Export:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                        <Download className="w-4 h-4" />Export Data
-                      </button>
-                      <button className="action-menu-item" onClick={() => { console.log("Duplicate:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                        <Copy className="w-4 h-4" />Duplicate Vehicle
-                      </button>
-                      <div className="my-1.5 h-px bg-white/10" />
-                      <button className="action-menu-item action-menu-item--danger" onClick={() => { console.log("Remove:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                        <Trash className="w-4 h-4" />Remove from Fleet
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div className="page-container">
         <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
           <button
@@ -648,8 +547,108 @@ export default function VehicleDetail() {
             </div>
           </div>
         </header>
-        <div ref={sentinelRef} className="h-px -mt-px" aria-hidden="true" />
 
+        {/* Sentinel: observed to detect when header has scrolled behind page-header */}
+        <div ref={sentinelRef} className="h-0 w-full" aria-hidden="true" />
+      </div>
+
+      {/* ── Sticky context bar — position:sticky in scroll flow ──── */}
+      <div
+        className={cn(
+          "sticky z-[9] transition-[max-height,opacity] duration-200 overflow-hidden",
+          isStuck ? "max-h-20 opacity-100" : "max-h-0 opacity-0"
+        )}
+        style={{ top: pageHeaderHeight }}
+      >
+        <div
+          className="border-b"
+          style={{
+            backdropFilter: "blur(24px) saturate(180%)",
+            WebkitBackdropFilter: "blur(24px) saturate(180%)",
+            background: "hsl(var(--background) / 0.92)",
+            borderColor: "hsl(var(--border) / 0.3)",
+          }}
+        >
+          <div className="page-container !mb-0 flex items-center justify-between gap-4 py-2.5">
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <button
+                onClick={() => navigate("/fleet")}
+                className="text-muted-foreground hover:text-foreground transition-colors font-medium shrink-0"
+              >
+                Vehicle Management
+              </button>
+              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <span className="font-semibold truncate">{extras.licensePlate}</span>
+              <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
+              <span className="hidden sm:inline font-heading text-xs text-muted-foreground truncate">{vehicle.id}</span>
+              <span
+                className={cn(
+                  "inline-flex px-2 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wide border shrink-0",
+                  badgeStyleClass
+                )}
+              >
+                {badgeLabel}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                className="w-9 h-9 rounded-md flex items-center justify-center transition-all duration-200"
+                style={{
+                  backgroundImage: "linear-gradient(135deg, #04eaaa 0%, #10a6de 100%)",
+                  boxShadow: "0 1px 2px rgba(0,0,0,0.1), 0 4px 12px rgba(4,234,170,0.2)",
+                }}
+                onClick={() => console.log("Edit vehicle:", vehicle.id)}
+                aria-label="Edit vehicle details"
+                title="Edit Details"
+                data-testid="button-sticky-edit"
+              >
+                <Edit className="w-4 h-4 text-[#0a0a0a]" />
+              </button>
+
+              <div className="relative">
+                <button
+                  className="w-9 h-9 rounded-md flex items-center justify-center border transition-all duration-200"
+                  style={{
+                    background: "transparent",
+                    borderColor: "hsl(var(--border) / 0.5)",
+                    color: "hsl(var(--foreground))",
+                  }}
+                  onClick={() => setShowStickyActionsMenu(!showStickyActionsMenu)}
+                  aria-label="More actions"
+                  title="Actions"
+                  data-testid="button-sticky-actions"
+                >
+                  <MoreVertical className="w-4 h-4" />
+                </button>
+
+                {showStickyActionsMenu && (
+                  <>
+                    <div className="fixed inset-0 z-[999]" onClick={() => setShowStickyActionsMenu(false)} />
+                    <div className="absolute top-full right-0 mt-2 w-52 z-[1000]">
+                      <div className="card-with-corners p-1.5">
+                        <div className="corner-accents" />
+                        <button className="action-menu-item" onClick={() => { console.log("Export:", vehicle.id); setShowStickyActionsMenu(false); }}>
+                          <Download className="w-4 h-4" />Export Data
+                        </button>
+                        <button className="action-menu-item" onClick={() => { console.log("Duplicate:", vehicle.id); setShowStickyActionsMenu(false); }}>
+                          <Copy className="w-4 h-4" />Duplicate Vehicle
+                        </button>
+                        <div className="my-1.5 h-px bg-white/10" />
+                        <button className="action-menu-item action-menu-item--danger" onClick={() => { console.log("Remove:", vehicle.id); setShowStickyActionsMenu(false); }}>
+                          <Trash className="w-4 h-4" />Remove from Fleet
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="page-container">
         <div className="tab-group mb-8">
           {TABS.map((tab) => (
             <button

@@ -112,7 +112,7 @@ function App() {
             <SidebarProvider style={sidebarStyle as React.CSSProperties}>
               <div className="flex h-screen w-full">
                 <AppSidebar />
-                <div className="flex flex-col flex-1 min-w-0 overflow-y-auto">
+                <div id="main-scroll-area" className="flex flex-col flex-1 min-w-0 overflow-y-auto">
                   <header className="page-header flex items-center justify-between gap-2 px-6 py-3">
                     <div className="flex items-center gap-3">
                       <SidebarTrigger data-testid="button-sidebar-toggle" />
