@@ -374,18 +374,30 @@ export default function VehicleDetail() {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [isStuck, setIsStuck] = useState(false);
 
+  const actionsMenuRef = useRef<HTMLDivElement>(null);
+  const stickyActionsMenuRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!showActionsMenu && !showStickyActionsMenu) return;
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (showActionsMenu && actionsMenuRef.current && !actionsMenuRef.current.contains(target)) {
+        setShowActionsMenu(false);
+      }
+      if (showStickyActionsMenu && stickyActionsMenuRef.current && !stickyActionsMenuRef.current.contains(target)) {
+        setShowStickyActionsMenu(false);
+      }
+    };
     const close = () => {
       setShowActionsMenu(false);
       setShowStickyActionsMenu(false);
     };
+    document.addEventListener("mousedown", handleClick);
     const scrollArea = document.getElementById("main-scroll-area");
     scrollArea?.addEventListener("scroll", close, { passive: true });
-    window.addEventListener("resize", close);
     return () => {
+      document.removeEventListener("mousedown", handleClick);
       scrollArea?.removeEventListener("scroll", close);
-      window.removeEventListener("resize", close);
     };
   }, [showActionsMenu, showStickyActionsMenu]);
 
@@ -513,7 +525,7 @@ export default function VehicleDetail() {
               Edit Details
             </Button>
 
-            <div className="relative">
+            <div className="relative" ref={actionsMenuRef}>
               <Button
                 variant="outline"
                 onClick={() => setShowActionsMenu(!showActionsMenu)}
@@ -524,8 +536,6 @@ export default function VehicleDetail() {
               </Button>
 
               {showActionsMenu && (
-                <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setShowActionsMenu(false)} />
                   <div className="absolute top-full right-0 mt-2 w-52 z-[1000]">
                     <div className="card-with-corners p-1.5">
                       <div className="corner-accents" />
@@ -556,7 +566,6 @@ export default function VehicleDetail() {
                       </button>
                     </div>
                   </div>
-                </>
               )}
             </div>
           </div>
@@ -615,7 +624,7 @@ export default function VehicleDetail() {
                 <PencilSimple className="w-4 h-4" weight="duotone" />
               </Button>
 
-              <div className="relative">
+              <div className="relative" ref={stickyActionsMenuRef}>
                 <Button
                   variant="outline"
                   size="icon"
@@ -628,8 +637,6 @@ export default function VehicleDetail() {
                 </Button>
 
                 {showStickyActionsMenu && (
-                  <>
-                    <div className="fixed inset-0 z-[999]" onClick={() => setShowStickyActionsMenu(false)} />
                     <div className="absolute top-full right-0 mt-2 w-52 z-[1000]">
                       <div className="card-with-corners p-1.5">
                         <div className="corner-accents" />
@@ -645,7 +652,6 @@ export default function VehicleDetail() {
                         </button>
                       </div>
                     </div>
-                  </>
                 )}
               </div>
             </div>
