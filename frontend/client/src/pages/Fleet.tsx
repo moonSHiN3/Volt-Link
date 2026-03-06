@@ -418,6 +418,9 @@ function getInitialFilters(): FleetFilters {
   if (filter === "battery-critical") {
     return { ...DEFAULT_FILTERS, batteryStatuses: ["critical"] };
   }
+  if (filter === "attention-required") {
+    return { ...DEFAULT_FILTERS, serviceStatuses: ["due-soon", "overdue"] };
+  }
   return DEFAULT_FILTERS;
 }
 

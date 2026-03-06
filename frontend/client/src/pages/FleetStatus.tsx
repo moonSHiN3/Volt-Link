@@ -393,7 +393,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-success" data-testid="card-status-online">
             <div className="flex items-center justify-between">
-              <div className="status-label">Online Vehicles</div>
+              <div className="status-label">Active Vehicles</div>
               <div className="status-icon-minimal">
                 <PhCheckCircle className="w-5 h-5" weight="duotone" />
               </div>
@@ -401,7 +401,7 @@ export default function FleetStatus() {
             <div className="status-value" data-testid="text-online-count">{activeVehicles}/{vehicles.length}</div>
             <Button
               variant="link"
-              onClick={() => navigate("/fleet?status=online")}
+              onClick={() => navigate("/fleet?filter=active")}
               className="status-action p-0 h-auto no-underline justify-start"
               data-testid="link-view-online"
             >
@@ -411,7 +411,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
             <div className="flex items-center justify-between">
-              <div className="status-label">Maintenance Due</div>
+              <div className="status-label">Attention Required</div>
               <div className="status-icon-minimal">
                 <PhWrench className="w-5 h-5" weight="duotone" />
               </div>
@@ -419,7 +419,7 @@ export default function FleetStatus() {
             <div className="status-value" data-testid="text-maintenance-count">{maintenanceCount}</div>
             <Button
               variant="link"
-              onClick={() => navigate("/fleet?status=maintenance")}
+              onClick={() => navigate("/fleet?filter=attention-required")}
               className="status-action p-0 h-auto no-underline justify-start"
               data-testid="link-view-maintenance"
             >
