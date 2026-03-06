@@ -155,7 +155,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between gap-2 mb-5">
                 <div className="flex items-center gap-2.5">
                   <Car className="w-4 h-4 text-muted-foreground" />
-                  <h2 className="text-base font-semibold">Fleet Vehicles</h2>
+                  <h2 className="text-xl !font-bold">Fleet Vehicles</h2>
                   <span className="text-micro text-muted-foreground font-display tabular-nums">
                     ({vehicles.length})
                   </span>
@@ -183,7 +183,7 @@ export default function Dashboard() {
             <Card className="p-6 rounded-lg">
               <div className="flex items-center gap-2.5 mb-5">
                 <Zap className="w-4 h-4 text-eco-green-500" />
-                <h2 className="text-base font-semibold">Recommendations</h2>
+                <h2 className="text-xl !font-bold">Recommendations</h2>
               </div>
               {vehicleRecs.length > 0 ? (
                 <div className="space-y-4">
@@ -203,7 +203,7 @@ export default function Dashboard() {
               <Card className="p-6 rounded-lg">
                 <div className="flex items-center gap-2.5 mb-5">
                   <Battery className="w-4 h-4 text-volt-warning-red" />
-                  <h2 className="text-base font-semibold">Low Battery</h2>
+                  <h2 className="text-xl !font-bold">Low Battery</h2>
                 </div>
                 <div className="space-y-3">
                   {lowBatteryVehicles.map((v) => (
@@ -226,7 +226,7 @@ export default function Dashboard() {
             <Card className="p-6 rounded-lg">
               <div className="flex items-center gap-2.5 mb-5">
                 <MapPin className="w-4 h-4 text-muted-foreground" />
-                <h2 className="text-base font-semibold">Nearby Stations</h2>
+                <h2 className="text-xl !font-bold">Nearby Stations</h2>
               </div>
               <div className="space-y-4">
                 {stations.slice(0, 3).map((station, i) => (

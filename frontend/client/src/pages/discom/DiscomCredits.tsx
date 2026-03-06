@@ -47,7 +47,7 @@ export default function DiscomCredits() {
 
             <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                    <h2 className="text-xl font-semibold mb-4 text-primary">ONDC Credits</h2>
+                    <h2 className="text-xl !font-bold mb-4 text-primary">ONDC Credits</h2>
                     <div className="grid gap-4 sm:grid-cols-2">
                         {(creditsData || [])
                             .filter(c => typeConfig[c.transaction_type]?.category === 'ONDC Credits')
@@ -70,7 +70,7 @@ export default function DiscomCredits() {
                 </div>
 
                 <div>
-                    <h2 className="text-xl font-semibold mb-4 text-primary">Green Credits</h2>
+                    <h2 className="text-xl !font-bold mb-4 text-primary">Green Credits</h2>
                     <div className="grid gap-4 sm:grid-cols-2">
                         {(creditsData || [])
                             .filter(c => typeConfig[c.transaction_type]?.category === 'Green Credits')

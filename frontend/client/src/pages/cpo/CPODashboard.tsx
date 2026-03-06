@@ -257,7 +257,7 @@ export default function CPODashboard() {
       <section className="mb-10">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
           <div>
-            <h2 className="text-lg font-semibold">Station Monitoring</h2>
+            <h2 className="text-xl !font-bold">Station Monitoring</h2>
             <p className="text-sm text-muted-foreground">Aggregated availability, utilization, and benchmark health</p>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -330,7 +330,7 @@ export default function CPODashboard() {
       <section className="mb-10">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
           <div>
-            <h2 className="text-lg font-semibold">Live Status</h2>
+            <h2 className="text-xl !font-bold">Live Status</h2>
             <p className="text-sm text-muted-foreground">Real-time charger activity, queues, and health indicators</p>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -384,7 +384,7 @@ export default function CPODashboard() {
       <section className="mb-10">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
           <div>
-            <h2 className="text-lg font-semibold">Utilisation & Revenue Summary</h2>
+            <h2 className="text-xl !font-bold">Utilisation & Revenue Summary</h2>
             <p className="text-sm text-muted-foreground">Trend intelligence with regional and time filters</p>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
@@ -513,7 +513,7 @@ export default function CPODashboard() {
       <section className="mb-10">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
           <div>
-            <h2 className="text-lg font-semibold">Booking Records (Fleet & B2C)</h2>
+            <h2 className="text-xl !font-bold">Booking Records (Fleet & B2C)</h2>
             <p className="text-sm text-muted-foreground">Sessions, energy consumption, and duration by segment</p>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
@@ -662,7 +662,7 @@ export default function CPODashboard() {
       <section className="mb-6">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
           <div>
-            <h2 className="text-lg font-semibold">Green Credits Dashboard</h2>
+            <h2 className="text-xl !font-bold">Green Credits Dashboard</h2>
             <p className="text-sm text-muted-foreground">Sustainability impact and credit trends</p>
           </div>
           <Tooltip>

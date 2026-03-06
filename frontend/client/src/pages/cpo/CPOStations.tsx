@@ -289,7 +289,7 @@ Mall Road Station,456 Mall Rd,Mumbai,Maharashtra,400001,19.0760,72.8777,6,3,Publ
           <div className="corner-accents" />
 
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-heading-xl font-heading">Import Stations</h2>
+            <h2 className="text-xl !font-bold">Import Stations</h2>
             <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" data-testid="button-close-import">
               <X className="w-5 h-5" weight="bold" />
             </Button>

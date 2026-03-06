@@ -124,7 +124,7 @@ export default function Analytics() {
             <Card className="p-6 rounded-lg" data-testid="chart-fleet-status">
               <div className="flex items-center gap-2.5 mb-6">
                 <Activity className="w-4 h-4 text-muted-foreground" />
-                <h3 className="text-base font-semibold">Fleet Status Distribution</h3>
+                <h3 className="text-base font-bold">Fleet Status Distribution</h3>
               </div>
               <div className="flex items-center gap-8">
                 <div className="h-[200px] w-[200px]">
@@ -162,7 +162,7 @@ export default function Analytics() {
             <Card className="p-6 rounded-lg" data-testid="card-key-insights">
               <div className="flex items-center gap-2.5 mb-6">
                 <BarChart3 className="w-4 h-4 text-muted-foreground" />
-                <h3 className="text-base font-semibold">Key Insights</h3>
+                <h3 className="text-base font-bold">Key Insights</h3>
               </div>
               <div className="space-y-4">
                 <div className="p-4 rounded-lg bg-eco-green-500/5 border border-eco-green-500/10">

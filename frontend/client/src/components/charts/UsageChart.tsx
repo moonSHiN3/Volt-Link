@@ -25,7 +25,7 @@ export function UsageChart({ data }: UsageChartProps) {
   return (
     <Card ref={chartRef} className="p-6 rounded-lg" data-testid="chart-usage">
       <div className="mb-6">
-        <h3 className="text-base font-semibold">Energy Usage Pattern</h3>
+        <h3 className="text-base font-bold">Energy Usage Pattern</h3>
         <p className="text-xs text-muted-foreground mt-1">
           Today's charging energy consumption by hour
         </p>

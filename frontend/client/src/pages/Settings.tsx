@@ -33,7 +33,7 @@ export default function Settings() {
               <Palette className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
-              <h3 className="text-base font-semibold">Appearance</h3>
+              <h3 className="text-base font-bold">Appearance</h3>
               <p className="text-xs text-muted-foreground mt-0.5">Customize the look and feel</p>
             </div>
           </div>
@@ -56,7 +56,7 @@ export default function Settings() {
               <Bell className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
-              <h3 className="text-base font-semibold">Notifications</h3>
+              <h3 className="text-base font-bold">Notifications</h3>
               <p className="text-xs text-muted-foreground mt-0.5">Manage alert preferences</p>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function Settings() {
               <Database className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
-              <h3 className="text-base font-semibold">Fleet Configuration</h3>
+              <h3 className="text-base font-bold">Fleet Configuration</h3>
               <p className="text-xs text-muted-foreground mt-0.5">Manage fleet parameters</p>
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function Settings() {
               <Shield className="w-4 h-4 text-muted-foreground" />
             </div>
             <div>
-              <h3 className="text-base font-semibold">API & Security</h3>
+              <h3 className="text-base font-bold">API & Security</h3>
               <p className="text-xs text-muted-foreground mt-0.5">Integration settings</p>
             </div>
           </div>

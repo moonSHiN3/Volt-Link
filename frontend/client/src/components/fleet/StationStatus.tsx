@@ -8,7 +8,7 @@ export function StationStatus() {
       <div className="corner-accents" />
 
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold flex items-center gap-2">
+        <h3 className="text-base font-bold flex items-center gap-2">
           <Buildings className="w-5 h-5 text-brand-green" weight="duotone" />
           Station Status
         </h3>

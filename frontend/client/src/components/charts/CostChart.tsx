@@ -25,7 +25,7 @@ export function CostChart({ data }: CostChartProps) {
   return (
     <Card ref={chartRef} className="p-6 rounded-lg" data-testid="chart-cost">
       <div className="mb-6">
-        <h3 className="text-base font-semibold">Charging Cost Analysis</h3>
+        <h3 className="text-base font-bold">Charging Cost Analysis</h3>
         <p className="text-xs text-muted-foreground mt-1">
           Weekly actual vs predicted cost comparison
         </p>

@@ -75,7 +75,7 @@ export default function Charging() {
             <div className="space-y-5">
               <div className="flex items-center gap-2.5">
                 <Activity className="w-4 h-4 text-muted-foreground" />
-                <h2 className="text-base font-semibold">Sessions</h2>
+                <h2 className="text-xl !font-bold">Sessions</h2>
               </div>
 
               <div className="space-y-4">
