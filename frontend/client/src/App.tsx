@@ -96,6 +96,15 @@ function Router() {
     </Switch>
   );
 }
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const el = document.getElementById("main-scroll-area");
+    if (el) el.scrollTop = 0;
+  }, [location]);
+  return null;
+}
+
 const sidebarStyle = {
   "--sidebar-width": "14rem",
   "--sidebar-width-icon": "4.5rem",
@@ -131,6 +140,7 @@ function App() {
                       <ThemeToggle />
                     </div>
                   </header>
+                  <ScrollToTop />
                   <main className="flex-1">
                     <Router />
                   </main>
