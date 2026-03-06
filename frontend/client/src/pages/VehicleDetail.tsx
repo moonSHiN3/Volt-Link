@@ -383,22 +383,35 @@ export default function VehicleDetail() {
   usePageEnter();
 
   useEffect(() => {
+    const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
+    if (scrollRoot) scrollRoot.scrollTop = 0;
+    setStickyVisible(false);
+  }, [vehicleId]);
+
+  useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
 
     const scrollRoot = el.closest("[class*='overflow-y']") as HTMLElement | null;
     const target = scrollRoot || document.querySelector(".overflow-y-auto") || window;
+    let rafId = 0;
 
     const handleScroll = () => {
-      if (!el) return;
-      const elRect = el.getBoundingClientRect();
-      setStickyVisible(elRect.bottom < 60);
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        if (!el) return;
+        const elRect = el.getBoundingClientRect();
+        setStickyVisible(elRect.bottom < 60);
+      });
     };
 
     target.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-    return () => target.removeEventListener("scroll", handleScroll);
-  }, [vehicle]);
+    return () => {
+      target.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(rafId);
+    };
+  }, [vehicleId, vehicle]);
 
   if (isLoading) {
     return (
