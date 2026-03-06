@@ -554,8 +554,8 @@ export default function VehicleDetail() {
       {/* ── Sticky context bar — position:sticky in scroll flow ──── */}
       <div
         className={cn(
-          "sticky z-[9] transition-[max-height,opacity] duration-200 overflow-hidden",
-          isStuck ? "max-h-20 opacity-100" : "max-h-0 opacity-0"
+          "sticky z-[9] transition-[max-height,opacity] duration-200",
+          isStuck ? "max-h-20 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
         )}
         style={{ top: pageHeaderHeight }}
       >
