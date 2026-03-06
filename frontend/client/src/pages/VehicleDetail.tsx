@@ -385,13 +385,19 @@ export default function VehicleDetail() {
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
-    const scrollContainer = el.closest(".overflow-y-auto");
-    const observer = new IntersectionObserver(
-      ([entry]) => setStickyVisible(!entry.isIntersecting),
-      { threshold: 0, root: scrollContainer || null }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+
+    const scrollRoot = el.closest("[class*='overflow-y']") as HTMLElement | null;
+    const target = scrollRoot || document.querySelector(".overflow-y-auto") || window;
+
+    const handleScroll = () => {
+      if (!el) return;
+      const elRect = el.getBoundingClientRect();
+      setStickyVisible(elRect.bottom < 60);
+    };
+
+    target.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => target.removeEventListener("scroll", handleScroll);
   }, [vehicle]);
 
   if (isLoading) {
