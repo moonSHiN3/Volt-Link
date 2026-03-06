@@ -467,7 +467,7 @@ export default function VehicleDetail() {
           <span className="font-semibold">{extras.licensePlate}</span>
         </nav>
 
-        <header ref={headerRef} className="flex items-center justify-between mb-8 gap-4 flex-wrap">
+        <header ref={headerRef} className="flex items-center justify-between mb-4 gap-4 flex-wrap">
           <div className="flex items-center gap-4">
             <div>
               <div className="flex items-center gap-3 mb-1 flex-wrap">
