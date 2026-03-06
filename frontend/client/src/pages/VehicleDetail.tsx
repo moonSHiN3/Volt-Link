@@ -382,32 +382,38 @@ export default function VehicleDetail() {
   useDocumentTitle(vehicle ? `${vehicle.licensePlate || vehicle.id} — Vehicle Detail` : "Vehicle Detail");
   usePageEnter();
 
-  const stickyReadyRef = useRef(false);
-
   useEffect(() => {
-    stickyReadyRef.current = false;
     setStickyVisible(false);
     const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
     if (scrollRoot) scrollRoot.scrollTop = 0;
-    const timer = setTimeout(() => { stickyReadyRef.current = true; }, 300);
-    return () => clearTimeout(timer);
   }, [vehicleId]);
 
   useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-
     const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
     if (!scrollRoot) return;
 
+    let threshold = 0;
+
+    const computeThreshold = () => {
+      const el = headerRef.current;
+      if (!el) return;
+      const headerBottom = el.offsetTop + el.offsetHeight;
+      const pageHeaderHeight = 60;
+      threshold = Math.max(0, headerBottom - pageHeaderHeight);
+    };
+
+    const tid = setTimeout(computeThreshold, 100);
+
     const handleScroll = () => {
-      if (!stickyReadyRef.current || !el) return;
-      const elRect = el.getBoundingClientRect();
-      setStickyVisible(elRect.bottom < 60);
+      if (threshold <= 0) computeThreshold();
+      setStickyVisible(scrollRoot.scrollTop > threshold && threshold > 0);
     };
 
     scrollRoot.addEventListener("scroll", handleScroll, { passive: true });
-    return () => scrollRoot.removeEventListener("scroll", handleScroll);
+    return () => {
+      clearTimeout(tid);
+      scrollRoot.removeEventListener("scroll", handleScroll);
+    };
   }, [vehicleId, vehicle]);
 
   if (isLoading) {
