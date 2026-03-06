@@ -122,40 +122,37 @@ function ChecklistGroup({ label, options, selected, onChange }: ChecklistGroupPr
   };
 
   return (
-    <div>
-      <h4 className="text-sm font-semibold text-foreground mb-3 tracking-[0.02em]">{label}</h4>
-      <div className="space-y-1">
-        {options.map((opt) => {
-          const isChecked = selected.includes(opt.value);
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => toggle(opt.value)}
+    <div className="space-y-1">
+      {options.map((opt) => {
+        const isChecked = selected.includes(opt.value);
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => toggle(opt.value)}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+              isChecked
+                ? "bg-eco-green-500/10 text-foreground"
+                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+            )}
+            data-testid={`filter-${label.toLowerCase()}-${opt.value}`}
+          >
+            <div
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+                "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
                 isChecked
-                  ? "bg-eco-green-500/10 text-foreground"
-                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  ? "bg-eco-green-500 border-eco-green-500"
+                  : "border-neutral-teal-700"
               )}
-              data-testid={`filter-${label.toLowerCase()}-${opt.value}`}
             >
-              <div
-                className={cn(
-                  "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                  isChecked
-                    ? "bg-eco-green-500 border-eco-green-500"
-                    : "border-neutral-teal-700"
-                )}
-              >
-                {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
-              </div>
-              <span className="flex-1 text-left">{opt.value}</span>
-              <span className="font-display tabular-nums text-xs text-muted-foreground">{opt.count}</span>
-            </button>
-          );
-        })}
-      </div>
+              {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+            </div>
+            <span className="flex-1 text-left">{opt.value}</span>
+            <span className="font-display tabular-nums text-xs text-muted-foreground">{opt.count}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -169,7 +166,7 @@ interface RangeSliderProps {
   unit: string;
 }
 
-function RangeSlider({ label, range, onChange, min, max, unit }: RangeSliderProps) {
+function RangeSlider({ range, onChange, min, max, unit }: RangeSliderProps) {
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = Math.min(Number(e.target.value), range[1]);
     onChange([val, range[1]]);
@@ -185,8 +182,7 @@ function RangeSlider({ label, range, onChange, min, max, unit }: RangeSliderProp
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-3">
-        <h4 className="text-sm font-semibold text-foreground tracking-[0.02em]">{label}</h4>
+      <div className="flex items-center justify-end mb-3">
         <span className="font-display tabular-nums text-sm text-muted-foreground">
           {range[0]}{unit} — {range[1]}{unit}
         </span>
@@ -308,101 +304,126 @@ export function FleetFilterModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[440px] bg-card border-neutral-teal-800 p-0 gap-0">
+      <DialogContent className="sm:max-w-[600px] bg-card border-neutral-teal-800 p-0 gap-0">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <PhFaders weight="duotone" className="w-5 h-5 text-eco-green-500" />
             Filter Vehicles
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground mt-1">
-            Narrow down the fleet list by manufacturer, model, or battery level.
+            Narrow down the fleet list by status, manufacturer, model, or battery level.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 py-5 space-y-6 max-h-[60vh] overflow-y-auto">
-          <div>
-            <h4 className="text-sm font-semibold text-foreground mb-3 tracking-[0.02em]">Battery Status</h4>
-            <div className="space-y-1">
-              {BATTERY_STATUS_OPTIONS.map((opt) => {
-                const isChecked = draft.batteryStatuses.includes(opt.value);
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => {
-                      setDraft((prev) => ({
-                        ...prev,
-                        batteryStatuses: isChecked
-                          ? prev.batteryStatuses.filter((s) => s !== opt.value)
-                          : [...prev.batteryStatuses, opt.value],
-                      }));
-                    }}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
-                      isChecked
-                        ? "bg-eco-green-500/10 text-foreground"
-                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                    )}
-                    data-testid={`filter-status-${opt.value}`}
-                  >
-                    <div
+        <div className="max-h-[60vh] overflow-y-auto">
+          <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+            <div className="px-5 py-4 flex items-start">
+              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Battery Status</span>
+            </div>
+            <div className="px-4 py-3">
+              <div className="space-y-1">
+                {BATTERY_STATUS_OPTIONS.map((opt) => {
+                  const isChecked = draft.batteryStatuses.includes(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setDraft((prev) => ({
+                          ...prev,
+                          batteryStatuses: isChecked
+                            ? prev.batteryStatuses.filter((s) => s !== opt.value)
+                            : [...prev.batteryStatuses, opt.value],
+                        }));
+                      }}
                       className={cn(
-                        "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                        "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
                         isChecked
-                          ? "bg-eco-green-500 border-eco-green-500"
-                          : "border-neutral-teal-700"
+                          ? "bg-eco-green-500/10 text-foreground"
+                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                       )}
+                      data-testid={`filter-status-${opt.value}`}
                     >
-                      {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
-                    </div>
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: opt.color }}
-                    />
-                    <span className="flex-1 text-left">{opt.label}</span>
-                    <span className="font-display tabular-nums text-xs text-muted-foreground">
-                      {statusCounts[opt.value]}
-                    </span>
-                  </button>
-                );
-              })}
+                      <div
+                        className={cn(
+                          "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                          isChecked
+                            ? "bg-eco-green-500 border-eco-green-500"
+                            : "border-neutral-teal-700"
+                        )}
+                      >
+                        {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+                      </div>
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: opt.color }}
+                      />
+                      <span className="flex-1 text-left">{opt.label}</span>
+                      <span className="font-display tabular-nums text-xs text-muted-foreground">
+                        {statusCounts[opt.value]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          <ChecklistGroup
-            label="Manufacturer"
-            options={manufacturerOptions}
-            selected={draft.manufacturers}
-            onChange={(manufacturers) =>
-              setDraft((prev) => ({
-                ...prev,
-                manufacturers,
-                models: prev.models.filter((m) => {
-                  const vehiclesOfModel = vehicles.filter((v) => v.model === m);
-                  return (
-                    manufacturers.length === 0 ||
-                    vehiclesOfModel.some((v) => manufacturers.includes(v.make || ""))
-                  );
-                }),
-              }))
-            }
-          />
+          <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+            <div className="px-5 py-4 flex items-start">
+              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Manufacturer</span>
+            </div>
+            <div className="px-4 py-3">
+              <ChecklistGroup
+                label="Manufacturer"
+                options={manufacturerOptions}
+                selected={draft.manufacturers}
+                onChange={(manufacturers) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    manufacturers,
+                    models: prev.models.filter((m) => {
+                      const vehiclesOfModel = vehicles.filter((v) => v.model === m);
+                      return (
+                        manufacturers.length === 0 ||
+                        vehiclesOfModel.some((v) => manufacturers.includes(v.make || ""))
+                      );
+                    }),
+                  }))
+                }
+              />
+            </div>
+          </div>
 
-          <ChecklistGroup
-            label="Model"
-            options={modelOptions}
-            selected={draft.models}
-            onChange={(models) => setDraft((prev) => ({ ...prev, models }))}
-          />
+          <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+            <div className="px-5 py-4 flex items-start">
+              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Model</span>
+            </div>
+            <div className="px-4 py-3">
+              <ChecklistGroup
+                label="Model"
+                options={modelOptions}
+                selected={draft.models}
+                onChange={(models) => setDraft((prev) => ({ ...prev, models }))}
+              />
+            </div>
+          </div>
 
-          <RangeSlider
-            label="Battery Level"
-            range={draft.socRange}
-            onChange={(socRange) => setDraft((prev) => ({ ...prev, socRange }))}
-            min={0}
-            max={100}
-            unit="%"
-          />
+          <div className="grid grid-cols-[160px_1fr]">
+            <div className="px-5 py-4 flex items-start">
+              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Battery Level</span>
+            </div>
+            <div className="px-4 py-3">
+              <RangeSlider
+                label="Battery Level"
+                range={draft.socRange}
+                onChange={(socRange) => setDraft((prev) => ({ ...prev, socRange }))}
+                min={0}
+                max={100}
+                unit="%"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="px-6 py-4 border-t border-neutral-teal-800/50 flex items-center justify-between">
