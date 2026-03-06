@@ -4,7 +4,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { useExtendedVehicle } from "@/hooks/useApi";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   ChevronRight,
@@ -474,16 +473,15 @@ export default function VehicleDetail() {
                 <h1 className="text-xl font-heading" data-testid="text-vehicle-id">
                   {extras.licensePlate}
                 </h1>
-                <Badge
-                  variant="outline"
+                <span
                   className={cn(
-                    "uppercase tracking-wide",
+                    "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
                     badgeStyleClass
                   )}
                   data-testid="badge-vehicle-status"
                 >
                   {badgeLabel}
-                </Badge>
+                </span>
               </div>
               <p className="text-sm text-muted-foreground tracking-[0.02em]">
                 {extras.year} · {extras.color}
