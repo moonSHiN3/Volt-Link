@@ -65,9 +65,9 @@ func CreateStationRating(c *gin.Context) {
 	c.JSON(http.StatusCreated, rating)
 }
 
-// GetStationRatings godoc
-// @Summary Get station ratings
-// @Description Get all ratings for a charging station
+// GetAllStationRatings godoc
+// @Summary Get all station ratings
+// @Description Get a paginated list of ratings and aggregates for a charging station.
 // @Tags charging-stations
 // @Accept json
 // @Produce json
@@ -76,7 +76,7 @@ func CreateStationRating(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /charging-stations/{id}/ratings [get]
-func GetStationRatings(c *gin.Context) {
+func GetAllStationRatings(c *gin.Context) {
 	stationID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid station ID"})

@@ -24,6 +24,10 @@ type CreateSessionRequest struct {
 	StartSoc    int    `json:"start_soc"`
 }
 
+type UpdateSessionRequest struct {
+	Status *string `json:"status"`
+}
+
 // CreateSession godoc
 // @Summary Start a charging session
 // @Description Create a new charging session, optionally linked to a booking
@@ -121,6 +125,60 @@ func CreateSession(c *gin.Context) {
 	c.JSON(http.StatusCreated, session)
 }
 
+// GetSessions godoc
+// @Summary List sessions
+// @Description Get a paginated list of sessions with optional status filter
+// @Tags sessions
+// @Accept json
+// @Produce json
+// @Param status query string false "Filter by status (e.g., active, completed)"
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
+// @Failure 500 {object} map[string]string
+// @Router /sessions [get]
+func GetSessions(c *gin.Context) {
+	var sessions []models.Session
+	query := database.DB.Model(&models.Session{})
+
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	resp, err := Paginate(query, ParsePagination(c), &sessions)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, resp)
+}
+
+// GetSession godoc
+// @Summary Get a session
+// @Description Get a single session by ID
+// @Tags sessions
+// @Accept json
+// @Produce json
+// @Param id path string true "Session ID"
+// @Success 200 {object} models.Session
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /sessions/{id} [get]
+func GetSession(c *gin.Context) {
+	id := c.Param("id")
+
+	var session models.Session
+	if err := database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").First(&session, "id = ?", id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Session not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, session)
+}
+
 // StopSession godoc
 // @Summary Stop a charging session
 // @Description Stop an active charging session by setting status to completed and calculating final values
@@ -196,6 +254,56 @@ func StopSession(c *gin.Context) {
 
 	// Reload with preloads
 	database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").First(&session, "id = ?", id)
+
+	c.JSON(http.StatusOK, session)
+}
+
+// UpdateSession godoc
+// @Summary Update a session
+// @Description Update mutable fields of a session (currently status only). Use /sessions/{id}/stop for lifecycle completion.
+// @Tags sessions
+// @Accept json
+// @Produce json
+// @Param id path string true "Session ID"
+// @Param session body UpdateSessionRequest true "Session fields to update"
+// @Success 200 {object} models.Session
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /sessions/{id} [patch]
+func UpdateSession(c *gin.Context) {
+	id := c.Param("id")
+
+	var session models.Session
+	if err := database.DB.First(&session, "id = ?", id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Session not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	var req UpdateSessionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	updates := map[string]interface{}{}
+	if req.Status != nil {
+		updates["status"] = *req.Status
+	}
+
+	if len(updates) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "no fields to update"})
+		return
+	}
+
+	if err := database.DB.Model(&session).Updates(updates).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
 	c.JSON(http.StatusOK, session)
 }

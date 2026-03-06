@@ -35,8 +35,8 @@ type EarnCreditsRequest struct {
 
 // GetUserCredits godoc
 // @Summary Get user credit account
-// @Description Get energy credit account with full transaction history for a B2C user
-// @Tags b2c
+// @Description Get energy credit account with full transaction history for a user
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -44,7 +44,7 @@ type EarnCreditsRequest struct {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/credits [get]
+// @Router /users/{id}/credits [get]
 func GetUserCredits(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {

@@ -37,8 +37,14 @@ func SetupRouter() *gin.Engine {
 		v1.PUT("/users/:id", handlers.UpdateUser)
 		v1.DELETE("/users/:id", handlers.DeleteUser)
 		v1.GET("/users/:id/bookings", handlers.GetUserBookings)
-		v1.GET("/users/:id/sessions", handlers.GetUserSessions)
+		v1.GET("/users/:id/sessions", handlers.GetAllUserSessions)
 		v1.GET("/users/:id/compliance-logs", handlers.GetUserComplianceLogs)
+		v1.GET("/users/:id/profile", handlers.GetB2CProfile)
+		v1.GET("/users/:id/family", handlers.GetFamilyMembers)
+		v1.POST("/users/:id/family", handlers.AddFamilyMember)
+		v1.DELETE("/users/:id/family/:fid", handlers.DeleteFamilyMember)
+		v1.GET("/users/:id/sustainability", handlers.GetSustainabilityScore)
+		v1.GET("/users/:id/credits", handlers.GetUserCredits)
 
 		v1.GET("/fleets", handlers.GetFleets)
 		v1.GET("/fleets/:id", handlers.GetFleet)
@@ -73,24 +79,29 @@ func SetupRouter() *gin.Engine {
 		v1.PUT("/charging-stations/:id", handlers.UpdateStation)
 		v1.DELETE("/charging-stations/:id", handlers.DeleteStation)
 		v1.POST("/charging-stations/:id/ratings", handlers.CreateStationRating)
-		v1.GET("/charging-stations/:id/ratings", handlers.GetStationRatings)
+		v1.GET("/charging-stations/:id/ratings", handlers.GetAllStationRatings)
 		v1.POST("/charging-stations/:id/issues", handlers.ReportStationIssue)
 		v1.GET("/charging-stations/:id/issues", handlers.GetStationIssues)
 		v1.GET("/charging-stations/:id/rates", handlers.GetStationRates)
 		v1.GET("/charging-stations/:id/slots", handlers.GetStationSlots)
-		v1.GET("/charging-stations/:id/forecast", handlers.GetStationForecast)
+		v1.GET("/charging-stations/:id/forecast", handlers.GetAllStationForecastPoints)
 
 		v1.GET("/recommendations/:id", handlers.GetRecommendation)
 		v1.POST("/recommendations", handlers.CreateRecommendation)
 		v1.PUT("/recommendations/:id", handlers.UpdateRecommendation)
 		v1.DELETE("/recommendations/:id", handlers.DeleteRecommendation)
 
+		v1.GET("/bookings", handlers.GetBookings)
 		v1.GET("/bookings/:id", handlers.GetBooking)
 		v1.POST("/bookings", handlers.CreateBooking)
 		v1.PUT("/bookings/:id", handlers.UpdateBooking)
 		v1.DELETE("/bookings/:id", handlers.DeleteBooking)
+		v1.POST("/bookings/:id/cancel", handlers.CancelBooking)
 
+		v1.GET("/sessions", handlers.GetSessions)
+		v1.GET("/sessions/:id", handlers.GetSession)
 		v1.POST("/sessions", handlers.CreateSession)
+		v1.PATCH("/sessions/:id", handlers.UpdateSession)
 		v1.PATCH("/sessions/:id/stop", handlers.StopSession)
 
 		v1.GET("/energy-sources", handlers.GetEnergySources)
@@ -103,11 +114,11 @@ func SetupRouter() *gin.Engine {
 		discom := v1.Group("/discoms/:discom_id")
 		{
 			discom.GET("/dashboard", handlers.GetDiscomDashboard)
-			discom.GET("/power-generation", handlers.GetDiscomPowerGeneration)
-			discom.GET("/consumption", handlers.GetDiscomConsumption)
-			discom.GET("/revenue", handlers.GetDiscomRevenue)
-			discom.GET("/demand-forecast", handlers.GetDiscomDemandForecast)
-			discom.GET("/credits", handlers.GetDiscomCredits)
+			discom.GET("/power-generation", handlers.GetAllDiscomPowerGenerationRecords)
+			discom.GET("/consumption", handlers.GetAllDiscomConsumptionRecords)
+			discom.GET("/revenue", handlers.GetAllDiscomRevenueRecords)
+			discom.GET("/demand-forecast", handlers.GetAllDiscomDemandForecasts)
+			discom.GET("/credit", handlers.GetAllDiscomCredits)
 
 			// Consolidated Grid APIs
 			discom.GET("/grid-locations", handlers.GetGridLocations)
@@ -124,23 +135,10 @@ func SetupRouter() *gin.Engine {
 			discom.GET("/grid-pricing-logs", handlers.GetGridPricingChangeLogs)
 		}
 
-		// B2C Customer APIs
+		// B2C Customer APIs (non-user core)
 		b2c := v1.Group("/b2c")
 		{
-			// Profile & Family
-			b2c.GET("/users/:id/profile", handlers.GetB2CProfile)
-			b2c.GET("/users/:id/family", handlers.GetFamilyMembers)
-			b2c.POST("/users/:id/family", handlers.AddFamilyMember)
-			b2c.DELETE("/users/:id/family/:fid", handlers.DeleteFamilyMember)
-
-			// Sustainability
-			b2c.GET("/users/:id/sustainability", handlers.GetSustainabilityScore)
-
-			// Live Session
-			b2c.GET("/users/:id/session", handlers.GetUserSessions)
-
-			// Credits
-			b2c.GET("/users/:id/credits", handlers.GetUserCredits)
+			// Credits operations not bound to a specific user path
 			b2c.POST("/credits/transfer", handlers.TransferCredits)
 			b2c.POST("/credits/sell", handlers.SellCredits)
 			b2c.POST("/credits/earn", handlers.EarnCredits)
@@ -148,13 +146,9 @@ func SetupRouter() *gin.Engine {
 			// Live Rates
 			b2c.GET("/live-rates", handlers.GetLiveRates)
 
-			// Bookings
-			b2c.POST("/bookings/:id/cancel", handlers.CancelBooking)
-
 			// V2G
 			b2c.POST("/v2g/sessions", handlers.CreateV2GSession)
 			b2c.GET("/v2g/rate", handlers.GetV2GRate)
-
 		}
 	}
 

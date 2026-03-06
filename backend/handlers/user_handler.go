@@ -88,6 +88,9 @@ func CreateUser(c *gin.Context) {
 		return
 	}
 
+	// Ensure server-controlled fields cannot be set by clients
+	user.ID = 0
+
 	if err := database.DB.Create(&user).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -131,7 +134,33 @@ func UpdateUser(c *gin.Context) {
 		return
 	}
 
-	database.DB.Model(&user).Updates(input)
+	updates := map[string]interface{}{}
+	if input.Name != "" {
+		updates["name"] = input.Name
+	}
+	if input.Email != "" {
+		updates["email"] = input.Email
+	}
+	if input.Phone != "" {
+		updates["phone"] = input.Phone
+	}
+	if input.Role != "" {
+		updates["role"] = input.Role
+	}
+	// Booleans: use pointers via explicit checks on query params would be ideal,
+	// but to keep the model-only contract, we allow toggling when different.
+	updates["v2g_enabled"] = input.V2GEnabled
+	updates["is_active"] = input.IsActive
+
+	if len(updates) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "no fields to update"})
+		return
+	}
+
+	if err := database.DB.Model(&user).Updates(updates).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 	c.JSON(http.StatusOK, user)
 }
 

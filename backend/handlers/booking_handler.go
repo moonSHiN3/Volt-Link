@@ -54,6 +54,14 @@ func CreateBooking(c *gin.Context) {
 		return
 	}
 
+	// Server-controlled fields
+	booking.ID = ""
+	booking.Status = "pending"
+	booking.PenaltyAmount = 0
+	booking.CancellationReason = ""
+	booking.CancelledAt = nil
+	booking.MissedAt = nil
+
 	if err := database.DB.Create(&booking).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -97,7 +105,28 @@ func UpdateBooking(c *gin.Context) {
 		return
 	}
 
-	database.DB.Model(&booking).Updates(input)
+	updates := map[string]interface{}{}
+	if !input.BookingTime.IsZero() {
+		updates["booking_time"] = input.BookingTime
+	}
+	if input.Status != "" {
+		// Guard business-critical statuses; use CancelBooking or completion flows instead.
+		if input.Status == "cancelled" || input.Status == "completed" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "status cannot be set to cancelled or completed via update; use dedicated endpoints"})
+			return
+		}
+		updates["status"] = input.Status
+	}
+
+	if len(updates) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "no fields to update"})
+		return
+	}
+
+	if err := database.DB.Model(&booking).Updates(updates).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 	c.JSON(http.StatusOK, booking)
 }
 
@@ -146,6 +175,34 @@ func GetUserBookings(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, bookings)
+}
+
+// GetBookings godoc
+// @Summary List bookings
+// @Description Get a paginated list of bookings with optional status filter
+// @Tags bookings
+// @Accept json
+// @Produce json
+// @Param status query string false "Filter by status (e.g., pending, active, completed)"
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Page size" default(20)
+// @Success 200 {object} PaginatedResponse
+// @Failure 500 {object} map[string]interface{}
+// @Router /bookings [get]
+func GetBookings(c *gin.Context) {
+	var bookings []models.Booking
+	query := database.DB.Model(&models.Booking{})
+
+	if status := c.Query("status"); status != "" {
+		query = query.Where("status = ?", status)
+	}
+
+	resp, err := Paginate(query, ParsePagination(c), &bookings)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, resp)
 }
 
 // GetUserComplianceLogs godoc

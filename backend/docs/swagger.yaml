@@ -207,6 +207,11 @@ definitions:
     - from_account_id
     - to_account_id
     type: object
+  handlers.UpdateSessionRequest:
+    properties:
+      status:
+        type: string
+    type: object
   models.AIRecommendation:
     properties:
       created_at:
@@ -895,6 +900,14 @@ definitions:
         type: string
       v2g_enabled:
         type: boolean
+      vehicles:
+        items:
+          $ref: '#/definitions/models.Vehicle'
+        type: array
+    required:
+    - email
+    - name
+    - role
     type: object
   models.Vehicle:
     properties:
@@ -1167,279 +1180,6 @@ paths:
       summary: Get live charging rates
       tags:
       - b2c
-  /b2c/users/{id}/credits:
-    get:
-      consumes:
-      - application/json
-      description: Get energy credit account with full transaction history for a B2C
-        user
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.EnergyCreditAccount'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get user credit account
-      tags:
-      - b2c
-  /b2c/users/{id}/family:
-    get:
-      consumes:
-      - application/json
-      description: Get all family members for a B2C user
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.FamilyMember'
-            type: array
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: List family members
-      tags:
-      - b2c
-    post:
-      consumes:
-      - application/json
-      description: Add a new family member to a B2C user account
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: Family member object
-        in: body
-        name: member
-        required: true
-        schema:
-          $ref: '#/definitions/models.FamilyMember'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/models.FamilyMember'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Add a family member
-      tags:
-      - b2c
-  /b2c/users/{id}/family/{fid}:
-    delete:
-      consumes:
-      - application/json
-      description: Remove a family member from a B2C user account
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: Family Member ID
-        in: path
-        name: fid
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Remove a family member
-      tags:
-      - b2c
-  /b2c/users/{id}/profile:
-    get:
-      consumes:
-      - application/json
-      description: Get full B2C customer profile including vehicles, family, credits
-        summary, and sustainability score
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.B2CProfileResponse'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get B2C user profile
-      tags:
-      - b2c
-  /b2c/users/{id}/session:
-    get:
-      consumes:
-      - application/json
-      description: Get all charging sessions for a user with optional status filtering.
-        Works for both B2C and Driver users.
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: Filter by status (e.g., active, completed)
-        in: query
-        name: status
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/models.Session'
-            type: array
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get user charging sessions
-      tags:
-      - b2c
-      - sessions
-  /b2c/users/{id}/sustainability:
-    get:
-      consumes:
-      - application/json
-      description: Get the sustainability score and carbon ranking for a B2C user
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.SustainabilityScore'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get sustainability score
-      tags:
-      - b2c
   /b2c/v2g/rate:
     get:
       consumes:
@@ -1498,6 +1238,40 @@ paths:
       tags:
       - b2c
   /bookings:
+    get:
+      consumes:
+      - application/json
+      description: Get a paginated list of bookings with optional status filter
+      parameters:
+      - description: Filter by status (e.g., pending, active, completed)
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.PaginatedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: List bookings
+      tags:
+      - bookings
     post:
       consumes:
       - application/json
@@ -1821,12 +1595,12 @@ paths:
       summary: Update a charging station
       tags:
       - charging-stations
-  /charging-stations/{id}/forecast:
+  /charging-stations/{id}/forecast-points:
     get:
       consumes:
       - application/json
-      description: Get forecasted demand for a charging station derived from its historical
-        consumption
+      description: Get a list of forecast points for a charging station derived from
+        its historical consumption.
       parameters:
       - description: Station ID
         in: path
@@ -1866,7 +1640,7 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Get charging station demand forecast
+      summary: Get all charging station demand forecast points
       tags:
       - charging-stations
   /charging-stations/{id}/issues:
@@ -1997,7 +1771,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get all ratings for a charging station
+      description: Get a paginated list of ratings and aggregates for a charging station.
       parameters:
       - description: Station ID
         in: path
@@ -2024,7 +1798,7 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Get station ratings
+      summary: Get all station ratings
       tags:
       - charging-stations
     post:
@@ -2111,8 +1885,9 @@ paths:
       summary: Get charging station slot availability
       tags:
       - charging-stations
-  /discoms/{discom_id}/consumption:
+  /discoms/{discom_id}/consumption-records:
     get:
+      description: Get a paginated list of aggregated consumption records for a DISCOM.
       parameters:
       - description: DISCOM ID
         in: path
@@ -2139,11 +1914,15 @@ paths:
           schema:
             additionalProperties: true
             type: object
-  /discoms/{discom_id}/credits:
+      summary: Get all DISCOM consumption records
+      tags:
+      - discom
+  /discoms/{discom_id}/credit-summaries:
     get:
       consumes:
       - application/json
-      description: Gives credits tied to ONDC, V2G, Battery, Green
+      description: Get aggregated credits tied to ONDC, V2G, Battery, and Green for
+        a DISCOM.
       parameters:
       - description: DISCOM ID
         in: path
@@ -2165,7 +1944,7 @@ paths:
           schema:
             additionalProperties: true
             type: object
-      summary: Get DISCOM Credits
+      summary: Get all DISCOM credits
       tags:
       - discom
   /discoms/{discom_id}/dashboard:
@@ -2207,12 +1986,12 @@ paths:
       summary: Get DISCOM Dashboard
       tags:
       - discom
-  /discoms/{discom_id}/demand-forecast:
+  /discoms/{discom_id}/demand-forecast-points:
     get:
       consumes:
       - application/json
-      description: Gives forecasted demand data at grid level, aggregated from charging
-        stations, with per-CPO breakdown
+      description: Get aggregated demand forecast points for each grid and CPO for
+        a DISCOM.
       parameters:
       - description: DISCOM ID
         in: path
@@ -2236,7 +2015,7 @@ paths:
           schema:
             additionalProperties: true
             type: object
-      summary: Get DISCOM Demand Forecast
+      summary: Get all DISCOM demand forecast points
       tags:
       - discom
   /discoms/{discom_id}/grid-locations:
@@ -2653,8 +2432,10 @@ paths:
       summary: Update a Grid Tariff
       tags:
       - discom
-  /discoms/{discom_id}/power-generation:
+  /discoms/{discom_id}/power-generation-records:
     get:
+      description: Get a paginated list of aggregated power generation records for
+        a DISCOM.
       parameters:
       - description: DISCOM ID
         in: path
@@ -2681,8 +2462,12 @@ paths:
           schema:
             additionalProperties: true
             type: object
-  /discoms/{discom_id}/revenue:
+      summary: Get all DISCOM power generation records
+      tags:
+      - discom
+  /discoms/{discom_id}/revenue-records:
     get:
+      description: Get a paginated list of aggregated revenue records for a DISCOM.
       parameters:
       - description: DISCOM ID
         in: path
@@ -2709,6 +2494,9 @@ paths:
           schema:
             additionalProperties: true
             type: object
+      summary: Get all DISCOM revenue records
+      tags:
+      - discom
   /energy-credit-accounts:
     get:
       consumes:
@@ -3612,6 +3400,41 @@ paths:
       tags:
       - vehicle
   /sessions:
+    get:
+      consumes:
+      - application/json
+      description: Get a paginated list of sessions with optional status filter
+      parameters:
+      - description: Filter by status (e.g., active, completed)
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.PaginatedResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List sessions
+      tags:
+      - sessions
     post:
       consumes:
       - application/json
@@ -3649,6 +3472,84 @@ paths:
               type: string
             type: object
       summary: Start a charging session
+      tags:
+      - sessions
+  /sessions/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get a single session by ID
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a session
+      tags:
+      - sessions
+    patch:
+      consumes:
+      - application/json
+      description: Update mutable fields of a session (currently status only). Use
+        /sessions/{id}/stop for lifecycle completion.
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Session fields to update
+        in: body
+        name: session
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdateSessionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a session
       tags:
       - sessions
   /sessions/{id}/stop:
@@ -3937,6 +3838,277 @@ paths:
       summary: Get compliance logs for a user
       tags:
       - compliance
+  /users/{id}/credits:
+    get:
+      consumes:
+      - application/json
+      description: Get energy credit account with full transaction history for a user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.EnergyCreditAccount'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user credit account
+      tags:
+      - users
+  /users/{id}/family:
+    get:
+      consumes:
+      - application/json
+      description: Get all family members for a user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.FamilyMember'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List family members
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: Add a new family member to a user account
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Family member object
+        in: body
+        name: member
+        required: true
+        schema:
+          $ref: '#/definitions/models.FamilyMember'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.FamilyMember'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Add a family member
+      tags:
+      - users
+  /users/{id}/family/{fid}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a family member from a user account
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Family Member ID
+        in: path
+        name: fid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Remove a family member
+      tags:
+      - users
+  /users/{id}/profile:
+    get:
+      consumes:
+      - application/json
+      description: Get full B2C customer profile including vehicles, family, credits
+        summary, and sustainability score
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.B2CProfileResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get B2C user profile
+      tags:
+      - users
+  /users/{id}/sessions:
+    get:
+      consumes:
+      - application/json
+      description: Get all charging sessions for a user with optional status filtering.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Filter by status (e.g., active, completed)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Session'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all user charging sessions
+      tags:
+      - users
+      - sessions
+  /users/{id}/sustainability:
+    get:
+      consumes:
+      - application/json
+      description: Get the sustainability score and carbon ranking for a user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SustainabilityScore'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get sustainability score
+      tags:
+      - users
   /vehicles:
     get:
       consumes:

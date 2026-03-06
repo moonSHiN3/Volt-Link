@@ -67,14 +67,17 @@ func GetDiscomDashboard(c *gin.Context) {
 	})
 }
 
-// GetDiscomPowerGeneration godoc
+// GetAllDiscomPowerGenerationRecords godoc
+// @Summary Get all DISCOM power generation records
+// @Description Get a paginated list of aggregated power generation records for a DISCOM.
+// @Tags discom
 // @Param discom_id path string true "DISCOM ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discoms/{discom_id}/power-generation [get]
-func GetDiscomPowerGeneration(c *gin.Context) {
+// @Router /discoms/{discom_id}/power-generation-records [get]
+func GetAllDiscomPowerGenerationRecords(c *gin.Context) {
 	sourceID := c.Query("source_id")
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
@@ -135,14 +138,17 @@ func GetDiscomPowerGeneration(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
-// GetDiscomConsumption godoc
+// GetAllDiscomConsumptionRecords godoc
+// @Summary Get all DISCOM consumption records
+// @Description Get a paginated list of aggregated consumption records for a DISCOM.
+// @Tags discom
 // @Param discom_id path string true "DISCOM ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discoms/{discom_id}/consumption [get]
-func GetDiscomConsumption(c *gin.Context) {
+// @Router /discoms/{discom_id}/consumption-records [get]
+func GetAllDiscomConsumptionRecords(c *gin.Context) {
 	sourceID := c.Query("source_id")
 	gridID := c.Query("grid_id")
 	cpoID := c.Query("cpo_id")
@@ -219,14 +225,17 @@ func GetDiscomConsumption(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
-// GetDiscomRevenue godoc
+// GetAllDiscomRevenueRecords godoc
+// @Summary Get all DISCOM revenue records
+// @Description Get a paginated list of aggregated revenue records for a DISCOM.
+// @Tags discom
 // @Param discom_id path string true "DISCOM ID"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
 // @Failure 500 {object} map[string]interface{}
-// @Router /discoms/{discom_id}/revenue [get]
-func GetDiscomRevenue(c *gin.Context) {
+// @Router /discoms/{discom_id}/revenue-records [get]
+func GetAllDiscomRevenueRecords(c *gin.Context) {
 	sourceID := c.Query("source_id")
 	startDateStr := c.Query("start_date")
 	endDateStr := c.Query("end_date")
@@ -315,9 +324,9 @@ type DiscomDemandForecastResponse struct {
 	CPOs []CPOForecastWithGrid         `json:"cpos"`
 }
 
-// GetDiscomDemandForecast godoc
-// @Summary Get DISCOM Demand Forecast
-// @Description Gives forecasted demand data at grid level, aggregated from charging stations, with per-CPO breakdown
+// GetAllDiscomDemandForecasts godoc
+// @Summary Get all DISCOM demand forecast points
+// @Description Get aggregated demand forecast points for each grid and CPO for a DISCOM.
 // @Tags discom
 // @Accept json
 // @Produce json
@@ -325,8 +334,8 @@ type DiscomDemandForecastResponse struct {
 // @Param horizon_days query int false "Forecast horizon in days (default 90)"
 // @Success 200 {object} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discoms/{discom_id}/demand-forecast [get]
-func GetDiscomDemandForecast(c *gin.Context) {
+// @Router /discoms/{discom_id}/demand-forecast-points [get]
+func GetAllDiscomDemandForecasts(c *gin.Context) {
 	// Optional horizon override, defaults to 90 days to support 7/30/90 filters on the frontend.
 	horizonDays := 90
 	if hStr := c.Query("horizon_days"); hStr != "" {
@@ -395,17 +404,17 @@ func GetDiscomDemandForecast(c *gin.Context) {
 	})
 }
 
-// GetDiscomCredits godoc
-// @Summary Get DISCOM Credits
-// @Description Gives credits tied to ONDC, V2G, Battery, Green
+// GetAllDiscomCredits godoc
+// @Summary Get all DISCOM credits
+// @Description Get aggregated credits tied to ONDC, V2G, Battery, and Green for a DISCOM.
 // @Tags discom
 // @Accept json
 // @Produce json
 // @Param discom_id path string true "DISCOM ID"
 // @Success 200 {array} map[string]interface{}
 // @Failure 500 {object} map[string]interface{}
-// @Router /discoms/{discom_id}/credits [get]
-func GetDiscomCredits(c *gin.Context) {
+// @Router /discoms/{discom_id}/credit [get]
+func GetAllDiscomCredits(c *gin.Context) {
 	type CreditSummary struct {
 		TransactionType string  `json:"transaction_type"`
 		TotalAmount     float64 `json:"total_amount"`

@@ -4,10 +4,10 @@ import "time"
 
 type User struct {
 	ID         int64     `json:"id" gorm:"primaryKey;autoIncrement"`
-	Name       string    `json:"name" gorm:"type:text;not null"`
-	Email      string    `json:"email" gorm:"type:text;uniqueIndex;not null"`
+	Name       string    `json:"name" binding:"required" gorm:"type:text;not null"`
+	Email      string    `json:"email" binding:"required,email" gorm:"type:text;uniqueIndex;not null"`
 	Phone      string    `json:"phone" gorm:"type:text"`
-	Role       string    `json:"role" gorm:"type:text;not null"`
+	Role       string    `json:"role" binding:"required" gorm:"type:text;not null"`
 	V2GEnabled bool      `json:"v2g_enabled" gorm:"default:false"`
 	IsActive   bool      `json:"is_active" gorm:"default:true"`
 	CreatedAt  time.Time `json:"created_at" gorm:"autoCreateTime"`

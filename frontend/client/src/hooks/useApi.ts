@@ -395,7 +395,7 @@ export function useDiscomCredits(discomId: string = 'DISCOM001') {
   return useQuery<DiscomCreditSummary[]>({
     queryKey: ['/api/v1/discoms', discomId, 'credits'],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/discoms/${discomId}/credits`);
+      const res = await fetch(`/api/v1/discoms/${discomId}/credit`);
       if (!res.ok) throw new Error('Failed to fetch credits');
       return res.json();
     }

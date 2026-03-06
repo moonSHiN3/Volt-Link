@@ -284,9 +284,9 @@ func DeleteStation(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Station deleted"})
 }
 
-// GetStationForecast godoc
-// @Summary Get charging station demand forecast
-// @Description Get forecasted demand for a charging station derived from its historical consumption
+// GetAllStationForecastPoints godoc
+// @Summary Get all charging station demand forecast points
+// @Description Get a list of forecast points for a charging station derived from its historical consumption.
 // @Tags charging-stations
 // @Accept json
 // @Produce json
@@ -297,8 +297,8 @@ func DeleteStation(c *gin.Context) {
 // @Success 200 {object} PaginatedResponse
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /charging-stations/{id}/forecast [get]
-func GetStationForecast(c *gin.Context) {
+// @Router /charging-stations/{id}/forecast-points [get]
+func GetAllStationForecastPoints(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid station ID"})

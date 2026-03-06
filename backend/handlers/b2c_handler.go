@@ -26,7 +26,7 @@ type B2CProfileResponse struct {
 // GetB2CProfile godoc
 // @Summary Get B2C user profile
 // @Description Get full B2C customer profile including vehicles, family, credits summary, and sustainability score
-// @Tags b2c
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -34,7 +34,7 @@ type B2CProfileResponse struct {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/profile [get]
+// @Router /users/{id}/profile [get]
 func GetB2CProfile(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -81,15 +81,15 @@ func GetB2CProfile(c *gin.Context) {
 
 // GetFamilyMembers godoc
 // @Summary List family members
-// @Description Get all family members for a B2C user
-// @Tags b2c
+// @Description Get all family members for a user
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
 // @Success 200 {array} models.FamilyMember
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/family [get]
+// @Router /users/{id}/family [get]
 func GetFamilyMembers(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -107,8 +107,8 @@ func GetFamilyMembers(c *gin.Context) {
 
 // AddFamilyMember godoc
 // @Summary Add a family member
-// @Description Add a new family member to a B2C user account
-// @Tags b2c
+// @Description Add a new family member to a user account
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -116,7 +116,7 @@ func GetFamilyMembers(c *gin.Context) {
 // @Success 201 {object} models.FamilyMember
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/family [post]
+// @Router /users/{id}/family [post]
 func AddFamilyMember(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -130,6 +130,7 @@ func AddFamilyMember(c *gin.Context) {
 		return
 	}
 
+	member.ID = 0
 	member.UserID = id
 	if err := database.DB.Create(&member).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -140,8 +141,8 @@ func AddFamilyMember(c *gin.Context) {
 
 // DeleteFamilyMember godoc
 // @Summary Remove a family member
-// @Description Remove a family member from a B2C user account
-// @Tags b2c
+// @Description Remove a family member from a user account
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -149,7 +150,7 @@ func AddFamilyMember(c *gin.Context) {
 // @Success 200 {object} map[string]string
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/family/{fid} [delete]
+// @Router /users/{id}/family/{fid} [delete]
 func DeleteFamilyMember(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -172,8 +173,8 @@ func DeleteFamilyMember(c *gin.Context) {
 
 // GetSustainabilityScore godoc
 // @Summary Get sustainability score
-// @Description Get the sustainability score and carbon ranking for a B2C user
-// @Tags b2c
+// @Description Get the sustainability score and carbon ranking for a user
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -181,7 +182,7 @@ func DeleteFamilyMember(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/sustainability [get]
+// @Router /users/{id}/sustainability [get]
 func GetSustainabilityScore(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -201,10 +202,10 @@ func GetSustainabilityScore(c *gin.Context) {
 	c.JSON(http.StatusOK, score)
 }
 
-// GetUserSessions godoc
-// @Summary Get user charging sessions
-// @Description Get all charging sessions for a user with optional status filtering. Works for both B2C and Driver users.
-// @Tags b2c, sessions
+// GetAllUserSessions godoc
+// @Summary Get all user charging sessions
+// @Description Get all charging sessions for a user with optional status filtering.
+// @Tags users, sessions
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
@@ -212,8 +213,8 @@ func GetSustainabilityScore(c *gin.Context) {
 // @Success 200 {array} models.Session
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/users/{id}/session [get]
-func GetUserSessions(c *gin.Context) {
+// @Router /users/{id}/sessions [get]
+func GetAllUserSessions(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
