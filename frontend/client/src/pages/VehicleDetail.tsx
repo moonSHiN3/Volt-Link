@@ -6,12 +6,6 @@ import { useExtendedVehicle } from "@/hooks/useApi";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  ChevronRight,
-  Edit,
-  MoreVertical,
-  Download,
-  Copy,
-  Trash,
   Zap,
   Clock,
   TrendingUp,
@@ -24,6 +18,11 @@ import {
   MapPin as PhMapPin,
   UserCircle as PhUserCircle,
   PencilSimple,
+  CaretRight,
+  DotsThreeVertical,
+  DownloadSimple,
+  CopySimple,
+  TrashSimple,
 } from "@phosphor-icons/react";
 import {
   Sheet,
@@ -462,7 +461,7 @@ export default function VehicleDetail() {
           >
             Vehicle Management
           </button>
-          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          <CaretRight className="w-4 h-4 text-muted-foreground" weight="bold" />
           <span className="font-semibold">{extras.licensePlate}</span>
         </nav>
 
@@ -495,7 +494,7 @@ export default function VehicleDetail() {
               onClick={() => console.log("Edit vehicle:", vehicle.id)}
               data-testid="button-edit-vehicle"
             >
-              <Edit className="w-4 h-4" />
+              <PencilSimple className="w-4 h-4" weight="duotone" />
               Edit Details
             </Button>
 
@@ -505,7 +504,7 @@ export default function VehicleDetail() {
                 onClick={() => setShowActionsMenu(!showActionsMenu)}
                 data-testid="button-actions-menu"
               >
-                <MoreVertical className="w-4 h-4" />
+                <DotsThreeVertical className="w-4 h-4" weight="duotone" />
                 Actions
               </Button>
 
@@ -520,7 +519,7 @@ export default function VehicleDetail() {
                         onClick={() => { console.log("Export data:", vehicle.id); setShowActionsMenu(false); }}
                         data-testid="button-export-vehicle"
                       >
-                        <Download className="w-4 h-4" />
+                        <DownloadSimple className="w-4 h-4" weight="duotone" />
                         Export Data
                       </button>
                       <button
@@ -528,7 +527,7 @@ export default function VehicleDetail() {
                         onClick={() => { console.log("Duplicate vehicle:", vehicle.id); setShowActionsMenu(false); }}
                         data-testid="button-duplicate-vehicle"
                       >
-                        <Copy className="w-4 h-4" />
+                        <CopySimple className="w-4 h-4" weight="duotone" />
                         Duplicate Vehicle
                       </button>
                       <div className="my-1.5 h-px bg-white/10 dark:bg-white/10" />
@@ -537,7 +536,7 @@ export default function VehicleDetail() {
                         onClick={() => { console.log("Remove vehicle:", vehicle.id); setShowActionsMenu(false); }}
                         data-testid="button-remove-vehicle"
                       >
-                        <Trash className="w-4 h-4" />
+                        <TrashSimple className="w-4 h-4" weight="duotone" />
                         Remove from Fleet
                       </button>
                     </div>
@@ -577,7 +576,7 @@ export default function VehicleDetail() {
               >
                 Vehicle Management
               </button>
-              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <CaretRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" weight="bold" />
               <span className="font-semibold truncate">{extras.licensePlate}</span>
               <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
               <span className="hidden sm:inline font-heading text-xs text-muted-foreground truncate">{vehicle.id}</span>
@@ -603,7 +602,7 @@ export default function VehicleDetail() {
                 title="Edit Details"
                 data-testid="button-sticky-edit"
               >
-                <Edit className="w-4 h-4 text-[#0a0a0a]" />
+                <PencilSimple className="w-4 h-4 text-[#0a0a0a]" weight="duotone" />
               </button>
 
               <div className="relative">
@@ -619,7 +618,7 @@ export default function VehicleDetail() {
                   title="Actions"
                   data-testid="button-sticky-actions"
                 >
-                  <MoreVertical className="w-4 h-4" />
+                  <DotsThreeVertical className="w-4 h-4" weight="duotone" />
                 </button>
 
                 {showStickyActionsMenu && (
@@ -629,14 +628,14 @@ export default function VehicleDetail() {
                       <div className="card-with-corners p-1.5">
                         <div className="corner-accents" />
                         <button className="action-menu-item" onClick={() => { console.log("Export:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                          <Download className="w-4 h-4" />Export Data
+                          <DownloadSimple className="w-4 h-4" weight="duotone" />Export Data
                         </button>
                         <button className="action-menu-item" onClick={() => { console.log("Duplicate:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                          <Copy className="w-4 h-4" />Duplicate Vehicle
+                          <CopySimple className="w-4 h-4" weight="duotone" />Duplicate Vehicle
                         </button>
                         <div className="my-1.5 h-px bg-white/10" />
                         <button className="action-menu-item action-menu-item--danger" onClick={() => { console.log("Remove:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                          <Trash className="w-4 h-4" />Remove from Fleet
+                          <TrashSimple className="w-4 h-4" weight="duotone" />Remove from Fleet
                         </button>
                       </div>
                     </div>
