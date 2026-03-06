@@ -436,7 +436,7 @@ export default function VehicleDetail() {
     { key: "documents", label: "Documents" },
   ];
 
-  const sidebarPaddingLeft = sidebarState === "collapsed" ? "3rem" : "14rem";
+  const sidebarPaddingLeft = sidebarState === "collapsed" ? "var(--sidebar-width-icon)" : "var(--sidebar-width)";
 
   return (
     <>
