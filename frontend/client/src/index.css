@@ -754,32 +754,6 @@
     }
   }
 
-  .map-action-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.5rem;
-  }
-  .map-action-grid > .map-col {
-    grid-column: 1 / 4;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .map-action-grid > .action-col {
-    grid-column: 4 / 5;
-    min-width: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-  @media (max-width: 1280px) {
-    .map-action-grid {
-      grid-template-columns: 1fr;
-    }
-    .map-action-grid > .map-col,
-    .map-action-grid > .action-col {
-      grid-column: auto;
-    }
-  }
 
   /* ============================================
      BASE CARD STRUCTURE

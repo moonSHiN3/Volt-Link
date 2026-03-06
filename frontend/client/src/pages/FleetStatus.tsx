@@ -26,11 +26,10 @@ import {
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useVehicles, useChargingStations, useActionRecommendations } from "@/hooks/useApi";
+import { useVehicles, useChargingStations } from "@/hooks/useApi";
 import { useTheme } from "@/providers/ThemeProvider";
 import type { Vehicle } from "@/shared/types";
 import { VehicleCardItem } from "@/pages/Fleet";
-import { FleetActionCenter } from "@/components/fleet/FleetActionCenter";
 import { ActiveChargingSessions } from "@/components/fleet/ActiveChargingSessions";
 
 
@@ -82,11 +81,8 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
   );
 }
 
-function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
+function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
-  const { data: recommendations = [] } = useActionRecommendations();
-  const pendingItems = recommendations.filter((item: any) => item.status !== 'completed' && item.status !== 'dismissed');
-
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "healthy" | "low" | "critical">("all");
   const [mapFullscreen, setMapFullscreen] = useState(false);
@@ -204,24 +200,10 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
 
   return (
     <div className="space-y-4">
-      <div className="map-action-grid">
-        <div className="map-col">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
-            {/* Legend — commented out for now
-            <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 inline-block" /> Healthy
-              </span>
-              <span className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-volt-warning inline-block" /> Low
-              </span>
-              <span className="flex items-center gap-1.5 text-sm text-neutral-teal-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-volt-warning-red inline-block animate-pulse" /> Critical
-              </span>
-            </div>
-            */}
-          </div>
+      <div>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
+        </div>
           <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
             <div ref={mapContainer} className="w-full h-full" />
             {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
@@ -295,18 +277,6 @@ function FleetMapWithActionCenter({ vehicles, stations }: { vehicles: Vehicle[];
               </button>
             </div>
           </Card>
-        </div>
-        <div className="action-col flex flex-col">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold" data-testid="text-action-center-title">
-              Action Center
-            </h2>
-            <span className="min-w-[22px] h-[22px] flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold font-display tabular-nums">
-              {pendingItems.length}
-            </span>
-          </div>
-          <FleetActionCenter />
-        </div>
       </div>
     </div>
   );
@@ -439,7 +409,7 @@ export default function FleetStatus() {
           </div>
         </div>
 
-        <FleetMapWithActionCenter vehicles={vehicles} stations={stations} />
+        <FleetMapSection vehicles={vehicles} stations={stations} />
 
         <ActiveChargingSessions />
 

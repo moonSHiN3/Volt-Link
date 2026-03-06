@@ -24,7 +24,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 
 ## Locked Layout & Style Rules (DO NOT CHANGE)
 - **Fleet Status metric cards**: 4-column grid via `.status-cards-grid` using `repeat(4, 1fr)` with `gap: 1.5rem`
-- **Fleet Status map + action center**: `.map-action-grid` uses the same `repeat(4, 1fr)` / `gap: 1.5rem` grid. Map column = `grid-column: 1 / 4` (aligns with top 3 metric cards). Action center column = `grid-column: 4 / 5` (aligns with 4th metric card). Both children have `min-width: 0; overflow: hidden`.
+- **Fleet Status map**: Full-width Leaflet map below metric cards. No Action Center sidebar.
 - **ActiveChargingSessions row layout**: Row 1 = VehicleID (left) | Battery% (right). Row 2 = progress bar with GSAP shimmer/glow. Row 3 = Station name (left) | Time to complete (right). No duplicate rows.
 - **ActiveChargingSessions Row 3 text**: `text-sm` (14px) `text-neutral-teal-300` — never `text-xs`.
 - **Max font weight**: `font-bold` (700). Never use `font-black` or `font-extrabold`.
@@ -55,7 +55,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Purpose**: Serves the frontend build and proxies `/api/*` requests to the Go backend.
 
 ### Core Features and Pages
-- **Fleet Status (`/`)**: Command center dashboard with status cards, Leaflet live map (8-col) + Fleet Action Center sidebar (4-col), Active Charging Sessions, Station Status, and vehicle grid. No analytics charts on this page.
+- **Fleet Status (`/`)**: Command center dashboard with status cards, full-width Leaflet live map, Active Charging Sessions, and vehicle grid. No analytics charts on this page.
 - **Vehicle Management (`/fleet`)**: List and management of vehicles with search, unified filter modal (Battery Status, Manufacturer, Model, Battery Level range), dismissible filter pills, and column sorting in list view.
 - **Vehicle Detail (`/fleet/:vehicleId`)**: Detailed view of a single vehicle, including status, assignments, and statistics.
 - **Drivers (`/drivers`)**: Management of drivers with cards, search, filter, and assignments.
