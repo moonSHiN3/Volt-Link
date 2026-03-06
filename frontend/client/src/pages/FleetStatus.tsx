@@ -204,8 +204,8 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
         </div>
-          <Card className="fleet-map-wrapper rounded-lg border overflow-hidden relative" data-testid="section-fleet-map">
-            <div ref={mapContainer} className="w-full h-full" />
+          <Card className="fleet-map-wrapper rounded-lg border overflow-visible relative" data-testid="section-fleet-map">
+            <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" />
             {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
             <div className="absolute top-3 right-3 z-[1000]">
               <div className="tab-group tab-group-glass">
