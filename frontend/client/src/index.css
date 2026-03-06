@@ -1797,6 +1797,7 @@
 /* ─── Unified Data Tooltip — Glassmorphism ─── */
 .voltlink-data-tooltip {
   font-family: 'Montserrat', -apple-system, sans-serif;
+  max-width: 280px;
   background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
