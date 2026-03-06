@@ -374,6 +374,21 @@ export default function VehicleDetail() {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [isStuck, setIsStuck] = useState(false);
 
+  useEffect(() => {
+    if (!showActionsMenu && !showStickyActionsMenu) return;
+    const close = () => {
+      setShowActionsMenu(false);
+      setShowStickyActionsMenu(false);
+    };
+    const scrollArea = document.getElementById("main-scroll-area");
+    scrollArea?.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close);
+    return () => {
+      scrollArea?.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+    };
+  }, [showActionsMenu, showStickyActionsMenu]);
+
   const { data: vehicle, isLoading } = useExtendedVehicle(vehicleId);
   const extras = vehicle ? deriveVehicleExtras(vehicle) : null;
 
@@ -519,7 +534,7 @@ export default function VehicleDetail() {
                         onClick={() => { console.log("Export data:", vehicle.id); setShowActionsMenu(false); }}
                         data-testid="button-export-vehicle"
                       >
-                        <DownloadSimple className="w-4 h-4" weight="duotone" />
+                        <DownloadSimple className="w-4 h-4" weight="bold" />
                         Export Data
                       </button>
                       <button
@@ -527,7 +542,7 @@ export default function VehicleDetail() {
                         onClick={() => { console.log("Duplicate vehicle:", vehicle.id); setShowActionsMenu(false); }}
                         data-testid="button-duplicate-vehicle"
                       >
-                        <CopySimple className="w-4 h-4" weight="duotone" />
+                        <CopySimple className="w-4 h-4" weight="bold" />
                         Duplicate Vehicle
                       </button>
                       <div className="my-1.5 h-px bg-white/10 dark:bg-white/10" />
@@ -536,7 +551,7 @@ export default function VehicleDetail() {
                         onClick={() => { console.log("Remove vehicle:", vehicle.id); setShowActionsMenu(false); }}
                         data-testid="button-remove-vehicle"
                       >
-                        <TrashSimple className="w-4 h-4" weight="duotone" />
+                        <TrashSimple className="w-4 h-4" weight="bold" />
                         Remove from Fleet
                       </button>
                     </div>
@@ -619,14 +634,14 @@ export default function VehicleDetail() {
                       <div className="card-with-corners p-1.5">
                         <div className="corner-accents" />
                         <button className="action-menu-item" onClick={() => { console.log("Export:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                          <DownloadSimple className="w-4 h-4" weight="duotone" />Export Data
+                          <DownloadSimple className="w-4 h-4" weight="bold" />Export Data
                         </button>
                         <button className="action-menu-item" onClick={() => { console.log("Duplicate:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                          <CopySimple className="w-4 h-4" weight="duotone" />Duplicate Vehicle
+                          <CopySimple className="w-4 h-4" weight="bold" />Duplicate Vehicle
                         </button>
                         <div className="my-1.5 h-px bg-white/10" />
                         <button className="action-menu-item action-menu-item--danger" onClick={() => { console.log("Remove:", vehicle.id); setShowStickyActionsMenu(false); }}>
-                          <TrashSimple className="w-4 h-4" weight="duotone" />Remove from Fleet
+                          <TrashSimple className="w-4 h-4" weight="bold" />Remove from Fleet
                         </button>
                       </div>
                     </div>
