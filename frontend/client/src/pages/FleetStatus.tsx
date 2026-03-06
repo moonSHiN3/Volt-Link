@@ -339,7 +339,7 @@ export default function FleetStatus() {
   }, []);
 
   const lowBatteryCount = vehicles.filter((v) => v.currentSoc <= 20).length;
-  const activeVehicles = vehicles.filter((v) => v.status !== "maintenance").length;
+  const activeVehicles = vehicles.length;
   const maintenanceCount = vehicles.filter((v) => v.status === "maintenance").length;
   const avgEfficiency = vehicles.length > 0
     ? (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1)
