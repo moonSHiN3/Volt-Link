@@ -4,6 +4,13 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { FilterDropdown } from "@/components/ui/FilterDropdown";
 import { VehiclePagination } from "@/components/ui/VehiclePagination";
+import {
+  FleetFilterModal,
+  hasActiveFilters,
+  applyFleetFilters,
+  DEFAULT_FILTERS,
+  type FleetFilters,
+} from "@/components/fleet/FleetFilterModal";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,6 +29,7 @@ import {
   ArrowUp as PhArrowUp,
   ArrowDown as PhArrowDown,
   ArrowsDownUp as PhArrowsDownUp,
+  Faders as PhFaders,
 } from "@phosphor-icons/react";
 import {
   Tooltip,
@@ -61,6 +69,10 @@ export function filterVehiclesExtended(
     const query = searchQuery.toLowerCase();
     filtered = filtered.filter(v =>
       String(v.id).toLowerCase().includes(query) ||
+      (v.vehicleIdentifier || '').toLowerCase().includes(query) ||
+      (v.licensePlate || '').toLowerCase().includes(query) ||
+      (v.make || '').toLowerCase().includes(query) ||
+      (v.model || '').toLowerCase().includes(query) ||
       (v.zone || '').toLowerCase().includes(query) ||
       (v.driver?.name || '').toLowerCase().includes(query)
     );
@@ -431,9 +443,13 @@ export default function Fleet() {
   const [currentPage, setCurrentPage] = useState(1);
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const [fleetFilters, setFleetFilters] = useState<FleetFilters>(DEFAULT_FILTERS);
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
   const { data: response } = useVehicles(currentPage, ITEMS_PER_PAGE);
+  const { data: allResponse } = useVehicles(1, 200);
 
   const mockVehiclesExtended = response?.data || [];
+  const allVehicles = allResponse?.data || [];
   const pagination = response?.pagination;
 
   const handleSort = useCallback((col: SortColumn) => {
@@ -451,12 +467,13 @@ export default function Fleet() {
   }, [sortColumn, sortDirection]);
 
   const filteredVehicles = useMemo(() => {
-    const filtered = filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
+    let filtered = filterVehiclesExtended(mockVehiclesExtended, activeFilter, searchQuery);
+    filtered = applyFleetFilters(filtered, fleetFilters);
     if (sortColumn) {
       return sortVehicles(filtered, sortColumn, sortDirection);
     }
     return filtered;
-  }, [mockVehiclesExtended, activeFilter, searchQuery, sortColumn, sortDirection]);
+  }, [mockVehiclesExtended, activeFilter, searchQuery, fleetFilters, sortColumn, sortDirection]);
 
   const filterCounts = useMemo(() => getExtendedFilterCounts(mockVehiclesExtended), [mockVehiclesExtended]);
 
@@ -465,7 +482,7 @@ export default function Fleet() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeFilter, searchQuery]);
+  }, [activeFilter, searchQuery, fleetFilters]);
 
   const handleVehicleClick = (vehicleId: string) => {
     navigate(`/fleet/${vehicleId}`);
@@ -532,6 +549,21 @@ export default function Fleet() {
               counts={filterCounts}
               iconOnly
             />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setFilterModalOpen(true)}
+              className={cn(
+                "relative",
+                hasActiveFilters(fleetFilters) && "border-eco-green-500/50 text-eco-green-500"
+              )}
+              data-testid="button-fleet-filters"
+            >
+              <PhFaders weight="duotone" className="h-4 w-4" />
+              {hasActiveFilters(fleetFilters) && (
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500" />
+              )}
+            </Button>
           </div>
 
           <div className="tab-group">
@@ -625,6 +657,13 @@ export default function Fleet() {
           </p>
         </div>
       )}
+      <FleetFilterModal
+        open={filterModalOpen}
+        onOpenChange={setFilterModalOpen}
+        vehicles={allVehicles}
+        filters={fleetFilters}
+        onApply={setFleetFilters}
+      />
     </div>
   );
 }

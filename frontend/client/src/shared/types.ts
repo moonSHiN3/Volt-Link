@@ -35,6 +35,9 @@ export interface Vehicle {
   id: string;
   fleetId: string;
   vehicleIdentifier: string;
+  licensePlate?: string;
+  make?: string;
+  model?: string;
   batteryCapacityKwh: number;
   efficiencyKmPerKwh: number;
   currentSoc: number;

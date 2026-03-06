@@ -77,8 +77,10 @@ export function mapVehicle(apiData: any): Vehicle {
   return {
     id: String(converted.id),
     fleetId: converted.fleetId,
-    // Prefer explicit vehicleIdentifier, fall back to backend licensePlate, then id
     vehicleIdentifier: converted.vehicleIdentifier || converted.licensePlate || String(converted.id),
+    licensePlate: converted.licensePlate || "",
+    make: converted.make || "",
+    model: converted.model || "",
     batteryCapacityKwh: converted.batteryCapacityKwh,
     efficiencyKmPerKwh: converted.efficiencyKmPerKwh,
     currentSoc: converted.currentSoc,

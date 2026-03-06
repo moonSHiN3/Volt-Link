@@ -1912,3 +1912,37 @@
 
 /* Accent bar is now on the right via ::before — no overlap issues
    since sidebar shrinks from the right edge. */
+
+/* Range slider dual-thumb */
+.range-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+  background: transparent;
+  height: 0;
+}
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: all;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #04eaaa;
+  border: 2px solid #0A1419;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.15);
+  transition: box-shadow 0.15s ease;
+}
+.range-thumb::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(4, 234, 170, 0.25);
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: all;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #04eaaa;
+  border: 2px solid #0A1419;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.15);
+}
