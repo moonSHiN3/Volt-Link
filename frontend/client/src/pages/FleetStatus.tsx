@@ -375,7 +375,7 @@ export default function FleetStatus() {
         <div className="status-cards-grid" data-testid="section-status-cards">
           <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
             <div className="flex items-center justify-between">
-              <div className="status-label">Critical Vehicles</div>
+              <div className="status-label">Battery Critical</div>
               <div className="status-icon-minimal">
                 <WarningCircle className="w-5 h-5" weight="duotone" />
               </div>
@@ -383,7 +383,7 @@ export default function FleetStatus() {
             <div className="status-value" data-testid="text-critical-count">{lowBatteryCount}</div>
             <Button
               variant="link"
-              onClick={() => navigate("/fleet?status=critical")}
+              onClick={() => navigate("/fleet?filter=battery-critical")}
               className="status-action p-0 h-auto no-underline justify-start"
               data-testid="link-view-critical"
             >

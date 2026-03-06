@@ -412,6 +412,15 @@ function SortableHeader({ label, column, activeColumn, direction, onSort }: {
   );
 }
 
+function getInitialFilters(): FleetFilters {
+  const params = new URLSearchParams(window.location.search);
+  const filter = params.get("filter");
+  if (filter === "battery-critical") {
+    return { ...DEFAULT_FILTERS, batteryStatuses: ["critical"] };
+  }
+  return DEFAULT_FILTERS;
+}
+
 export default function Fleet() {
   useDocumentTitle("Vehicle Management");
   usePageEnter();
@@ -422,7 +431,7 @@ export default function Fleet() {
   const [currentPage, setCurrentPage] = useState(1);
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
-  const [fleetFilters, setFleetFilters] = useState<FleetFilters>(DEFAULT_FILTERS);
+  const [fleetFilters, setFleetFilters] = useState<FleetFilters>(getInitialFilters);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const { data: response } = useVehicles(currentPage, ITEMS_PER_PAGE);
   const { data: allResponse } = useVehicles(1, 200);
