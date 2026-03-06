@@ -20,7 +20,7 @@ export function ActiveChargingSessions() {
   return (
     <div data-testid="section-active-charging">
       <div className="flex items-center mb-4">
-        <h2 className="text-lg font-semibold flex items-baseline gap-2">
+        <h2 className="text-base !font-bold flex items-baseline gap-2">
           Active Charging Sessions
           <span className="text-sm text-muted-foreground font-heading font-normal">
             ({activeSessions.length})

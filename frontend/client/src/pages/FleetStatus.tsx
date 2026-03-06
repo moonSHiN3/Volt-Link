@@ -202,7 +202,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     <div className="space-y-4">
       <div>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold" data-testid="text-map-title">Live Map</h2>
+          <h2 className="text-base !font-bold" data-testid="text-map-title">Live Map</h2>
         </div>
           <Card className="fleet-map-wrapper rounded-lg border overflow-visible relative" data-testid="section-fleet-map">
             <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" />
@@ -415,7 +415,7 @@ export default function FleetStatus() {
 
         <div id="vehicles" className="space-y-5">
           <div className="flex items-center justify-between gap-4 flex-wrap">
-            <h2 className="text-lg font-semibold flex items-baseline gap-2" data-testid="text-vehicles-title">
+            <h2 className="text-base !font-bold flex items-baseline gap-2" data-testid="text-vehicles-title">
               Vehicles
               <span className="text-sm text-muted-foreground font-heading font-normal">
                 ({vehicles.length})
