@@ -528,6 +528,7 @@ export function FleetFilterModal({
               {matchCount} vehicle{matchCount !== 1 ? "s" : ""}
             </span>
             <Button
+              variant="ghost"
               size="sm"
               onClick={handleApply}
               className="bg-eco-green-500 hover:bg-eco-green-500/90 text-neutral-teal-950 font-semibold px-5"
