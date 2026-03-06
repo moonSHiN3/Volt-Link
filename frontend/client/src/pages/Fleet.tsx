@@ -459,22 +459,32 @@ export default function Fleet() {
 
   const hasFilters = hasActiveFilters(fleetFilters) || searchQuery.trim().length > 0;
 
+  const activeVehicleCount = allVehicles.filter(v => v.status !== "maintenance").length;
+  const inactiveVehicles = useMemo(() =>
+    allVehicles.filter(v => v.status === "maintenance"),
+    [allVehicles]
+  );
+
   const filteredVehicles = useMemo(() => {
-    const source = hasFilters ? allVehicles : mockVehiclesExtended;
+    const source = (hasFilters || activeTab === "active") ? allVehicles : mockVehiclesExtended;
     let filtered = searchVehicles(source, searchQuery);
     filtered = applyFleetFilters(filtered, fleetFilters);
+    if (activeTab === "active") {
+      filtered = filtered.filter(v => v.status !== "maintenance");
+    }
     if (sortColumn) {
       return sortVehicles(filtered, sortColumn, sortDirection);
     }
     return filtered;
-  }, [mockVehiclesExtended, allVehicles, searchQuery, fleetFilters, sortColumn, sortDirection, hasFilters]);
+  }, [mockVehiclesExtended, allVehicles, searchQuery, fleetFilters, sortColumn, sortDirection, hasFilters, activeTab]);
 
   const filterPills = useMemo(() => getActiveFilterPills(fleetFilters), [fleetFilters]);
 
-  const totalPages = hasFilters
+  const useClientPagination = hasFilters || activeTab === "active";
+  const totalPages = useClientPagination
     ? Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE)
     : Math.max(pagination?.totalPages ?? 1, Math.ceil((pagination?.total ?? 0) / ITEMS_PER_PAGE));
-  const paginatedVehicles = hasFilters
+  const paginatedVehicles = useClientPagination
     ? filteredVehicles.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
     : filteredVehicles;
 
@@ -516,14 +526,14 @@ export default function Fleet() {
             onClick={() => setActiveTab("active")}
             data-testid="tab-active"
           >
-            <span className="inline-flex items-center gap-1">Active <span className="font-display tabular-nums">({pagination?.total || mockVehiclesExtended.length})</span></span>
+            <span className="inline-flex items-center gap-1">Active <span className="font-display tabular-nums">({activeVehicleCount})</span></span>
           </button>
           <button
             className={cn("tab-button", activeTab === "inactive" && "active")}
             onClick={() => setActiveTab("inactive")}
             data-testid="tab-inactive"
           >
-            <span className="inline-flex items-center gap-1">Inactive <span className="font-display tabular-nums">(0)</span></span>
+            <span className="inline-flex items-center gap-1">Inactive <span className="font-display tabular-nums">({inactiveVehicles.length})</span></span>
           </button>
         </div>
 
@@ -667,13 +677,27 @@ export default function Fleet() {
           )}
         </>
       ) : (
-        <div className="text-center py-16" data-testid="inactive-tab-empty">
-          <PhCar className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" weight="duotone" />
-          <h3 className="text-xl font-bold mb-2">No inactive vehicles</h3>
-          <p className="text-muted-foreground">
-            All vehicles are currently active in the fleet
-          </p>
-        </div>
+        <>
+          {inactiveVehicles.length > 0 ? (
+            <div className="vehicles-grid mb-8">
+              {inactiveVehicles.map((vehicle) => (
+                <VehicleCardItem
+                  key={vehicle.id}
+                  vehicle={vehicle}
+                  onClick={() => handleVehicleClick(vehicle.id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16" data-testid="inactive-tab-empty">
+              <PhCar className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" weight="duotone" />
+              <h3 className="text-xl font-bold mb-2">No inactive vehicles</h3>
+              <p className="text-muted-foreground">
+                All vehicles are currently active in the fleet
+              </p>
+            </div>
+          )}
+        </>
       )}
       <FleetFilterModal
         open={filterModalOpen}
