@@ -327,8 +327,8 @@ export default function FleetStatus() {
     if (!headerRef.current) return;
     gsap.fromTo(
       headerRef.current,
-      { y: -30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }
+      { y: 12, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }
     );
 
     const shimmer = headerRef.current.querySelector(".shimmer-overlay");

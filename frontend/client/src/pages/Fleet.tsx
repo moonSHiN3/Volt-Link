@@ -475,10 +475,10 @@ export default function Fleet() {
     <div className="page-container">
       <header className="flex items-start justify-between mb-8 gap-4 flex-wrap">
         <div>
-          <h1 className="text-heading-2xl font-heading mb-2" data-testid="text-fleet-title">
+          <h1 className="text-heading-2xl font-heading" data-testid="text-fleet-title">
             Vehicle Management
           </h1>
-          <p className="text-sm text-muted-foreground tracking-[0.02em]">
+          <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
             Manage fleet vehicles, assignments, and maintenance
           </p>
         </div>
