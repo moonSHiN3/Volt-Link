@@ -103,7 +103,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
-                  className="text-volt-warning-red hover:text-foreground transition-colors cursor-help flex-shrink-0"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
                   onClick={(e) => e.stopPropagation()}
                   data-testid={`icon-decline-info-${log.id}`}
                 >
@@ -112,11 +112,20 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
               </TooltipTrigger>
               <TooltipContent side="top" className="voltlink-data-tooltip min-w-[200px] !p-0 !rounded-sm">
                 <div className="px-3 pt-2.5 pb-2.5">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#ff4444] mb-2 font-heading">
-                    Decline Reason
-                  </h4>
-                  <p className="text-sm text-[#F2F5F7] mb-2">{log.reason}</p>
-                  <p className="text-xs text-[#7A8D9A] font-heading">{new Date(log.createdAt).toLocaleString()}</p>
+                  <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: '#ff4444' }}>Decline Reason</span>
+                  <div className="vdt-divider pt-2.5 mt-2.5">
+                    <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
+                      <span className="vdt-muted text-sm pr-6">Reason</span>
+                      <span className="vdt-value text-sm font-semibold font-heading">{log.reason}</span>
+                      <span className="vdt-muted text-sm pr-6">Date</span>
+                      <span className="vdt-value text-sm font-semibold font-heading">
+                        {new Date(log.createdAt).toLocaleString('en-IN', {
+                          month: 'short', day: 'numeric', year: 'numeric',
+                          hour: '2-digit', minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </TooltipContent>
             </Tooltip>
