@@ -578,8 +578,6 @@ export default function VehicleDetail() {
               </button>
               <CaretRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" weight="bold" />
               <span className="font-semibold truncate">{extras.licensePlate}</span>
-              <span className="hidden sm:inline mx-1 text-muted-foreground">·</span>
-              <span className="hidden sm:inline font-heading text-xs text-muted-foreground truncate">{vehicle.id}</span>
               <span
                 className={cn(
                   "inline-flex px-2 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wide border shrink-0",
@@ -591,35 +589,28 @@ export default function VehicleDetail() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                className="w-9 h-9 rounded-md flex items-center justify-center transition-all duration-200"
-                style={{
-                  backgroundImage: "linear-gradient(135deg, #04eaaa 0%, #10a6de 100%)",
-                  boxShadow: "0 1px 2px rgba(0,0,0,0.1), 0 4px 12px rgba(4,234,170,0.2)",
-                }}
+              <Button
+                variant="default"
+                size="icon"
                 onClick={() => console.log("Edit vehicle:", vehicle.id)}
                 aria-label="Edit vehicle details"
                 title="Edit Details"
                 data-testid="button-sticky-edit"
               >
-                <PencilSimple className="w-4 h-4 text-[#0a0a0a]" weight="duotone" />
-              </button>
+                <PencilSimple className="w-4 h-4" weight="duotone" />
+              </Button>
 
               <div className="relative">
-                <button
-                  className="w-9 h-9 rounded-md flex items-center justify-center border transition-all duration-200"
-                  style={{
-                    background: "transparent",
-                    borderColor: "hsl(var(--border) / 0.5)",
-                    color: "hsl(var(--foreground))",
-                  }}
+                <Button
+                  variant="outline"
+                  size="icon"
                   onClick={() => setShowStickyActionsMenu(!showStickyActionsMenu)}
                   aria-label="More actions"
                   title="Actions"
                   data-testid="button-sticky-actions"
                 >
                   <DotsThreeVertical className="w-4 h-4" weight="bold" />
-                </button>
+                </Button>
 
                 {showStickyActionsMenu && (
                   <>
