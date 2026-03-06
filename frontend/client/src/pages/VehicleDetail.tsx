@@ -504,7 +504,7 @@ export default function VehicleDetail() {
                 onClick={() => setShowActionsMenu(!showActionsMenu)}
                 data-testid="button-actions-menu"
               >
-                <DotsThreeVertical className="w-4 h-4" weight="duotone" />
+                <DotsThreeVertical className="w-4 h-4" weight="bold" />
                 Actions
               </Button>
 
@@ -618,7 +618,7 @@ export default function VehicleDetail() {
                   title="Actions"
                   data-testid="button-sticky-actions"
                 >
-                  <DotsThreeVertical className="w-4 h-4" weight="duotone" />
+                  <DotsThreeVertical className="w-4 h-4" weight="bold" />
                 </button>
 
                 {showStickyActionsMenu && (
