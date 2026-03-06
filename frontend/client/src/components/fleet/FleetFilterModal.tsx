@@ -156,7 +156,7 @@ function ChecklistGroup({ label, options, selected, onChange }: ChecklistGroupPr
               "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
               isChecked
                 ? "bg-eco-green-500/10 text-foreground"
-                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                : "text-foreground hover:bg-muted/50"
             )}
             data-testid={`filter-${label.toLowerCase()}-${opt.value}`}
           >
@@ -352,7 +352,7 @@ export function FleetFilterModal({
         <div>
           <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
             <div className="px-5 py-4 flex items-start">
-              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Battery Status</span>
+              <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Battery Status</span>
             </div>
             <div className="px-4 py-3">
               <div className="space-y-1">
@@ -374,7 +374,7 @@ export function FleetFilterModal({
                         "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
                         isChecked
                           ? "bg-eco-green-500/10 text-foreground"
-                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                          : "text-foreground hover:bg-muted/50"
                       )}
                       data-testid={`filter-status-${opt.value}`}
                     >
@@ -405,7 +405,7 @@ export function FleetFilterModal({
 
           <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
             <div className="px-5 py-4 flex items-start">
-              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Service</span>
+              <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Service</span>
             </div>
             <div className="px-4 py-3">
               <div className="space-y-1">
@@ -427,7 +427,7 @@ export function FleetFilterModal({
                         "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
                         isChecked
                           ? "bg-eco-green-500/10 text-foreground"
-                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                          : "text-foreground hover:bg-muted/50"
                       )}
                       data-testid={`filter-service-${opt.value}`}
                     >
@@ -458,7 +458,7 @@ export function FleetFilterModal({
 
           <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
             <div className="px-5 py-4 flex items-start">
-              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Manufacturer</span>
+              <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Manufacturer</span>
             </div>
             <div className="px-4 py-3 max-h-[176px] overflow-y-auto scrollbar-thin">
               <ChecklistGroup
@@ -484,7 +484,7 @@ export function FleetFilterModal({
 
           <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
             <div className="px-5 py-4 flex items-start">
-              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Model</span>
+              <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Model</span>
             </div>
             <div className="px-4 py-3 max-h-[176px] overflow-y-auto scrollbar-thin">
               <ChecklistGroup
@@ -498,7 +498,7 @@ export function FleetFilterModal({
 
           <div className="grid grid-cols-[160px_1fr]">
             <div className="px-5 py-4 flex items-start">
-              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Battery Health</span>
+              <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Battery Health</span>
             </div>
             <div className="px-4 py-3">
               <RangeSlider
