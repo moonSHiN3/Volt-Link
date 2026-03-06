@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Search, Calendar } from 'lucide-react';
 import {
   DownloadSimple,
@@ -8,6 +8,12 @@ import {
   FileText as PhFileText,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
 import { usePageEnter } from '@/hooks/usePageEnter';
@@ -57,7 +63,7 @@ function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus
   };
   return (
     <span className={cn(
-      'inline-flex px-2 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wide border',
+      'inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border',
       styles[status]
     )}>
       {labels[status]}
@@ -66,31 +72,14 @@ function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus
 }
 
 function LogTableRow({ log }: { log: DriverComplianceLog }) {
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 });
-  const iconRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseEnter = () => {
-    if (iconRef.current) {
-      const rect = iconRef.current.getBoundingClientRect();
-      setTooltipPos({
-        top: rect.top - 8,
-        left: rect.left + rect.width / 2,
-      });
-    }
-    setShowTooltip(true);
-  };
-
   const stationName = log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown';
-  const energy = 0; // Backend handles total energy via Analytics now, no individual session kWh here in Compliance Logs yet
+  const energy = 0;
   const cost = log.recommendation?.predictedCost || 0;
-
-  // Inverse logic for the UI view (we show potential loss if non-compliant)
   const potentialLoss = log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0;
 
   return (
     <tr
-      className="border-b border-border/20 hover:bg-muted/20 transition-colors"
+      className="border-b border-border/30 hover:bg-muted/30 transition-colors"
       data-testid={`row-log-${log.id}`}
     >
       <td className="p-4">
@@ -99,57 +88,50 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
         </span>
       </td>
 
-      <td className="p-4">
-        <span className="text-sm">{log.user?.name || '—'}</span>
+      <td className="p-4 text-neutral-teal-300 text-sm">
+        {log.user?.name || '—'}
       </td>
 
-      <td className="p-4">
-        <span className="text-sm">{stationName}</span>
+      <td className="p-4 text-neutral-teal-300 text-sm">
+        {stationName}
       </td>
 
       <td className="p-4">
         <div className="flex items-center gap-2">
           <StatusBadge status={log.complianceStatus} />
           {log.complianceStatus === 'non_compliant' && log.reason && (
-            <div className="relative">
-              <div
-                ref={iconRef}
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={() => setShowTooltip(false)}
-                className="cursor-help flex-shrink-0"
-                data-testid={`icon-decline-info-${log.id}`}
-              >
-                <PhInfo className="w-4 h-4 text-volt-warning-red" weight="duotone" />
-              </div>
-              {showTooltip && (
-                <div
-                  className="fixed z-[10000] -translate-x-1/2 -translate-y-full"
-                  style={{ top: tooltipPos.top, left: tooltipPos.left }}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  className="text-volt-warning-red hover:text-foreground transition-colors cursor-help flex-shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                  data-testid={`icon-decline-info-${log.id}`}
                 >
-                  <div className="voltlink-data-tooltip rounded-sm overflow-hidden w-64">
-                    <div className="px-4 pt-3 pb-3">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#ff4444] mb-2 font-heading">
-                        Decline Reason
-                      </h4>
-                      <p className="text-sm text-[#F2F5F7] mb-2">{log.reason}</p>
-                      <p className="text-xs text-[#7A8D9A] font-heading">{new Date(log.createdAt).toLocaleString()}</p>
-                    </div>
-                  </div>
+                  <PhInfo className="w-4 h-4" weight="duotone" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="voltlink-data-tooltip min-w-[200px] !p-0 !rounded-sm">
+                <div className="px-3 pt-2.5 pb-2.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#ff4444] mb-2 font-heading">
+                    Decline Reason
+                  </h4>
+                  <p className="text-sm text-[#F2F5F7] mb-2">{log.reason}</p>
+                  <p className="text-xs text-[#7A8D9A] font-heading">{new Date(log.createdAt).toLocaleString()}</p>
                 </div>
-              )}
-            </div>
+              </TooltipContent>
+            </Tooltip>
           )}
         </div>
       </td>
 
       <td className="p-4">
-        <span className="font-semibold font-display tabular-nums tabular-nums text-sm">
+        <span className="font-semibold font-display tabular-nums text-sm">
           {energy > 0 ? energy.toFixed(1) : '—'}
         </span>
       </td>
 
       <td className="p-4">
-        <span className="font-semibold font-display tabular-nums tabular-nums text-sm">
+        <span className="font-semibold font-display tabular-nums text-sm">
           {cost > 0 ? `₹${cost.toFixed(2)}` : (
             <span className="text-muted-foreground">—</span>
           )}
@@ -158,7 +140,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
 
       <td className="p-4">
         {potentialLoss > 0 ? (
-          <span className="font-semibold font-display tabular-nums tabular-nums text-sm text-volt-warning-red">
+          <span className="font-semibold font-display tabular-nums text-sm text-volt-warning-red">
             ₹{potentialLoss.toFixed(2)}
           </span>
         ) : (
@@ -166,8 +148,8 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
         )}
       </td>
 
-      <td className="p-4">
-        <span className="text-xs text-muted-foreground font-display tabular-nums tabular-nums">
+      <td className="p-4 text-neutral-teal-300 text-sm">
+        <span className="font-display tabular-nums">
           {new Date(log.createdAt).toLocaleString('en-IN', {
             month: 'short', day: 'numeric', year: 'numeric',
             hour: '2-digit', minute: '2-digit',
@@ -235,7 +217,7 @@ export default function FleetLogs() {
   }, [logsData, searchQuery]);
 
   const totalPages = pagination?.totalPages || 1;
-  const paginatedLogs = filteredLogs; // Server already paginates, we just apply local quick filters on the current page for instant UX or trigger refetch if we wanted full backend search.
+  const paginatedLogs = filteredLogs;
 
   useEffect(() => { setCurrentPage(1); }, [searchQuery, statusFilter, dateFilter]);
 
@@ -429,9 +411,7 @@ export default function FleetLogs() {
         />
       </div>
 
-      <div className="card-with-corners overflow-hidden">
-        <div className="corner-accents" />
-
+      <Card className="rounded-lg overflow-hidden mb-8">
         {isLoading ? (
           <div className="p-16 text-center">
             <ArrowsClockwise className="w-10 h-10 mx-auto mb-4 text-muted-foreground animate-spin" weight="duotone" />
@@ -450,32 +430,32 @@ export default function FleetLogs() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border/40">
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
+                  <tr className="border-b border-border/50">
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Vehicle ID
                     </th>
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Driver
                     </th>
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Station
                     </th>
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Driver Response
                     </th>
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Energy (kWh)
                     </th>
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Cost
                     </th>
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Potential Loss
                     </th>
-                    <th className="text-left p-4 text-micro font-semibold uppercase tracking-wider text-muted-foreground">
-                      Date &amp; Time
+                    <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Date & Time
                     </th>
                   </tr>
                 </thead>
@@ -487,7 +467,7 @@ export default function FleetLogs() {
               </table>
             </div>
 
-            <div className="p-4 border-t border-border/40">
+            <div className="p-4 border-t border-border/50">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
                   Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, pagination?.total || 0)} of {pagination?.total || 0} logs
@@ -496,7 +476,7 @@ export default function FleetLogs() {
             </div>
           </>
         )}
-      </div>
+      </Card>
 
       {totalPages > 1 && (
         <VehiclePagination
