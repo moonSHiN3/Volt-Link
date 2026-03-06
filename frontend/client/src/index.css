@@ -1535,6 +1535,21 @@
 
   .no-default-active-elevate {}
 
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--neutral-teal-700)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--neutral-teal-700));
+    border-radius: 4px;
+  }
+
 
   /**
    * Toggleable backgrounds go behind the content. Hoverable/active goes on top.
