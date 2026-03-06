@@ -10,7 +10,7 @@ export function VehiclePagination({ currentPage, totalPages, onPageChange }: Veh
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <div className="flex items-center justify-center gap-3 mt-8" data-testid="section-vm-pagination">
+    <nav className="flex items-center justify-center gap-3 mt-8" data-testid="section-vm-pagination" aria-label="Pagination" role="navigation">
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
@@ -33,6 +33,7 @@ export function VehiclePagination({ currentPage, totalPages, onPageChange }: Veh
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
               }
             `}
+            aria-current={page === currentPage ? "page" : undefined}
             data-testid={`button-page-${page}`}
           >
             {page}
@@ -49,6 +50,6 @@ export function VehiclePagination({ currentPage, totalPages, onPageChange }: Veh
       >
         <ChevronRight className="w-4 h-4" />
       </button>
-    </div>
+    </nav>
   );
 }

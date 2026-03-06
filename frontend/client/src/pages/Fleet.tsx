@@ -457,19 +457,26 @@ export default function Fleet() {
     }
   }, [sortColumn, sortDirection]);
 
+  const hasFilters = hasActiveFilters(fleetFilters) || searchQuery.trim().length > 0;
+
   const filteredVehicles = useMemo(() => {
-    let filtered = searchVehicles(mockVehiclesExtended, searchQuery);
+    const source = hasFilters ? allVehicles : mockVehiclesExtended;
+    let filtered = searchVehicles(source, searchQuery);
     filtered = applyFleetFilters(filtered, fleetFilters);
     if (sortColumn) {
       return sortVehicles(filtered, sortColumn, sortDirection);
     }
     return filtered;
-  }, [mockVehiclesExtended, searchQuery, fleetFilters, sortColumn, sortDirection]);
+  }, [mockVehiclesExtended, allVehicles, searchQuery, fleetFilters, sortColumn, sortDirection, hasFilters]);
 
   const filterPills = useMemo(() => getActiveFilterPills(fleetFilters), [fleetFilters]);
 
-  const totalPages = pagination?.totalPages || 1;
-  const paginatedVehicles = filteredVehicles;
+  const totalPages = hasFilters
+    ? Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE)
+    : Math.max(pagination?.totalPages ?? 1, Math.ceil((pagination?.total ?? 0) / ITEMS_PER_PAGE));
+  const paginatedVehicles = hasFilters
+    ? filteredVehicles.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+    : filteredVehicles;
 
   useEffect(() => {
     setCurrentPage(1);
