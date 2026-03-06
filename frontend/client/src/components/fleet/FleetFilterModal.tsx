@@ -338,7 +338,7 @@ export function FleetFilterModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[600px] bg-card border-neutral-teal-800 p-0 gap-0">
+      <DialogContent className="sm:max-w-[600px] p-0 gap-0">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <PhFaders weight="duotone" className="w-5 h-5 text-eco-green-500" />
