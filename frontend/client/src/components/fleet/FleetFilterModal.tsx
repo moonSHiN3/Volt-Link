@@ -205,7 +205,7 @@ function RangeSlider({ range, onChange, min, max, unit }: RangeSliderProps) {
   return (
     <div>
       <div className="flex items-center justify-end mb-3">
-        <span className="font-display tabular-nums text-sm text-muted-foreground">
+        <span className="font-display tabular-nums text-base text-muted-foreground">
           {range[0]}{unit} — {range[1]}{unit}
         </span>
       </div>
@@ -524,7 +524,7 @@ export function FleetFilterModal({
             Reset All
           </Button>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground font-display tabular-nums">
+            <span className="text-base text-muted-foreground font-display tabular-nums">
               {matchCount} vehicle{matchCount !== 1 ? "s" : ""}
             </span>
             <Button
