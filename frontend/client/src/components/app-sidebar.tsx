@@ -13,6 +13,7 @@ import {
   Sliders,
   CurrencyCircleDollar,
   CaretUp,
+  Coins,
 } from "@phosphor-icons/react";
 import { useLocation, Link } from "wouter";
 import {
@@ -40,6 +41,7 @@ const mainNav = [
   { title: "Vehicle Management", url: "/fleet", icon: Car },
   { title: "Fleet Logs", url: "/fleet/logs", icon: FileText },
   { title: "Drivers", url: "/drivers", icon: Users },
+  { title: "Energy Credits", url: "/credits", icon: Coins },
 ];
 
 const insightNav = [

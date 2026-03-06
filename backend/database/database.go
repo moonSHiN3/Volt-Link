@@ -55,6 +55,10 @@ func Migrate() {
 		&models.StationRating{},
 		&models.StationIssueReport{},
 		&models.SustainabilityScore{},
+		&models.FleetCreditAccount{},
+		&models.FleetCreditLedgerEntry{},
+		&models.FleetCreditTransfer{},
+		&models.FleetCreditApplication{},
 	)
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)

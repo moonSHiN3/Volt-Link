@@ -2,7 +2,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { mapVehicle, mapStation, mapRecommendation, mapFleetAnalytics, mapSession, mapComplianceLog } from '@/lib/api';
 import type {
   Vehicle, ChargingStation, Recommendation, FleetAnalytics, CostDataPoint, UsageDataPoint, Alert, ExtendedVehicle,
-  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecastResponse, CPODemandForecast, DiscomCreditSummary, EnergySource, PaginatedResponse
+  DiscomDashboardInsights, DiscomPowerGeneration, CPOConsumption, DiscomRevenue, DiscomDemandForecastResponse, CPODemandForecast, DiscomCreditSummary, EnergySource, PaginatedResponse,
+  FleetCreditsOverview, FleetCreditsEarnings, FleetCreditsBalance, FleetCreditLedgerEntry, FleetCreditTransfer, FleetCreditApplication,
+  Fleet
 } from '@/shared/types';
 
 export function useVehicles(page: number = 1, pageSize: number = 20, status?: string) {
@@ -412,4 +414,276 @@ export function useEnergySources() {
       return json?.data || [];
     }
   });
+}
+
+// Fleet ONDC Credits Dashboard
+const FLEET_ID = 'FLEET001';
+
+export interface FleetBalanceRow {
+  fleet_id: string;
+  fleet_name: string;
+  current_balance: number;
+  available_balance: number;
+}
+
+export function useFleetBalances() {
+  return useQuery<FleetBalanceRow[]>({
+    queryKey: ['/api/v1/credits/fleet-balances'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/credits/fleet-balances');
+      if (!res.ok) throw new Error('Failed to fetch fleet balances');
+      return res.json();
+    },
+  });
+}
+
+export function useFleets(pageSize: number = 100) {
+  return useQuery<PaginatedResponse<Fleet>>({
+    queryKey: ['/api/v1/fleets', pageSize],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets?page=1&page_size=${pageSize}`);
+      if (!res.ok) throw new Error('Failed to fetch fleets');
+      const json = await res.json();
+      return {
+        data: json?.data || [],
+        pagination: json?.pagination || { page: 1, pageSize, total: json?.pagination?.total ?? 0, totalPages: json?.pagination?.total_pages ?? 1 },
+      };
+    },
+  });
+}
+
+export function useFleetCreditsOverview(fleetId: string = FLEET_ID) {
+  return useQuery<FleetCreditsOverview>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'overview'],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/overview`);
+      if (!res.ok) throw new Error('Failed to fetch credits overview');
+      return res.json();
+    }
+  });
+}
+
+export function useFleetCreditsEarnings(fleetId: string = FLEET_ID, startDate?: string, endDate?: string) {
+  return useQuery<FleetCreditsEarnings>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'earnings', startDate, endDate],
+    queryFn: async () => {
+      let url = `/api/v1/fleets/${fleetId}/credits/earnings`;
+      const params = new URLSearchParams();
+      if (startDate) params.append('start_date', startDate);
+      if (endDate) params.append('end_date', endDate);
+      const str = params.toString();
+      if (str) url += `?${str}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch credits earnings');
+      return res.json();
+    }
+  });
+}
+
+export function useFleetSessionCredits(
+  fleetId: string = FLEET_ID,
+  page: number = 1,
+  pageSize: number = 20,
+  filters?: { vehicle_id?: string; station?: string; from?: string; to?: string }
+) {
+  return useQuery<PaginatedResponse<FleetSessionCredit>>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'sessions', page, pageSize, filters],
+    queryFn: async () => {
+      const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+      if (filters?.vehicle_id) params.append('vehicle_id', filters.vehicle_id);
+      if (filters?.station) params.append('station', filters.station);
+      if (filters?.from) params.append('from', filters.from);
+      if (filters?.to) params.append('to', filters.to);
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/sessions?${params}`);
+      if (!res.ok) throw new Error('Failed to fetch session credits');
+      const json = await res.json();
+      return {
+        data: (json?.data || []).map((s: any) => ({
+          ...s,
+          start_time: s.start_time,
+          credits_earned: s.credits_earned ?? 0,
+          vehicle: s.vehicle,
+        })),
+        pagination: json?.pagination ? {
+          page: json.pagination.page,
+          pageSize: json.pagination.page_size,
+          total: json.pagination.total,
+          totalPages: json.pagination.total_pages,
+        } : { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+      };
+    }
+  });
+}
+
+export function useFleetCreditsBalance(fleetId: string = FLEET_ID, days: number = 30) {
+  return useQuery<FleetCreditsBalance>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'balance', days],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/balance?days=${days}`);
+      if (!res.ok) throw new Error('Failed to fetch credits balance');
+      return res.json();
+    }
+  });
+}
+
+export function useFleetCreditsLedger(
+  fleetId: string = FLEET_ID,
+  page: number = 1,
+  pageSize: number = 20,
+  filters?: { type?: string; from?: string; to?: string }
+) {
+  return useQuery<PaginatedResponse<FleetCreditLedgerEntry>>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'ledger', page, pageSize, filters],
+    queryFn: async () => {
+      const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+      if (filters?.type) params.append('type', filters.type);
+      if (filters?.from) params.append('from', filters.from);
+      if (filters?.to) params.append('to', filters.to);
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/ledger?${params}`);
+      if (!res.ok) throw new Error('Failed to fetch ledger');
+      const json = await res.json();
+      return {
+        data: json?.data || [],
+        pagination: json?.pagination ? {
+          page: json.pagination.page,
+          pageSize: json.pagination.page_size,
+          total: json.pagination.total,
+          totalPages: json.pagination.total_pages,
+        } : { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+      };
+    }
+  });
+}
+
+export function useFleetCreditsTransfers(fleetId: string = FLEET_ID, page: number = 1, pageSize: number = 20) {
+  return useQuery<PaginatedResponse<FleetCreditTransfer>>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'transfers', page, pageSize],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/transfers?page=${page}&page_size=${pageSize}`);
+      if (!res.ok) throw new Error('Failed to fetch transfers');
+      const json = await res.json();
+      return {
+        data: json?.data || [],
+        pagination: json?.pagination || { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+      };
+    }
+  });
+}
+
+export function useFleetCreditsApplications(fleetId: string = FLEET_ID, page: number = 1, pageSize: number = 20) {
+  return useQuery<PaginatedResponse<FleetCreditApplication>>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'applications', page, pageSize],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/applications?page=${page}&page_size=${pageSize}`);
+      if (!res.ok) throw new Error('Failed to fetch applications');
+      const json = await res.json();
+      return {
+        data: json?.data || [],
+        pagination: json?.pagination || { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+      };
+    }
+  });
+}
+
+export function useFleetCreditsMarketRate(fleetId: string = FLEET_ID) {
+  return useQuery<{ rate_per_credit: number; currency: string }>({
+    queryKey: ['/api/v1/fleets', fleetId, 'credits', 'market-rate'],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/market-rate`);
+      if (!res.ok) throw new Error('Failed to fetch market rate');
+      return res.json();
+    }
+  });
+}
+
+export function useFleetCreditsEarnMutation(fleetId: string = FLEET_ID) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { session_id: string; amount: number; cpo_id?: string; description?: string }) => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/earn`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error((e as any).error || 'Failed to record credits');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['/api/v1/fleets', fleetId, 'credits'] });
+    },
+  });
+}
+
+export function useFleetCreditsApplyMutation(fleetId: string = FLEET_ID) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { amount: number; session_id?: string; recharge_ref?: string; business_rule?: string }) => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error((e as any).error || 'Failed to apply credits');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['/api/v1/fleets', fleetId, 'credits'] });
+    },
+  });
+}
+
+export function useFleetCreditsTransferMutation(fleetId: string = FLEET_ID) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { to_fleet_id: string; amount: number; description?: string; from_vehicle_id?: number; to_vehicle_id?: number }) => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error((e as any).error || 'Failed to transfer');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['/api/v1/fleets', fleetId, 'credits'] });
+    },
+  });
+}
+
+export function useFleetCreditsSellMutation(fleetId: string = FLEET_ID) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { amount: number; description?: string }) => {
+      const res = await fetch(`/api/v1/fleets/${fleetId}/credits/sell`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error((e as any).error || 'Failed to sell credits');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['/api/v1/fleets', fleetId, 'credits'] });
+    },
+  });
+}
+
+export function getFleetCreditsLedgerExportUrl(fleetId: string = FLEET_ID, from?: string, to?: string): string {
+  const params = new URLSearchParams();
+  if (from) params.append('from', from);
+  if (to) params.append('to', to);
+  const q = params.toString();
+  return `/api/v1/fleets/${fleetId}/credits/ledger/export${q ? `?${q}` : ''}`;
 }

@@ -21,6 +21,7 @@ type Session struct {
 	SessionType         string     `json:"session_type" gorm:"type:text;default:'CHARGING'"` // CHARGING or V2G
 	Status              string     `json:"status" gorm:"type:text;default:'active'"`
 	CarbonSavedKg       float64    `json:"carbon_saved_kg" gorm:"type:numeric;default:0"`
+	CreditsEarned       float64    `json:"credits_earned" gorm:"type:numeric;default:0"` // ONDC credits from CPO for this session
 
 	Vehicle   *Vehicle   `json:"vehicle,omitempty" gorm:"foreignKey:VehicleID"`
 	Booking   *Booking   `json:"booking,omitempty" gorm:"foreignKey:BookingID;constraint:OnDelete:SET NULL"`

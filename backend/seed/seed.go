@@ -22,6 +22,7 @@ func Run(db *gorm.DB) {
         seedOperationalData(db)
         seedForecastsAndAnalytics(db)
         seedB2CFeatures(db)
+        seedFleetCredits(db)
 
         fmt.Println("Database seeding completed!")
 }
@@ -414,6 +415,7 @@ func seedSessions(db *gorm.DB) {
                         Status:              status,
                         CarbonSavedKg:       carbonSaved,
                 }
+                // CreditsEarned set below by caller where needed
 
                 if startOffset != nil {
                         s.StartTime = now.Add(*startOffset)
@@ -1365,4 +1367,50 @@ func buildVehicleIDMap(db *gorm.DB) map[string]*uint {
         }
 
         return result
+}
+
+func seedFleetCredits(db *gorm.DB) {
+        const fleetID = "FLEET001"
+        var acc models.FleetCreditAccount
+        if err := db.FirstOrCreate(&acc, models.FleetCreditAccount{FleetID: fleetID}).Error; err != nil {
+                log.Printf("Fleet credits seed: %v", err)
+                return
+        }
+
+        var count int64
+        db.Model(&models.FleetCreditLedgerEntry{}).Where("fleet_id = ?", fleetID).Count(&count)
+        if count > 0 {
+                return
+        }
+
+        now := time.Now()
+        entries := []models.FleetCreditLedgerEntry{
+                {FleetID: fleetID, OrderID: "EARN-SEED-1", Counterparty: "CPO-Statiq", CreditAmount: 24.5, TransactionType: "earn", ReferenceSessionID: "SES001", Description: "Credits from charging session", CreatedAt: now.Add(-2 * time.Hour)},
+                {FleetID: fleetID, OrderID: "EARN-SEED-2", Counterparty: "CPO-TataPower", CreditAmount: 42.0, TransactionType: "earn", ReferenceSessionID: "SES002", Description: "Credits from charging session", CreatedAt: now.Add(-5 * time.Hour)},
+                {FleetID: fleetID, OrderID: "EARN-SEED-3", Counterparty: "CPO-Ather", CreditAmount: 8.5, TransactionType: "earn", ReferenceSessionID: "SES003", Description: "Credits from charging session", CreatedAt: now.Add(-1 * time.Hour)},
+                {FleetID: fleetID, OrderID: "EARN-SEED-4", Counterparty: "CPO-Statiq", CreditAmount: 25.0, TransactionType: "earn", ReferenceSessionID: "SES004", Description: "Credits from charging session", CreatedAt: now.Add(-48 * time.Hour)},
+                {FleetID: fleetID, OrderID: "EARN-SEED-5", Counterparty: "CPO-TataPower", CreditAmount: 4.5, TransactionType: "earn", ReferenceSessionID: "SES005", Description: "Credits from charging session", CreatedAt: now.Add(-30 * time.Minute)},
+        }
+        for i := range entries {
+                if err := db.Create(&entries[i]).Error; err != nil {
+                        log.Printf("Fleet credit ledger entry: %v", err)
+                        continue
+                }
+        }
+
+        var total float64
+        for _, e := range entries {
+                total += e.CreditAmount
+        }
+        db.Model(&acc).Updates(map[string]interface{}{
+                "current_balance":   total,
+                "available_balance": total,
+        })
+
+        // Set credits_earned on sessions so session credits API returns data
+        db.Model(&models.Session{}).Where("id = ?", "SES001").Update("credits_earned", 24.5)
+        db.Model(&models.Session{}).Where("id = ?", "SES002").Update("credits_earned", 42.0)
+        db.Model(&models.Session{}).Where("id = ?", "SES003").Update("credits_earned", 8.5)
+        db.Model(&models.Session{}).Where("id = ?", "SES004").Update("credits_earned", 25.0)
+        db.Model(&models.Session{}).Where("id = ?", "SES005").Update("credits_earned", 4.5)
 }

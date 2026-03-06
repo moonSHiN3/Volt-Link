@@ -63,6 +63,21 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/fleets/:id/action-recommendations", handlers.GetFleetActionRecommendations)
 		v1.POST("/fleets/:id/action-recommendations", handlers.CreateFleetActionRecommendation)
 
+		// Fleet ONDC Credits Dashboard
+		v1.GET("/fleets/:id/credits/overview", handlers.GetCreditsOverview)
+		v1.GET("/fleets/:id/credits/earnings", handlers.GetCreditsEarnings)
+		v1.GET("/fleets/:id/credits/sessions", handlers.GetSessionCredits)
+		v1.GET("/fleets/:id/credits/balance", handlers.GetCreditsBalance)
+		v1.GET("/fleets/:id/credits/applications", handlers.GetCreditApplications)
+		v1.GET("/fleets/:id/credits/transfers", handlers.GetCreditTransfers)
+		v1.GET("/fleets/:id/credits/ledger", handlers.GetCreditsLedger)
+		v1.GET("/fleets/:id/credits/ledger/export", handlers.ExportLedgerCSV)
+		v1.GET("/fleets/:id/credits/market-rate", handlers.GetCreditsMarketRate)
+		v1.POST("/fleets/:id/credits/earn", handlers.FleetCreditsEarn)
+		v1.POST("/fleets/:id/credits/apply", handlers.ApplyCredits)
+		v1.POST("/fleets/:id/credits/transfer", handlers.FleetCreditsTransfer)
+		v1.POST("/fleets/:id/credits/sell", handlers.FleetCreditsSell)
+
 		v1.GET("/vehicles", handlers.GetVehicles)
 
 		v1.GET("/vehicles/:id", handlers.GetVehicle)
@@ -110,6 +125,8 @@ func SetupRouter() *gin.Engine {
 
 		v1.GET("/energy-credit-accounts", handlers.GetEnergyCreditAccounts)
 		v1.GET("/energy-credit-accounts/:id", handlers.GetEnergyCreditAccount)
+
+		v1.GET("/credits/fleet-balances", handlers.GetAllFleetCreditBalances)
 
 		discom := v1.Group("/discoms/:discom_id")
 		{

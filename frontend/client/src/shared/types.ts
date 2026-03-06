@@ -285,3 +285,77 @@ export interface EnergySource {
   is_active: boolean;
   created_at: string;
 }
+
+// Fleet ONDC Energy Credits (dashboard)
+export interface FleetCreditsOverview {
+  current_balance: number;
+  available_balance: number;
+  pending_balance: number;
+  total_credits_earned: number;
+  total_credits_used: number;
+  credits_earned_today: number;
+  credits_earned_week: number;
+  liquidity_usable: number;
+  liquidity_pending: number;
+}
+
+export interface FleetCreditsEarnings {
+  credits_earned_today: number;
+  credits_earned_week: number;
+  total_earned: number;
+  series: { date: string; amount: number }[];
+}
+
+export interface FleetSessionCredit {
+  id: string;
+  start_time: string;
+  end_time?: string;
+  station_name: string;
+  vehicle_id: number;
+  credits_earned: number;
+  kwh?: number;
+  status: string;
+  session_type: string;
+  vehicle?: { id: number; license_plate?: string };
+}
+
+export interface FleetCreditsBalance {
+  current_balance: number;
+  available_balance: number;
+  pending_balance: number;
+  trend: { date: string; balance: number }[];
+}
+
+export interface FleetCreditLedgerEntry {
+  id: number;
+  fleet_id: string;
+  order_id: string;
+  counterparty: string;
+  credit_amount: number;
+  debit_amount: number;
+  transaction_type: string;
+  reference_session_id: string;
+  description: string;
+  created_at: string;
+}
+
+export interface FleetCreditTransfer {
+  id: number;
+  from_fleet_id: string;
+  to_fleet_id: string;
+  amount: number;
+  status: 'pending' | 'completed' | 'failed';
+  description: string;
+  created_at: string;
+  completed_at?: string;
+}
+
+export interface FleetCreditApplication {
+  id: number;
+  fleet_id: string;
+  session_id: string;
+  recharge_ref: string;
+  amount: number;
+  business_rule: string;
+  created_at: string;
+}

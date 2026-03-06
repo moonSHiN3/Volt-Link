@@ -5,7 +5,7 @@ import "time"
 type Vehicle struct {
 	ID                 uint       `json:"id" gorm:"primaryKey;autoIncrement"`
 	FleetID            string     `json:"fleet_id" gorm:"type:text;not null"`
-	LicensePlate       string     `json:"license_plate" gorm:"type:text;not null;index"`
+	LicensePlate       string     `json:"license_plate" gorm:"type:text;not null;default:'';index"`
 	Make               string     `json:"make,omitempty" gorm:"type:text"`
 	Model              string     `json:"model,omitempty" gorm:"type:text"`
 	BatteryCapacityKwh float64    `json:"battery_capacity_kwh" gorm:"type:numeric"`
