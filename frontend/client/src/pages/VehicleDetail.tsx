@@ -382,6 +382,8 @@ export default function VehicleDetail() {
   useDocumentTitle(vehicle ? `${vehicle.licensePlate || vehicle.id} — Vehicle Detail` : "Vehicle Detail");
   usePageEnter();
 
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setStickyVisible(false);
     const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
@@ -389,31 +391,17 @@ export default function VehicleDetail() {
   }, [vehicleId]);
 
   useEffect(() => {
-    const scrollRoot = document.querySelector(".overflow-y-auto") as HTMLElement | null;
-    if (!scrollRoot) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
 
-    let threshold = 0;
-
-    const computeThreshold = () => {
-      const el = headerRef.current;
-      if (!el) return;
-      const headerBottom = el.offsetTop + el.offsetHeight;
-      const pageHeaderHeight = 60;
-      threshold = Math.max(0, headerBottom - pageHeaderHeight);
-    };
-
-    const tid = setTimeout(computeThreshold, 100);
-
-    const handleScroll = () => {
-      if (threshold <= 0) computeThreshold();
-      setStickyVisible(scrollRoot.scrollTop > threshold && threshold > 0);
-    };
-
-    scrollRoot.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      clearTimeout(tid);
-      scrollRoot.removeEventListener("scroll", handleScroll);
-    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setStickyVisible(!entry.isIntersecting);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, [vehicleId, vehicle]);
 
   if (isLoading) {
@@ -660,6 +648,7 @@ export default function VehicleDetail() {
             </div>
           </div>
         </header>
+        <div ref={sentinelRef} className="h-px -mt-px" aria-hidden="true" />
 
         <div className="tab-group mb-8">
           {TABS.map((tab) => (
