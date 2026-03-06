@@ -4,6 +4,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { useExtendedVehicle } from "@/hooks/useApi";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   ChevronRight,
@@ -453,8 +454,8 @@ export default function VehicleDetail() {
 
   return (
     <>
-      <div className="page-container">
-        <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
+      <div className="page-container !pt-0">
+        <nav className="flex items-center gap-2 text-sm mb-6 pt-6" aria-label="Breadcrumb">
           <button
             onClick={() => navigate("/fleet")}
             className="text-muted-foreground hover:text-foreground transition-colors font-medium"
@@ -470,44 +471,45 @@ export default function VehicleDetail() {
           <div className="flex items-center gap-4">
             <div>
               <div className="flex items-center gap-3 mb-1 flex-wrap">
-                <h1 className="text-heading-2xl font-heading" data-testid="text-vehicle-id">
+                <h1 className="text-xl font-heading" data-testid="text-vehicle-id">
                   {extras.licensePlate}
                 </h1>
-                <span
+                <Badge
+                  variant="outline"
                   className={cn(
-                    "inline-flex px-3 py-1 rounded-full text-micro font-semibold uppercase tracking-wide border",
+                    "uppercase tracking-wide",
                     badgeStyleClass
                   )}
                   data-testid="badge-vehicle-status"
                 >
                   {badgeLabel}
-                </span>
+                </Badge>
               </div>
               <p className="text-sm text-muted-foreground tracking-[0.02em]">
-                {extras.year} · {extras.licensePlate} · {extras.color}
+                {extras.year} · {extras.color}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              className="btn-primary"
+            <Button
+              variant="default"
               onClick={() => console.log("Edit vehicle:", vehicle.id)}
               data-testid="button-edit-vehicle"
             >
               <Edit className="w-4 h-4" />
               Edit Details
-            </button>
+            </Button>
 
             <div className="relative">
-              <button
-                className="btn-secondary"
+              <Button
+                variant="outline"
                 onClick={() => setShowActionsMenu(!showActionsMenu)}
                 data-testid="button-actions-menu"
               >
                 <MoreVertical className="w-4 h-4" />
                 Actions
-              </button>
+              </Button>
 
               {showActionsMenu && (
                 <>
