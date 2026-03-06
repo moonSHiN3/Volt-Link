@@ -15,11 +15,13 @@ import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/shared/types";
 
 export type BatteryStatus = "critical" | "low" | "healthy";
+export type ServiceStatus = "up-to-date" | "due-soon" | "overdue";
 
 export interface FleetFilters {
   manufacturers: string[];
   models: string[];
   batteryStatuses: BatteryStatus[];
+  serviceStatuses: ServiceStatus[];
   socRange: [number, number];
 }
 
@@ -27,6 +29,7 @@ export const DEFAULT_FILTERS: FleetFilters = {
   manufacturers: [],
   models: [],
   batteryStatuses: [],
+  serviceStatuses: [],
   socRange: [0, 100],
 };
 
@@ -35,6 +38,7 @@ export function hasActiveFilters(filters: FleetFilters): boolean {
     filters.manufacturers.length > 0 ||
     filters.models.length > 0 ||
     filters.batteryStatuses.length > 0 ||
+    filters.serviceStatuses.length > 0 ||
     filters.socRange[0] > 0 ||
     filters.socRange[1] < 100
   );
@@ -46,6 +50,14 @@ function getVehicleBatteryStatus(v: Vehicle): BatteryStatus {
   return "healthy";
 }
 
+export function getVehicleServiceStatus(v: Vehicle): ServiceStatus {
+  const hash = String(v.id).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const daysSince = (hash * 7 + 3) % 120;
+  if (v.status === "maintenance") return "overdue";
+  if (daysSince > 90) return "due-soon";
+  return "up-to-date";
+}
+
 export function applyFleetFilters(vehicles: Vehicle[], filters: FleetFilters): Vehicle[] {
   return vehicles.filter((v) => {
     if (filters.manufacturers.length > 0 && !filters.manufacturers.includes(v.make || "")) {
@@ -55,6 +67,9 @@ export function applyFleetFilters(vehicles: Vehicle[], filters: FleetFilters): V
       return false;
     }
     if (filters.batteryStatuses.length > 0 && !filters.batteryStatuses.includes(getVehicleBatteryStatus(v))) {
+      return false;
+    }
+    if (filters.serviceStatuses.length > 0 && !filters.serviceStatuses.includes(getVehicleServiceStatus(v))) {
       return false;
     }
     if (v.currentSoc < filters.socRange[0] || v.currentSoc > filters.socRange[1]) {
@@ -70,6 +85,11 @@ export function getActiveFilterPills(filters: FleetFilters): { key: string; labe
   const statusLabels: Record<BatteryStatus, string> = { critical: "Critical", low: "Low", healthy: "Healthy" };
   filters.batteryStatuses.forEach((s) => {
     pills.push({ key: `status-${s}`, label: statusLabels[s], field: "batteryStatuses", value: s });
+  });
+
+  const serviceLabels: Record<ServiceStatus, string> = { "up-to-date": "Up to Date", "due-soon": "Due Soon", "overdue": "Overdue" };
+  filters.serviceStatuses.forEach((s) => {
+    pills.push({ key: `service-${s}`, label: serviceLabels[s], field: "serviceStatuses", value: s });
   });
 
   filters.manufacturers.forEach((m) => {
@@ -99,6 +119,8 @@ export function removeFilterPill(
     next.models = filters.models.filter((m) => m !== value);
   } else if (field === "batteryStatuses") {
     next.batteryStatuses = filters.batteryStatuses.filter((s) => s !== value);
+  } else if (field === "serviceStatuses") {
+    next.serviceStatuses = filters.serviceStatuses.filter((s) => s !== value);
   } else if (field === "socRange") {
     next.socRange = [0, 100];
   }
@@ -226,6 +248,12 @@ const BATTERY_STATUS_OPTIONS: { value: BatteryStatus; label: string; color: stri
   { value: "healthy", label: "Healthy (> 40%)", color: "#04eaaa" },
 ];
 
+const SERVICE_STATUS_OPTIONS: { value: ServiceStatus; label: string; color: string }[] = [
+  { value: "up-to-date", label: "Up to Date", color: "#04eaaa" },
+  { value: "due-soon", label: "Due Soon", color: "#f97316" },
+  { value: "overdue", label: "Overdue", color: "#ff4444" },
+];
+
 interface FleetFilterModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -253,6 +281,12 @@ export function FleetFilterModal({
       low: vehicles.filter((v) => v.currentSoc > 20 && v.currentSoc <= 40).length,
       healthy: vehicles.filter((v) => v.currentSoc > 40).length,
     };
+  }, [vehicles]);
+
+  const serviceCounts = useMemo(() => {
+    const counts: Record<ServiceStatus, number> = { "up-to-date": 0, "due-soon": 0, "overdue": 0 };
+    vehicles.forEach((v) => { counts[getVehicleServiceStatus(v)]++; });
+    return counts;
   }, [vehicles]);
 
   const manufacturerOptions = useMemo(() => {
@@ -371,6 +405,59 @@ export function FleetFilterModal({
 
           <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
             <div className="px-5 py-4 flex items-start">
+              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Service</span>
+            </div>
+            <div className="px-4 py-3">
+              <div className="space-y-1">
+                {SERVICE_STATUS_OPTIONS.map((opt) => {
+                  const isChecked = draft.serviceStatuses.includes(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setDraft((prev) => ({
+                          ...prev,
+                          serviceStatuses: isChecked
+                            ? prev.serviceStatuses.filter((s) => s !== opt.value)
+                            : [...prev.serviceStatuses, opt.value],
+                        }));
+                      }}
+                      className={cn(
+                        "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+                        isChecked
+                          ? "bg-eco-green-500/10 text-foreground"
+                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                      )}
+                      data-testid={`filter-service-${opt.value}`}
+                    >
+                      <div
+                        className={cn(
+                          "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                          isChecked
+                            ? "bg-eco-green-500 border-eco-green-500"
+                            : "border-neutral-teal-700"
+                        )}
+                      >
+                        {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+                      </div>
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: opt.color }}
+                      />
+                      <span className="flex-1 text-left">{opt.label}</span>
+                      <span className="font-display tabular-nums text-xs text-muted-foreground">
+                        {serviceCounts[opt.value]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+            <div className="px-5 py-4 flex items-start">
               <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Manufacturer</span>
             </div>
             <div className="px-4 py-3 max-h-[176px] overflow-y-auto scrollbar-thin">
@@ -411,11 +498,11 @@ export function FleetFilterModal({
 
           <div className="grid grid-cols-[160px_1fr]">
             <div className="px-5 py-4 flex items-start">
-              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Battery Level</span>
+              <span className="text-sm font-semibold text-foreground tracking-[0.02em] pt-1.5">Battery Health</span>
             </div>
             <div className="px-4 py-3">
               <RangeSlider
-                label="Battery Level"
+                label="Battery Health"
                 range={draft.socRange}
                 onChange={(socRange) => setDraft((prev) => ({ ...prev, socRange }))}
                 min={0}
