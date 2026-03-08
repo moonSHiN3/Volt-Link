@@ -14,7 +14,7 @@ export async function registerRoutes(
     createProxyMiddleware({
       target: GO_BACKEND_URL,
       changeOrigin: true,
-      pathRewrite: (path) => path,
+      pathRewrite: (path, req) => `/api${path}`,
       on: {
         proxyReq: fixRequestBody,
       },
