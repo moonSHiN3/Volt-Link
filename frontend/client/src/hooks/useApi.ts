@@ -65,13 +65,13 @@ export function useRecommendations(vehicleId?: string) {
 
 export function useUserBookings(userId?: number) {
   return useQuery<any[]>({
-    queryKey: ['/api/v1/users', userId, 'bookings'],
+    queryKey: ['/api/v1/bookings', { user_id: userId }],
     enabled: !!userId,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/users/${userId}/bookings`);
+      const res = await fetch(`/api/v1/bookings?user_id=${userId}`);
       if (!res.ok) throw new Error('Failed to fetch user bookings');
       const json = await res.json();
-      return json?.data || [];
+      return json?.data ?? [];
     }
   });
 }

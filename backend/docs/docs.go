@@ -15,74 +15,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/b2c/bookings/{id}/cancel": {
-            "post": {
-                "description": "Cancel a booking and apply a penalty if within the penalty window",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Cancel a booking",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Booking ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Cancellation reason",
-                        "name": "cancel",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.CancelBookingRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/b2c/credits/earn": {
             "post": {
                 "description": "Earn ONDC-style credits from a charging or V2G session",
@@ -422,7 +354,7 @@ const docTemplate = `{
         },
         "/bookings": {
             "get": {
-                "description": "Get a paginated list of bookings with optional status filter",
+                "description": "Get a paginated list of bookings with relevant details only. Use query params to filter by user_id and/or status.",
                 "consumes": [
                     "application/json"
                 ],
@@ -434,6 +366,12 @@ const docTemplate = `{
                 ],
                 "summary": "List bookings",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by user ID (omit for all bookings)",
+                        "name": "user_id",
+                        "in": "query"
+                    },
                     {
                         "type": "string",
                         "description": "Filter by status (e.g., pending, active, completed)",
@@ -485,12 +423,12 @@ const docTemplate = `{
                 "summary": "Create a Booking",
                 "parameters": [
                     {
-                        "description": "Booking object",
+                        "description": "Booking creation payload (user_id, vehicle_id, connector_id, booking_time)",
                         "name": "booking",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.Booking"
+                            "$ref": "#/definitions/handlers.CreateBookingRequest"
                         }
                     }
                 ],
@@ -520,7 +458,7 @@ const docTemplate = `{
         },
         "/bookings/{id}": {
             "get": {
-                "description": "Retrieve a specific booking by its ID",
+                "description": "Retrieve relevant booking details by ID (minimal user, vehicle, connector summary)",
                 "consumes": [
                     "application/json"
                 ],
@@ -544,7 +482,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Booking"
+                            "$ref": "#/definitions/handlers.BookingResponse"
                         }
                     },
                     "404": {
@@ -584,12 +522,12 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Updated Booking object",
+                        "description": "Allowed fields: booking_time, status (at least one required)",
                         "name": "booking",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.Booking"
+                            "$ref": "#/definitions/handlers.UpdateBookingRequest"
                         }
                     }
                 ],
@@ -657,6 +595,74 @@ const docTemplate = `{
                         "schema": {
                             "type": "object",
                             "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/bookings/{id}/cancel": {
+            "post": {
+                "description": "Cancel a booking and apply a penalty if within the penalty window",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "b2c"
+                ],
+                "summary": "Cancel a booking",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Booking ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Cancellation reason",
+                        "name": "cancel",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CancelBookingRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
                         }
                     }
                 }
@@ -1386,6 +1392,25 @@ const docTemplate = `{
                 }
             }
         },
+        "/credits/fleet-balances": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "All fleet credit balances",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.FleetBalanceRow"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/discoms/{discom_id}/consumption-records": {
             "get": {
                 "description": "Get a paginated list of aggregated consumption records for a DISCOM.",
@@ -1433,7 +1458,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/discoms/{discom_id}/credit-summaries": {
+        "/discoms/{discom_id}/credit": {
             "get": {
                 "description": "Get aggregated credits tied to ONDC, V2G, Battery, and Green for a DISCOM.",
                 "consumes": [
@@ -3228,6 +3253,396 @@ const docTemplate = `{
                 }
             }
         },
+        "/fleets/{id}/credits/applications": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "List credit applications",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/apply": {
+            "post": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Apply credits to recharge",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/balance": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Fleet credit balance and trend",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 30,
+                        "description": "Days for trend",
+                        "name": "days",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/earn": {
+            "post": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Record credits earned",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/earnings": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Fleet credits earnings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start (YYYY-MM-DD)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End (YYYY-MM-DD)",
+                        "name": "end_date",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/ledger": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Fleet credits ledger",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Transaction type filter",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "From date",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "To date",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/ledger/export": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Export ledger CSV",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "From date",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "To date",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/fleets/{id}/credits/market-rate": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Get market rate",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/overview": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Fleet credits overview",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/sell": {
+            "post": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Sell credits",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/sessions": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Fleet session credits",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Vehicle ID",
+                        "name": "vehicle_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Station name filter",
+                        "name": "station",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "From date YYYY-MM-DD",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "To date YYYY-MM-DD",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/transfer": {
+            "post": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "Transfer credits",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/fleets/{id}/credits/transfers": {
+            "get": {
+                "tags": [
+                    "fleet-credits"
+                ],
+                "summary": "List credit transfers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fleet ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.PaginatedResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/fleets/{id}/sessions": {
             "get": {
                 "description": "Get a list of charging sessions for a fleet, optionally filtered by status and vehicle",
@@ -4189,54 +4604,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/users/{id}/bookings": {
-            "get": {
-                "description": "Retrieve bookings for a specific user by their ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Get bookings for a user",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "User ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Filter by Status",
-                        "name": "status",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Booking"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
         "/users/{id}/compliance-logs": {
             "get": {
                 "description": "Retrieve driver compliance logs for a specific user by their ID",
@@ -5126,6 +5493,92 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.BookingConnectorSummary": {
+            "type": "object",
+            "properties": {
+                "connector_type": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "power_kw": {
+                    "type": "number"
+                }
+            }
+        },
+        "handlers.BookingResponse": {
+            "type": "object",
+            "properties": {
+                "booking_time": {
+                    "type": "string"
+                },
+                "cancellation_reason": {
+                    "type": "string"
+                },
+                "cancelled_at": {
+                    "type": "string"
+                },
+                "connector": {
+                    "$ref": "#/definitions/handlers.BookingConnectorSummary"
+                },
+                "connector_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "missed_at": {
+                    "type": "string"
+                },
+                "penalty_amount": {
+                    "type": "number"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "user": {
+                    "$ref": "#/definitions/handlers.BookingUserSummary"
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "vehicle": {
+                    "$ref": "#/definitions/handlers.BookingVehicleSummary"
+                },
+                "vehicle_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handlers.BookingUserSummary": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.BookingVehicleSummary": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "license_plate": {
+                    "type": "string"
+                },
+                "make": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.CancelBookingRequest": {
             "type": "object",
             "properties": {
@@ -5151,6 +5604,29 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/handlers.SlotInfo"
                     }
+                }
+            }
+        },
+        "handlers.CreateBookingRequest": {
+            "type": "object",
+            "required": [
+                "booking_time",
+                "connector_id",
+                "user_id",
+                "vehicle_id"
+            ],
+            "properties": {
+                "booking_time": {
+                    "type": "string"
+                },
+                "connector_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "vehicle_id": {
+                    "type": "integer"
                 }
             }
         },
@@ -5282,6 +5758,23 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.FleetBalanceRow": {
+            "type": "object",
+            "properties": {
+                "available_balance": {
+                    "type": "number"
+                },
+                "current_balance": {
+                    "type": "number"
+                },
+                "fleet_id": {
+                    "type": "string"
+                },
+                "fleet_name": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.LiveRateResponse": {
             "type": "object",
             "properties": {
@@ -5402,6 +5895,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "to_account_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.UpdateBookingRequest": {
+            "type": "object",
+            "properties": {
+                "booking_time": {
+                    "type": "string"
+                },
+                "status": {
                     "type": "string"
                 }
             }
@@ -6204,6 +6708,10 @@ const docTemplate = `{
                 },
                 "connector_id": {
                     "type": "string"
+                },
+                "credits_earned": {
+                    "description": "ONDC credits from CPO for this session",
+                    "type": "number"
                 },
                 "current_soc": {
                     "type": "integer"

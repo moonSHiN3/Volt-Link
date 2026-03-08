@@ -36,7 +36,6 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/users", handlers.CreateUser)
 		v1.PUT("/users/:id", handlers.UpdateUser)
 		v1.DELETE("/users/:id", handlers.DeleteUser)
-		v1.GET("/users/:id/bookings", handlers.GetUserBookings)
 		v1.GET("/users/:id/sessions", handlers.GetAllUserSessions)
 		v1.GET("/users/:id/compliance-logs", handlers.GetUserComplianceLogs)
 		v1.GET("/users/:id/profile", handlers.GetB2CProfile)

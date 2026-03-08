@@ -38,9 +38,15 @@ type CreateV2GSessionRequest struct {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /b2c/bookings/{id}/cancel [post]
+// @Router /bookings/{id}/cancel [post]
 func CancelBooking(c *gin.Context) {
 	id := c.Param("id")
+
+	var req CancelBookingRequest
+	if err := strictBindJSON(c, &req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 
 	var booking models.Booking
 	if err := database.DB.First(&booking, "id = ?", id).Error; err != nil {
@@ -61,9 +67,6 @@ func CancelBooking(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Cannot cancel a completed booking"})
 		return
 	}
-
-	var req CancelBookingRequest
-	c.ShouldBindJSON(&req)
 
 	// Calculate penalty: if cancellation is within 30 minutes of booking time, apply penalty
 	now := time.Now()
