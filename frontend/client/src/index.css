@@ -820,6 +820,7 @@
     font-weight: 500;
     letter-spacing: 0.05em;
     text-transform: uppercase;
+    font-family: 'Address Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   .status-meta {
