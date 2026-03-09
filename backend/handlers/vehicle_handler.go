@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -233,16 +234,29 @@ func GetExtendedVehicle(c *gin.Context) {
 // @Failure 500 {object} map[string]string
 // @Router /vehicles/{id}/session [get]
 func GetVehicleActiveSession(c *gin.Context) {
-	id := c.Param("id")
+	idParam := c.Param("id")
 
 	var vehicle models.Vehicle
-	if err := database.DB.First(&vehicle, "license_plate = ?", id).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			c.JSON(http.StatusNotFound, gin.H{"error": "Vehicle not found"})
+
+	// If :id is numeric, treat it as vehicle ID; otherwise treat it as license plate.
+	if vid, err := strconv.ParseUint(idParam, 10, 64); err == nil {
+		if err := database.DB.First(&vehicle, "id = ?", uint(vid)).Error; err != nil {
+			if err == gorm.ErrRecordNotFound {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Vehicle not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+	} else {
+		if err := database.DB.First(&vehicle, "license_plate = ?", idParam).Error; err != nil {
+			if err == gorm.ErrRecordNotFound {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Vehicle not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	var session models.Session

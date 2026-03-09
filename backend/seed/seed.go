@@ -556,6 +556,36 @@ func seedSessions(db *gorm.DB) {
                         }
                 }
         }
+
+        // Ensure there is a demo active session for vehicle ID 9 so that
+        // /vehicles/9/session returns a realistic payload in seeded databases.
+        var veh9 models.Vehicle
+        if err := db.First(&veh9, "id = ?", 9).Error; err == nil {
+                var existingActive models.Session
+                if err := db.Where("vehicle_id = ? AND status = ?", veh9.ID, "active").
+                        First(&existingActive).Error; err == gorm.ErrRecordNotFound {
+                        demoStart := -40 * time.Minute
+                        demo := models.Session{
+                                ID:                  "SES-VEH9-DEMO",
+                                ConnectorID:         "CON001",
+                                UserID:              4,
+                                FleetID:             veh9.FleetID,
+                                VehicleID:           veh9.ID,
+                                StartTime:           now.Add(demoStart),
+                                Kwh:                 14.5,
+                                TotalCost:           174.0,
+                                StationName:         "Statiq Koramangala Hub",
+                                StartSoc:            22,
+                                CurrentSoc:          58,
+                                ChargingRateKw:      50.0,
+                                EstimatedCompletion: "20 min",
+                                SessionType:         "CHARGING",
+                                Status:              "active",
+                                CarbonSavedKg:       2.9,
+                        }
+                        db.Omit("BookingID").Create(&demo)
+                }
+        }
 }
 
 func seedAIRecommendations(db *gorm.DB) {
