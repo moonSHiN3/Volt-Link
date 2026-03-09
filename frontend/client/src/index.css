@@ -1605,9 +1605,14 @@
 .dark .tremor-DonutChart text,
 .dark .recharts-cartesian-axis-tick text,
 .dark .recharts-cartesian-axis-tick tspan {
-  fill: #F2F5F7 !important;
+  fill: #A8B8C2 !important;
   font-family: 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.875rem !important;
+}
+
+.dark .recharts-cartesian-axis line,
+.dark .recharts-cartesian-grid line {
+  stroke: #A8B8C2 !important;
 }
 
 :root [data-tremor-id] text,
