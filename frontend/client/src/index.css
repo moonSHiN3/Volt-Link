@@ -1861,7 +1861,7 @@
 .recharts-tooltip-wrapper [class*="text-dark-tremor-content"] {
   color: rgba(0, 0, 0, 0.55) !important;
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif !important;
-  font-size: 0.8125rem !important;
+  font-size: 0.875rem !important;
 }
 
 .recharts-tooltip-wrapper [class*="text-tremor-content-emphasis"],
@@ -1869,7 +1869,7 @@
   color: #1a1a1a !important;
   font-weight: 700 !important;
   font-family: 'Address Sans Pro', 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif !important;
-  font-size: 0.9375rem !important;
+  font-size: 0.875rem !important;
 }
 
 .dark .recharts-tooltip-wrapper [class*="text-tremor-content"],
