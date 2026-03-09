@@ -56,7 +56,7 @@ const PRESET_OPTIONS: { value: DateRangeFilter; label: string }[] = [
 
 type ChartModal = 'energy' | 'efficiency' | 'savings' | 'grid' | null;
 
-function SummaryStatCard({ label, value, onClick, testId }: { label: string; value: string; onClick?: () => void; testId?: string }) {
+function SummaryStatCard({ label, value, suffix, onClick, testId }: { label: string; value: string; suffix?: string; onClick?: () => void; testId?: string }) {
   return (
     <div
       className={cn("card-with-corners p-6", onClick && "cursor-pointer hover:border-white/20 transition-colors")}
@@ -65,7 +65,10 @@ function SummaryStatCard({ label, value, onClick, testId }: { label: string; val
     >
       <div className="corner-accents" />
       <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2 font-heading">{label}</div>
-      <div className="text-3xl font-bold font-display tabular-nums">{value}</div>
+      <div className="text-3xl font-bold font-display tabular-nums">
+        {value}
+        {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
+      </div>
     </div>
   );
 }
@@ -678,14 +681,16 @@ export default function FleetLogs() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <SummaryStatCard
-          label="Total Energy (kWh)"
+          label="Total Energy"
           value={totalEnergy > 0 ? totalEnergy.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '—'}
+          suffix="kWh"
           onClick={() => setChartModal('energy')}
           testId="card-total-energy"
         />
         <SummaryStatCard
           label="Avg. Efficiency"
-          value={`${avgEfficiency.toFixed(1)} km/kWh`}
+          value={avgEfficiency.toFixed(1)}
+          suffix="km/kWh"
           onClick={() => setChartModal('efficiency')}
           testId="card-avg-efficiency"
         />
