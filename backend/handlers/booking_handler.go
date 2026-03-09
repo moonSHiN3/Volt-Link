@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -166,6 +167,7 @@ func CreateBooking(c *gin.Context) {
 	}
 
 	booking := models.Booking{
+		ID:                 "BK-" + strconv.FormatInt(time.Now().UnixNano(), 36),
 		UserID:             req.UserID,
 		VehicleID:          req.VehicleID,
 		ConnectorID:        req.ConnectorID,

@@ -17,7 +17,7 @@ const docTemplate = `{
     "paths": {
         "/b2c/credits/earn": {
             "post": {
-                "description": "Earn ONDC-style credits from a charging or V2G session",
+                "description": "Earn ONDC-style credits from a charging session",
                 "consumes": [
                     "application/json"
                 ],
@@ -248,91 +248,6 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/b2c/v2g/rate": {
-            "get": {
-                "description": "Get the current Vehicle-to-Grid rate per kWh",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Get current V2G rate",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/b2c/v2g/sessions": {
-            "post": {
-                "description": "Start a Vehicle-to-Grid session to sell power back to the grid and earn credits",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Start a V2G session",
-                "parameters": [
-                    {
-                        "description": "V2G session details",
-                        "name": "session",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.CreateV2GSessionRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "$ref": "#/definitions/models.Session"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -1460,7 +1375,7 @@ const docTemplate = `{
         },
         "/discoms/{discom_id}/credit": {
             "get": {
-                "description": "Get aggregated credits tied to ONDC, V2G, Battery, and Green for a DISCOM.",
+                "description": "Get aggregated credits tied to ONDC, Battery, and Green for a DISCOM.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4038,7 +3953,7 @@ const docTemplate = `{
         },
         "/sessions": {
             "get": {
-                "description": "Get a paginated list of sessions with optional status filter",
+                "description": "Get a paginated list of sessions with optional status and booked_only filter",
                 "consumes": [
                     "application/json"
                 ],
@@ -4054,6 +3969,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "Filter by status (e.g., active, completed)",
                         "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "If true, only return sessions linked to a booking",
+                        "name": "booked_only",
                         "in": "query"
                     },
                     {
@@ -4090,7 +4011,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Create a new charging session, optionally linked to a booking",
+                "description": "Create a new charging session, optionally linked to a booking. Returns a slim session payload (charging stats and status only).",
                 "consumes": [
                     "application/json"
                 ],
@@ -4116,7 +4037,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.Session"
+                            "$ref": "#/definitions/handlers.SessionDetailResponse"
                         }
                     },
                     "400": {
@@ -4151,7 +4072,7 @@ const docTemplate = `{
         },
         "/sessions/{id}": {
             "get": {
-                "description": "Get a single session by ID",
+                "description": "Get a single session by ID with computed elapsed_seconds and is_live",
                 "consumes": [
                     "application/json"
                 ],
@@ -4175,7 +4096,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Session"
+                            "$ref": "#/definitions/handlers.SessionDetailResponse"
                         }
                     },
                     "404": {
@@ -4232,7 +4153,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Session"
+                            "$ref": "#/definitions/handlers.SessionDetailResponse"
                         }
                     },
                     "400": {
@@ -4291,7 +4212,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Session"
+                            "$ref": "#/definitions/handlers.SessionDetailResponse"
                         }
                     },
                     "400": {
@@ -4936,7 +4857,7 @@ const docTemplate = `{
         },
         "/users/{id}/sessions": {
             "get": {
-                "description": "Get all charging sessions for a user with optional status filtering.",
+                "description": "Get all charging sessions for a user with optional status filtering. Returns a slim session payload (charging stats and status only).",
                 "consumes": [
                     "application/json"
                 ],
@@ -4969,7 +4890,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.Session"
+                                "$ref": "#/definitions/handlers.SessionDetailResponse"
                             }
                         }
                     },
@@ -5441,7 +5362,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Session"
+                            "$ref": "#/definitions/handlers.SessionDetailResponse"
                         }
                     },
                     "404": {
@@ -5688,37 +5609,11 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "session_type": {
-                    "description": "CHARGING or V2G, defaults to CHARGING",
+                    "description": "CHARGING, defaults to CHARGING",
                     "type": "string"
                 },
                 "start_soc": {
                     "type": "integer"
-                },
-                "user_id": {
-                    "type": "integer"
-                },
-                "vehicle_id": {
-                    "type": "integer"
-                }
-            }
-        },
-        "handlers.CreateV2GSessionRequest": {
-            "type": "object",
-            "required": [
-                "connector_id",
-                "kwh_to_sell",
-                "user_id",
-                "vehicle_id"
-            ],
-            "properties": {
-                "connector_id": {
-                    "type": "string"
-                },
-                "kwh_to_sell": {
-                    "type": "number"
-                },
-                "station_name": {
-                    "type": "string"
                 },
                 "user_id": {
                     "type": "integer"
@@ -5747,11 +5642,10 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "type": {
-                    "description": "energy_credit, v2g_credit, green_credit, battery_credit",
+                    "description": "energy_credit, green_credit, battery_credit",
                     "type": "string",
                     "enum": [
                         "energy_credit",
-                        "v2g_credit",
                         "green_credit",
                         "battery_credit"
                     ]
@@ -5860,6 +5754,41 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string"
+                }
+            }
+        },
+        "handlers.SessionDetailResponse": {
+            "type": "object",
+            "properties": {
+                "connector_id": {
+                    "type": "string"
+                },
+                "current_soc": {
+                    "type": "integer"
+                },
+                "elapsed_seconds": {
+                    "type": "integer"
+                },
+                "estimated_completion": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_live": {
+                    "type": "boolean"
+                },
+                "kwh": {
+                    "type": "number"
+                },
+                "station_name": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "total_cost": {
+                    "type": "number"
                 }
             }
         },

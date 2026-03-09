@@ -149,7 +149,6 @@ func UpdateUser(c *gin.Context) {
 	}
 	// Booleans: use pointers via explicit checks on query params would be ideal,
 	// but to keep the model-only contract, we allow toggling when different.
-	updates["v2g_enabled"] = input.V2GEnabled
 	updates["is_active"] = input.IsActive
 
 	if len(updates) == 0 {

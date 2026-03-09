@@ -382,7 +382,7 @@ func ApplyCredits(c *gin.Context) {
 func GetCreditApplications(c *gin.Context) {
 	fleetID := c.Param("id")
 	var list []models.FleetCreditApplication
-	query := database.DB.Where("fleet_id = ?", fleetID).Order("created_at DESC")
+	query := database.DB.Model(&models.FleetCreditApplication{}).Where("fleet_id = ?", fleetID).Order("created_at DESC")
 	resp, err := Paginate(query, ParsePagination(c), &list)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

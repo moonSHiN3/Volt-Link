@@ -144,7 +144,7 @@ definitions:
       connector_id:
         type: string
       session_type:
-        description: CHARGING or V2G, defaults to CHARGING
+        description: CHARGING, defaults to CHARGING
         type: string
       start_soc:
         type: integer
@@ -157,24 +157,6 @@ definitions:
     - user_id
     - vehicle_id
     type: object
-  handlers.CreateV2GSessionRequest:
-    properties:
-      connector_id:
-        type: string
-      kwh_to_sell:
-        type: number
-      station_name:
-        type: string
-      user_id:
-        type: integer
-      vehicle_id:
-        type: integer
-    required:
-    - connector_id
-    - kwh_to_sell
-    - user_id
-    - vehicle_id
-    type: object
   handlers.EarnCreditsRequest:
     properties:
       account_id:
@@ -184,10 +166,9 @@ definitions:
       session_id:
         type: string
       type:
-        description: energy_credit, v2g_credit, green_credit, battery_credit
+        description: energy_credit, green_credit, battery_credit
         enum:
         - energy_credit
-        - v2g_credit
         - green_credit
         - battery_credit
         type: string
@@ -265,6 +246,29 @@ definitions:
     required:
     - account_id
     - amount
+    type: object
+  handlers.SessionDetailResponse:
+    properties:
+      connector_id:
+        type: string
+      current_soc:
+        type: integer
+      elapsed_seconds:
+        type: integer
+      estimated_completion:
+        type: string
+      id:
+        type: string
+      is_live:
+        type: boolean
+      kwh:
+        type: number
+      station_name:
+        type: string
+      status:
+        type: string
+      total_cost:
+        type: number
     type: object
   handlers.SlotInfo:
     properties:
@@ -1064,7 +1068,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: Earn ONDC-style credits from a charging or V2G session
+      description: Earn ONDC-style credits from a charging session
       parameters:
       - description: Earn details
         in: body
@@ -1226,63 +1230,6 @@ paths:
               type: string
             type: object
       summary: Get live charging rates
-      tags:
-      - b2c
-  /b2c/v2g/rate:
-    get:
-      consumes:
-      - application/json
-      description: Get the current Vehicle-to-Grid rate per kWh
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get current V2G rate
-      tags:
-      - b2c
-  /b2c/v2g/sessions:
-    post:
-      consumes:
-      - application/json
-      description: Start a Vehicle-to-Grid session to sell power back to the grid
-        and earn credits
-      parameters:
-      - description: V2G session details
-        in: body
-        name: session
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.CreateV2GSessionRequest'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/models.Session'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Start a V2G session
       tags:
       - b2c
   /bookings:
@@ -2033,8 +1980,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get aggregated credits tied to ONDC, V2G, Battery, and Green for
-        a DISCOM.
+      description: Get aggregated credits tied to ONDC, Battery, and Green for a DISCOM.
       parameters:
       - description: DISCOM ID
         in: path
@@ -3770,12 +3716,17 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get a paginated list of sessions with optional status filter
+      description: Get a paginated list of sessions with optional status and booked_only
+        filter
       parameters:
       - description: Filter by status (e.g., active, completed)
         in: query
         name: status
         type: string
+      - description: If true, only return sessions linked to a booking
+        in: query
+        name: booked_only
+        type: boolean
       - default: 1
         description: Page number
         in: query
@@ -3805,7 +3756,8 @@ paths:
     post:
       consumes:
       - application/json
-      description: Create a new charging session, optionally linked to a booking
+      description: Create a new charging session, optionally linked to a booking.
+        Returns a slim session payload (charging stats and status only).
       parameters:
       - description: Session details
         in: body
@@ -3819,7 +3771,7 @@ paths:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/models.Session'
+            $ref: '#/definitions/handlers.SessionDetailResponse'
         "400":
           description: Bad Request
           schema:
@@ -3845,7 +3797,7 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get a single session by ID
+      description: Get a single session by ID with computed elapsed_seconds and is_live
       parameters:
       - description: Session ID
         in: path
@@ -3858,7 +3810,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Session'
+            $ref: '#/definitions/handlers.SessionDetailResponse'
         "404":
           description: Not Found
           schema:
@@ -3897,7 +3849,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Session'
+            $ref: '#/definitions/handlers.SessionDetailResponse'
         "400":
           description: Bad Request
           schema:
@@ -3937,7 +3889,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Session'
+            $ref: '#/definitions/handlers.SessionDetailResponse'
         "400":
           description: Bad Request
           schema:
@@ -4370,6 +4322,7 @@ paths:
       consumes:
       - application/json
       description: Get all charging sessions for a user with optional status filtering.
+        Returns a slim session payload (charging stats and status only).
       parameters:
       - description: User ID
         in: path
@@ -4387,7 +4340,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/models.Session'
+              $ref: '#/definitions/handlers.SessionDetailResponse'
             type: array
         "400":
           description: Bad Request
@@ -4703,7 +4656,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Session'
+            $ref: '#/definitions/handlers.SessionDetailResponse'
         "404":
           description: Not Found
           schema:

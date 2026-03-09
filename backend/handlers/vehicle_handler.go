@@ -228,7 +228,7 @@ func GetExtendedVehicle(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param id path string true "Vehicle ID"
-// @Success 200 {object} models.Session
+// @Success 200 {object} handlers.SessionDetailResponse
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /vehicles/{id}/session [get]
@@ -246,8 +246,7 @@ func GetVehicleActiveSession(c *gin.Context) {
 	}
 
 	var session models.Session
-	if err := database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").Preload("User").
-		Where("vehicle_id = ? AND status = ?", vehicle.ID, "active").
+	if err := database.DB.Where("vehicle_id = ? AND status = ?", vehicle.ID, "active").
 		First(&session).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			c.JSON(http.StatusNotFound, gin.H{"error": "No active session for this vehicle"})
@@ -257,7 +256,7 @@ func GetVehicleActiveSession(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, session)
+	c.JSON(http.StatusOK, ToSessionDetailResponse(&session))
 }
 
 func formatRelativeTime(t time.Time) string {

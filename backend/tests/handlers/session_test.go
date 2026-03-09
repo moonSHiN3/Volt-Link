@@ -1,0 +1,197 @@
+package handlers_test
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"testing"
+	"time"
+
+	"github.com/gin-gonic/gin"
+
+	"voltlink-backend/database"
+	"voltlink-backend/handlers"
+	"voltlink-backend/models"
+	"voltlink-backend/tests/helpers"
+)
+
+func TestGetSession_ReturnsDetailWithElapsedAndIsLive(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-sess", Email: "u-sess@test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-sess", FleetManagerID: user.ID, Name: "f1"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-sess", LicensePlate: "LP1", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-sess", LocationID: "loc-sess"})
+	database.DB.Create(&models.Connector{ID: "con-sess", EVSEID: "ev-sess", ConnectorType: "CCS"})
+
+	startTime := time.Now().Add(-10 * time.Minute)
+	session := models.Session{
+		ID: "SES-TEST-1", BookingID: "", ConnectorID: "con-sess", UserID: user.ID, FleetID: "f-sess",
+		VehicleID: vehicle.ID, StartTime: startTime, EndTime: nil,
+		Kwh: 5.0, TotalCost: 60, StationName: "Test Hub", StartSoc: 20, CurrentSoc: 45,
+		ChargingRateKw: 50, EstimatedCompletion: "15 min", SessionType: "CHARGING", Status: "active",
+	}
+	database.DB.Create(&session)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/sessions/SES-TEST-1", nil)
+	c.Params = gin.Params{{Key: "id", Value: "SES-TEST-1"}}
+
+	handlers.GetSession(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+
+	var resp handlers.SessionDetailResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if resp.ID != "SES-TEST-1" {
+		t.Errorf("expected id SES-TEST-1, got %s", resp.ID)
+	}
+	if !resp.IsLive {
+		t.Error("expected is_live true for active session")
+	}
+	if resp.ElapsedSeconds < 0 {
+		t.Errorf("expected elapsed_seconds >= 0, got %d", resp.ElapsedSeconds)
+	}
+}
+
+func TestGetSessions_BookedOnly_Filters(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-filter", Email: "u-filter@test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-filter", FleetManagerID: user.ID, Name: "f1"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-filter", LicensePlate: "LP4", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-f", LocationID: "loc-f"})
+	database.DB.Create(&models.Connector{ID: "con-f", EVSEID: "ev-f", ConnectorType: "CCS"})
+
+	booking := models.Booking{
+		ID: "BK-FILTER", UserID: user.ID, VehicleID: vehicle.ID, ConnectorID: "con-f",
+		BookingTime: time.Now(), Status: "active",
+	}
+	database.DB.Create(&booking)
+
+	// Session with booking (booked)
+	database.DB.Create(&models.Session{
+		ID: "SES-BOOKED", BookingID: "BK-FILTER", ConnectorID: "con-f", UserID: user.ID, FleetID: "f-filter",
+		VehicleID: vehicle.ID, StartTime: time.Now(), Status: "active", StationName: "F",
+	})
+	// Session without booking (walk-in)
+	database.DB.Create(&models.Session{
+		ID: "SES-WALKIN", BookingID: "", ConnectorID: "con-f", UserID: user.ID, FleetID: "f-filter",
+		VehicleID: vehicle.ID, StartTime: time.Now(), Status: "completed", StationName: "F",
+	})
+
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/sessions", map[string]string{"booked_only": "true", "page": "1", "page_size": "20"})
+
+	handlers.GetSessions(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+
+	var resp struct {
+		Data       []handlers.SessionDetailResponse `json:"data"`
+		Pagination struct {
+			Total int64 `json:"total"`
+		} `json:"pagination"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if resp.Pagination.Total != 1 {
+		t.Errorf("expected total 1 session when booked_only=true, got %d", resp.Pagination.Total)
+	}
+	if len(resp.Data) != 1 {
+		t.Errorf("expected 1 session in data when booked_only=true, got %d", len(resp.Data))
+	}
+	if len(resp.Data) > 0 && resp.Data[0].ID == "" {
+		t.Errorf("expected non-empty session id in response")
+	}
+}
+
+func TestCreateSession_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-cs", Email: "u-cs@test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-cs", FleetManagerID: user.ID, Name: "f1"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-cs", LicensePlate: "LP-CS", CurrentSoc: 30}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-cs", LocationID: "1"})
+	database.DB.Create(&models.Connector{ID: "con-cs", EVSEID: "ev-cs", ConnectorType: "CCS", PowerKw: 50})
+	body := []byte(`{"connector_id": "con-cs", "vehicle_id": ` + strconv.FormatUint(uint64(vehicle.ID), 10) + `, "user_id": ` + strconv.FormatInt(user.ID, 10) + `}`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/sessions", body)
+
+	handlers.CreateSession(c)
+
+	if w.Code != http.StatusCreated {
+		t.Fatalf("expected 201, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestStopSession_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-stop", Email: "u-stop@test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-stop", FleetManagerID: user.ID, Name: "f1"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-stop", LicensePlate: "LP-STOP", CurrentSoc: 50, BatteryCapacityKwh: 60}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-stop", LocationID: "1"})
+	database.DB.Create(&models.Connector{ID: "con-stop", EVSEID: "ev-stop", ConnectorType: "CCS", PowerKw: 50})
+	session := models.Session{
+		ID: "SES-STOP-1", ConnectorID: "con-stop", UserID: user.ID, FleetID: "f-stop", VehicleID: vehicle.ID,
+		StartTime: time.Now().Add(-30 * time.Minute), Status: "active", StartSoc: 20, ChargingRateKw: 50,
+	}
+	database.DB.Create(&session)
+
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-STOP-1/stop", nil)
+	c.Params = gin.Params{{Key: "id", Value: "SES-STOP-1"}}
+
+	handlers.StopSession(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestStopSession_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/nonexistent/stop", nil)
+	c.Params = gin.Params{{Key: "id", Value: "nonexistent"}}
+
+	handlers.StopSession(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestUpdateSession_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-upd", Email: "u-upd@test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-upd", FleetManagerID: user.ID, Name: "f1"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-upd", LicensePlate: "LP-UPD", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.Connector{ID: "con-upd", EVSEID: "ev-upd", ConnectorType: "CCS"})
+	session := models.Session{ID: "SES-UPD-1", ConnectorID: "con-upd", UserID: user.ID, FleetID: "f-upd", VehicleID: vehicle.ID, StartTime: time.Now(), Status: "active"}
+	database.DB.Create(&session)
+
+	body := []byte(`{"status": "completed"}`)
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-1", body)
+	c.Params = gin.Params{{Key: "id", Value: "SES-UPD-1"}}
+
+	handlers.UpdateSession(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}

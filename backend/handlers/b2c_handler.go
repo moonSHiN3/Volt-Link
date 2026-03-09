@@ -204,13 +204,13 @@ func GetSustainabilityScore(c *gin.Context) {
 
 // GetAllUserSessions godoc
 // @Summary Get all user charging sessions
-// @Description Get all charging sessions for a user with optional status filtering.
+// @Description Get all charging sessions for a user with optional status filtering. Returns a slim session payload (charging stats and status only).
 // @Tags users, sessions
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"
 // @Param status query string false "Filter by status (e.g., active, completed)"
-// @Success 200 {array} models.Session
+// @Success 200 {array} handlers.SessionDetailResponse
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /users/{id}/sessions [get]
@@ -222,8 +222,7 @@ func GetAllUserSessions(c *gin.Context) {
 	}
 
 	var sessions []models.Session
-	query := database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").
-		Where("user_id = ?", id)
+	query := database.DB.Model(&models.Session{}).Where("user_id = ?", id)
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
@@ -234,7 +233,12 @@ func GetAllUserSessions(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, sessions)
+	out := make([]SessionDetailResponse, 0, len(sessions))
+	for i := range sessions {
+		out = append(out, ToSessionDetailResponse(&sessions[i]))
+	}
+
+	c.JSON(http.StatusOK, out)
 }
 
 // --- Live Rates ---

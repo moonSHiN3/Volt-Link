@@ -24,6 +24,7 @@ Volt-Link/
 │   ├── routes/               # Route registration
 │   ├── seed/                 # Database seed data
 │   ├── docs/                 # Swagger generated docs
+│   ├── tests/                # Centralized backend tests (handlers, utils, helpers)
 │   └── main.go
 ├── frontend/                 # Node.js + React frontend
 │   ├── client/               # React app (Vite)
@@ -99,8 +100,16 @@ make dev
 | `make build-frontend` | Build the production frontend (`frontend/` context) |
 | `make dev-frontend` | Run the frontend dev server |
 | `make dev` | Run the full stack locally |
+| `make db-seed` | Seed database data only (no truncation) |
+| `make db-drop` | Drop all configured database tables |
+| `make test` | Run all backend tests |
+| `make test-coverage` | Generate backend coverage report (`backend/coverage.html`) |
+| `make test-coverage-check` | Fail if overall coverage (all packages except generated docs) is below threshold (default 48%; target 80%) |
 | `make clean` | Remove build artifacts |
 
+### Backend testing
+
+From the repo root, run `make test` to execute all backend unit tests. Use `make test-coverage` to generate a coverage report and `make test-coverage-check` to enforce overall coverage (default threshold 48%; goal 80% over maintainable packages). Override with `COVERAGE_THRESHOLD=80 make test-coverage-check`. See [backend/tests/README.md](backend/tests/README.md) for conventions and structure.
 
 ## Production Considerations
 

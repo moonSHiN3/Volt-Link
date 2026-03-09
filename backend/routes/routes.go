@@ -111,6 +111,7 @@ func SetupRouter() *gin.Engine {
 		v1.PUT("/bookings/:id", handlers.UpdateBooking)
 		v1.DELETE("/bookings/:id", handlers.DeleteBooking)
 		v1.POST("/bookings/:id/cancel", handlers.CancelBooking)
+		v1.GET("/bookings/:id/session", handlers.GetSessionByBookingID)
 
 		v1.GET("/sessions", handlers.GetSessions)
 		v1.GET("/sessions/:id", handlers.GetSession)
@@ -161,10 +162,6 @@ func SetupRouter() *gin.Engine {
 
 			// Live Rates
 			b2c.GET("/live-rates", handlers.GetLiveRates)
-
-			// V2G
-			b2c.POST("/v2g/sessions", handlers.CreateV2GSession)
-			b2c.GET("/v2g/rate", handlers.GetV2GRate)
 		}
 	}
 

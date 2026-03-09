@@ -20,7 +20,7 @@ type CreateSessionRequest struct {
 	ConnectorID string `json:"connector_id" binding:"required"`
 	VehicleID   uint   `json:"vehicle_id" binding:"required"`
 	UserID      int64  `json:"user_id" binding:"required"`
-	SessionType string `json:"session_type"` // CHARGING or V2G, defaults to CHARGING
+	SessionType string `json:"session_type"` // CHARGING, defaults to CHARGING
 	StartSoc    int    `json:"start_soc"`
 }
 
@@ -28,14 +28,49 @@ type UpdateSessionRequest struct {
 	Status *string `json:"status"`
 }
 
+// SessionDetailResponse is the minimal session payload for the user: charging stats and status only.
+type SessionDetailResponse struct {
+	ID                  string  `json:"id"`
+	StationName         string  `json:"station_name"`
+	ConnectorID         string  `json:"connector_id"`
+	Status              string  `json:"status"`
+	IsLive              bool    `json:"is_live"`
+	CurrentSoc          int     `json:"current_soc"`
+	Kwh                 float64 `json:"kwh"`
+	TotalCost           float64 `json:"total_cost"`
+	ElapsedSeconds      int64   `json:"elapsed_seconds"`
+	EstimatedCompletion string  `json:"estimated_completion"`
+}
+
+func ToSessionDetailResponse(s *models.Session) SessionDetailResponse {
+	var elapsed int64
+	if s.Status == "active" {
+		elapsed = int64(time.Since(s.StartTime).Seconds())
+	} else if s.EndTime != nil {
+		elapsed = int64(s.EndTime.Sub(s.StartTime).Seconds())
+	}
+	return SessionDetailResponse{
+		ID:                  s.ID,
+		StationName:         s.StationName,
+		ConnectorID:         s.ConnectorID,
+		Status:              s.Status,
+		IsLive:              s.Status == "active",
+		CurrentSoc:          s.CurrentSoc,
+		Kwh:                 s.Kwh,
+		TotalCost:           s.TotalCost,
+		ElapsedSeconds:      elapsed,
+		EstimatedCompletion: s.EstimatedCompletion,
+	}
+}
+
 // CreateSession godoc
 // @Summary Start a charging session
-// @Description Create a new charging session, optionally linked to a booking
+// @Description Create a new charging session, optionally linked to a booking. Returns a slim session payload (charging stats and status only).
 // @Tags sessions
 // @Accept json
 // @Produce json
 // @Param session body CreateSessionRequest true "Session details"
-// @Success 201 {object} models.Session
+// @Success 201 {object} handlers.SessionDetailResponse
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
@@ -119,19 +154,41 @@ func CreateSession(c *gin.Context) {
 		return
 	}
 
-	// Reload with preloads
-	database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").First(&session, "id = ?", session.ID)
+	c.JSON(http.StatusCreated, ToSessionDetailResponse(&session))
+}
 
-	c.JSON(http.StatusCreated, session)
+// GetSessionByBookingID returns the session linked to a booking, or 404 if none.
+func GetSessionByBookingID(c *gin.Context) {
+	bookingID := c.Param("id")
+	var booking models.Booking
+	if err := database.DB.First(&booking, "id = ?", bookingID).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Booking not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	var session models.Session
+	if err := database.DB.Where("booking_id = ?", bookingID).First(&session).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "No session for this booking"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, ToSessionDetailResponse(&session))
 }
 
 // GetSessions godoc
 // @Summary List sessions
-// @Description Get a paginated list of sessions with optional status filter
+// @Description Get a paginated list of sessions with optional status and booked_only filter
 // @Tags sessions
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by status (e.g., active, completed)"
+// @Param booked_only query bool false "If true, only return sessions linked to a booking"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
 // @Success 200 {object} PaginatedResponse
@@ -144,23 +201,34 @@ func GetSessions(c *gin.Context) {
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
 	}
+	if c.Query("booked_only") == "true" {
+		query = query.Where("booking_id IS NOT NULL AND booking_id != ''")
+	}
 
 	resp, err := Paginate(query, ParsePagination(c), &sessions)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	// Convert to slim session detail responses for the list payload as well.
+	out := make([]SessionDetailResponse, 0, len(sessions))
+	for i := range sessions {
+		out = append(out, ToSessionDetailResponse(&sessions[i]))
+	}
+	resp.Data = out
+
 	c.JSON(http.StatusOK, resp)
 }
 
 // GetSession godoc
 // @Summary Get a session
-// @Description Get a single session by ID
+// @Description Get a single session by ID with computed elapsed_seconds and is_live
 // @Tags sessions
 // @Accept json
 // @Produce json
 // @Param id path string true "Session ID"
-// @Success 200 {object} models.Session
+// @Success 200 {object} handlers.SessionDetailResponse
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /sessions/{id} [get]
@@ -168,7 +236,7 @@ func GetSession(c *gin.Context) {
 	id := c.Param("id")
 
 	var session models.Session
-	if err := database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").First(&session, "id = ?", id).Error; err != nil {
+	if err := database.DB.First(&session, "id = ?", id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Session not found"})
 			return
@@ -176,7 +244,7 @@ func GetSession(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, session)
+	c.JSON(http.StatusOK, ToSessionDetailResponse(&session))
 }
 
 // StopSession godoc
@@ -186,7 +254,7 @@ func GetSession(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param id path string true "Session ID"
-// @Success 200 {object} models.Session
+// @Success 200 {object} handlers.SessionDetailResponse
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
@@ -226,20 +294,13 @@ func StopSession(c *gin.Context) {
 	// Calculate carbon saved (0.82 kg CO₂ per kWh of green energy)
 	carbonSaved := math.Round(kwh*0.82*100) / 100
 
-	// Estimate final SOC
+	// Estimate final SOC (charging: add SOC)
 	finalSoc := session.StartSoc
 	if session.Vehicle != nil && session.Vehicle.BatteryCapacityKwh > 0 {
 		socGain := int((kwh / session.Vehicle.BatteryCapacityKwh) * 100)
-		if session.SessionType == "V2G" {
-			finalSoc = session.StartSoc - socGain
-			if finalSoc < 0 {
-				finalSoc = 0
-			}
-		} else {
-			finalSoc = session.StartSoc + socGain
-			if finalSoc > 100 {
-				finalSoc = 100
-			}
+		finalSoc = session.StartSoc + socGain
+		if finalSoc > 100 {
+			finalSoc = 100
 		}
 	}
 
@@ -252,10 +313,13 @@ func StopSession(c *gin.Context) {
 		"current_soc":     finalSoc,
 	})
 
-	// Reload with preloads
-	database.DB.Preload("Vehicle").Preload("Connector").Preload("Booking").First(&session, "id = ?", id)
+	// Reload updated session (no preloads) to return a slim detail response
+	if err := database.DB.First(&session, "id = ?", id).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
-	c.JSON(http.StatusOK, session)
+	c.JSON(http.StatusOK, ToSessionDetailResponse(&session))
 }
 
 // UpdateSession godoc
@@ -266,7 +330,7 @@ func StopSession(c *gin.Context) {
 // @Produce json
 // @Param id path string true "Session ID"
 // @Param session body UpdateSessionRequest true "Session fields to update"
-// @Success 200 {object} models.Session
+// @Success 200 {object} handlers.SessionDetailResponse
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
@@ -305,5 +369,11 @@ func UpdateSession(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, session)
+	// Reload updated session row and return a slim detail response.
+	if err := database.DB.First(&session, "id = ?", id).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, ToSessionDetailResponse(&session))
 }

@@ -406,7 +406,7 @@ func GetAllDiscomDemandForecasts(c *gin.Context) {
 
 // GetAllDiscomCredits godoc
 // @Summary Get all DISCOM credits
-// @Description Get aggregated credits tied to ONDC, V2G, Battery, and Green for a DISCOM.
+// @Description Get aggregated credits tied to ONDC, Battery, and Green for a DISCOM.
 // @Tags discom
 // @Accept json
 // @Produce json
@@ -420,7 +420,7 @@ func GetAllDiscomCredits(c *gin.Context) {
 		TotalAmount     float64 `json:"total_amount"`
 	}
 
-	var specificTypes = []string{"v2g_credit", "energy_credit", "battery_credit", "green_credit"}
+	var specificTypes = []string{"energy_credit", "battery_credit", "green_credit"}
 	var summary []CreditSummary
 
 	if err := database.DB.Model(&models.EnergyCreditTransaction{}).

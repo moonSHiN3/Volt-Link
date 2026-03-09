@@ -146,7 +146,7 @@ func seedB2CFeatures(db *gorm.DB) {
         seedB2CFamilyMembers(db)
         seedB2CStationRatings(db)
         seedB2CSustainabilityScores(db)
-        seedB2CV2GSessions(db)
+        seedB2CSessions(db)
         seedB2CStationIssueReports(db)
         seedB2CCancelledBookings(db)
 }
@@ -769,7 +769,7 @@ func seedEnergyCreditAccounts(db *gorm.DB) {
         }
 
         transactions := []models.EnergyCreditTransaction{
-                {AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "v2g_credit"},
+                {AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "energy_credit"},
                 {AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "energy_credit"},
                 {AccountID: "ECA001", ReferenceSessionID: "SES006", CreditAmount: -30.0, TransactionType: "energy_credit", CounterpartyAccountID: "ECA002"},
                 {AccountID: "ECA003", ReferenceSessionID: "SES002", CreditAmount: 25.0, TransactionType: "battery_credit"},
@@ -1005,7 +1005,7 @@ func seedB2CSustainabilityScores(db *gorm.DB) {
         }
 }
 
-func seedB2CV2GSessions(db *gorm.DB) {
+func seedB2CSessions(db *gorm.DB) {
         var existing models.Session
         if err := db.First(&existing, "id = ?", "B2C-SES004").Error; err == nil {
                 return
@@ -1055,26 +1055,6 @@ func seedB2CV2GSessions(db *gorm.DB) {
         var b2cBookings []models.Booking
         if id, ok := getB2CVehicleID("KA04TN2045"); ok {
                 b2cBookings = append(b2cBookings, models.Booking{
-                        ID:          "BK-V2G-001",
-                        UserID:      11,
-                        VehicleID:   id,
-                        ConnectorID: "CON006",
-                        BookingTime: now.Add(-4 * time.Hour),
-                        Status:      "completed",
-                })
-        }
-        if id, ok := getB2CVehicleID("WB05HI7788"); ok {
-                b2cBookings = append(b2cBookings, models.Booking{
-                        ID:          "BK-V2G-002",
-                        UserID:      13,
-                        VehicleID:   id,
-                        ConnectorID: "CON009",
-                        BookingTime: now.Add(-2 * time.Hour),
-                        Status:      "active",
-                })
-        }
-        if id, ok := getB2CVehicleID("KA04TN2045"); ok {
-                b2cBookings = append(b2cBookings, models.Booking{
                         ID:          "BK-B2C-001",
                         UserID:      11,
                         VehicleID:   id,
@@ -1117,55 +1097,6 @@ func seedB2CV2GSessions(db *gorm.DB) {
                 var ex models.Booking
                 if err := db.First(&ex, "id = ?", b.ID).Error; err != nil {
                         db.Create(&b)
-                }
-        }
-
-        // V2G sessions (with valid booking references)
-        var v2gSessions []models.Session
-        if id, ok := getB2CVehicleID("KA04TN2045"); ok {
-                v2gSessions = append(v2gSessions, models.Session{
-                        ID:                  "V2G-001",
-                        BookingID:           "BK-V2G-001",
-                        ConnectorID:         "CON006",
-                        UserID:              11,
-                        VehicleID:           id,
-                        StartTime:           now.Add(-3 * time.Hour),
-                        EndTime:             timePtr(now.Add(-1 * time.Hour)),
-                        Kwh:                 12.5,
-                        TotalCost:           -187.50,
-                        StationName:         "Tata Power HSR Layout",
-                        StartSoc:            80,
-                        CurrentSoc:          49,
-                        ChargingRateKw:      -7.4,
-                        EstimatedCompletion: "Complete",
-                        SessionType:         "V2G",
-                        Status:              "completed",
-                        CarbonSavedKg:       10.25,
-                })
-        }
-        if id, ok := getB2CVehicleID("WB05HI7788"); ok {
-                v2gSessions = append(v2gSessions, models.Session{
-                        ID:                  "V2G-002",
-                        BookingID:           "BK-V2G-002",
-                        ConnectorID:         "CON009",
-                        UserID:              13,
-                        VehicleID:           id,
-                        StartTime:           now.Add(-1 * time.Hour),
-                        Kwh:                 5.0,
-                        StationName:         "ChargeZone Whitefield",
-                        StartSoc:            85,
-                        CurrentSoc:          76,
-                        ChargingRateKw:      -7.4,
-                        EstimatedCompletion: "40 min",
-                        SessionType:         "V2G",
-                        Status:              "active",
-                        CarbonSavedKg:       4.10,
-                })
-        }
-        for _, s := range v2gSessions {
-                var ex models.Session
-                if err := db.First(&ex, "id = ?", s.ID).Error; err != nil {
-                        db.Create(&s)
                 }
         }
 
@@ -1247,7 +1178,7 @@ func seedB2CV2GSessions(db *gorm.DB) {
                         StartSoc:            22,
                         CurrentSoc:          58,
                         ChargingRateKw:      50.0,
-                        EstimatedCompletion: "25 min",
+                        EstimatedCompletion: "20 min",
                         SessionType:         "CHARGING",
                         Status:              "active",
                         CarbonSavedKg:       2.9,
@@ -1275,13 +1206,11 @@ func seedB2CV2GSessions(db *gorm.DB) {
 
         // B2C credit transactions (reference existing B2C session IDs only)
         b2cTransactions := []models.EnergyCreditTransaction{
-                {AccountID: "ECA-B2C001", ReferenceSessionID: "V2G-001", CreditAmount: 25.0, TransactionType: "v2g_credit", Description: "V2G session at Tata Power HSR Layout"},
                 {AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "energy_credit", Description: "Energy credit from charging session"},
                 {AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
                 {AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
                 {AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
                 {AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "energy_credit", Description: "Energy credit from solar charging"},
-                {AccountID: "ECA-B2C003", ReferenceSessionID: "V2G-002", CreditAmount: 10.0, TransactionType: "v2g_credit", Description: "V2G session at ChargeZone Whitefield"},
                 {AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
                 {AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
         }

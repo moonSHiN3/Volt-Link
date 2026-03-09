@@ -13,6 +13,11 @@ import (
 
 var DB *gorm.DB
 
+// SetDB sets the global DB instance. Used only for testing (e.g. in-memory SQLite).
+func SetDB(db *gorm.DB) {
+	DB = db
+}
+
 func Connect(databaseURL string) {
 	var err error
 	DB, err = gorm.Open(postgres.Open(databaseURL), &gorm.Config{
