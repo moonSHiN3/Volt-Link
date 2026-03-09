@@ -108,10 +108,7 @@ func seedOperationalData(db *gorm.DB) {
                 seedBookings(db)
         }
 
-        db.Model(&models.Session{}).Count(&count)
-        if count == 0 {
-                seedSessions(db)
-        }
+        seedSessions(db)
 
         seedAIRecommendations(db)
         seedActionRecommendations(db)
@@ -478,12 +475,85 @@ func seedSessions(db *gorm.DB) {
                 sessions = append(sessions, *s)
         }
 
+        // Historical sessions spread across last 30 days for chart data
+        type histEntry struct {
+                id      string
+                vh      string
+                conn    string
+                station string
+                userID  int64
+                daysAgo float64
+                durH    float64
+                startSoc int
+                endSoc   int
+                kwh     float64
+                cost    float64
+                carbon  float64
+        }
+        histSessions := []histEntry{
+                {"SES-H01", "VH002", "CON004", "Statiq Koramangala Hub", 4, 2, 1.5, 25, 80, 22.0, 264.0, 4.4},
+                {"SES-H02", "VH003", "CON011", "Ather Grid Indiranagar", 6, 2, 2.0, 30, 90, 28.0, 336.0, 5.6},
+                {"SES-H03", "VH004", "CON008", "Tata Power HSR Layout", 5, 3, 1.0, 40, 70, 12.0, 144.0, 2.4},
+                {"SES-H04", "VH006", "CON006", "Tata Power MG Road", 4, 4, 1.5, 20, 75, 22.0, 220.0, 4.4},
+                {"SES-H05", "VH007", "CON009", "ChargeZone Whitefield", 5, 4, 2.0, 15, 85, 32.0, 384.0, 6.4},
+                {"SES-H06", "VH002", "CON001", "Statiq Koramangala Hub", 4, 5, 1.0, 35, 65, 12.0, 144.0, 2.4},
+                {"SES-H07", "VH005", "CON004", "Statiq Koramangala Hub", 7, 6, 2.5, 10, 90, 38.0, 456.0, 7.6},
+                {"SES-H08", "VH003", "CON008", "Tata Power HSR Layout", 6, 6, 1.0, 45, 70, 10.0, 120.0, 2.0},
+                {"SES-H09", "VH008", "CON011", "Ather Grid Indiranagar", 7, 7, 1.5, 20, 70, 20.0, 240.0, 4.0},
+                {"SES-H10", "VH001", "CON006", "Tata Power MG Road", 4, 8, 2.0, 30, 85, 22.0, 264.0, 4.4},
+                {"SES-H11", "VH004", "CON009", "ChargeZone Whitefield", 5, 9, 1.5, 25, 75, 20.0, 240.0, 4.0},
+                {"SES-H12", "VH006", "CON001", "Statiq Koramangala Hub", 4, 10, 2.0, 15, 80, 26.0, 312.0, 5.2},
+                {"SES-H13", "VH007", "CON004", "Statiq Koramangala Hub", 5, 10, 1.0, 40, 65, 10.0, 120.0, 2.0},
+                {"SES-H14", "VH002", "CON008", "Tata Power HSR Layout", 4, 11, 1.5, 30, 75, 18.0, 216.0, 3.6},
+                {"SES-H15", "VH003", "CON011", "Ather Grid Indiranagar", 6, 12, 2.5, 10, 90, 38.0, 456.0, 7.6},
+                {"SES-H16", "VH005", "CON006", "Tata Power MG Road", 7, 13, 1.0, 50, 70, 8.0, 96.0, 1.6},
+                {"SES-H17", "VH008", "CON009", "ChargeZone Whitefield", 7, 14, 2.0, 20, 80, 24.0, 288.0, 4.8},
+                {"SES-H18", "VH001", "CON001", "Statiq Koramangala Hub", 4, 15, 1.5, 35, 80, 18.0, 216.0, 3.6},
+                {"SES-H19", "VH004", "CON004", "Statiq Koramangala Hub", 5, 16, 2.0, 20, 85, 26.0, 312.0, 5.2},
+                {"SES-H20", "VH006", "CON008", "Tata Power HSR Layout", 4, 17, 1.0, 45, 70, 10.0, 120.0, 2.0},
+                {"SES-H21", "VH002", "CON011", "Ather Grid Indiranagar", 4, 18, 1.5, 25, 75, 20.0, 240.0, 4.0},
+                {"SES-H22", "VH003", "CON006", "Tata Power MG Road", 6, 19, 2.0, 15, 80, 26.0, 312.0, 5.2},
+                {"SES-H23", "VH007", "CON009", "ChargeZone Whitefield", 5, 20, 1.5, 30, 75, 18.0, 216.0, 3.6},
+                {"SES-H24", "VH005", "CON001", "Statiq Koramangala Hub", 7, 21, 2.5, 10, 90, 38.0, 456.0, 7.6},
+                {"SES-H25", "VH008", "CON004", "Statiq Koramangala Hub", 7, 22, 1.0, 40, 65, 10.0, 120.0, 2.0},
+                {"SES-H26", "VH001", "CON008", "Tata Power HSR Layout", 4, 23, 1.5, 30, 75, 18.0, 216.0, 3.6},
+                {"SES-H27", "VH004", "CON011", "Ather Grid Indiranagar", 5, 24, 2.0, 20, 80, 24.0, 288.0, 4.8},
+                {"SES-H28", "VH006", "CON006", "Tata Power MG Road", 4, 25, 1.5, 25, 75, 20.0, 240.0, 4.0},
+                {"SES-H29", "VH002", "CON009", "ChargeZone Whitefield", 4, 26, 2.0, 15, 85, 28.0, 336.0, 5.6},
+                {"SES-H30", "VH003", "CON001", "Statiq Koramangala Hub", 6, 27, 1.5, 35, 80, 18.0, 216.0, 3.6},
+                {"SES-H31", "VH007", "CON004", "Statiq Koramangala Hub", 5, 28, 2.0, 20, 85, 26.0, 312.0, 5.2},
+                {"SES-H32", "VH005", "CON008", "Tata Power HSR Layout", 7, 29, 1.0, 50, 70, 8.0, 96.0, 1.6},
+                {"SES-H33", "VH008", "CON011", "Ather Grid Indiranagar", 7, 30, 2.5, 10, 90, 38.0, 456.0, 7.6},
+                {"SES-H34", "VH001", "CON006", "Tata Power MG Road", 4, 1, 1.0, 40, 65, 10.0, 120.0, 2.0},
+                {"SES-H35", "VH004", "CON009", "ChargeZone Whitefield", 5, 1, 2.0, 20, 80, 24.0, 288.0, 4.8},
+                {"SES-H36", "VH002", "CON001", "Statiq Koramangala Hub", 4, 3, 1.5, 30, 75, 18.0, 216.0, 3.6},
+                {"SES-H37", "VH006", "CON004", "Statiq Koramangala Hub", 4, 5, 2.5, 10, 85, 30.0, 360.0, 6.0},
+                {"SES-H38", "VH003", "CON008", "Tata Power HSR Layout", 6, 8, 1.0, 45, 70, 10.0, 120.0, 2.0},
+                {"SES-H39", "VH007", "CON011", "Ather Grid Indiranagar", 5, 11, 2.0, 25, 80, 22.0, 264.0, 4.4},
+                {"SES-H40", "VH005", "CON006", "Tata Power MG Road", 7, 14, 1.5, 35, 80, 18.0, 216.0, 3.6},
+        }
+
+        for _, h := range histSessions {
+                startOff := -time.Duration(h.daysAgo*24) * time.Hour
+                hour := int(h.daysAgo*7) % 18 + 5
+                startOff += time.Duration(hour) * time.Hour
+                endOff := startOff + time.Duration(h.durH*float64(time.Hour))
+                s := newSession(h.id, "", h.vh, h.conn, "FLEET001", h.station, "", "CHARGING", "completed", h.userID, &startOff, &endOff, h.startSoc, h.endSoc, 0, h.kwh, h.cost, h.carbon)
+                if s != nil {
+                        sessions = append(sessions, *s)
+                }
+        }
+
         for _, s := range sessions {
                 var existing models.Session
                 if err := db.First(&existing, "id = ?", s.ID).Error; err == nil {
                         db.Model(&existing).Updates(s)
                 } else {
-                        db.Create(&s)
+                        if s.BookingID == "" {
+                                db.Omit("BookingID").Create(&s)
+                        } else {
+                                db.Create(&s)
+                        }
                 }
         }
 }

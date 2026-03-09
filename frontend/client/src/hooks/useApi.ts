@@ -183,6 +183,40 @@ export function useUsage(fleetId: string = 'FLEET001', filters?: { startDate?: s
   });
 }
 
+export interface FleetSession {
+  id: string;
+  startTime: string;
+  kwh: number;
+  totalCost: number;
+  stationName: string;
+  status: string;
+}
+
+export function useFleetSessions(fleetId: string = 'FLEET001', filters?: { startDate?: string, endDate?: string }) {
+  return useQuery<FleetSession[]>({
+    queryKey: ['/api/v1/fleets', fleetId, 'sessions', filters],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (filters?.startDate) params.append('start_date', filters.startDate);
+      if (filters?.endDate) params.append('end_date', filters.endDate);
+      params.append('page_size', '500');
+      const url = `/api/v1/fleets/${fleetId}/sessions?${params.toString()}`;
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch sessions');
+      const json = await res.json();
+      return (json?.data || []).map((s: any) => ({
+        id: s.id,
+        startTime: s.start_time,
+        kwh: s.kwh || 0,
+        totalCost: s.total_cost || 0,
+        stationName: s.station_name || '',
+        status: s.status || '',
+      }));
+    }
+  });
+}
+
 export function useAlerts(fleetId: string = 'FLEET001') {
   return useQuery<Alert[]>({
     queryKey: ['/api/v1/fleets', fleetId, 'alerts'],

@@ -36,7 +36,7 @@ import { createChartTooltip } from '@/components/ui/data-tooltip';
 import { cn } from '@/lib/utils';
 import { usePageEnter } from '@/hooks/usePageEnter';
 import { exportToCSV, exportToExcel } from '@/utils/export';
-import { useFleetAnalytics, useFleetComplianceLogs, useVehicles, useCosts, useUsage } from '@/hooks/useApi';
+import { useFleetAnalytics, useFleetComplianceLogs, useVehicles, useFleetSessions } from '@/hooks/useApi';
 import type { DriverComplianceLog } from '@/shared/types';
 
 type DateRangeFilter = 'today' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time' | 'custom';
@@ -323,8 +323,13 @@ export default function FleetLogs() {
   const logsData = response?.data || [];
   const pagination = response?.pagination;
 
-  const { data: costsData } = useCosts(fleetId);
-  const { data: usageData } = useUsage(fleetId);
+  const sessionFilters = useMemo(() => {
+    if (dateParams.startDate && dateParams.endDate) {
+      return { startDate: dateParams.startDate, endDate: dateParams.endDate };
+    }
+    return undefined;
+  }, [dateParams]);
+  const { data: sessionsData } = useFleetSessions(fleetId, sessionFilters);
 
   const fleetVehicles = useMemo(() => {
     const all = vehiclesResponse?.data || [];
@@ -354,32 +359,66 @@ export default function FleetLogs() {
     return total / fleetVehicles.length;
   }, [fleetVehicles]);
 
-  const savingsChartData = useMemo(() => {
-    if (!costsData || costsData.length === 0) return [];
-    return costsData.map(d => ({
-      date: d.date,
-      'Actual Cost': d.actual,
-      'Peak Cost': d.predicted,
-      'Savings': d.savings || (d.predicted - d.actual),
-    }));
-  }, [costsData]);
+  const totalEnergy = useMemo(() => {
+    if (!sessionsData || sessionsData.length === 0) return 0;
+    return sessionsData.reduce((sum, s) => sum + s.kwh, 0);
+  }, [sessionsData]);
+
+  const totalCost = useMemo(() => {
+    if (!sessionsData || sessionsData.length === 0) return 0;
+    return sessionsData.reduce((sum, s) => sum + s.totalCost, 0);
+  }, [sessionsData]);
 
   const energyChartData = useMemo(() => {
-    if (!usageData || usageData.length === 0) return [];
-    return usageData.map(d => ({
-      hour: d.hour,
-      'Energy (kWh)': d.kwh,
+    if (!sessionsData || sessionsData.length === 0) return [];
+    const hourBuckets: Record<string, number> = {};
+    for (let h = 0; h < 24; h++) {
+      const label = `${h.toString().padStart(2, '0')}:00`;
+      hourBuckets[label] = 0;
+    }
+    sessionsData.forEach(s => {
+      const hour = new Date(s.startTime).getHours();
+      const label = `${hour.toString().padStart(2, '0')}:00`;
+      hourBuckets[label] += s.kwh;
+    });
+    return Object.entries(hourBuckets)
+      .map(([hour, kwh]) => ({ hour, 'Energy (kWh)': parseFloat(kwh.toFixed(1)) }))
+      .filter(d => d['Energy (kWh)'] > 0);
+  }, [sessionsData]);
+
+  const savingsChartData = useMemo(() => {
+    if (!sessionsData || sessionsData.length === 0) return [];
+    const dayBuckets: Record<string, { actual: number; peak: number }> = {};
+    sessionsData.forEach(s => {
+      const day = new Date(s.startTime).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+      if (!dayBuckets[day]) dayBuckets[day] = { actual: 0, peak: 0 };
+      dayBuckets[day].actual += s.totalCost;
+      dayBuckets[day].peak += s.totalCost * 1.35;
+    });
+    return Object.entries(dayBuckets).map(([date, { actual, peak }]) => ({
+      date,
+      'Actual Cost': Math.round(actual),
+      'Peak Cost': Math.round(peak),
     }));
-  }, [usageData]);
+  }, [sessionsData]);
 
   const gridLoadChartData = useMemo(() => {
-    if (!usageData || usageData.length === 0) return [];
-    const maxKwh = Math.max(...usageData.map(d => d.kwh), 1);
-    return usageData.map(d => ({
-      hour: d.hour,
-      'Load Factor': parseFloat((d.kwh / maxKwh).toFixed(2)),
-    }));
-  }, [usageData]);
+    if (!sessionsData || sessionsData.length === 0) return [];
+    const hourBuckets: Record<string, number> = {};
+    for (let h = 0; h < 24; h++) {
+      const label = `${h.toString().padStart(2, '0')}:00`;
+      hourBuckets[label] = 0;
+    }
+    sessionsData.forEach(s => {
+      const hour = new Date(s.startTime).getHours();
+      const label = `${hour.toString().padStart(2, '0')}:00`;
+      hourBuckets[label] += s.kwh;
+    });
+    const maxKwh = Math.max(...Object.values(hourBuckets), 1);
+    return Object.entries(hourBuckets)
+      .map(([hour, kwh]) => ({ hour, 'Load Factor': parseFloat((kwh / maxKwh).toFixed(2)) }))
+      .filter(d => d['Load Factor'] > 0);
+  }, [sessionsData]);
 
   const isLoading = analyticsLoading || logsLoading;
 
@@ -606,7 +645,7 @@ export default function FleetLogs() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <SummaryStatCard
           label="Total Energy (kWh)"
-          value={(analytics?.totalEnergyKwh || 0).toLocaleString()}
+          value={totalEnergy > 0 ? totalEnergy.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '—'}
           onClick={() => setChartModal('energy')}
           testId="card-total-energy"
         />
@@ -617,14 +656,14 @@ export default function FleetLogs() {
           testId="card-avg-efficiency"
         />
         <SummaryStatCard
-          label="Avg. Cost Savings"
-          value={`${(analytics?.costSavingsVsPeak || 0).toFixed(1)}%`}
+          label="Total Cost (₹)"
+          value={totalCost > 0 ? `₹${totalCost.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : '—'}
           onClick={() => setChartModal('savings')}
           testId="card-avg-savings"
         />
         <SummaryStatCard
           label="Grid Load Factor"
-          value={(analytics?.gridLoadFactor || 0).toFixed(2)}
+          value={gridLoadChartData.length > 0 ? (Math.max(...gridLoadChartData.map(d => d['Load Factor']))).toFixed(2) : '—'}
           onClick={() => setChartModal('grid')}
           testId="card-grid-load"
         />
@@ -738,7 +777,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-2xl p-6" data-testid="modal-energy-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Energy Consumption</DialogTitle>
-            <DialogDescription>Charging energy usage by time of day</DialogDescription>
+            <DialogDescription>Charging energy usage by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
           </DialogHeader>
           <div className="h-[300px] mt-4">
             {energyChartData.length > 0 ? (
@@ -803,7 +842,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-2xl p-6" data-testid="modal-savings-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Cost Savings Analysis</DialogTitle>
-            <DialogDescription>Actual vs peak pricing comparison</DialogDescription>
+            <DialogDescription>Actual vs peak pricing comparison ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
           </DialogHeader>
           <div className="h-[300px] mt-4">
             {savingsChartData.length > 0 ? (
@@ -832,7 +871,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-2xl p-6" data-testid="modal-grid-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Grid Load Distribution</DialogTitle>
-            <DialogDescription>Charging load factor by time of day</DialogDescription>
+            <DialogDescription>Charging load factor by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
           </DialogHeader>
           <div className="h-[300px] mt-4">
             {gridLoadChartData.length > 0 ? (
