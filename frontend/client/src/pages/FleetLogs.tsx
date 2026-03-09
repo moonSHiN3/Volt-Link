@@ -70,7 +70,7 @@ function SummaryStatCard({ label, value, suffix, icon, buttonLabel, onClick, tes
       <div className="corner-accents" />
       <div className="flex items-center justify-between mb-2">
         <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
-        {icon && <div className="text-muted-foreground">{icon}</div>}
+        {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
       </div>
       <div className="text-3xl font-bold font-display tabular-nums">
         {value}
