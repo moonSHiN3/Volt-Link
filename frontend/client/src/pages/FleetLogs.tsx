@@ -323,8 +323,8 @@ export default function FleetLogs() {
   const logsData = response?.data || [];
   const pagination = response?.pagination;
 
-  const { data: costsData } = useCosts(fleetId, { startDate: dateParams.startDate, endDate: dateParams.endDate });
-  const { data: usageData } = useUsage(fleetId, { startDate: dateParams.startDate, endDate: dateParams.endDate });
+  const { data: costsData } = useCosts(fleetId);
+  const { data: usageData } = useUsage(fleetId);
 
   const fleetVehicles = useMemo(() => {
     const all = vehiclesResponse?.data || [];
@@ -738,7 +738,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-2xl p-6" data-testid="modal-energy-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Energy Consumption</DialogTitle>
-            <DialogDescription>Charging energy usage by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <DialogDescription>Charging energy usage by time of day</DialogDescription>
           </DialogHeader>
           <div className="h-[300px] mt-4">
             {energyChartData.length > 0 ? (
@@ -803,7 +803,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-2xl p-6" data-testid="modal-savings-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Cost Savings Analysis</DialogTitle>
-            <DialogDescription>Actual vs peak pricing comparison ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <DialogDescription>Actual vs peak pricing comparison</DialogDescription>
           </DialogHeader>
           <div className="h-[300px] mt-4">
             {savingsChartData.length > 0 ? (
@@ -832,7 +832,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-2xl p-6" data-testid="modal-grid-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Grid Load Distribution</DialogTitle>
-            <DialogDescription>Charging load factor by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <DialogDescription>Charging load factor by time of day</DialogDescription>
           </DialogHeader>
           <div className="h-[300px] mt-4">
             {gridLoadChartData.length > 0 ? (
