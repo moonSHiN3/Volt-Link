@@ -19,6 +19,12 @@ const driverStatusConfig: Record<string, { label: string; className: string }> =
   off_duty: { label: "Off Duty", className: "bg-muted text-muted-foreground border-border" },
 };
 
+function getRatingColor(rating: number): string {
+  if (rating >= 4.5) return "text-eco-green-500";
+  if (rating >= 4.0) return "text-volt-warning";
+  return "text-volt-warning-red";
+}
+
 export default function Drivers() {
   useDocumentTitle("Drivers");
   usePageEnter();
@@ -149,7 +155,7 @@ export default function Drivers() {
                   </div>
                 </div>
                 <span
-                  className="flex items-center gap-1 text-2xl font-bold font-display tabular-nums text-eco-green-500"
+                  className={cn("flex items-center gap-1 text-2xl font-bold font-display tabular-nums", getRatingColor(parseFloat(driver.rating)))}
                   data-testid={`text-rating-${driver.id}`}
                 >
                   {driver.rating}
