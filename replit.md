@@ -24,7 +24,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 
 ## Locked Layout & Style Rules (DO NOT CHANGE)
 - **Fleet Status metric cards**: 4-column grid via `.status-cards-grid` using `repeat(4, 1fr)` with `gap: 1.5rem`
-- **Fleet Status map**: Two-column layout — city cards panel (240px left) + Leaflet map (right). City cards show vehicle counts per city with active/charging/critical breakdown. Clicking a city card zooms the map to that city's vehicles. "All Cities" option shows all vehicles across cities. Map auto-fits bounds to rendered markers (respecting both city and SOC filter).
+- **Fleet Status map**: Full-width Leaflet map with city cards overlaid inside the map container (absolute top-left, glassmorphism panel, `backdrop-blur-[20px]`). City cards show vehicle counts per city with active/charging/critical breakdown in rounded icon containers. Clicking a city card zooms the map to that city's vehicles. "All Cities" option shows all vehicles across cities. Map auto-fits bounds to rendered markers (respecting both city and SOC filter). City panel is accessible in fullscreen mode.
 - **ActiveChargingSessions row layout**: Row 1 = VehicleID (left) | Battery% (right). Row 2 = progress bar with GSAP shimmer/glow. Row 3 = Station name (left) | Time to complete (right). No duplicate rows.
 - **ActiveChargingSessions Row 3 text**: `text-sm` (14px) `text-neutral-teal-300` — never `text-xs`.
 - **Max font weight**: `font-bold` (700). Never use `font-black` or `font-extrabold`.

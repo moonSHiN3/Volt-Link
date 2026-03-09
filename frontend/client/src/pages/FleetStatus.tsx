@@ -286,89 +286,96 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl !font-bold" data-testid="text-map-title">Live Map</h2>
       </div>
-      <div className="grid grid-cols-[240px_1fr] gap-4" data-testid="section-map-with-cities">
-        <div className="flex flex-col gap-2 max-h-[500px] overflow-y-auto pr-1" data-testid="panel-city-cards">
-          <button
-            className={cn(
-              "w-full text-left p-3 rounded-lg border transition-all",
-              selectedCity === "all"
-                ? "border-[#04eaaa]/50 bg-[#04eaaa]/10"
-                : "border-border bg-muted/30 hover:bg-muted/50"
-            )}
-            onClick={() => handleCitySelect("all")}
-            data-testid="button-city-all"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-muted/60 flex items-center justify-center shrink-0">
-                <MapPin weight="duotone" className="w-4 h-4 text-[#04eaaa]" />
-              </div>
-              <div>
-                <div className="text-sm font-heading font-semibold">All Cities</div>
-                <div className="flex items-baseline gap-1.5 mt-0.5">
-                  <span className="text-xl font-bold font-display tabular-nums">{vehicles.length}</span>
-                  <span className="text-sm text-muted-foreground font-heading">vehicles</span>
+      <div data-testid="section-map-with-cities">
+        <Card className="fleet-map-wrapper rounded-lg border overflow-visible relative" data-testid="section-fleet-map">
+          <div className={cn(
+            "absolute top-3 left-3 z-[1000] flex flex-col gap-1.5 max-h-[calc(100%-24px)] overflow-y-auto rounded-xl p-2 backdrop-blur-[20px]",
+            isDark
+              ? "bg-[#0A1419]/85 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3)]"
+              : "bg-white/85 border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+          )} data-testid="panel-city-cards">
+            <button
+              className={cn(
+                "w-[200px] text-left px-3 py-2.5 rounded-lg transition-all",
+                selectedCity === "all"
+                  ? "bg-[#04eaaa]/15 border border-[#04eaaa]/40"
+                  : cn("border border-transparent", isDark ? "hover:bg-white/5" : "hover:bg-black/5")
+              )}
+              onClick={() => handleCitySelect("all")}
+              data-testid="button-city-all"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className={cn(
+                  "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                  isDark ? "bg-white/10" : "bg-black/5"
+                )}>
+                  <MapPin weight="duotone" className="w-4 h-4 text-[#04eaaa]" />
+                </div>
+                <div>
+                  <div className="text-sm font-heading font-semibold">All Cities</div>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-lg font-bold font-display tabular-nums">{vehicles.length}</span>
+                    <span className="text-sm text-muted-foreground font-heading">vehicles</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </button>
+            </button>
 
-          {cityData.map((city) => {
-            const isSelected = selectedCity === city.name;
-            return (
-              <button
-                key={city.name}
-                className={cn(
-                  "w-full text-left p-3 rounded-lg border transition-all",
-                  isSelected
-                    ? "border-[#04eaaa]/50 bg-[#04eaaa]/10"
-                    : "border-border bg-muted/30 hover:bg-muted/50"
-                )}
-                onClick={() => handleCitySelect(city.name)}
-                data-testid={`button-city-${city.name.toLowerCase()}`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                    isSelected ? "bg-[#04eaaa]/15" : "bg-muted/60"
-                  )}>
-                    <MapPin weight="duotone" className={cn("w-4 h-4", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-heading font-semibold">{city.name}</div>
-                    <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span className="text-xl font-bold font-display tabular-nums">{city.total}</span>
-                      <span className="text-sm text-muted-foreground font-heading">vehicles</span>
+            {cityData.map((city) => {
+              const isSelected = selectedCity === city.name;
+              return (
+                <button
+                  key={city.name}
+                  className={cn(
+                    "w-[200px] text-left px-3 py-2.5 rounded-lg transition-all",
+                    isSelected
+                      ? "bg-[#04eaaa]/15 border border-[#04eaaa]/40"
+                      : cn("border border-transparent", isDark ? "hover:bg-white/5" : "hover:bg-black/5")
+                  )}
+                  onClick={() => handleCitySelect(city.name)}
+                  data-testid={`button-city-${city.name.toLowerCase()}`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className={cn(
+                      "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                      isSelected ? "bg-[#04eaaa]/15" : isDark ? "bg-white/10" : "bg-black/5"
+                    )}>
+                      <MapPin weight="duotone" className={cn("w-4 h-4", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-heading font-semibold">{city.name}</div>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="text-lg font-bold font-display tabular-nums">{city.total}</span>
+                        <span className="text-sm text-muted-foreground font-heading">vehicles</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-3 text-sm mt-2 pl-[44px]">
-                  <span className="flex items-center gap-1.5 text-[#04eaaa]">
-                    <span className="w-6 h-6 rounded-full bg-[#04eaaa]/10 flex items-center justify-center shrink-0">
-                      <PhCar weight="duotone" className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="font-display tabular-nums">{city.active}</span>
-                  </span>
-                  <span className="flex items-center gap-1.5 text-[#10a6de]">
-                    <span className="w-6 h-6 rounded-full bg-[#10a6de]/10 flex items-center justify-center shrink-0">
-                      <PhLightning weight="duotone" className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="font-display tabular-nums">{city.charging}</span>
-                  </span>
-                  {city.critical > 0 && (
-                    <span className="flex items-center gap-1.5 text-red-400">
-                      <span className="w-6 h-6 rounded-full bg-red-400/10 flex items-center justify-center shrink-0">
-                        <PhBatteryWarning weight="duotone" className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-2.5 mt-1.5 pl-[42px]">
+                    <span className="flex items-center gap-1 text-[#04eaaa] text-sm">
+                      <span className="w-5 h-5 rounded-full bg-[#04eaaa]/10 flex items-center justify-center shrink-0">
+                        <PhCar weight="duotone" className="w-3 h-3" />
                       </span>
-                      <span className="font-display tabular-nums">{city.critical}</span>
+                      <span className="font-display tabular-nums">{city.active}</span>
                     </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <Card className="fleet-map-wrapper rounded-lg border overflow-visible relative" data-testid="section-fleet-map">
+                    <span className="flex items-center gap-1 text-[#10a6de] text-sm">
+                      <span className="w-5 h-5 rounded-full bg-[#10a6de]/10 flex items-center justify-center shrink-0">
+                        <PhLightning weight="duotone" className="w-3 h-3" />
+                      </span>
+                      <span className="font-display tabular-nums">{city.charging}</span>
+                    </span>
+                    {city.critical > 0 && (
+                      <span className="flex items-center gap-1 text-red-400 text-sm">
+                        <span className="w-5 h-5 rounded-full bg-red-400/10 flex items-center justify-center shrink-0">
+                          <PhBatteryWarning weight="duotone" className="w-3 h-3" />
+                        </span>
+                        <span className="font-display tabular-nums">{city.critical}</span>
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
           <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" />
           {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
           <div className="absolute top-3 right-3 z-[1000]">
