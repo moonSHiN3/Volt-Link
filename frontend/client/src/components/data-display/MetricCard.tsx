@@ -2,12 +2,10 @@ import { useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import gsap from "gsap";
-import type { LucideIcon } from "lucide-react";
-
 interface MetricCardProps {
   title: string;
   value: string | number;
-  icon: LucideIcon;
+  icon: React.ComponentType<{ className?: string; weight?: string }>;
   iconColor?: string;
   trend?: { value: number; label: string };
   glowClass?: string;
@@ -74,7 +72,7 @@ export function MetricCard({
           "w-8 h-8 rounded-lg flex items-center justify-center",
           variant === "warning" ? "bg-volt-warning-red/10" : "bg-muted"
         )}>
-          <Icon className={cn("w-4 h-4", variant === "warning" ? "text-volt-warning-red" : iconColor)} />
+          <Icon className={cn("w-4 h-4", variant === "warning" ? "text-volt-warning-red" : iconColor)} weight="duotone" />
         </div>
         <span className="text-micro font-semibold uppercase tracking-[0.15em] text-muted-foreground">
           {title}
@@ -94,7 +92,7 @@ export function MetricCard({
         {trend && (
           <span
             className={cn(
-              "text-xs font-medium",
+              "text-sm font-medium",
               trend.value >= 0 ? "text-eco-green-500" : "text-volt-warning-red"
             )}
           >

@@ -5,14 +5,16 @@ import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import { Card } from "@/components/ui/card";
 import {
-  Battery,
-  TrendingDown,
-  Car,
-  IndianRupee,
-  BarChart3,
-  Activity,
   Loader2,
 } from "lucide-react";
+import {
+  CurrencyInr,
+  TrendDown,
+  BatteryHigh,
+  Car as PhCar,
+  ChartPieSlice,
+  Lightbulb,
+} from "@phosphor-icons/react";
 import { useVehicles, useFleetAnalytics, useCosts, useUsage } from "@/hooks/useApi";
 import { DonutChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
@@ -70,7 +72,7 @@ export default function Analytics() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-analytics-title">
             Analytics
           </h1>
-          <p className="text-base text-neutral-teal-300 mt-2 tracking-[0.02em]">
+          <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
             Fleet performance metrics and cost analysis
           </p>
         </div>
@@ -79,16 +81,16 @@ export default function Analytics() {
           <div className="card-span-3">
             <MetricCard
               title="Weekly Cost"
-              value={`Rs.${(totalWeeklyCost / 1000).toFixed(1)}K`}
-              icon={IndianRupee}
+              value={`₹${(totalWeeklyCost / 1000).toFixed(1)}K`}
+              icon={CurrencyInr}
               testId="metric-weekly-cost"
             />
           </div>
           <div className="card-span-3">
             <MetricCard
               title="Weekly Savings"
-              value={`Rs.${(totalWeeklySavings / 1000).toFixed(1)}K`}
-              icon={TrendingDown}
+              value={`₹${(totalWeeklySavings / 1000).toFixed(1)}K`}
+              icon={TrendDown}
               iconColor="text-eco-green-500"
               trend={{ value: 18, label: "vs peak" }}
               testId="metric-weekly-savings"
@@ -98,7 +100,7 @@ export default function Analytics() {
             <MetricCard
               title="Avg Battery"
               value={`${avgSoc}%`}
-              icon={Battery}
+              icon={BatteryHigh}
               testId="metric-avg-battery"
             />
           </div>
@@ -106,7 +108,7 @@ export default function Analytics() {
             <MetricCard
               title="Active Vehicles"
               value={activeVehicleCount}
-              icon={Car}
+              icon={PhCar}
               trend={{ value: 5, label: "today" }}
               animateValue
               testId="metric-active-vehicles"
@@ -121,10 +123,12 @@ export default function Analytics() {
           </div>
 
           <div className="card-span-6">
-            <Card className="p-6 rounded-lg" data-testid="chart-fleet-status">
+            <Card className="p-6 rounded-lg gradient-border-card" data-testid="chart-fleet-status">
               <div className="flex items-center gap-2.5 mb-6">
-                <Activity className="w-4 h-4 text-muted-foreground" />
-                <h3 className="text-base font-bold">Fleet Status Distribution</h3>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted">
+                  <ChartPieSlice className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                </div>
+                <h3 className="text-base font-bold font-heading">Fleet Status Distribution</h3>
               </div>
               <div className="flex items-center gap-8">
                 <div className="h-[200px] w-[200px]">
@@ -148,9 +152,9 @@ export default function Analytics() {
                         <div
                           className={`w-2.5 h-2.5 rounded-full ${statusColorMap[item.name] ?? "bg-gray-500"}`}
                         />
-                        <span className="text-xs text-muted-foreground">{item.name}</span>
+                        <span className="text-sm text-muted-foreground">{item.name}</span>
                       </div>
-                      <span className="text-xs font-display tabular-nums font-semibold">{item.value}</span>
+                      <span className="text-sm font-display tabular-nums font-semibold">{item.value}</span>
                     </div>
                   ))}
                 </div>
@@ -159,29 +163,31 @@ export default function Analytics() {
           </div>
 
           <div className="card-span-6">
-            <Card className="p-6 rounded-lg" data-testid="card-key-insights">
+            <Card className="p-6 rounded-lg gradient-border-card" data-testid="card-key-insights">
               <div className="flex items-center gap-2.5 mb-6">
-                <BarChart3 className="w-4 h-4 text-muted-foreground" />
-                <h3 className="text-base font-bold">Key Insights</h3>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted">
+                  <Lightbulb className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                </div>
+                <h3 className="text-base font-bold font-heading">Key Insights</h3>
               </div>
               <div className="space-y-4">
                 <div className="p-4 rounded-lg bg-eco-green-500/5 border border-eco-green-500/10">
-                  <p className="text-xs font-semibold text-eco-green-700 dark:text-eco-green-500">Cost Optimization</p>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                    Off-peak charging strategy saved Rs.{totalWeeklySavings.toLocaleString()} this week.
-                    Projected monthly savings: Rs.{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                  <p className="text-sm font-semibold text-eco-green-700 dark:text-eco-green-500">Cost Optimization</p>
+                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                    Off-peak charging strategy saved ₹{totalWeeklySavings.toLocaleString()} this week.
+                    Projected monthly savings: ₹{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                   </p>
                 </div>
                 <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
-                  <p className="text-xs font-semibold">Peak Avoidance</p>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  <p className="text-sm font-semibold font-heading">Peak Avoidance</p>
+                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
                     78% of charging sessions shifted to off-peak hours this week,
                     up from 62% last week.
                   </p>
                 </div>
                 <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
-                  <p className="text-xs font-semibold">Fleet Utilization</p>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  <p className="text-sm font-semibold font-heading">Fleet Utilization</p>
+                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
                     Average fleet utilization at {totalVehicleCount > 0 ? Math.round((activeVehicleCount / totalVehicleCount) * 100) : 0}%.
                     {vehicles.filter(v => v.status === 'maintenance').length} vehicle(s) in maintenance.
                   </p>
