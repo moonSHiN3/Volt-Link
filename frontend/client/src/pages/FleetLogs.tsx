@@ -12,6 +12,10 @@ import {
   CalendarBlank,
   X,
   Wrench,
+  Lightning,
+  Gauge,
+  CurrencyInr,
+  ChartBar,
 } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
@@ -56,7 +60,7 @@ const PRESET_OPTIONS: { value: DateRangeFilter; label: string }[] = [
 
 type ChartModal = 'energy' | 'efficiency' | 'savings' | 'grid' | null;
 
-function SummaryStatCard({ label, value, suffix, onClick, testId }: { label: string; value: string; suffix?: string; onClick?: () => void; testId?: string }) {
+function SummaryStatCard({ label, value, suffix, icon, buttonLabel, onClick, testId }: { label: string; value: string; suffix?: string; icon?: React.ReactNode; buttonLabel?: string; onClick?: () => void; testId?: string }) {
   return (
     <div
       className={cn("card-with-corners p-6", onClick && "cursor-pointer hover:border-white/20 transition-colors")}
@@ -64,11 +68,23 @@ function SummaryStatCard({ label, value, suffix, onClick, testId }: { label: str
       data-testid={testId}
     >
       <div className="corner-accents" />
-      <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2 font-heading">{label}</div>
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
+        {icon && <div className="text-muted-foreground">{icon}</div>}
+      </div>
       <div className="text-3xl font-bold font-display tabular-nums">
         {value}
         {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
       </div>
+      {buttonLabel && onClick && (
+        <Button
+          variant="link"
+          onClick={(e) => { e.stopPropagation(); onClick(); }}
+          className="p-0 h-auto no-underline justify-start mt-2 text-muted-foreground hover:text-foreground font-heading text-sm"
+        >
+          {buttonLabel} →
+        </Button>
+      )}
     </div>
   );
 }
@@ -684,6 +700,8 @@ export default function FleetLogs() {
           label="Total Energy"
           value={totalEnergy > 0 ? totalEnergy.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '—'}
           suffix="kWh"
+          icon={<Lightning weight="duotone" className="w-5 h-5" />}
+          buttonLabel="View Chart"
           onClick={() => setChartModal('energy')}
           testId="card-total-energy"
         />
@@ -691,18 +709,24 @@ export default function FleetLogs() {
           label="Avg. Efficiency"
           value={avgEfficiency.toFixed(1)}
           suffix="km/kWh"
+          icon={<Gauge weight="duotone" className="w-5 h-5" />}
+          buttonLabel="Breakdown"
           onClick={() => setChartModal('efficiency')}
           testId="card-avg-efficiency"
         />
         <SummaryStatCard
-          label="Total Cost (₹)"
+          label="Total Cost"
           value={totalCost > 0 ? `₹${totalCost.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : '—'}
+          icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
+          buttonLabel="View Chart"
           onClick={() => setChartModal('savings')}
           testId="card-avg-savings"
         />
         <SummaryStatCard
           label="Grid Load Factor"
           value={gridLoadChartData.length > 0 ? (Math.max(...gridLoadChartData.map(d => d['Load Factor']))).toFixed(2) : '—'}
+          icon={<ChartBar weight="duotone" className="w-5 h-5" />}
+          buttonLabel="View Chart"
           onClick={() => setChartModal('grid')}
           testId="card-grid-load"
         />
