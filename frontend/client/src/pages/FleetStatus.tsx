@@ -298,12 +298,18 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
             onClick={() => handleCitySelect("all")}
             data-testid="button-city-all"
           >
-            <div className="flex items-center gap-2 mb-2">
-              <MapPin weight="duotone" className="w-4 h-4 text-[#04eaaa]" />
-              <span className="text-sm font-heading font-semibold">All Cities</span>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-muted/60 flex items-center justify-center shrink-0">
+                <MapPin weight="duotone" className="w-5 h-5 text-[#04eaaa]" />
+              </div>
+              <div>
+                <div className="text-sm font-heading font-semibold">All Cities</div>
+                <div className="flex items-baseline gap-1.5 mt-0.5">
+                  <span className="text-xl font-bold font-display tabular-nums">{vehicles.length}</span>
+                  <span className="text-sm text-muted-foreground font-heading">vehicles</span>
+                </div>
+              </div>
             </div>
-            <div className="text-2xl font-bold font-display tabular-nums">{vehicles.length}</div>
-            <div className="text-sm text-muted-foreground font-heading">vehicles</div>
           </button>
 
           {cityData.map((city) => {
@@ -320,13 +326,22 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
                 onClick={() => handleCitySelect(city.name)}
                 data-testid={`button-city-${city.name.toLowerCase()}`}
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <MapPin weight="duotone" className={cn("w-4 h-4", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
-                  <span className="text-sm font-heading font-semibold">{city.name}</span>
+                <div className="flex items-center gap-3">
+                  <div className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                    isSelected ? "bg-[#04eaaa]/15" : "bg-muted/60"
+                  )}>
+                    <MapPin weight="duotone" className={cn("w-5 h-5", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-heading font-semibold">{city.name}</div>
+                    <div className="flex items-baseline gap-1.5 mt-0.5">
+                      <span className="text-xl font-bold font-display tabular-nums">{city.total}</span>
+                      <span className="text-sm text-muted-foreground font-heading">vehicles</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-2xl font-bold font-display tabular-nums">{city.total}</div>
-                <div className="text-sm text-muted-foreground font-heading mb-2">vehicles</div>
-                <div className="flex items-center gap-3 text-sm">
+                <div className="flex items-center gap-3 text-sm mt-2 pl-[52px]">
                   <span className="flex items-center gap-1 text-[#04eaaa]">
                     <PhCar weight="duotone" className="w-3.5 h-3.5" />
                     <span className="font-display tabular-nums">{city.active}</span>
