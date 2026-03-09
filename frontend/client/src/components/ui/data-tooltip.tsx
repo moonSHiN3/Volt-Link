@@ -36,7 +36,7 @@ export function DataTooltip({
       {(label || headline || children) && (
         <div className="px-4 pt-3 pb-3">
           {label && (
-            <p className="vdt-muted text-xs font-heading mb-1">
+            <p className="vdt-muted text-sm font-heading mb-1">
               {label}
             </p>
           )}
