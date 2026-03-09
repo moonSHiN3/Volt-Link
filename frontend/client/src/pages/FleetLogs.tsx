@@ -369,22 +369,34 @@ export default function FleetLogs() {
     return sessionsData.reduce((sum, s) => sum + s.totalCost, 0);
   }, [sessionsData]);
 
+  const isHourlyView = dateFilter === 'today';
+
   const energyChartData = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return [];
-    const hourBuckets: Record<string, number> = {};
-    for (let h = 0; h < 24; h++) {
-      const label = `${h.toString().padStart(2, '0')}:00`;
-      hourBuckets[label] = 0;
+    if (isHourlyView) {
+      const hourBuckets: Record<string, number> = {};
+      for (let h = 0; h < 24; h++) {
+        const label = `${h.toString().padStart(2, '0')}:00`;
+        hourBuckets[label] = 0;
+      }
+      sessionsData.forEach(s => {
+        const hour = new Date(s.startTime).getHours();
+        const label = `${hour.toString().padStart(2, '0')}:00`;
+        hourBuckets[label] += s.kwh;
+      });
+      return Object.entries(hourBuckets)
+        .map(([hour, kwh]) => ({ period: hour, 'Energy (kWh)': parseFloat(kwh.toFixed(1)) }))
+        .filter(d => d['Energy (kWh)'] > 0);
     }
+    const dayBuckets: Record<string, number> = {};
     sessionsData.forEach(s => {
-      const hour = new Date(s.startTime).getHours();
-      const label = `${hour.toString().padStart(2, '0')}:00`;
-      hourBuckets[label] += s.kwh;
+      const day = new Date(s.startTime).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+      if (!dayBuckets[day]) dayBuckets[day] = 0;
+      dayBuckets[day] += s.kwh;
     });
-    return Object.entries(hourBuckets)
-      .map(([hour, kwh]) => ({ hour, 'Energy (kWh)': parseFloat(kwh.toFixed(1)) }))
-      .filter(d => d['Energy (kWh)'] > 0);
-  }, [sessionsData]);
+    return Object.entries(dayBuckets)
+      .map(([period, kwh]) => ({ period, 'Energy (kWh)': parseFloat(kwh.toFixed(1)) }));
+  }, [sessionsData, isHourlyView]);
 
   const savingsChartData = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return [];
@@ -404,21 +416,32 @@ export default function FleetLogs() {
 
   const gridLoadChartData = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return [];
-    const hourBuckets: Record<string, number> = {};
-    for (let h = 0; h < 24; h++) {
-      const label = `${h.toString().padStart(2, '0')}:00`;
-      hourBuckets[label] = 0;
+    if (isHourlyView) {
+      const hourBuckets: Record<string, number> = {};
+      for (let h = 0; h < 24; h++) {
+        const label = `${h.toString().padStart(2, '0')}:00`;
+        hourBuckets[label] = 0;
+      }
+      sessionsData.forEach(s => {
+        const hour = new Date(s.startTime).getHours();
+        const label = `${hour.toString().padStart(2, '0')}:00`;
+        hourBuckets[label] += s.kwh;
+      });
+      const maxKwh = Math.max(...Object.values(hourBuckets), 1);
+      return Object.entries(hourBuckets)
+        .map(([hour, kwh]) => ({ period: hour, 'Load Factor': parseFloat((kwh / maxKwh).toFixed(2)) }))
+        .filter(d => d['Load Factor'] > 0);
     }
+    const dayBuckets: Record<string, number> = {};
     sessionsData.forEach(s => {
-      const hour = new Date(s.startTime).getHours();
-      const label = `${hour.toString().padStart(2, '0')}:00`;
-      hourBuckets[label] += s.kwh;
+      const day = new Date(s.startTime).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+      if (!dayBuckets[day]) dayBuckets[day] = 0;
+      dayBuckets[day] += s.kwh;
     });
-    const maxKwh = Math.max(...Object.values(hourBuckets), 1);
-    return Object.entries(hourBuckets)
-      .map(([hour, kwh]) => ({ hour, 'Load Factor': parseFloat((kwh / maxKwh).toFixed(2)) }))
-      .filter(d => d['Load Factor'] > 0);
-  }, [sessionsData]);
+    const maxKwh = Math.max(...Object.values(dayBuckets), 1);
+    return Object.entries(dayBuckets)
+      .map(([period, kwh]) => ({ period, 'Load Factor': parseFloat((kwh / maxKwh).toFixed(2)) }));
+  }, [sessionsData, isHourlyView]);
 
   const isLoading = analyticsLoading || logsLoading;
 
@@ -777,7 +800,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-4xl p-8" data-testid="modal-energy-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Energy Consumption</DialogTitle>
-            <DialogDescription className="mt-2">Charging energy usage by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <DialogDescription className="mt-2">Charging energy usage {isHourlyView ? 'by time of day' : 'by day'} ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
           </DialogHeader>
           {energyChartData.length > 0 && (
             <Button
@@ -796,7 +819,7 @@ export default function FleetLogs() {
               <BarChart
                 className="h-full"
                 data={energyChartData}
-                index="hour"
+                index="period"
                 categories={['Energy (kWh)']}
                 colors={['emerald']}
                 valueFormatter={(v) => `${v} kWh`}
@@ -907,7 +930,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-4xl p-8" data-testid="modal-grid-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Grid Load Distribution</DialogTitle>
-            <DialogDescription className="mt-2">Charging load factor by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <DialogDescription className="mt-2">Charging load factor {isHourlyView ? 'by time of day' : 'by day'} ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
           </DialogHeader>
           {gridLoadChartData.length > 0 && (
             <Button
@@ -926,7 +949,7 @@ export default function FleetLogs() {
               <AreaChart
                 className="h-full"
                 data={gridLoadChartData}
-                index="hour"
+                index="period"
                 categories={['Load Factor']}
                 colors={['teal']}
                 curveType="natural"
