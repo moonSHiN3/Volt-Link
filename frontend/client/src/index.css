@@ -1602,8 +1602,10 @@
 .dark .tremor-AreaChart text,
 .dark .tremor-BarChart text,
 .dark .tremor-LineChart text,
-.dark .tremor-DonutChart text {
-  fill: #A8B8C2 !important;
+.dark .tremor-DonutChart text,
+.dark .recharts-cartesian-axis-tick text,
+.dark .recharts-cartesian-axis-tick tspan {
+  fill: #F2F5F7 !important;
   font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
   font-size: 11px !important;
 }
