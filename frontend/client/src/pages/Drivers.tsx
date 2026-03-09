@@ -20,8 +20,8 @@ const driverStatusConfig: Record<string, { label: string; className: string }> =
 };
 
 function getRatingColor(rating: number): string {
-  if (rating >= 4.5) return "text-eco-green-500";
-  if (rating >= 4.0) return "text-volt-warning";
+  if (rating >= 4.0) return "text-eco-green-500";
+  if (rating >= 3.0) return "text-volt-warning";
   return "text-volt-warning-red";
 }
 
@@ -48,7 +48,7 @@ export default function Drivers() {
       email: d.email,
       license: index % 2 === 0 ? "CE" : "C",
       status: statuses[index % statuses.length],
-      rating: (4.4 + (index % 6) * 0.1).toFixed(1),
+      rating: ([4.8, 4.5, 3.6, 4.2, 4.7, 2.8, 4.1, 3.9, 4.6, 4.3, 3.2, 4.4, 4.9, 3.5, 4.0, 2.5, 4.7, 3.8, 4.5, 4.1][index % 20]).toFixed(1),
       assignedVehicle: assignedVehicle?.vehicleIdentifier || `VEH-${String(index + 1).padStart(3, '0')}`,
       zone: zones[index % zones.length],
       totalTrips: 150 + index * 67,

@@ -31,10 +31,7 @@ func Run(db *gorm.DB) {
 func seedCoreDomain(db *gorm.DB) {
         var count int64
 
-        db.Model(&models.User{}).Count(&count)
-        if count == 0 {
-                seedUsers(db)
-        }
+        seedUsers(db)
 
         db.Model(&models.EnergySource{}).Count(&count)
         if count == 0 {
@@ -167,9 +164,24 @@ func seedUsers(db *gorm.DB) {
                 {ID: 11, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
                 {ID: 12, Name: "Sneha Iyer", Email: "sneha@gmail.com", Phone: "+91-9876543211", Role: "B2C_CUSTOMER", V2GEnabled: false, IsActive: true},
                 {ID: 13, Name: "Arun Krishnan", Email: "arun@gmail.com", Phone: "+91-9876543212", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+                {ID: 14, Name: "Ravi Shankar", Email: "ravi@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 15, Name: "Lakshmi Iyer", Email: "lakshmi@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 16, Name: "Manoj Tiwari", Email: "manoj@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 17, Name: "Priyanka Chopra", Email: "priyanka@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 18, Name: "Sanjay Gupta", Email: "sanjay@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 19, Name: "Kavitha Rao", Email: "kavitha@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 20, Name: "Naveen Kumar", Email: "naveen@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 21, Name: "Pooja Verma", Email: "pooja@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 22, Name: "Rahul Dravid", Email: "rahul.d@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 23, Name: "Sunita Pillai", Email: "sunita@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 24, Name: "Gopal Krishnan", Email: "gopal@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 25, Name: "Nisha Agarwal", Email: "nisha@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 26, Name: "Ajay Bhatt", Email: "ajay@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 27, Name: "Divya Menon", Email: "divya@voltlink.io", Role: "DRIVER", IsActive: true},
+                {ID: 28, Name: "Harish Nambiar", Email: "harish@voltlink.io", Role: "DRIVER", IsActive: true},
         }
-        if err := db.Create(&users).Error; err != nil {
-                log.Printf("Error seeding users: %v", err)
+        for _, u := range users {
+                db.FirstOrCreate(&models.User{}, u)
         }
 }
 
