@@ -524,7 +524,7 @@ export default function FleetStatus() {
                 index="make"
                 categories={['Avg. Efficiency']}
                 colors={['cyan']}
-                valueFormatter={(v) => `${v} km/kWh`}
+                valueFormatter={(v) => `${v}`}
                 showAnimation={true}
                 customTooltip={createChartTooltip((v) => `${v} km/kWh`, ['cyan'])}
               />
