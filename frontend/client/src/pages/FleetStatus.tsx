@@ -21,6 +21,8 @@ import {
   Minus as PhMinus,
   ArrowsOut as PhArrowsOut,
   ArrowsIn as PhArrowsIn,
+  CalendarBlank,
+  Clock,
 } from "@phosphor-icons/react";
 
 import gsap from "gsap";
@@ -286,6 +288,12 @@ export default function FleetStatus() {
   useDocumentTitle("Fleet Status");
   const [, navigate] = useLocation();
   const headerRef = useRef<HTMLDivElement>(null);
+  const [liveTime, setLiveTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setLiveTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const { data: response, isLoading: vehiclesLoading } = useVehicles(1, 1000);
   const vehicles = response?.data || [];
@@ -339,6 +347,20 @@ export default function FleetStatus() {
             <p className="text-base text-neutral-teal-300 mt-2 tracking-[0.02em]">
               Manage vehicles and charging schedules
             </p>
+          </div>
+          <div className="flex items-center gap-3" data-testid="badge-live-datetime">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+              <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm font-heading text-foreground">
+                {liveTime.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+              <Clock weight="duotone" className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm font-heading tabular-nums text-foreground" data-testid="text-live-time">
+                {liveTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
+              </span>
+            </div>
           </div>
         </div>
 
