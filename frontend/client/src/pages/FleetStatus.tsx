@@ -315,23 +315,23 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
                       <span className="text-lg font-bold font-display tabular-nums">{city.total}</span>
                       <span className="text-sm text-muted-foreground font-heading">vehicles</span>
                     </div>
-                    <div className="flex items-center gap-2.5 mt-1.5">
-                      <span className="flex items-center gap-1 text-[#04eaaa] text-sm">
-                        <span className="w-5 h-5 rounded-full bg-[#04eaaa]/10 flex items-center justify-center shrink-0">
-                          <PhCar weight="duotone" className="w-3 h-3" />
+                    <div className="flex items-center gap-2.5 mt-2">
+                      <span className="flex items-center gap-1.5 text-[#04eaaa] text-sm">
+                        <span className="w-7 h-7 rounded-full bg-[#04eaaa]/12 flex items-center justify-center shrink-0">
+                          <PhCar weight="duotone" className="w-4 h-4" />
                         </span>
                         <span className="font-display tabular-nums">{city.active}</span>
                       </span>
-                      <span className="flex items-center gap-1 text-[#10a6de] text-sm">
-                        <span className="w-5 h-5 rounded-full bg-[#10a6de]/10 flex items-center justify-center shrink-0">
-                          <PhLightning weight="duotone" className="w-3 h-3" />
+                      <span className="flex items-center gap-1.5 text-[#10a6de] text-sm">
+                        <span className="w-7 h-7 rounded-full bg-[#10a6de]/12 flex items-center justify-center shrink-0">
+                          <PhLightning weight="duotone" className="w-4 h-4" />
                         </span>
                         <span className="font-display tabular-nums">{city.charging}</span>
                       </span>
                       {city.critical > 0 && (
-                        <span className="flex items-center gap-1 text-red-400 text-sm">
-                          <span className="w-5 h-5 rounded-full bg-red-400/10 flex items-center justify-center shrink-0">
-                            <PhBatteryWarning weight="duotone" className="w-3 h-3" />
+                        <span className="flex items-center gap-1.5 text-red-400 text-sm">
+                          <span className="w-7 h-7 rounded-full bg-red-400/12 flex items-center justify-center shrink-0">
+                            <PhBatteryWarning weight="duotone" className="w-4 h-4" />
                           </span>
                           <span className="font-display tabular-nums">{city.critical}</span>
                         </span>
