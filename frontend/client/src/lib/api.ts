@@ -88,6 +88,7 @@ export function mapVehicle(apiData: any): Vehicle {
     isAvailable: converted.isAvailable,
     latitude: converted.latitude || generateDeterministicLatitude(converted.id),
     longitude: converted.longitude || generateDeterministicLongitude(converted.id),
+    city: converted.city || "",
     zone: converted.zone || generateDeterministicZone(converted.id),
     lastLocationUpdate: converted.lastLocationUpdate || generateRandomHoursAgo(),
     createdAt: converted.createdAt,

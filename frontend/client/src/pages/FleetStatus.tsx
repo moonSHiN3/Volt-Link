@@ -34,6 +34,9 @@ import {
   CalendarBlank,
   Clock,
   DownloadSimple,
+  MapPin,
+  Lightning as PhLightning,
+  BatteryWarning as PhBatteryWarning,
 } from "@phosphor-icons/react";
 
 import gsap from "gsap";
@@ -94,16 +97,60 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
   );
 }
 
+interface CityData {
+  name: string;
+  total: number;
+  active: number;
+  charging: number;
+  critical: number;
+  avgLat: number;
+  avgLng: number;
+}
+
 function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
   const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "healthy" | "low" | "critical">("all");
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const [tooltipData, setTooltipData] = useState<MapTooltipData | null>(null);
+  const [selectedCity, setSelectedCity] = useState<string>("all");
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+
+  const cityData = useMemo<CityData[]>(() => {
+    const cityMap: Record<string, { total: number; active: number; charging: number; critical: number; lats: number[]; lngs: number[] }> = {};
+    vehicles.forEach((v) => {
+      const city = v.city || "Unknown";
+      if (!cityMap[city]) cityMap[city] = { total: 0, active: 0, charging: 0, critical: 0, lats: [], lngs: [] };
+      cityMap[city].total++;
+      if (v.status === "active") cityMap[city].active++;
+      if (v.status === "charging") cityMap[city].charging++;
+      if (v.currentSoc <= 20) cityMap[city].critical++;
+      if (v.latitude && v.longitude) {
+        cityMap[city].lats.push(v.latitude);
+        cityMap[city].lngs.push(v.longitude);
+      }
+    });
+    return Object.entries(cityMap)
+      .filter(([, d]) => d.lats.length > 0)
+      .map(([name, d]) => ({
+        name,
+        total: d.total,
+        active: d.active,
+        charging: d.charging,
+        critical: d.critical,
+        avgLat: d.lats.reduce((a, b) => a + b, 0) / d.lats.length,
+        avgLng: d.lngs.reduce((a, b) => a + b, 0) / d.lngs.length,
+      }))
+      .sort((a, b) => b.total - a.total);
+  }, [vehicles]);
+
+  const filteredVehicles = useMemo(() => {
+    if (selectedCity === "all") return vehicles;
+    return vehicles.filter((v) => (v.city || "Unknown") === selectedCity);
+  }, [vehicles, selectedCity]);
 
   const clearMarkers = useCallback(() => {
     markersRef.current.forEach((m) => m.remove());
@@ -124,12 +171,24 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     });
   }, []);
 
+  const fitMapToVehicles = useCallback((vList: Vehicle[]) => {
+    if (!map.current) return;
+    const coords = vList.filter((v) => v.latitude && v.longitude).map((v) => [v.latitude!, v.longitude!] as [number, number]);
+    if (coords.length === 0) return;
+    if (coords.length === 1) {
+      map.current.setView(coords[0], 13, { animate: true });
+    } else {
+      const bounds = L.latLngBounds(coords);
+      map.current.fitBounds(bounds, { padding: [40, 40], animate: true, maxZoom: 14 });
+    }
+  }, []);
+
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
     map.current = L.map(mapContainer.current, {
-      center: [12.9716, 77.5946],
-      zoom: 12,
+      center: [20.5937, 78.9629],
+      zoom: 5,
       zoomControl: false,
       attributionControl: false,
     });
@@ -174,7 +233,9 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     clearMarkers();
     setTooltipData(null);
 
-    vehicles.forEach((vehicle) => {
+    const renderedVehicles: Vehicle[] = [];
+
+    filteredVehicles.forEach((vehicle) => {
       if (!vehicle.latitude || !vehicle.longitude) return;
 
       let markerClass = "marker-healthy";
@@ -191,6 +252,8 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       }
 
       if (mapFilter !== "all" && mapFilter !== socCategory) return;
+
+      renderedVehicles.push(vehicle);
 
       const icon = L.divIcon({
         html: `<div class="fleet-vehicle-icon ${markerClass}" style="${borderStyle}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg></div>`,
@@ -209,87 +272,154 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       });
       markersRef.current.push(marker);
     });
-  }, [mapFilter, clearMarkers, vehicles, stations, showTooltipForVehicle]);
+
+    fitMapToVehicles(renderedVehicles);
+  }, [mapFilter, clearMarkers, filteredVehicles, stations, showTooltipForVehicle, fitMapToVehicles]);
+
+  const handleCitySelect = useCallback((cityName: string) => {
+    setSelectedCity(cityName);
+    setTooltipData(null);
+  }, []);
 
   return (
     <div className="space-y-4">
-      <div>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl !font-bold" data-testid="text-map-title">Live Map</h2>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-xl !font-bold" data-testid="text-map-title">Live Map</h2>
+      </div>
+      <div className="grid grid-cols-[240px_1fr] gap-4" data-testid="section-map-with-cities">
+        <div className="flex flex-col gap-2 max-h-[500px] overflow-y-auto pr-1" data-testid="panel-city-cards">
+          <button
+            className={cn(
+              "w-full text-left p-3 rounded-lg border transition-all",
+              selectedCity === "all"
+                ? "border-[#04eaaa]/50 bg-[#04eaaa]/10"
+                : "border-border bg-muted/30 hover:bg-muted/50"
+            )}
+            onClick={() => handleCitySelect("all")}
+            data-testid="button-city-all"
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <MapPin weight="duotone" className="w-4 h-4 text-[#04eaaa]" />
+              <span className="text-sm font-heading font-semibold">All Cities</span>
+            </div>
+            <div className="text-2xl font-bold font-display tabular-nums">{vehicles.length}</div>
+            <div className="text-sm text-muted-foreground font-heading">vehicles</div>
+          </button>
+
+          {cityData.map((city) => {
+            const isSelected = selectedCity === city.name;
+            return (
+              <button
+                key={city.name}
+                className={cn(
+                  "w-full text-left p-3 rounded-lg border transition-all",
+                  isSelected
+                    ? "border-[#04eaaa]/50 bg-[#04eaaa]/10"
+                    : "border-border bg-muted/30 hover:bg-muted/50"
+                )}
+                onClick={() => handleCitySelect(city.name)}
+                data-testid={`button-city-${city.name.toLowerCase()}`}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <MapPin weight="duotone" className={cn("w-4 h-4", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
+                  <span className="text-sm font-heading font-semibold">{city.name}</span>
+                </div>
+                <div className="text-2xl font-bold font-display tabular-nums">{city.total}</div>
+                <div className="text-sm text-muted-foreground font-heading mb-2">vehicles</div>
+                <div className="flex items-center gap-3 text-sm">
+                  <span className="flex items-center gap-1 text-[#04eaaa]">
+                    <PhCar weight="duotone" className="w-3.5 h-3.5" />
+                    <span className="font-display tabular-nums">{city.active}</span>
+                  </span>
+                  <span className="flex items-center gap-1 text-[#10a6de]">
+                    <PhLightning weight="duotone" className="w-3.5 h-3.5" />
+                    <span className="font-display tabular-nums">{city.charging}</span>
+                  </span>
+                  {city.critical > 0 && (
+                    <span className="flex items-center gap-1 text-red-400">
+                      <PhBatteryWarning weight="duotone" className="w-3.5 h-3.5" />
+                      <span className="font-display tabular-nums">{city.critical}</span>
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
-          <Card className="fleet-map-wrapper rounded-lg border overflow-visible relative" data-testid="section-fleet-map">
-            <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" />
-            {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
-            <div className="absolute top-3 right-3 z-[1000]">
-              <div className="tab-group tab-group-glass">
-                {(["all", "healthy", "low", "critical"] as const).map((f) => (
-                  <button
-                    key={f}
-                    className={cn("tab-button", mapFilter === f && "active")}
-                    onClick={() => setMapFilter(f)}
-                    data-testid={`button-map-filter-${f}`}
-                  >
-                    {f === "all" ? "All" : f.charAt(0).toUpperCase() + f.slice(1)}
-                  </button>
-                ))}
-              </div>
+
+        <Card className="fleet-map-wrapper rounded-lg border overflow-visible relative" data-testid="section-fleet-map">
+          <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" />
+          {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
+          <div className="absolute top-3 right-3 z-[1000]">
+            <div className="tab-group tab-group-glass">
+              {(["all", "healthy", "low", "critical"] as const).map((f) => (
+                <button
+                  key={f}
+                  className={cn("tab-button", mapFilter === f && "active")}
+                  onClick={() => setMapFilter(f)}
+                  data-testid={`button-map-filter-${f}`}
+                >
+                  {f === "all" ? "All" : f.charAt(0).toUpperCase() + f.slice(1)}
+                </button>
+              ))}
             </div>
-            <div className={cn(
-              "absolute bottom-4 right-4 z-[1000] flex flex-col gap-0 rounded-xl overflow-hidden backdrop-blur-[20px]",
-              isDark ? "bg-[#152128]/80 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/80 border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
-            )}>
-              <button
-                className={cn(
-                  "w-9 h-9 flex items-center justify-center transition-colors border-b",
-                  isDark
-                    ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
-                    : "text-neutral-700 hover:bg-neutral-100 border-black/10"
-                )}
-                onClick={() => map.current?.zoomIn()}
-                data-testid="button-map-zoom-in"
-              >
-                <PhPlus className="w-4 h-4" weight="bold" />
-              </button>
-              <button
-                className={cn(
-                  "w-9 h-9 flex items-center justify-center transition-colors border-b",
-                  isDark
-                    ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
-                    : "text-neutral-700 hover:bg-neutral-100 border-black/10"
-                )}
-                onClick={() => map.current?.zoomOut()}
-                data-testid="button-map-zoom-out"
-              >
-                <PhMinus className="w-4 h-4" weight="bold" />
-              </button>
-              <button
-                className={cn(
-                  "w-9 h-9 flex items-center justify-center transition-colors",
-                  isDark
-                    ? "text-[#E5EAED] hover:bg-[#243038]"
-                    : "text-neutral-700 hover:bg-neutral-100"
-                )}
-                onClick={() => {
-                  const wrapper = mapContainer.current?.closest('.fleet-map-wrapper') as HTMLElement | null;
-                  if (!wrapper) return;
-                  if (!document.fullscreenElement) {
-                    wrapper.requestFullscreen();
-                    setMapFullscreen(true);
-                  } else {
-                    document.exitFullscreen();
-                    setMapFullscreen(false);
-                  }
-                  setTimeout(() => map.current?.invalidateSize(), 200);
-                }}
-                data-testid="button-map-fullscreen"
-              >
-                {mapFullscreen
-                  ? <PhArrowsIn className="w-4 h-4" weight="bold" />
-                  : <PhArrowsOut className="w-4 h-4" weight="bold" />
+          </div>
+          <div className={cn(
+            "absolute bottom-4 right-4 z-[1000] flex flex-col gap-0 rounded-xl overflow-hidden backdrop-blur-[20px]",
+            isDark ? "bg-[#152128]/80 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/80 border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
+          )}>
+            <button
+              className={cn(
+                "w-9 h-9 flex items-center justify-center transition-colors border-b",
+                isDark
+                  ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                  : "text-neutral-700 hover:bg-neutral-100 border-black/10"
+              )}
+              onClick={() => map.current?.zoomIn()}
+              data-testid="button-map-zoom-in"
+            >
+              <PhPlus className="w-4 h-4" weight="bold" />
+            </button>
+            <button
+              className={cn(
+                "w-9 h-9 flex items-center justify-center transition-colors border-b",
+                isDark
+                  ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                  : "text-neutral-700 hover:bg-neutral-100 border-black/10"
+              )}
+              onClick={() => map.current?.zoomOut()}
+              data-testid="button-map-zoom-out"
+            >
+              <PhMinus className="w-4 h-4" weight="bold" />
+            </button>
+            <button
+              className={cn(
+                "w-9 h-9 flex items-center justify-center transition-colors",
+                isDark
+                  ? "text-[#E5EAED] hover:bg-[#243038]"
+                  : "text-neutral-700 hover:bg-neutral-100"
+              )}
+              onClick={() => {
+                const wrapper = mapContainer.current?.closest('.fleet-map-wrapper') as HTMLElement | null;
+                if (!wrapper) return;
+                if (!document.fullscreenElement) {
+                  wrapper.requestFullscreen();
+                  setMapFullscreen(true);
+                } else {
+                  document.exitFullscreen();
+                  setMapFullscreen(false);
                 }
-              </button>
-            </div>
-          </Card>
+                setTimeout(() => map.current?.invalidateSize(), 200);
+              }}
+              data-testid="button-map-fullscreen"
+            >
+              {mapFullscreen
+                ? <PhArrowsIn className="w-4 h-4" weight="bold" />
+                : <PhArrowsOut className="w-4 h-4" weight="bold" />
+              }
+            </button>
+          </div>
+        </Card>
       </div>
     </div>
   );
