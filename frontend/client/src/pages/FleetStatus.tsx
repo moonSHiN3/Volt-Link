@@ -322,6 +322,7 @@ export default function FleetStatus() {
   const avgEfficiency = vehicles.length > 0
     ? (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1)
     : "0.0";
+  const efficiencyUnit = "km/kWh";
   const topVehicles = useMemo(() => {
     return [...vehicles]
       .sort((a, b) => a.currentSoc - b.currentSoc)
@@ -421,13 +422,20 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
             <div className="flex items-center justify-between">
-              <div className="status-label">Avg. Fuel Efficiency</div>
+              <div className="status-label">Avg. Efficiency</div>
               <div className="status-icon-minimal">
                 <Pulse className="w-5 h-5" weight="duotone" />
               </div>
             </div>
-            <div className="status-value" data-testid="text-efficiency-value">{avgEfficiency}</div>
-            <div className="status-meta">kWh per 100km</div>
+            <div className="status-value" data-testid="text-efficiency-value">{avgEfficiency} <span className="text-sm text-muted-foreground font-heading font-normal">{efficiencyUnit}</span></div>
+            <Button
+              variant="link"
+              onClick={() => navigate("/fleet/logs")}
+              className="status-action p-0 h-auto no-underline justify-start"
+              data-testid="link-view-efficiency"
+            >
+              Breakdown →
+            </Button>
           </div>
 
         </div>
