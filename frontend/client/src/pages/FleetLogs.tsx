@@ -797,7 +797,7 @@ export default function FleetLogs() {
       )}
 
       <Dialog open={chartModal === 'energy'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-4xl p-8" data-testid="modal-energy-chart">
+        <DialogContent className="max-w-5xl p-8" data-testid="modal-energy-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Energy Consumption</DialogTitle>
             <DialogDescription className="mt-2">Charging energy usage {isHourlyView ? 'by time of day' : 'by day'} ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
@@ -836,7 +836,7 @@ export default function FleetLogs() {
       </Dialog>
 
       <Dialog open={chartModal === 'efficiency'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-4xl p-8" data-testid="modal-efficiency-chart">
+        <DialogContent className="max-w-5xl p-8" data-testid="modal-efficiency-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Efficiency by Manufacturer</DialogTitle>
             <DialogDescription className="mt-2">Average km/kWh across vehicle manufacturers in your fleet (all-time)</DialogDescription>
@@ -886,7 +886,7 @@ export default function FleetLogs() {
       </Dialog>
 
       <Dialog open={chartModal === 'savings'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-4xl p-8" data-testid="modal-savings-chart">
+        <DialogContent className="max-w-5xl p-8" data-testid="modal-savings-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Cost Savings Analysis</DialogTitle>
             <DialogDescription className="mt-2">Actual vs peak pricing comparison ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
@@ -927,7 +927,7 @@ export default function FleetLogs() {
       </Dialog>
 
       <Dialog open={chartModal === 'grid'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-4xl p-8" data-testid="modal-grid-chart">
+        <DialogContent className="max-w-5xl p-8" data-testid="modal-grid-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Grid Load Distribution</DialogTitle>
             <DialogDescription className="mt-2">Charging load factor {isHourlyView ? 'by time of day' : 'by day'} ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>

@@ -499,7 +499,7 @@ export default function FleetStatus() {
       </div>
 
       <Dialog open={showEfficiencyModal} onOpenChange={setShowEfficiencyModal}>
-        <DialogContent className="max-w-4xl p-8" data-testid="modal-efficiency-breakdown">
+        <DialogContent className="max-w-5xl p-8" data-testid="modal-efficiency-breakdown">
           <DialogHeader>
             <DialogTitle className="font-heading">Efficiency by Manufacturer</DialogTitle>
             <DialogDescription className="mt-2">Average km/kWh across vehicle manufacturers in your fleet (Today)</DialogDescription>
