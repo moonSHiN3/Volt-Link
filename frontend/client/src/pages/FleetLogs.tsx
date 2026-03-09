@@ -11,6 +11,7 @@ import {
   SpinnerGap,
   CalendarBlank,
   X,
+  Wrench,
 } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
@@ -238,8 +239,11 @@ function getDateButtonLabel(filter: DateRangeFilter, customRange: DateRange | un
   return preset?.label || 'Last 30 days';
 }
 
+type LogTab = 'charging' | 'maintenance';
+
 export default function FleetLogs() {
   usePageEnter();
+  const [activeTab, setActiveTab] = useState<LogTab>('charging');
   const [searchQuery, setSearchQuery] = useState('');
   const [dateFilter, setDateFilter] = useState<DateRangeFilter>('last-30-days');
   const [customRange, setCustomRange] = useState<DateRange | undefined>(undefined);
@@ -543,12 +547,29 @@ export default function FleetLogs() {
         />
       </div>
 
-      <div className="flex items-center justify-end mb-6">
+      <div className="flex items-center justify-between mb-6 gap-3">
+        <div className="tab-group">
+          <button
+            className={cn("tab-button", activeTab === "charging" && "active")}
+            onClick={() => { setActiveTab("charging"); setSearchQuery(''); setCurrentPage(1); }}
+            data-testid="tab-charging"
+          >
+            Charging
+          </button>
+          <button
+            className={cn("tab-button", activeTab === "maintenance" && "active")}
+            onClick={() => { setActiveTab("maintenance"); setSearchQuery(''); setCurrentPage(1); }}
+            data-testid="tab-maintenance"
+          >
+            Maintenance
+          </button>
+        </div>
+
         <div className="relative w-64">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
             type="search"
-            placeholder="Search logs..."
+            placeholder={activeTab === 'charging' ? 'Search charging logs...' : 'Search maintenance logs...'}
             className="search-input w-full h-10 text-sm"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
@@ -557,63 +578,77 @@ export default function FleetLogs() {
         </div>
       </div>
 
-      <Card className="rounded-lg overflow-hidden mb-8">
-        {isLoading ? (
+      {activeTab === 'charging' ? (
+        <>
+          <Card className="rounded-lg overflow-hidden mb-8">
+            {isLoading ? (
+              <div className="p-16 text-center">
+                <SpinnerGap className="w-10 h-10 mx-auto mb-4 text-muted-foreground animate-spin" weight="duotone" />
+                <p className="text-sm text-muted-foreground">Loading logs…</p>
+              </div>
+            ) : filteredLogs.length === 0 ? (
+              <div className="p-16 text-center">
+                <PhFileText className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-40" weight="duotone" />
+                <h3 className="text-lg font-bold mb-2">No Logs Found</h3>
+                <p className="text-sm text-muted-foreground">
+                  {searchQuery
+                    ? `No logs match "${searchQuery}"`
+                    : 'No logs available for the selected filters'}
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border/50">
+                        <LogSortableHeader label="Vehicle" column="vehicle" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                        <LogSortableHeader label="Driver" column="driver" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                        <LogSortableHeader label="Station" column="station" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                        <LogSortableHeader label="Driver Response" column="status" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                        <LogSortableHeader label="Energy (kWh)" column="energy" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                        <LogSortableHeader label="Cost" column="cost" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                        <LogSortableHeader label="Potential Loss" column="potential" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                        <LogSortableHeader label="Date & Time" column="date" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedLogs.map(log => (
+                        <LogTableRow key={log.id} log={log} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="p-4 border-t border-border/50">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>
+                      Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, pagination?.total || 0)} of {pagination?.total || 0} logs
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
+          </Card>
+
+          {totalPages > 1 && (
+            <VehiclePagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          )}
+        </>
+      ) : (
+        <Card className="rounded-lg overflow-hidden mb-8">
           <div className="p-16 text-center">
-            <SpinnerGap className="w-10 h-10 mx-auto mb-4 text-muted-foreground animate-spin" weight="duotone" />
-            <p className="text-sm text-muted-foreground">Loading logs…</p>
-          </div>
-        ) : filteredLogs.length === 0 ? (
-          <div className="p-16 text-center">
-            <PhFileText className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-40" weight="duotone" />
-            <h3 className="text-lg font-bold mb-2">No Logs Found</h3>
+            <Wrench className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-40" weight="duotone" />
+            <h3 className="text-lg font-bold mb-2">Maintenance Logs</h3>
             <p className="text-sm text-muted-foreground">
-              {searchQuery
-                ? `No logs match "${searchQuery}"`
-                : 'No logs available for the selected filters'}
+              No maintenance logs available yet
             </p>
           </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border/50">
-                    <LogSortableHeader label="Vehicle" column="vehicle" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <LogSortableHeader label="Driver" column="driver" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <LogSortableHeader label="Station" column="station" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <LogSortableHeader label="Driver Response" column="status" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <LogSortableHeader label="Energy (kWh)" column="energy" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <LogSortableHeader label="Cost" column="cost" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <LogSortableHeader label="Potential Loss" column="potential" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <LogSortableHeader label="Date & Time" column="date" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {paginatedLogs.map(log => (
-                    <LogTableRow key={log.id} log={log} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="p-4 border-t border-border/50">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>
-                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, pagination?.total || 0)} of {pagination?.total || 0} logs
-                </span>
-              </div>
-            </div>
-          </>
-        )}
-      </Card>
-
-      {totalPages > 1 && (
-        <VehiclePagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
+        </Card>
       )}
     </div>
   );
