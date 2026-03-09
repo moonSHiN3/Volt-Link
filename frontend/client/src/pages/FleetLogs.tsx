@@ -875,9 +875,9 @@ export default function FleetLogs() {
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
               {efficiencyByMake.map(item => (
                 <div key={item.make} className="p-3 rounded-lg bg-muted/30 border border-border/30">
-                  <div className="text-xs text-muted-foreground font-heading uppercase tracking-wider">{item.make}</div>
-                  <div className="text-lg font-bold font-display tabular-nums mt-1">{item['Avg. Efficiency']} <span className="text-xs text-muted-foreground font-heading font-normal">km/kWh</span></div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{item.vehicles} vehicle{item.vehicles !== 1 ? 's' : ''}</div>
+                  <div className="text-sm text-muted-foreground font-heading uppercase tracking-wider">{item.make}</div>
+                  <div className="text-lg font-bold font-display tabular-nums mt-1">{item['Avg. Efficiency']} <span className="text-sm text-muted-foreground font-heading font-normal">km/kWh</span></div>
+                  <div className="text-sm text-muted-foreground mt-0.5">{item.vehicles} vehicle{item.vehicles !== 1 ? 's' : ''}</div>
                 </div>
               ))}
             </div>
