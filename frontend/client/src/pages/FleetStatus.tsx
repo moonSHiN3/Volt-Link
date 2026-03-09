@@ -317,20 +317,20 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
                     </div>
                     <div className="flex items-center gap-2.5 mt-2">
                       <span className="flex items-center gap-1.5 text-[#04eaaa] text-sm">
-                        <span className="w-6 h-6 rounded-full bg-[#04eaaa]/12 flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-full bg-[#04eaaa]/15 flex items-center justify-center shrink-0">
                           <PhCar weight="duotone" className="w-3.5 h-3.5" />
                         </span>
                         <span className="font-display tabular-nums">{city.active}</span>
                       </span>
                       <span className="flex items-center gap-1.5 text-[#10a6de] text-sm">
-                        <span className="w-6 h-6 rounded-full bg-[#10a6de]/12 flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-full bg-[#10a6de]/15 flex items-center justify-center shrink-0">
                           <PhLightning weight="duotone" className="w-3.5 h-3.5" />
                         </span>
                         <span className="font-display tabular-nums">{city.charging}</span>
                       </span>
                       {city.critical > 0 && (
                         <span className="flex items-center gap-1.5 text-red-400 text-sm">
-                          <span className="w-6 h-6 rounded-full bg-red-400/12 flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-red-400/15 flex items-center justify-center shrink-0">
                             <PhBatteryWarning weight="duotone" className="w-3.5 h-3.5" />
                           </span>
                           <span className="font-display tabular-nums">{city.critical}</span>
