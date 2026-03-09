@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import {
   ArrowRight,
   Loader2,
-  Coins,
 } from "lucide-react";
 import {
   Car as PhCar,
@@ -341,13 +340,6 @@ export default function FleetStatus() {
               Manage vehicles and charging schedules
             </p>
           </div>
-          <Link href="/credits">
-            <Button variant="outline" className="rounded-md gap-2 shrink-0" data-testid="button-energy-credits">
-              <Coins className="w-4 h-4" />
-              Energy Credits
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
         </div>
 
         <div className="status-cards-grid" data-testid="section-status-cards">
@@ -416,20 +408,6 @@ export default function FleetStatus() {
             <div className="status-meta">kWh per 100km</div>
           </div>
 
-          <Link href="/credits">
-            <div className="status-card-gradient variant-success cursor-pointer hover:opacity-95 transition-opacity" data-testid="card-energy-credits">
-              <div className="flex items-center justify-between">
-                <div className="status-label">Energy Credits</div>
-                <div className="status-icon-minimal">
-                  <Coins className="w-5 h-5" weight="duotone" />
-                </div>
-              </div>
-              <div className="status-value">ONDC</div>
-              <div className="status-action p-0 h-auto no-underline justify-start text-sidebar-accent-foreground font-medium">
-                View credits →
-              </div>
-            </div>
-          </Link>
         </div>
 
         <FleetMapSection vehicles={vehicles} stations={stations} />
