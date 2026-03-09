@@ -2,13 +2,20 @@ import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
-import { Search, Users, Shield, Star, MapPin, Clock, Loader2 } from "lucide-react";
+import { Search, Loader2 } from "lucide-react";
+import {
+  MapTrifold,
+  Car,
+  Clock,
+  Path,
+  UserPlus,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useDrivers, useVehicles } from "@/hooks/useApi";
 
-const statusConfig: Record<string, { label: string; className: string }> = {
-  active: { label: "Active", className: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/30" },
-  on_break: { label: "On Break", className: "bg-amber-500/15 text-amber-500 border-amber-500/30" },
+const driverStatusConfig: Record<string, { label: string; className: string }> = {
+  active: { label: "Active", className: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20" },
+  on_break: { label: "On Break", className: "bg-volt-warning/15 text-volt-warning border-volt-warning/20" },
   off_duty: { label: "Off Duty", className: "bg-muted text-muted-foreground border-border" },
 };
 
@@ -71,7 +78,7 @@ export default function Drivers() {
           <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">Manage driver assignments and performance</p>
         </div>
         <button className="btn-primary" data-testid="button-add-driver">
-          <Users className="w-4 h-4" />
+          <UserPlus className="w-4 h-4" weight="duotone" />
           Add Driver
         </button>
       </div>
@@ -122,61 +129,70 @@ export default function Drivers() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
         {filteredDrivers.map((driver: any) => {
-          const status = statusConfig[driver.status] || statusConfig.active;
+          const status = driverStatusConfig[driver.status] || driverStatusConfig.active;
           return (
-            <Card key={driver.id} className="p-5 rounded-lg cursor-pointer" data-testid={`card-driver-${driver.id}`}>
+            <Card
+              key={driver.id}
+              className="p-5 rounded-lg cursor-pointer"
+              data-testid={`card-driver-${driver.id}`}
+            >
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                <div className="flex items-center gap-2.5 font-semibold text-sm">
+                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0">
                     <span className="text-sm font-bold text-muted-foreground">
                       {driver.name.split(" ").map((n: string) => n[0]).join("")}
                     </span>
                   </div>
                   <div>
-                    <div className="font-semibold text-sm" data-testid={`text-driver-name-${driver.id}`}>{driver.name}</div>
-                    <div className="text-micro text-muted-foreground font-display tabular-nums">{driver.id}</div>
+                    <span data-testid={`text-driver-name-${driver.id}`}>{driver.name}</span>
+                    <p className="text-micro text-neutral-teal-300 font-display tabular-nums mt-0.5">{driver.id}</p>
                   </div>
                 </div>
-                <span className={cn(
-                  "px-2.5 py-0.5 rounded-full text-micro font-semibold uppercase tracking-wider border",
-                  status.className
-                )}>
+                <span
+                  className="text-2xl font-bold font-display tabular-nums text-eco-green-500"
+                  data-testid={`text-rating-${driver.id}`}
+                >
+                  {driver.rating}
+                </span>
+              </div>
+
+              <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
+                <span className="text-sm text-neutral-teal-300">Rating</span>
+                <span
+                  className={cn(
+                    "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
+                    status.className
+                  )}
+                  data-testid={`badge-status-${driver.id}`}
+                >
                   {status.label}
                 </span>
               </div>
 
-              <div className="space-y-2.5 mb-4 pb-4 border-b border-border/50">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground flex items-center gap-1.5">
-                    <Shield className="w-3 h-3" /> License
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+                  <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                    <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
                   </span>
-                  <span className="font-semibold">{driver.license}</span>
+                  <span>Zone: {driver.zone}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground flex items-center gap-1.5">
-                    <Star className="w-3 h-3" /> Rating
+                <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+                  <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                    <Car className="w-3.5 h-3.5" weight="duotone" />
                   </span>
-                  <span className="font-semibold text-eco-green-500">{driver.rating}</span>
+                  <span>Vehicle: <span className="font-display tabular-nums">{driver.assignedVehicle}</span></span>
                 </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground flex items-center gap-1.5">
-                    <MapPin className="w-3 h-3" /> Zone
+                <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+                  <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                    <Path className="w-3.5 h-3.5" weight="duotone" />
                   </span>
-                  <span className="font-semibold">{driver.zone}</span>
+                  <span><span className="font-display tabular-nums">{driver.totalTrips}</span> trips completed</span>
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span className="font-display tabular-nums">{driver.assignedVehicle}</span>
-                  <span className="text-micro">assigned</span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{driver.totalTrips} trips</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {driver.lastActive}
+                <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+                  <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                    <Clock className="w-3.5 h-3.5" weight="duotone" />
                   </span>
+                  <span>Last active: <span className="font-display tabular-nums">{driver.lastActive}</span></span>
                 </div>
               </div>
             </Card>
