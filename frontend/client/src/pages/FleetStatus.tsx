@@ -34,7 +34,6 @@ import {
   CalendarBlank,
   Clock,
   DownloadSimple,
-  MapPin,
   Lightning as PhLightning,
   BatteryWarning as PhBatteryWarning,
 } from "@phosphor-icons/react";
@@ -298,26 +297,16 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
               className={cn(
                 "w-[200px] text-left px-3 py-2.5 rounded-lg transition-all",
                 selectedCity === "all"
-                  ? "bg-[#04eaaa]/15 border border-[#04eaaa]/40"
+                  ? isDark ? "bg-[#243038] border border-[#344149]" : "bg-white border border-black/15 shadow-sm"
                   : cn("border border-transparent", isDark ? "hover:bg-white/5" : "hover:bg-black/5")
               )}
               onClick={() => handleCitySelect("all")}
               data-testid="button-city-all"
             >
-              <div className="flex items-center gap-2.5">
-                <div className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                  isDark ? "bg-white/10" : "bg-black/5"
-                )}>
-                  <MapPin weight="duotone" className="w-4 h-4 text-[#04eaaa]" />
-                </div>
-                <div>
-                  <div className="text-sm font-heading font-semibold">All Cities</div>
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span className="text-lg font-bold font-display tabular-nums">{vehicles.length}</span>
-                    <span className="text-sm text-muted-foreground font-heading">vehicles</span>
-                  </div>
-                </div>
+              <div className="text-sm font-heading font-semibold">All Cities</div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-lg font-bold font-display tabular-nums">{vehicles.length}</span>
+                <span className="text-sm text-muted-foreground font-heading">vehicles</span>
               </div>
             </button>
 
@@ -329,28 +318,18 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
                   className={cn(
                     "w-[200px] text-left px-3 py-2.5 rounded-lg transition-all",
                     isSelected
-                      ? "bg-[#04eaaa]/15 border border-[#04eaaa]/40"
+                      ? isDark ? "bg-[#243038] border border-[#344149]" : "bg-white border border-black/15 shadow-sm"
                       : cn("border border-transparent", isDark ? "hover:bg-white/5" : "hover:bg-black/5")
                   )}
                   onClick={() => handleCitySelect(city.name)}
                   data-testid={`button-city-${city.name.toLowerCase()}`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                      isSelected ? "bg-[#04eaaa]/15" : isDark ? "bg-white/10" : "bg-black/5"
-                    )}>
-                      <MapPin weight="duotone" className={cn("w-4 h-4", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-heading font-semibold">{city.name}</div>
-                      <div className="flex items-baseline gap-1.5 mt-0.5">
-                        <span className="text-lg font-bold font-display tabular-nums">{city.total}</span>
-                        <span className="text-sm text-muted-foreground font-heading">vehicles</span>
-                      </div>
-                    </div>
+                  <div className="text-sm font-heading font-semibold">{city.name}</div>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-lg font-bold font-display tabular-nums">{city.total}</span>
+                    <span className="text-sm text-muted-foreground font-heading">vehicles</span>
                   </div>
-                  <div className="flex items-center gap-2.5 mt-1.5 pl-[42px]">
+                  <div className="flex items-center gap-2.5 mt-1.5">
                     <span className="flex items-center gap-1 text-[#04eaaa] text-sm">
                       <span className="w-5 h-5 rounded-full bg-[#04eaaa]/10 flex items-center justify-center shrink-0">
                         <PhCar weight="duotone" className="w-3 h-3" />
