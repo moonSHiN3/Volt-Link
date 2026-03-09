@@ -4,6 +4,16 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { BarChart } from "@tremor/react";
+import { createChartTooltip } from "@/components/ui/data-tooltip";
+import { exportToCSV } from "@/utils/export";
 
 import { cn } from "@/lib/utils";
 import {
@@ -23,6 +33,7 @@ import {
   ArrowsIn as PhArrowsIn,
   CalendarBlank,
   Clock,
+  DownloadSimple,
 } from "@phosphor-icons/react";
 
 import gsap from "gsap";
@@ -323,6 +334,24 @@ export default function FleetStatus() {
     ? (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1)
     : "0.0";
   const efficiencyUnit = "km/kWh";
+  const [showEfficiencyModal, setShowEfficiencyModal] = useState(false);
+
+  const efficiencyByMake = useMemo(() => {
+    const makeMap: Record<string, { total: number; count: number }> = {};
+    vehicles.forEach(v => {
+      const make = v.make || 'Unknown';
+      if (!makeMap[make]) makeMap[make] = { total: 0, count: 0 };
+      makeMap[make].total += v.efficiencyKmPerKwh || 0;
+      makeMap[make].count += 1;
+    });
+    return Object.entries(makeMap)
+      .map(([make, { total, count }]) => ({
+        make,
+        'Avg. Efficiency': parseFloat((total / count).toFixed(1)),
+        vehicles: count,
+      }))
+      .sort((a, b) => b['Avg. Efficiency'] - a['Avg. Efficiency']);
+  }, [vehicles]);
   const topVehicles = useMemo(() => {
     return [...vehicles]
       .sort((a, b) => a.currentSoc - b.currentSoc)
@@ -430,7 +459,7 @@ export default function FleetStatus() {
             <div className="status-value" data-testid="text-efficiency-value">{avgEfficiency} <span className="text-sm text-muted-foreground font-heading font-normal">{efficiencyUnit}</span></div>
             <Button
               variant="link"
-              onClick={() => navigate("/fleet/logs")}
+              onClick={() => setShowEfficiencyModal(true)}
               className="status-action p-0 h-auto no-underline justify-start"
               data-testid="link-view-efficiency"
             >
@@ -468,6 +497,56 @@ export default function FleetStatus() {
           </div>
         </div>
       </div>
+
+      <Dialog open={showEfficiencyModal} onOpenChange={setShowEfficiencyModal}>
+        <DialogContent className="max-w-4xl p-8" data-testid="modal-efficiency-breakdown">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Efficiency by Manufacturer</DialogTitle>
+            <DialogDescription className="mt-2">Average km/kWh across vehicle manufacturers in your fleet (Today)</DialogDescription>
+          </DialogHeader>
+          {efficiencyByMake.length > 0 && (
+            <Button
+              variant="outline"
+              size="icon"
+              className="absolute right-16 top-7 w-8 h-8 bg-muted text-muted-foreground hover:text-foreground"
+              data-testid="button-download-efficiency-breakdown"
+              onClick={() => exportToCSV(efficiencyByMake, 'efficiency-by-manufacturer-today')}
+            >
+              <DownloadSimple weight="bold" className="w-4 h-4" />
+              <span className="sr-only">Download</span>
+            </Button>
+          )}
+          <div className="h-[400px] mt-4">
+            {efficiencyByMake.length > 0 ? (
+              <BarChart
+                className="h-full"
+                data={efficiencyByMake}
+                index="make"
+                categories={['Avg. Efficiency']}
+                colors={['cyan']}
+                valueFormatter={(v) => `${v} km/kWh`}
+                showAnimation={true}
+                customTooltip={createChartTooltip((v) => `${v} km/kWh`, ['cyan'])}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                No vehicle data available
+              </div>
+            )}
+          </div>
+          {efficiencyByMake.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {efficiencyByMake.map(item => (
+                <div key={item.make} className="p-3 rounded-lg bg-muted/30 border border-border/30">
+                  <div className="text-xs text-muted-foreground font-heading uppercase tracking-wider">{item.make}</div>
+                  <div className="text-lg font-bold font-display tabular-nums mt-1">{item['Avg. Efficiency']} <span className="text-xs text-muted-foreground font-heading font-normal">km/kWh</span></div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.vehicles} vehicle{item.vehicles !== 1 ? 's' : ''}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
