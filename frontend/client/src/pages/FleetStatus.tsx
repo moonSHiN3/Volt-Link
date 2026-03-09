@@ -297,7 +297,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
               className={cn(
                 "w-[200px] text-left px-3 py-2.5 rounded-lg transition-all",
                 selectedCity === "all"
-                  ? isDark ? "bg-[#243038] border border-[#344149]" : "bg-white border border-black/15 shadow-sm"
+                  ? isDark ? "bg-[#0A1419]/90 border border-[#243038]/80" : "bg-white border border-black/15 shadow-sm"
                   : cn("border border-transparent", isDark ? "hover:bg-white/5" : "hover:bg-black/5")
               )}
               onClick={() => handleCitySelect("all")}
@@ -318,7 +318,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
                   className={cn(
                     "w-[200px] text-left px-3 py-2.5 rounded-lg transition-all",
                     isSelected
-                      ? isDark ? "bg-[#243038] border border-[#344149]" : "bg-white border border-black/15 shadow-sm"
+                      ? isDark ? "bg-[#0A1419]/90 border border-[#243038]/80" : "bg-white border border-black/15 shadow-sm"
                       : cn("border border-transparent", isDark ? "hover:bg-white/5" : "hover:bg-black/5")
                   )}
                   onClick={() => handleCitySelect(city.name)}
