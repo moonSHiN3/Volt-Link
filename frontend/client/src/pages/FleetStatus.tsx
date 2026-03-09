@@ -136,7 +136,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
 
     tileLayerRef.current = L.tileLayer(
       isDark
-        ? "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
+        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
       { maxZoom: 19 }
     ).addTo(map.current);
@@ -163,7 +163,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     tileLayerRef.current.remove();
     tileLayerRef.current = L.tileLayer(
       isDark
-        ? "https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
+        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
       { maxZoom: 19 }
     ).addTo(map.current);
