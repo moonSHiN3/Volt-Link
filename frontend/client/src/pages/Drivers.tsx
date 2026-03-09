@@ -6,7 +6,6 @@ import { Search, Loader2 } from "lucide-react";
 import {
   MapTrifold,
   Car,
-  Clock,
   Path,
   UserPlus,
 } from "@phosphor-icons/react";
@@ -145,7 +144,7 @@ export default function Drivers() {
                   </div>
                   <div>
                     <span data-testid={`text-driver-name-${driver.id}`}>{driver.name}</span>
-                    <p className="text-micro text-neutral-teal-300 font-display tabular-nums mt-0.5">{driver.id}</p>
+                    <p className="text-sm text-neutral-teal-300 mt-0.5">{driver.id}</p>
                   </div>
                 </div>
                 <span
@@ -157,7 +156,7 @@ export default function Drivers() {
               </div>
 
               <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
-                <span className="text-sm text-neutral-teal-300">Rating</span>
+                <span className="text-sm text-neutral-teal-300">Status</span>
                 <span
                   className={cn(
                     "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
@@ -180,19 +179,13 @@ export default function Drivers() {
                   <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
                     <Car className="w-3.5 h-3.5" weight="duotone" />
                   </span>
-                  <span>Vehicle: <span className="font-display tabular-nums">{driver.assignedVehicle}</span></span>
+                  <span>Vehicle: {driver.assignedVehicle}</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
                   <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
                     <Path className="w-3.5 h-3.5" weight="duotone" />
                   </span>
-                  <span><span className="font-display tabular-nums">{driver.totalTrips}</span> trips completed</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-                  <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
-                    <Clock className="w-3.5 h-3.5" weight="duotone" />
-                  </span>
-                  <span>Last active: <span className="font-display tabular-nums">{driver.lastActive}</span></span>
+                  <span>Trips: {driver.totalTrips}</span>
                 </div>
               </div>
             </Card>
