@@ -224,11 +224,14 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
               style={{ backgroundColor: serviceInfo.color || "currentColor" }}
             />
           </span>
-          <span
-            className="font-medium"
-            style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
-          >
-            {serviceInfo.label}
+          <span>
+            Service:{" "}
+            <span
+              className="font-medium"
+              style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
+            >
+              {serviceInfo.label}
+            </span>
           </span>
         </div>
       </div>
@@ -288,11 +291,14 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
               style={{ backgroundColor: serviceInfo.color || "currentColor" }}
             />
           </span>
-          <span
-            className={cn("font-medium", !serviceInfo.color && "text-neutral-teal-300")}
-            style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
-          >
-            {serviceInfo.label}
+          <span className={cn(!serviceInfo.color && "text-neutral-teal-300")}>
+            Service:{" "}
+            <span
+              className="font-medium"
+              style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
+            >
+              {serviceInfo.label}
+            </span>
           </span>
           <Tooltip>
             <TooltipTrigger asChild>
