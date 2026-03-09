@@ -523,10 +523,12 @@
   }
 
   .tab-group-vertical .tab-button {
+    display: block;
     text-align: left;
     width: 200px;
     padding: 0.625rem 0.75rem;
     border-radius: var(--radius);
+    white-space: normal;
   }
 
   .tab-button {
