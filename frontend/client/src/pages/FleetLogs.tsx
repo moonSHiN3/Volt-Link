@@ -472,11 +472,6 @@ export default function FleetLogs() {
                         selected={customRange}
                         onSelect={(range: DateRange | undefined) => {
                           setCustomRange(range);
-                          if (range?.from && range?.to) {
-                            setDateFilter('custom');
-                            setShowCalendar(false);
-                            setShowDateMenu(false);
-                          }
                         }}
                         numberOfMonths={2}
                         disabled={{ after: new Date() }}
