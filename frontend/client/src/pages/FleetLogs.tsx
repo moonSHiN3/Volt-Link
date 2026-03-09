@@ -323,7 +323,7 @@ export default function FleetLogs() {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(l =>
-        (l.vehicleId || '').toLowerCase().includes(q) ||
+        String(l.vehicleId || '').toLowerCase().includes(q) ||
         (l.user?.name || '').toLowerCase().includes(q)
       );
     }
