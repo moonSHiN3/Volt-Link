@@ -816,9 +816,10 @@
   }
 
   .status-label {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 
   .status-meta {
