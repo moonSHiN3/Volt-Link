@@ -15,19 +15,28 @@ import {
 } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
+import { BarChart, AreaChart } from '@tremor/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
+import { createChartTooltip } from '@/components/ui/data-tooltip';
 import { cn } from '@/lib/utils';
 import { usePageEnter } from '@/hooks/usePageEnter';
 import { exportToCSV, exportToExcel } from '@/utils/export';
-import { useFleetAnalytics, useFleetComplianceLogs } from '@/hooks/useApi';
+import { useFleetAnalytics, useFleetComplianceLogs, useVehicles, useCosts, useUsage } from '@/hooks/useApi';
 import type { DriverComplianceLog } from '@/shared/types';
 
 type DateRangeFilter = 'today' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time' | 'custom';
@@ -45,9 +54,15 @@ const PRESET_OPTIONS: { value: DateRangeFilter; label: string }[] = [
   { value: 'custom', label: 'Custom range…' },
 ];
 
-function SummaryStatCard({ label, value }: { label: string; value: string }) {
+type ChartModal = 'energy' | 'efficiency' | 'savings' | 'grid' | null;
+
+function SummaryStatCard({ label, value, onClick, testId }: { label: string; value: string; onClick?: () => void; testId?: string }) {
   return (
-    <div className="card-with-corners p-6">
+    <div
+      className={cn("card-with-corners p-6", onClick && "cursor-pointer hover:border-white/20 transition-colors")}
+      onClick={onClick}
+      data-testid={testId}
+    >
       <div className="corner-accents" />
       <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2 font-heading">{label}</div>
       <div className="text-3xl font-bold font-display tabular-nums">{value}</div>
@@ -254,12 +269,14 @@ export default function FleetLogs() {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showDateMenu, setShowDateMenu] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
+  const [chartModal, setChartModal] = useState<ChartModal>(null);
 
   const dateMenuRef = useRef<HTMLDivElement>(null);
 
   const fleetId = 'FLEET001';
 
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics(fleetId);
+  const { data: vehiclesResponse } = useVehicles(1, 1000);
   const dateParams = useMemo(() => {
     if (dateFilter === 'all-time') return { startDate: undefined, endDate: undefined };
     if (dateFilter === 'custom') {
@@ -305,6 +322,64 @@ export default function FleetLogs() {
 
   const logsData = response?.data || [];
   const pagination = response?.pagination;
+
+  const { data: costsData } = useCosts(fleetId, { startDate: dateParams.startDate, endDate: dateParams.endDate });
+  const { data: usageData } = useUsage(fleetId, { startDate: dateParams.startDate, endDate: dateParams.endDate });
+
+  const fleetVehicles = useMemo(() => {
+    const all = vehiclesResponse?.data || [];
+    return all.filter(v => v.fleetId === fleetId);
+  }, [vehiclesResponse, fleetId]);
+
+  const efficiencyByMake = useMemo(() => {
+    const makeMap: Record<string, { total: number; count: number }> = {};
+    fleetVehicles.forEach(v => {
+      const make = v.make || 'Unknown';
+      if (!makeMap[make]) makeMap[make] = { total: 0, count: 0 };
+      makeMap[make].total += v.efficiencyKmPerKwh || 0;
+      makeMap[make].count += 1;
+    });
+    return Object.entries(makeMap)
+      .map(([make, { total, count }]) => ({
+        make,
+        'Avg. Efficiency': parseFloat((total / count).toFixed(1)),
+        vehicles: count,
+      }))
+      .sort((a, b) => b['Avg. Efficiency'] - a['Avg. Efficiency']);
+  }, [fleetVehicles]);
+
+  const avgEfficiency = useMemo(() => {
+    if (fleetVehicles.length === 0) return 0;
+    const total = fleetVehicles.reduce((sum, v) => sum + (v.efficiencyKmPerKwh || 0), 0);
+    return total / fleetVehicles.length;
+  }, [fleetVehicles]);
+
+  const savingsChartData = useMemo(() => {
+    if (!costsData || costsData.length === 0) return [];
+    return costsData.map(d => ({
+      date: d.date,
+      'Actual Cost': d.actual,
+      'Peak Cost': d.predicted,
+      'Savings': d.savings || (d.predicted - d.actual),
+    }));
+  }, [costsData]);
+
+  const energyChartData = useMemo(() => {
+    if (!usageData || usageData.length === 0) return [];
+    return usageData.map(d => ({
+      hour: d.hour,
+      'Energy (kWh)': d.kwh,
+    }));
+  }, [usageData]);
+
+  const gridLoadChartData = useMemo(() => {
+    if (!usageData || usageData.length === 0) return [];
+    const maxKwh = Math.max(...usageData.map(d => d.kwh), 1);
+    return usageData.map(d => ({
+      hour: d.hour,
+      'Load Factor': parseFloat((d.kwh / maxKwh).toFixed(2)),
+    }));
+  }, [usageData]);
 
   const isLoading = analyticsLoading || logsLoading;
 
@@ -532,18 +607,26 @@ export default function FleetLogs() {
         <SummaryStatCard
           label="Total Energy (kWh)"
           value={(analytics?.totalEnergyKwh || 0).toLocaleString()}
+          onClick={() => setChartModal('energy')}
+          testId="card-total-energy"
         />
         <SummaryStatCard
-          label="Active Vehicles"
-          value={(analytics?.activeVehicles || 0).toString()}
+          label="Avg. Efficiency"
+          value={`${avgEfficiency.toFixed(1)} km/kWh`}
+          onClick={() => setChartModal('efficiency')}
+          testId="card-avg-efficiency"
         />
         <SummaryStatCard
           label="Avg. Cost Savings"
           value={`${(analytics?.costSavingsVsPeak || 0).toFixed(1)}%`}
+          onClick={() => setChartModal('savings')}
+          testId="card-avg-savings"
         />
         <SummaryStatCard
           label="Grid Load Factor"
           value={(analytics?.gridLoadFactor || 0).toFixed(2)}
+          onClick={() => setChartModal('grid')}
+          testId="card-grid-load"
         />
       </div>
 
@@ -650,6 +733,128 @@ export default function FleetLogs() {
           </div>
         </Card>
       )}
+
+      <Dialog open={chartModal === 'energy'} onOpenChange={open => !open && setChartModal(null)}>
+        <DialogContent className="max-w-2xl p-6" data-testid="modal-energy-chart">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Energy Consumption</DialogTitle>
+            <DialogDescription>Charging energy usage by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+          </DialogHeader>
+          <div className="h-[300px] mt-4">
+            {energyChartData.length > 0 ? (
+              <BarChart
+                className="h-full"
+                data={energyChartData}
+                index="hour"
+                categories={['Energy (kWh)']}
+                colors={['emerald']}
+                valueFormatter={(v) => `${v} kWh`}
+                showAnimation={true}
+                customTooltip={createChartTooltip((v) => `${v} kWh`, ['emerald'])}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                No energy data available for this period
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={chartModal === 'efficiency'} onOpenChange={open => !open && setChartModal(null)}>
+        <DialogContent className="max-w-2xl p-6" data-testid="modal-efficiency-chart">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Efficiency by Manufacturer</DialogTitle>
+            <DialogDescription>Average km/kWh across vehicle manufacturers in your fleet (all-time)</DialogDescription>
+          </DialogHeader>
+          <div className="h-[300px] mt-4">
+            {efficiencyByMake.length > 0 ? (
+              <BarChart
+                className="h-full"
+                data={efficiencyByMake}
+                index="make"
+                categories={['Avg. Efficiency']}
+                colors={['cyan']}
+                valueFormatter={(v) => `${v} km/kWh`}
+                showAnimation={true}
+                customTooltip={createChartTooltip((v) => `${v} km/kWh`, ['cyan'])}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                No vehicle data available
+              </div>
+            )}
+          </div>
+          {efficiencyByMake.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {efficiencyByMake.map(item => (
+                <div key={item.make} className="p-3 rounded-lg bg-muted/30 border border-border/30">
+                  <div className="text-xs text-muted-foreground font-heading uppercase tracking-wider">{item.make}</div>
+                  <div className="text-lg font-bold font-display tabular-nums mt-1">{item['Avg. Efficiency']} <span className="text-xs text-muted-foreground font-heading font-normal">km/kWh</span></div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.vehicles} vehicle{item.vehicles !== 1 ? 's' : ''}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={chartModal === 'savings'} onOpenChange={open => !open && setChartModal(null)}>
+        <DialogContent className="max-w-2xl p-6" data-testid="modal-savings-chart">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Cost Savings Analysis</DialogTitle>
+            <DialogDescription>Actual vs peak pricing comparison ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+          </DialogHeader>
+          <div className="h-[300px] mt-4">
+            {savingsChartData.length > 0 ? (
+              <AreaChart
+                className="h-full"
+                data={savingsChartData}
+                index="date"
+                categories={['Actual Cost', 'Peak Cost']}
+                colors={['emerald', 'slate']}
+                curveType="natural"
+                valueFormatter={(v) => `₹${v.toLocaleString()}`}
+                showLegend={true}
+                showAnimation={true}
+                customTooltip={createChartTooltip((v) => `₹${v.toLocaleString()}`, ['emerald', 'slate'])}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                No cost data available for this period
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={chartModal === 'grid'} onOpenChange={open => !open && setChartModal(null)}>
+        <DialogContent className="max-w-2xl p-6" data-testid="modal-grid-chart">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Grid Load Distribution</DialogTitle>
+            <DialogDescription>Charging load factor by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+          </DialogHeader>
+          <div className="h-[300px] mt-4">
+            {gridLoadChartData.length > 0 ? (
+              <AreaChart
+                className="h-full"
+                data={gridLoadChartData}
+                index="hour"
+                categories={['Load Factor']}
+                colors={['teal']}
+                curveType="natural"
+                valueFormatter={(v) => v.toFixed(2)}
+                showAnimation={true}
+                customTooltip={createChartTooltip((v) => v.toFixed(2), ['teal'])}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                No grid data available for this period
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
