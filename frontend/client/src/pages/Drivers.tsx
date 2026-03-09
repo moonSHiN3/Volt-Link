@@ -8,6 +8,7 @@ import {
   Car,
   Path,
   UserPlus,
+  Star,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useDrivers, useVehicles } from "@/hooks/useApi";
@@ -148,10 +149,11 @@ export default function Drivers() {
                   </div>
                 </div>
                 <span
-                  className="text-2xl font-bold font-display tabular-nums text-eco-green-500"
+                  className="flex items-center gap-1 text-2xl font-bold font-display tabular-nums text-eco-green-500"
                   data-testid={`text-rating-${driver.id}`}
                 >
                   {driver.rating}
+                  <Star className="w-4 h-4" weight="duotone" />
                 </span>
               </div>
 
