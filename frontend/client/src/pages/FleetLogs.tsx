@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
-import { Search, Calendar } from 'lucide-react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { Search } from 'lucide-react';
 import {
   DownloadSimple,
   CaretDown,
@@ -9,9 +9,14 @@ import {
   ArrowDown as PhArrowDown,
   ArrowsDownUp as PhArrowsDownUp,
   SpinnerGap,
+  CalendarBlank,
+  X,
 } from '@phosphor-icons/react';
+import { format } from 'date-fns';
+import type { DateRange } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Calendar } from '@/components/ui/calendar';
 import {
   Tooltip,
   TooltipContent,
@@ -24,18 +29,20 @@ import { exportToCSV, exportToExcel } from '@/utils/export';
 import { useFleetAnalytics, useFleetComplianceLogs } from '@/hooks/useApi';
 import type { DriverComplianceLog } from '@/shared/types';
 
-type DateRangeFilter = 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time';
+type DateRangeFilter = 'today' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time' | 'custom';
 type LogSortColumn = 'vehicleId' | 'driver' | 'station' | 'status' | 'energy' | 'cost' | 'potential' | 'date';
 type SortDirection = 'asc' | 'desc';
 
 const ITEMS_PER_PAGE = 20;
 
-const DATE_LABELS: Record<DateRangeFilter, string> = {
-  'last-7-days': 'Last 7 days',
-  'last-30-days': 'Last 30 days',
-  'last-90-days': 'Last 90 days',
-  'all-time': 'All time',
-};
+const PRESET_OPTIONS: { value: DateRangeFilter; label: string }[] = [
+  { value: 'today', label: 'Today' },
+  { value: 'last-7-days', label: 'Last 7 days' },
+  { value: 'last-30-days', label: 'Last 30 days' },
+  { value: 'last-90-days', label: 'Last 90 days' },
+  { value: 'all-time', label: 'All time' },
+  { value: 'custom', label: 'Custom range…' },
+];
 
 function SummaryStatCard({ label, value }: { label: string; value: string }) {
   return (
@@ -221,35 +228,67 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
   );
 }
 
+function getDateButtonLabel(filter: DateRangeFilter, customRange: DateRange | undefined): string {
+  if (filter === 'custom' && customRange?.from) {
+    const fromStr = format(customRange.from, 'MMM d, yyyy');
+    const toStr = customRange.to ? format(customRange.to, 'MMM d, yyyy') : fromStr;
+    return `${fromStr} – ${toStr}`;
+  }
+  const preset = PRESET_OPTIONS.find(o => o.value === filter);
+  return preset?.label || 'Last 30 days';
+}
+
 export default function FleetLogs() {
   usePageEnter();
   const [searchQuery, setSearchQuery] = useState('');
   const [dateFilter, setDateFilter] = useState<DateRangeFilter>('last-30-days');
+  const [customRange, setCustomRange] = useState<DateRange | undefined>(undefined);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortColumn, setSortColumn] = useState<LogSortColumn | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showDateMenu, setShowDateMenu] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
+
+  const dateMenuRef = useRef<HTMLDivElement>(null);
 
   const fleetId = 'FLEET001';
 
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics(fleetId);
   const dateParams = useMemo(() => {
     if (dateFilter === 'all-time') return { startDate: undefined, endDate: undefined };
+    if (dateFilter === 'custom') {
+      if (customRange?.from) {
+        const startOfFrom = new Date(customRange.from);
+        startOfFrom.setHours(0, 0, 0, 0);
+        const endDate = customRange.to ? new Date(customRange.to) : new Date(customRange.from);
+        endDate.setHours(23, 59, 59, 999);
+        return {
+          startDate: startOfFrom.toISOString(),
+          endDate: endDate.toISOString()
+        };
+      }
+      const fallback = new Date();
+      const cutoff = new Date(fallback.getTime() - 30 * 24 * 60 * 60 * 1000);
+      return { startDate: cutoff.toISOString(), endDate: fallback.toISOString() };
+    }
     const now = new Date();
     const ranges: Record<string, number> = {
+      'today': 0,
       'last-7-days': 7,
       'last-30-days': 30,
       'last-90-days': 90,
     };
-    const days = ranges[dateFilter] || 30;
-    const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+    const days = ranges[dateFilter] ?? 30;
+    const cutoff = days === 0
+      ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      : new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
     return {
       startDate: cutoff.toISOString(),
       endDate: now.toISOString()
     };
-  }, [dateFilter]);
+  }, [dateFilter, customRange]);
 
   const { data: response, isLoading: logsLoading } = useFleetComplianceLogs(
     fleetId,
@@ -297,7 +336,7 @@ export default function FleetLogs() {
   const totalPages = pagination?.totalPages || 1;
   const paginatedLogs = filteredLogs;
 
-  useEffect(() => { setCurrentPage(1); }, [searchQuery, dateFilter]);
+  useEffect(() => { setCurrentPage(1); }, [searchQuery, dateFilter, customRange]);
 
   return (
     <div className="page-container">
@@ -376,33 +415,113 @@ export default function FleetLogs() {
             )}
           </div>
 
-          <div className="relative">
+          <div className="relative" ref={dateMenuRef}>
             <Button
               variant="outline"
-              onClick={() => setShowDateMenu(v => !v)}
+              onClick={() => { setShowDateMenu(v => !v); setShowCalendar(false); }}
               data-testid="button-filter-date"
             >
-              <Calendar className="w-4 h-4" />
-              {DATE_LABELS[dateFilter]}
+              <CalendarBlank className="w-4 h-4" weight="duotone" />
+              <span className="max-w-[200px] truncate">{getDateButtonLabel(dateFilter, customRange)}</span>
               <CaretDown className="w-3.5 h-3.5" weight="bold" />
             </Button>
-            {showDateMenu && (
+            {(showDateMenu || showCalendar) && (
               <>
-                <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
-                <div className="absolute top-full right-0 mt-2 w-48 z-[1000]">
-                  <div className="card-with-corners p-2">
-                    <div className="corner-accents" />
-                    {(['last-7-days', 'last-30-days', 'last-90-days', 'all-time'] as DateRangeFilter[]).map(r => (
-                      <button
-                        key={r}
-                        className={cn('action-menu-item', dateFilter === r && 'bg-white/10')}
-                        onClick={() => { setDateFilter(r); setShowDateMenu(false); }}
-                        data-testid={`option-date-${r}`}
-                      >
-                        {DATE_LABELS[r]}
-                      </button>
-                    ))}
-                  </div>
+                <div className="fixed inset-0 z-[999]" onClick={() => { setShowDateMenu(false); setShowCalendar(false); }} />
+                <div className="absolute top-full right-0 mt-2 z-[1000]">
+                  {!showCalendar ? (
+                    <div className="card-with-corners p-2 w-48">
+                      <div className="corner-accents" />
+                      {PRESET_OPTIONS.map(opt => (
+                        <button
+                          key={opt.value}
+                          className={cn('action-menu-item', dateFilter === opt.value && 'bg-white/10')}
+                          onClick={() => {
+                            if (opt.value === 'custom') {
+                              setShowCalendar(true);
+                              setShowDateMenu(false);
+                            } else {
+                              setDateFilter(opt.value);
+                              setCustomRange(undefined);
+                              setShowDateMenu(false);
+                            }
+                          }}
+                          data-testid={`option-date-${opt.value}`}
+                        >
+                          {opt.value === 'custom' && <CalendarBlank className="w-4 h-4 shrink-0" weight="duotone" />}
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="card-with-corners p-0 w-auto">
+                      <div className="corner-accents" />
+                      <div className="px-4 pt-3 pb-2 flex items-center justify-between border-b border-border/30">
+                        <span className="text-sm font-semibold font-heading">Select Date Range</span>
+                        <button
+                          className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                          onClick={() => { setShowCalendar(false); setShowDateMenu(false); }}
+                          data-testid="button-close-calendar"
+                        >
+                          <X className="w-4 h-4" weight="bold" />
+                        </button>
+                      </div>
+                      <Calendar
+                        mode="range"
+                        defaultMonth={customRange?.from}
+                        selected={customRange}
+                        onSelect={(range: DateRange | undefined) => {
+                          setCustomRange(range);
+                          if (range?.from && range?.to) {
+                            setDateFilter('custom');
+                            setShowCalendar(false);
+                            setShowDateMenu(false);
+                          }
+                        }}
+                        numberOfMonths={2}
+                        disabled={{ after: new Date() }}
+                        data-testid="calendar-date-range"
+                      />
+                      <div className="px-4 pb-3 pt-1 border-t border-border/30 flex items-center justify-between">
+                        <span className="text-xs text-muted-foreground">
+                          {customRange?.from
+                            ? customRange.to
+                              ? `${format(customRange.from, 'MMM d')} – ${format(customRange.to, 'MMM d, yyyy')}`
+                              : `${format(customRange.from, 'MMM d, yyyy')} – select end date`
+                            : 'Click to select start date'}
+                        </span>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setCustomRange(undefined);
+                              setDateFilter('last-30-days');
+                              setShowCalendar(false);
+                              setShowDateMenu(false);
+                            }}
+                            data-testid="button-clear-range"
+                          >
+                            Clear
+                          </Button>
+                          <Button
+                            size="sm"
+                            disabled={!customRange?.from}
+                            onClick={() => {
+                              if (customRange?.from) {
+                                setDateFilter('custom');
+                                setShowCalendar(false);
+                                setShowDateMenu(false);
+                              }
+                            }}
+                            data-testid="button-apply-range"
+                          >
+                            Apply
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </>
             )}
