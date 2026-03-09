@@ -127,6 +127,9 @@ export interface DriverComplianceLog {
   };
   vehicle?: {
     id: string;
+    licensePlate?: string;
+    make?: string;
+    model?: string;
   };
   recommendation?: {
     id: string;

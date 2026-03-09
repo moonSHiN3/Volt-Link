@@ -30,7 +30,7 @@ import { useFleetAnalytics, useFleetComplianceLogs } from '@/hooks/useApi';
 import type { DriverComplianceLog } from '@/shared/types';
 
 type DateRangeFilter = 'today' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time' | 'custom';
-type LogSortColumn = 'vehicleId' | 'driver' | 'station' | 'status' | 'energy' | 'cost' | 'potential' | 'date';
+type LogSortColumn = 'vehicle' | 'driver' | 'station' | 'status' | 'energy' | 'cost' | 'potential' | 'date';
 type SortDirection = 'asc' | 'desc';
 
 const ITEMS_PER_PAGE = 20;
@@ -77,7 +77,7 @@ function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus
 
 function getLogSortValue(log: DriverComplianceLog, column: LogSortColumn): string | number {
   switch (column) {
-    case 'vehicleId': return log.vehicleId || log.vehicle?.id || '';
+    case 'vehicle': return log.vehicle?.licensePlate || '';
     case 'driver': return log.user?.name || '';
     case 'station': return log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : '';
     case 'status': return log.complianceStatus;
@@ -142,8 +142,8 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
       data-testid={`row-log-${log.id}`}
     >
       <td className="p-4">
-        <span className="font-semibold text-sm" data-testid={`text-vehicle-id-${log.id}`}>
-          {log.vehicleId || log.vehicle?.id || '—'}
+        <span className="font-semibold text-sm" data-testid={`text-vehicle-plate-${log.id}`}>
+          {log.vehicle?.licensePlate || '—'}
         </span>
       </td>
 
@@ -323,7 +323,7 @@ export default function FleetLogs() {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       list = list.filter(l =>
-        String(l.vehicleId || '').toLowerCase().includes(q) ||
+        (l.vehicle?.licensePlate || '').toLowerCase().includes(q) ||
         (l.user?.name || '').toLowerCase().includes(q)
       );
     }
@@ -371,7 +371,7 @@ export default function FleetLogs() {
                       className="action-menu-item"
                       onClick={() => {
                         const exportData = filteredLogs.map(log => ({
-                          'Vehicle ID': log.vehicleId || log.vehicle?.id || '—',
+                          'Vehicle': log.vehicle?.licensePlate || '—',
                           'Driver Name': log.user?.name || '—',
                           'Station': log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown',
                           'Status': log.complianceStatus,
@@ -392,7 +392,7 @@ export default function FleetLogs() {
                       className="action-menu-item"
                       onClick={() => {
                         const exportData = filteredLogs.map(log => ({
-                          'Vehicle ID': log.vehicleId || log.vehicle?.id || '—',
+                          'Vehicle': log.vehicle?.licensePlate || '—',
                           'Driver Name': log.user?.name || '—',
                           'Station': log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown',
                           'Status': log.complianceStatus,
@@ -579,7 +579,7 @@ export default function FleetLogs() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border/50">
-                    <LogSortableHeader label="Vehicle ID" column="vehicleId" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <LogSortableHeader label="Vehicle" column="vehicle" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <LogSortableHeader label="Driver" column="driver" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <LogSortableHeader label="Station" column="station" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <LogSortableHeader label="Driver Response" column="status" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
