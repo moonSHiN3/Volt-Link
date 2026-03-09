@@ -1607,13 +1607,13 @@
 .dark .recharts-cartesian-axis-tick tspan {
   fill: #F2F5F7 !important;
   font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
-  font-size: 11px !important;
+  font-size: 0.875rem !important;
 }
 
 :root [data-tremor-id] text,
 [data-tremor-id] text {
   font-family: 'Address Sans Pro', -apple-system, sans-serif !important;
-  font-size: 11px !important;
+  font-size: 0.875rem !important;
 }
 
 /* ─── Unified Label Tooltip — Glassmorphism ─── */
