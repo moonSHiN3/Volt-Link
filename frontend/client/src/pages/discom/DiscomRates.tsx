@@ -152,10 +152,10 @@ export default function DiscomRates() {
             </Card>
 
             <Dialog open={!!editingTariff} onOpenChange={(open) => !open && setEditingTariff(null)}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[425px] p-8">
                     <DialogHeader>
-                        <DialogTitle>Configure Pricing Rules</DialogTitle>
-                        <DialogDescription>
+                        <DialogTitle className="font-heading">Configure Pricing Rules</DialogTitle>
+                        <DialogDescription className="mt-2">
                             Set the base pricing and peak window for{" "}
                             {editingTariff?.energy_source?.name || "this source"} at{" "}
                             {editingTariff?.location?.name || "this grid"}.

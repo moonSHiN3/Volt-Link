@@ -344,7 +344,7 @@ export function FleetFilterModal({
             <PhFaders weight="duotone" className="w-5 h-5 text-eco-green-500" />
             Filter Vehicles
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground mt-1">
+          <DialogDescription className="text-sm text-muted-foreground mt-2">
             Narrow down the fleet list by status, manufacturer, model, or battery level.
           </DialogDescription>
         </DialogHeader>
