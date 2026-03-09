@@ -531,6 +531,11 @@
     white-space: normal;
   }
 
+  .tab-group-vertical .tab-button svg {
+    width: 14px;
+    height: 14px;
+  }
+
   .tab-button {
     padding: 0.375rem 0.75rem;
     border-radius: calc(var(--radius) - 2px);
