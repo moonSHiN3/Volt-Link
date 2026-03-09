@@ -62,16 +62,22 @@ interface DriverFilters {
   statuses: string[];
   ratingTiers: RatingTier[];
   zones: string[];
+  tripsRange: [number, number];
 }
+
+const TRIPS_MIN = 0;
+const TRIPS_MAX = 2000;
 
 const DEFAULT_DRIVER_FILTERS: DriverFilters = {
   statuses: [],
   ratingTiers: [],
   zones: [],
+  tripsRange: [TRIPS_MIN, TRIPS_MAX],
 };
 
 function hasActiveDriverFilters(filters: DriverFilters): boolean {
-  return filters.statuses.length > 0 || filters.ratingTiers.length > 0 || filters.zones.length > 0;
+  const tr = filters.tripsRange || [TRIPS_MIN, TRIPS_MAX];
+  return filters.statuses.length > 0 || filters.ratingTiers.length > 0 || filters.zones.length > 0 || tr[0] > TRIPS_MIN || tr[1] < TRIPS_MAX;
 }
 
 function getDriverFilterPills(filters: DriverFilters) {
@@ -81,6 +87,10 @@ function getDriverFilterPills(filters: DriverFilters) {
   const tierLabels: Record<RatingTier, string> = { high: "High (4+)", average: "Average (3–4)", low: "Low (<3)" };
   filters.ratingTiers.forEach((t) => pills.push({ key: `rating-${t}`, label: tierLabels[t], field: "ratingTiers", value: t }));
   filters.zones.forEach((z) => pills.push({ key: `zone-${z}`, label: z, field: "zones", value: z }));
+  const tr = filters.tripsRange || [TRIPS_MIN, TRIPS_MAX];
+  if (tr[0] > TRIPS_MIN || tr[1] < TRIPS_MAX) {
+    pills.push({ key: "trips-range", label: `${tr[0]}–${tr[1]} trips`, field: "tripsRange", value: "" });
+  }
   return pills;
 }
 
@@ -89,6 +99,7 @@ function removeDriverFilterPill(filters: DriverFilters, field: keyof DriverFilte
   if (field === "statuses") next.statuses = filters.statuses.filter((s) => s !== value);
   if (field === "ratingTiers") next.ratingTiers = filters.ratingTiers.filter((t) => t !== value);
   if (field === "zones") next.zones = filters.zones.filter((z) => z !== value);
+  if (field === "tripsRange") next.tripsRange = [TRIPS_MIN, TRIPS_MAX];
   return next;
 }
 
@@ -233,6 +244,9 @@ export default function Drivers() {
     }
     if (filters.zones.length > 0) {
       result = result.filter((d) => filters.zones.includes(d.zone));
+    }
+    if (filters.tripsRange[0] > TRIPS_MIN || filters.tripsRange[1] < TRIPS_MAX) {
+      result = result.filter((d) => d.totalTrips >= filters.tripsRange[0] && d.totalTrips <= filters.tripsRange[1]);
     }
     if (sortColumn) {
       result = sortDrivers(result, sortColumn, sortDirection);
@@ -486,12 +500,12 @@ export default function Drivers() {
                       </td>
                       <td className="p-4">
                         <span
-                          className="flex items-center gap-1 font-bold font-display tabular-nums"
+                          className="inline-flex items-center gap-1 font-bold font-display tabular-nums"
                           style={{ color: getRatingColorHex(ratingVal) }}
                           data-testid={`text-rating-${driver.id}`}
                         >
                           {driver.rating}
-                          <Star className="w-3.5 h-3.5" weight="duotone" />
+                          <Star className="w-3.5 h-3.5 relative top-[-1px]" weight="duotone" />
                         </span>
                       </td>
                       <td className="p-4">
@@ -589,6 +603,9 @@ function DriverFilterBody({
     if (draft.statuses.length > 0) result = result.filter((d) => draft.statuses.includes(d.status));
     if (draft.ratingTiers.length > 0) result = result.filter((d) => draft.ratingTiers.includes(getRatingTier(parseFloat(d.rating))));
     if (draft.zones.length > 0) result = result.filter((d) => draft.zones.includes(d.zone));
+    if (draft.tripsRange[0] > TRIPS_MIN || draft.tripsRange[1] < TRIPS_MAX) {
+      result = result.filter((d) => d.totalTrips >= draft.tripsRange[0] && d.totalTrips <= draft.tripsRange[1]);
+    }
     return result.length;
   }, [drivers, draft]);
 
@@ -675,7 +692,7 @@ function DriverFilterBody({
           </div>
         </div>
 
-        <div className="grid grid-cols-[160px_1fr]">
+        <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
           <div className="px-5 py-4 flex items-start">
             <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Zone</span>
           </div>
@@ -705,6 +722,56 @@ function DriverFilterBody({
                   </button>
                 );
               })}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-[160px_1fr]">
+          <div className="px-5 py-4 flex items-start">
+            <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Trips</span>
+          </div>
+          <div className="px-4 py-3">
+            <div className="flex items-center justify-end mb-3">
+              <span className="font-display tabular-nums text-base text-muted-foreground">
+                {draft.tripsRange[0]} — {draft.tripsRange[1]}
+              </span>
+            </div>
+            <div className="relative h-10 flex items-center">
+              <div className="absolute w-full h-1 rounded-full bg-neutral-teal-800" />
+              <div
+                className="absolute h-1 rounded-full"
+                style={{
+                  left: `${((draft.tripsRange[0] - TRIPS_MIN) / (TRIPS_MAX - TRIPS_MIN)) * 100}%`,
+                  right: `${100 - ((draft.tripsRange[1] - TRIPS_MIN) / (TRIPS_MAX - TRIPS_MIN)) * 100}%`,
+                  background: "linear-gradient(90deg, #04eaaa, #10a6de)",
+                }}
+              />
+              <input
+                type="range"
+                min={TRIPS_MIN}
+                max={TRIPS_MAX}
+                step={10}
+                value={draft.tripsRange[0]}
+                onChange={(e) => {
+                  const val = Math.min(Number(e.target.value), draft.tripsRange[1]);
+                  setDraft((prev) => ({ ...prev, tripsRange: [val, prev.tripsRange[1]] }));
+                }}
+                className="range-thumb absolute w-full"
+                data-testid="slider-trips-min"
+              />
+              <input
+                type="range"
+                min={TRIPS_MIN}
+                max={TRIPS_MAX}
+                step={10}
+                value={draft.tripsRange[1]}
+                onChange={(e) => {
+                  const val = Math.max(Number(e.target.value), draft.tripsRange[0]);
+                  setDraft((prev) => ({ ...prev, tripsRange: [prev.tripsRange[0], val] }));
+                }}
+                className="range-thumb absolute w-full"
+                data-testid="slider-trips-max"
+              />
             </div>
           </div>
         </div>
