@@ -299,8 +299,8 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
             data-testid="button-city-all"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-muted/60 flex items-center justify-center shrink-0">
-                <MapPin weight="duotone" className="w-5 h-5 text-[#04eaaa]" />
+              <div className="w-8 h-8 rounded-full bg-muted/60 flex items-center justify-center shrink-0">
+                <MapPin weight="duotone" className="w-4 h-4 text-[#04eaaa]" />
               </div>
               <div>
                 <div className="text-sm font-heading font-semibold">All Cities</div>
@@ -328,10 +328,10 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
               >
                 <div className="flex items-center gap-3">
                   <div className={cn(
-                    "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
+                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
                     isSelected ? "bg-[#04eaaa]/15" : "bg-muted/60"
                   )}>
-                    <MapPin weight="duotone" className={cn("w-5 h-5", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
+                    <MapPin weight="duotone" className={cn("w-4 h-4", isSelected ? "text-[#04eaaa]" : "text-muted-foreground")} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-heading font-semibold">{city.name}</div>
@@ -341,18 +341,24 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 text-sm mt-2 pl-[52px]">
-                  <span className="flex items-center gap-1 text-[#04eaaa]">
-                    <PhCar weight="duotone" className="w-3.5 h-3.5" />
+                <div className="flex items-center gap-3 text-sm mt-2 pl-[44px]">
+                  <span className="flex items-center gap-1.5 text-[#04eaaa]">
+                    <span className="w-6 h-6 rounded-full bg-[#04eaaa]/10 flex items-center justify-center shrink-0">
+                      <PhCar weight="duotone" className="w-3.5 h-3.5" />
+                    </span>
                     <span className="font-display tabular-nums">{city.active}</span>
                   </span>
-                  <span className="flex items-center gap-1 text-[#10a6de]">
-                    <PhLightning weight="duotone" className="w-3.5 h-3.5" />
+                  <span className="flex items-center gap-1.5 text-[#10a6de]">
+                    <span className="w-6 h-6 rounded-full bg-[#10a6de]/10 flex items-center justify-center shrink-0">
+                      <PhLightning weight="duotone" className="w-3.5 h-3.5" />
+                    </span>
                     <span className="font-display tabular-nums">{city.charging}</span>
                   </span>
                   {city.critical > 0 && (
-                    <span className="flex items-center gap-1 text-red-400">
-                      <PhBatteryWarning weight="duotone" className="w-3.5 h-3.5" />
+                    <span className="flex items-center gap-1.5 text-red-400">
+                      <span className="w-6 h-6 rounded-full bg-red-400/10 flex items-center justify-center shrink-0">
+                        <PhBatteryWarning weight="duotone" className="w-3.5 h-3.5" />
+                      </span>
                       <span className="font-display tabular-nums">{city.critical}</span>
                     </span>
                   )}
