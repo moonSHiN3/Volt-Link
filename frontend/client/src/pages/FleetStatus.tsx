@@ -84,6 +84,12 @@ function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean })
             style={{ borderTopWidth: "1px" }}
           >
             <div className="grid gap-y-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+              {data.status === "charging" && (
+                <>
+                  <span className="vdt-muted text-sm pr-6">Status</span>
+                  <span className="vdt-value text-sm font-semibold font-heading" style={{ color: "#10a6de" }}>Charging</span>
+                </>
+              )}
               <span className="vdt-muted text-sm pr-6">Driver</span>
               <span className="vdt-value text-sm font-semibold font-heading">{data.driver}</span>
               <span className="vdt-muted text-sm pr-6">Zone</span>
@@ -109,7 +115,7 @@ interface CityData {
 function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
   const { actualTheme } = useTheme();
   const isDark = actualTheme === "dark";
-  const [mapFilter, setMapFilter] = useState<"all" | "healthy" | "low" | "critical">("all");
+  const [mapFilter, setMapFilter] = useState<"all" | "healthy" | "low" | "critical" | "charging">("all");
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const [tooltipData, setTooltipData] = useState<MapTooltipData | null>(null);
   const [selectedCity, setSelectedCity] = useState<string>("all");
@@ -237,25 +243,36 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     filteredVehicles.forEach((vehicle) => {
       if (!vehicle.latitude || !vehicle.longitude) return;
 
+      const isCharging = vehicle.status === "charging";
+
       let markerClass = "marker-healthy";
       let borderStyle = "border:2px solid rgba(4,234,170,0.5)";
-      let socCategory: "healthy" | "low" | "critical" = "healthy";
-      if (vehicle.currentSoc <= 20) {
+      let markerCategory: "healthy" | "low" | "critical" | "charging" = "healthy";
+
+      if (isCharging) {
+        markerClass = "marker-charging";
+        borderStyle = "border:2px solid rgba(16,166,222,0.9)";
+        markerCategory = "charging";
+      } else if (vehicle.currentSoc <= 20) {
         markerClass = "marker-critical";
         borderStyle = "border:2px solid rgba(239,68,68,0.9)";
-        socCategory = "critical";
+        markerCategory = "critical";
       } else if (vehicle.currentSoc <= 40) {
         markerClass = "marker-low";
         borderStyle = "border:2px solid rgba(249,115,22,0.7)";
-        socCategory = "low";
+        markerCategory = "low";
       }
 
-      if (mapFilter !== "all" && mapFilter !== socCategory) return;
+      if (mapFilter !== "all" && mapFilter !== markerCategory) return;
 
       renderedVehicles.push(vehicle);
 
+      const carSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg>`;
+      const lightningSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg>`;
+      const markerSvg = isCharging ? lightningSvg : carSvg;
+
       const icon = L.divIcon({
-        html: `<div class="fleet-vehicle-icon ${markerClass}" style="${borderStyle}" data-testid="marker-vehicle-${vehicle.id}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg></div>`,
+        html: `<div class="fleet-vehicle-icon ${markerClass}" style="${borderStyle}" data-testid="marker-vehicle-${vehicle.id}">${markerSvg}</div>`,
         className: "fleet-marker-container",
         iconSize: [32, 32],
         iconAnchor: [16, 16],
@@ -346,7 +363,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
           {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
           <div className="absolute top-3 right-3 z-[1000]">
             <div className="tab-group tab-group-glass">
-              {(["all", "healthy", "low", "critical"] as const).map((f) => (
+              {(["all", "healthy", "low", "critical", "charging"] as const).map((f) => (
                 <button
                   key={f}
                   className={cn("tab-button", mapFilter === f && "active")}
