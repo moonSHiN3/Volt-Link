@@ -774,12 +774,28 @@ export default function FleetLogs() {
       )}
 
       <Dialog open={chartModal === 'energy'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-2xl p-6" data-testid="modal-energy-chart">
+        <DialogContent className="max-w-4xl p-6" data-testid="modal-energy-chart">
           <DialogHeader>
-            <DialogTitle className="font-heading">Energy Consumption</DialogTitle>
-            <DialogDescription>Charging energy usage by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="font-heading">Energy Consumption</DialogTitle>
+                <DialogDescription>Charging energy usage by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+              </div>
+              {energyChartData.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-muted text-muted-foreground hover:text-foreground"
+                  data-testid="button-download-energy"
+                  onClick={() => exportToCSV(energyChartData, `energy-consumption-${getDateButtonLabel(dateFilter, customRange)}`)}
+                >
+                  <DownloadSimple weight="duotone" className="w-4 h-4 mr-1.5" />
+                  Download
+                </Button>
+              )}
+            </div>
           </DialogHeader>
-          <div className="h-[300px] mt-4">
+          <div className="h-[400px] mt-4">
             {energyChartData.length > 0 ? (
               <BarChart
                 className="h-full"
@@ -801,12 +817,28 @@ export default function FleetLogs() {
       </Dialog>
 
       <Dialog open={chartModal === 'efficiency'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-2xl p-6" data-testid="modal-efficiency-chart">
+        <DialogContent className="max-w-4xl p-6" data-testid="modal-efficiency-chart">
           <DialogHeader>
-            <DialogTitle className="font-heading">Efficiency by Manufacturer</DialogTitle>
-            <DialogDescription>Average km/kWh across vehicle manufacturers in your fleet (all-time)</DialogDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="font-heading">Efficiency by Manufacturer</DialogTitle>
+                <DialogDescription>Average km/kWh across vehicle manufacturers in your fleet (all-time)</DialogDescription>
+              </div>
+              {efficiencyByMake.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-muted text-muted-foreground hover:text-foreground"
+                  data-testid="button-download-efficiency"
+                  onClick={() => exportToCSV(efficiencyByMake, 'efficiency-by-manufacturer')}
+                >
+                  <DownloadSimple weight="duotone" className="w-4 h-4 mr-1.5" />
+                  Download
+                </Button>
+              )}
+            </div>
           </DialogHeader>
-          <div className="h-[300px] mt-4">
+          <div className="h-[400px] mt-4">
             {efficiencyByMake.length > 0 ? (
               <BarChart
                 className="h-full"
@@ -839,12 +871,28 @@ export default function FleetLogs() {
       </Dialog>
 
       <Dialog open={chartModal === 'savings'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-2xl p-6" data-testid="modal-savings-chart">
+        <DialogContent className="max-w-4xl p-6" data-testid="modal-savings-chart">
           <DialogHeader>
-            <DialogTitle className="font-heading">Cost Savings Analysis</DialogTitle>
-            <DialogDescription>Actual vs peak pricing comparison ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="font-heading">Cost Savings Analysis</DialogTitle>
+                <DialogDescription>Actual vs peak pricing comparison ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+              </div>
+              {savingsChartData.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-muted text-muted-foreground hover:text-foreground"
+                  data-testid="button-download-savings"
+                  onClick={() => exportToCSV(savingsChartData, `cost-savings-${getDateButtonLabel(dateFilter, customRange)}`)}
+                >
+                  <DownloadSimple weight="duotone" className="w-4 h-4 mr-1.5" />
+                  Download
+                </Button>
+              )}
+            </div>
           </DialogHeader>
-          <div className="h-[300px] mt-4">
+          <div className="h-[400px] mt-4">
             {savingsChartData.length > 0 ? (
               <AreaChart
                 className="h-full"
@@ -868,12 +916,28 @@ export default function FleetLogs() {
       </Dialog>
 
       <Dialog open={chartModal === 'grid'} onOpenChange={open => !open && setChartModal(null)}>
-        <DialogContent className="max-w-2xl p-6" data-testid="modal-grid-chart">
+        <DialogContent className="max-w-4xl p-6" data-testid="modal-grid-chart">
           <DialogHeader>
-            <DialogTitle className="font-heading">Grid Load Distribution</DialogTitle>
-            <DialogDescription>Charging load factor by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="font-heading">Grid Load Distribution</DialogTitle>
+                <DialogDescription>Charging load factor by time of day ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
+              </div>
+              {gridLoadChartData.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-muted text-muted-foreground hover:text-foreground"
+                  data-testid="button-download-grid"
+                  onClick={() => exportToCSV(gridLoadChartData, `grid-load-${getDateButtonLabel(dateFilter, customRange)}`)}
+                >
+                  <DownloadSimple weight="duotone" className="w-4 h-4 mr-1.5" />
+                  Download
+                </Button>
+              )}
+            </div>
           </DialogHeader>
-          <div className="h-[300px] mt-4">
+          <div className="h-[400px] mt-4">
             {gridLoadChartData.length > 0 ? (
               <AreaChart
                 className="h-full"
