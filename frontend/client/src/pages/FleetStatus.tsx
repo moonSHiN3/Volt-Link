@@ -344,13 +344,24 @@ export default function FleetStatus() {
       makeMap[make].total += v.efficiencyKmPerKwh || 0;
       makeMap[make].count += 1;
     });
-    return Object.entries(makeMap)
+    const sorted = Object.entries(makeMap)
       .map(([make, { total, count }]) => ({
         make,
         'Avg. Efficiency': parseFloat((total / count).toFixed(1)),
         vehicles: count,
       }))
       .sort((a, b) => b['Avg. Efficiency'] - a['Avg. Efficiency']);
+    if (sorted.length <= 8) return sorted;
+    const top = sorted.slice(0, 8);
+    const rest = sorted.slice(8);
+    const othersTotal = rest.reduce((s, r) => s + r['Avg. Efficiency'] * r.vehicles, 0);
+    const othersCount = rest.reduce((s, r) => s + r.vehicles, 0);
+    top.push({
+      make: 'Others',
+      'Avg. Efficiency': parseFloat((othersTotal / othersCount).toFixed(1)),
+      vehicles: othersCount,
+    });
+    return top;
   }, [vehicles]);
   const topVehicles = useMemo(() => {
     return [...vehicles]
