@@ -1736,17 +1736,15 @@
 
 /* ─── Tremor Chart Dark Mode Overrides ─── */
 
-.dark .recharts-yAxis .recharts-cartesian-axis-tick text,
-.dark .recharts-yAxis .recharts-cartesian-axis-tick tspan {
+.dark .recharts-cartesian-axis-tick text,
+.dark .recharts-cartesian-axis-tick tspan {
   fill: #7A8D9A !important;
-  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
+  font-family: 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.75rem !important;
 }
 
 .dark .recharts-xAxis .recharts-cartesian-axis-tick text,
 .dark .recharts-xAxis .recharts-cartesian-axis-tick tspan {
-  fill: #7A8D9A !important;
-  font-family: 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.6875rem !important;
 }
 
@@ -1763,15 +1761,14 @@
   stroke: transparent !important;
 }
 
-:root .recharts-yAxis text,
-.recharts-yAxis text {
-  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
+.recharts-cartesian-axis-tick text,
+.recharts-cartesian-axis-tick tspan {
+  font-family: 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.75rem !important;
 }
 
-:root .recharts-xAxis text,
-.recharts-xAxis text {
-  font-family: 'Montserrat', -apple-system, sans-serif !important;
+.recharts-xAxis .recharts-cartesian-axis-tick text,
+.recharts-xAxis .recharts-cartesian-axis-tick tspan {
   font-size: 0.6875rem !important;
 }
 
@@ -1783,7 +1780,7 @@
 
 .dark .tremor-DonutChart text {
   fill: #7A8D9A !important;
-  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
+  font-family: 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.75rem !important;
 }
 
