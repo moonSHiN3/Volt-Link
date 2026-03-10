@@ -93,7 +93,7 @@ function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, test
               ) : (
                 <PhArrowDown weight="duotone" className="w-4 h-4 text-volt-warning" />
               )}
-              <span className={cn("text-sm font-heading font-bold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
+              <span className={cn("text-sm font-heading font-normal", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
                 {Math.abs(comparison.percent).toFixed(0)}%
               </span>
               <span className="text-sm text-muted-foreground font-heading">
