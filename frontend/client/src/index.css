@@ -1742,20 +1742,34 @@
 .dark .tremor-DonutChart text,
 .dark .recharts-cartesian-axis-tick text,
 .dark .recharts-cartesian-axis-tick tspan {
-  fill: #A8B8C2 !important;
-  font-family: 'Montserrat', -apple-system, sans-serif !important;
-  font-size: 0.875rem !important;
+  fill: #7A8D9A !important;
+  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
+  font-size: 0.75rem !important;
 }
 
 .dark .recharts-cartesian-axis line,
 .dark .recharts-cartesian-grid line {
-  stroke: #A8B8C2 !important;
+  stroke: #243038 !important;
+}
+
+.dark .recharts-cartesian-grid-horizontal line {
+  stroke: #2a3a44 !important;
+}
+
+.dark .recharts-cartesian-grid-vertical line {
+  stroke: transparent !important;
 }
 
 :root [data-tremor-id] text,
 [data-tremor-id] text {
+  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
+  font-size: 0.75rem !important;
+}
+
+.dark [data-tremor-id] .recharts-legend-item-text {
   font-family: 'Montserrat', -apple-system, sans-serif !important;
-  font-size: 0.875rem !important;
+  font-size: 0.8125rem !important;
+  color: #7A8D9A !important;
 }
 
 /* ─── Unified Label Tooltip — Glassmorphism ─── */

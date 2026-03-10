@@ -1,6 +1,5 @@
 import { useEffect, useRef, useMemo } from "react";
 import { BarChart } from "@tremor/react";
-import { Card } from "@/components/ui/card";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { ChartBar } from "@phosphor-icons/react";
 import gsap from "gsap";
@@ -24,19 +23,20 @@ export function UsageChart({ data }: UsageChartProps) {
   }, []);
 
   return (
-    <Card ref={chartRef} className="p-6 rounded-lg gradient-border-card" data-testid="chart-usage">
+    <div ref={chartRef} className="card-with-corners p-6" data-testid="chart-usage">
+      <div className="corner-accents" />
       <div className="flex items-center gap-2.5 mb-6">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50">
           <ChartBar className="w-4 h-4 text-muted-foreground" weight="duotone" />
         </div>
         <div>
           <h3 className="text-base font-bold font-heading">Energy Usage Pattern</h3>
-          <p className="text-sm text-muted-foreground mt-0.5">
+          <p className="text-sm text-muted-foreground mt-0.5 font-heading">
             Today's charging energy consumption by hour
           </p>
         </div>
       </div>
-      <div className="h-[240px]">
+      <div className="h-[300px]">
         <BarChart
           className="h-full"
           data={data}
@@ -48,6 +48,6 @@ export function UsageChart({ data }: UsageChartProps) {
           customTooltip={tooltip}
         />
       </div>
-    </Card>
+    </div>
   );
 }
