@@ -41,7 +41,7 @@ import {
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useVehicles, useChargingStations } from "@/hooks/useApi";
+import { useVehicles, useChargingStations, useFleetSessions } from "@/hooks/useApi";
 import type { Vehicle } from "@/shared/types";
 import { VehicleCardItem } from "@/pages/Fleet";
 import { ActiveChargingSessions } from "@/components/fleet/ActiveChargingSessions";
@@ -435,6 +435,13 @@ export default function FleetStatus() {
   const vehicles = response?.data || [];
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
 
+  const todaySessionFilters = useMemo(() => {
+    const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return { startDate: startOfDay.toISOString(), endDate: now.toISOString() };
+  }, []);
+  const { data: todaySessions } = useFleetSessions('FLEET001', todaySessionFilters);
+
   usePageEnter();
 
   useEffect(() => {
@@ -455,13 +462,61 @@ export default function FleetStatus() {
   const lowBatteryCount = vehicles.filter((v) => v.currentSoc <= 20).length;
   const activeVehicles = vehicles.length;
   const maintenanceCount = vehicles.filter((v) => v.status === "maintenance").length;
-  const avgEfficiency = vehicles.length > 0
-    ? (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1)
-    : "0.0";
+  const avgEfficiency = useMemo(() => {
+    if (todaySessions && todaySessions.length > 0) {
+      let totalKwh = 0;
+      let weightedKm = 0;
+      todaySessions.forEach(s => {
+        const kwh = s.kwh || 0;
+        const eff = s.vehicleEfficiency || 0;
+        if (kwh > 0 && eff > 0) {
+          totalKwh += kwh;
+          weightedKm += kwh * eff;
+        }
+      });
+      if (totalKwh > 0) return (weightedKm / totalKwh).toFixed(1);
+    }
+    if (vehicles.length > 0) {
+      return (vehicles.reduce((acc, v) => acc + v.efficiencyKmPerKwh, 0) / vehicles.length).toFixed(1);
+    }
+    return "0.0";
+  }, [todaySessions, vehicles]);
   const efficiencyUnit = "km/kWh";
   const [showEfficiencyModal, setShowEfficiencyModal] = useState(false);
 
   const efficiencyByMake = useMemo(() => {
+    if (todaySessions && todaySessions.length > 0) {
+      const makeMap: Record<string, { totalKwh: number; weightedKm: number; vehicleIds: Set<number> }> = {};
+      todaySessions.forEach(s => {
+        const make = s.vehicleMake || 'Unknown';
+        const kwh = s.kwh || 0;
+        const eff = s.vehicleEfficiency || 0;
+        if (kwh <= 0 || eff <= 0) return;
+        if (!makeMap[make]) makeMap[make] = { totalKwh: 0, weightedKm: 0, vehicleIds: new Set() };
+        makeMap[make].totalKwh += kwh;
+        makeMap[make].weightedKm += kwh * eff;
+        makeMap[make].vehicleIds.add(s.vehicleId);
+      });
+      const sorted = Object.entries(makeMap)
+        .filter(([, d]) => d.totalKwh > 0)
+        .map(([make, { totalKwh, weightedKm, vehicleIds }]) => ({
+          make,
+          'Avg. Efficiency': parseFloat((weightedKm / totalKwh).toFixed(1)),
+          vehicles: vehicleIds.size,
+        }))
+        .sort((a, b) => b['Avg. Efficiency'] - a['Avg. Efficiency']);
+      if (sorted.length <= 8) return sorted;
+      const top = sorted.slice(0, 8);
+      const rest = sorted.slice(8);
+      const othersTotal = rest.reduce((s, r) => s + r['Avg. Efficiency'] * r.vehicles, 0);
+      const othersCount = rest.reduce((s, r) => s + r.vehicles, 0);
+      top.push({
+        make: 'Others',
+        'Avg. Efficiency': parseFloat((othersTotal / othersCount).toFixed(1)),
+        vehicles: othersCount,
+      });
+      return top;
+    }
     const makeMap: Record<string, { total: number; count: number }> = {};
     vehicles.forEach(v => {
       const make = v.make || 'Unknown';
@@ -487,7 +542,7 @@ export default function FleetStatus() {
       vehicles: othersCount,
     });
     return top;
-  }, [vehicles]);
+  }, [todaySessions, vehicles]);
   const topVehicles = useMemo(() => {
     return [...vehicles]
       .sort((a, b) => a.currentSoc - b.currentSoc)
