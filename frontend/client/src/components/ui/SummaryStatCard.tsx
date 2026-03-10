@@ -58,9 +58,7 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
           )}
         </div>
         {onClick && (
-          <div className="w-8 h-8 rounded-md flex items-center justify-center bg-muted text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowRight weight="bold" className="w-4 h-4" />
-          </div>
+          <ArrowRight weight="bold" className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
         )}
       </div>
     </div>
