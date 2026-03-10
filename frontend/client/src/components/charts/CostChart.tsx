@@ -47,16 +47,11 @@ export function CostChart({ data }: CostChartProps) {
             Actual vs predicted · {PERIOD_LABELS[timeRange]}
           </p>
         </div>
-        <div className="flex items-center gap-1 bg-muted/40 rounded-md p-0.5" data-testid="filter-cost-timerange">
+        <div className="flex items-center gap-1" data-testid="filter-cost-timerange">
           {TIME_OPTIONS.map((opt) => (
             <button
               key={opt.value}
-              className={cn(
-                "px-2.5 py-1 text-xs font-heading font-semibold rounded transition-colors",
-                timeRange === opt.value
-                  ? "bg-[#207071] text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
+              className={cn("tab-button", timeRange === opt.value && "active")}
               onClick={() => setTimeRange(opt.value)}
               data-testid={`filter-cost-${opt.value}`}
             >
