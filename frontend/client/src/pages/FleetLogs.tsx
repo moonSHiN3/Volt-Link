@@ -355,9 +355,16 @@ export default function FleetLogs() {
     return all.filter(v => v.fleetId === fleetId);
   }, [vehiclesResponse, fleetId]);
 
+  const activeVehicles = useMemo(() => {
+    if (!sessionsData || sessionsData.length === 0) return fleetVehicles;
+    const activeIds = new Set(sessionsData.map(s => String(s.vehicleId)));
+    const filtered = fleetVehicles.filter(v => activeIds.has(String(v.id)));
+    return filtered.length > 0 ? filtered : fleetVehicles;
+  }, [fleetVehicles, sessionsData]);
+
   const efficiencyByMake = useMemo(() => {
     const makeMap: Record<string, { total: number; count: number }> = {};
-    fleetVehicles.forEach(v => {
+    activeVehicles.forEach(v => {
       const make = v.make || 'Unknown';
       if (!makeMap[make]) makeMap[make] = { total: 0, count: 0 };
       makeMap[make].total += v.efficiencyKmPerKwh || 0;
@@ -381,13 +388,13 @@ export default function FleetLogs() {
       vehicles: othersCount,
     });
     return top;
-  }, [fleetVehicles]);
+  }, [activeVehicles]);
 
   const avgEfficiency = useMemo(() => {
-    if (fleetVehicles.length === 0) return 0;
-    const total = fleetVehicles.reduce((sum, v) => sum + (v.efficiencyKmPerKwh || 0), 0);
-    return total / fleetVehicles.length;
-  }, [fleetVehicles]);
+    if (activeVehicles.length === 0) return 0;
+    const total = activeVehicles.reduce((sum, v) => sum + (v.efficiencyKmPerKwh || 0), 0);
+    return total / activeVehicles.length;
+  }, [activeVehicles]);
 
   const totalEnergy = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return 0;
@@ -879,7 +886,7 @@ export default function FleetLogs() {
         <DialogContent className="max-w-5xl p-8" data-testid="modal-efficiency-chart">
           <DialogHeader>
             <DialogTitle className="font-heading">Efficiency by Manufacturer</DialogTitle>
-            <DialogDescription className="mt-2">Average km/kWh across vehicle manufacturers in your fleet (all-time)</DialogDescription>
+            <DialogDescription className="mt-2">Average km/kWh across vehicle manufacturers in your fleet ({getDateButtonLabel(dateFilter, customRange)})</DialogDescription>
           </DialogHeader>
           {efficiencyByMake.length > 0 && (
             <Button
