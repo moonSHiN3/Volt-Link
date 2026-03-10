@@ -1,9 +1,23 @@
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 import { BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
-import { ChartBar } from "@phosphor-icons/react";
 import gsap from "gsap";
 import type { UsageDataPoint } from "@/shared/types";
+import { cn } from "@/lib/utils";
+
+const TIME_OPTIONS = [
+  { value: "7d", label: "7D" },
+  { value: "30d", label: "30D" },
+  { value: "90d", label: "90D" },
+] as const;
+
+type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
+
+const PERIOD_LABELS: Record<TimeRange, string> = {
+  "7d": "Last 7 days",
+  "30d": "Last 30 days",
+  "90d": "Last 90 days",
+};
 
 interface UsageChartProps {
   data: UsageDataPoint[];
@@ -11,6 +25,7 @@ interface UsageChartProps {
 
 export function UsageChart({ data }: UsageChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
+  const [timeRange, setTimeRange] = useState<TimeRange>("7d");
   const tooltip = useMemo(() => createChartTooltip((v) => `${v} kWh`, ["emerald"]), []);
 
   useEffect(() => {
@@ -25,15 +40,29 @@ export function UsageChart({ data }: UsageChartProps) {
   return (
     <div ref={chartRef} className="card-with-corners p-6" data-testid="chart-usage">
       <div className="corner-accents" />
-      <div className="flex items-center gap-2.5 mb-6">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50">
-          <ChartBar className="w-4 h-4 text-muted-foreground" weight="duotone" />
-        </div>
+      <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-base font-bold font-heading">Energy Usage Pattern</h3>
           <p className="text-sm text-muted-foreground mt-0.5 font-heading">
-            Today's charging energy consumption by hour
+            Consumption by hour · {PERIOD_LABELS[timeRange]}
           </p>
+        </div>
+        <div className="flex items-center gap-1 bg-muted/40 rounded-md p-0.5" data-testid="filter-usage-timerange">
+          {TIME_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              className={cn(
+                "px-2.5 py-1 text-xs font-heading font-semibold rounded transition-colors",
+                timeRange === opt.value
+                  ? "bg-[#207071] text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+              onClick={() => setTimeRange(opt.value)}
+              data-testid={`filter-usage-${opt.value}`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
       <div className="h-[300px]">
