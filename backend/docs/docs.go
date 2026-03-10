@@ -5781,6 +5781,9 @@ const docTemplate = `{
                 "kwh": {
                     "type": "number"
                 },
+                "license_plate": {
+                    "type": "string"
+                },
                 "station_name": {
                     "type": "string"
                 },
@@ -6915,6 +6918,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/models.Booking"
                     }
+                },
+                "city": {
+                    "type": "string"
                 },
                 "created_at": {
                     "type": "string"

@@ -28,7 +28,8 @@ type UpdateSessionRequest struct {
 	Status *string `json:"status"`
 }
 
-// SessionDetailResponse is the minimal session payload for the user: charging stats and status only.
+// SessionDetailResponse is the minimal session payload for the user: charging stats,
+// status, and a small amount of contextual information for the UI.
 type SessionDetailResponse struct {
 	ID                  string  `json:"id"`
 	StationName         string  `json:"station_name"`
@@ -40,6 +41,7 @@ type SessionDetailResponse struct {
 	TotalCost           float64 `json:"total_cost"`
 	ElapsedSeconds      int64   `json:"elapsed_seconds"`
 	EstimatedCompletion string  `json:"estimated_completion"`
+	LicensePlate        string  `json:"license_plate,omitempty"`
 }
 
 func ToSessionDetailResponse(s *models.Session) SessionDetailResponse {

@@ -263,6 +263,8 @@ definitions:
         type: boolean
       kwh:
         type: number
+      license_plate:
+        type: string
       station_name:
         type: string
       status:
@@ -1014,6 +1016,8 @@ definitions:
         items:
           $ref: '#/definitions/models.Booking'
         type: array
+      city:
+        type: string
       created_at:
         type: string
       current_soc:

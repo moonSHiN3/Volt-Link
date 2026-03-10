@@ -270,7 +270,10 @@ func GetVehicleActiveSession(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, ToSessionDetailResponse(&session))
+	resp := ToSessionDetailResponse(&session)
+	resp.LicensePlate = vehicle.LicensePlate
+
+	c.JSON(http.StatusOK, resp)
 }
 
 func formatRelativeTime(t time.Time) string {

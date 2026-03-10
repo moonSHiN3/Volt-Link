@@ -101,7 +101,7 @@ export default function Charging() {
                         <div>
                           <div className="flex items-center gap-2.5">
                             <span className="text-sm font-semibold font-display tabular-nums">
-                              {session.vehicleIdentifier}
+                              {session.licensePlate || session.license_plate || session.vehicleIdentifier || "Unknown"}
                             </span>
                             <Badge
                               variant="outline"

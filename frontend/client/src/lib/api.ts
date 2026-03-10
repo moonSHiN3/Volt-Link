@@ -182,10 +182,17 @@ export function mapFleetAnalytics(apiData: any): FleetAnalytics {
 export function mapSession(apiData: any): any {
   const converted = snakeToCamel(apiData);
 
+  const vehicleIdentifier =
+    converted.vehicle?.vehicleIdentifier ||
+    converted.vehicle?.licensePlate ||
+    converted.licensePlate ||
+    String(converted.vehicleId ?? converted.id ?? "");
+
   return {
     id: converted.id,
     vehicleId: converted.vehicleId,
-    vehicleIdentifier: converted.vehicle?.vehicleIdentifier || "Unknown",
+    vehicleIdentifier,
+    licensePlate: converted.vehicle?.licensePlate || converted.licensePlate || "",
     stationName: converted.stationName || "Station",
     startTime: converted.startTime,
     currentSoc: converted.currentSoc || 0,

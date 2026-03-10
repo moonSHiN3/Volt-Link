@@ -19,10 +19,6 @@ import {
   CheckCircle,
   WarningCircle,
   Wrench,
-  WifiHigh,
-  Coffee,
-  Users as PhUsers,
-  Storefront,
   Leaf,
   Calendar,
   Clock,
@@ -177,18 +173,6 @@ function ChargingPointCard({ connector }: { connector: StationConnector }) {
 }
 
 function DetailsTab({ station, extras }: { station: CPOStation; extras: StationExtras }) {
-  const amenityIcons: Record<string, typeof WifiHigh> = {
-    WiFi: WifiHigh,
-    Cafe: Coffee,
-    Coffee: Coffee,
-    Restroom: PhUsers,
-    Restaurant: Storefront,
-    Shopping: Storefront,
-    Parking: Buildings,
-    Vending: Storefront,
-    Lounge: Coffee,
-  };
-
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -292,26 +276,6 @@ function DetailsTab({ station, extras }: { station: CPOStation; extras: StationE
           {extras.connectors.map((connector) => (
             <ChargingPointCard key={connector.id} connector={connector} />
           ))}
-        </div>
-      </div>
-
-      <div>
-        <h2 className="text-xl font-bold mb-5">Amenities & Features</h2>
-        <div className="card-with-corners p-6">
-          <div className="corner-accents" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {station.amenities.map((amenity) => {
-              const Icon = amenityIcons[amenity] || PhUsers;
-              return (
-                <div key={amenity} className="flex items-center gap-3" data-testid={`amenity-${amenity.toLowerCase()}`}>
-                  <div className="w-10 h-10 rounded-lg bg-muted/60 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-muted-foreground" weight="duotone" />
-                  </div>
-                  <span className="text-sm font-medium">{amenity}</span>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
 
