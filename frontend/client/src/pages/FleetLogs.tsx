@@ -80,38 +80,38 @@ function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, test
       <div className="corner-accents" />
       <div className="flex items-center justify-between mb-2">
         <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
-        <div className="flex items-center gap-2">
-          {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
-          {onClick && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onClick(); }}
-              className="w-8 h-8 rounded-md flex items-center justify-center bg-muted text-muted-foreground hover:text-foreground transition-colors"
-              data-testid={`${testId}-chart-btn`}
-            >
-              <ChartLineUp weight="duotone" className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
       </div>
       <div className="text-3xl font-bold font-display tabular-nums">
         {value}
         {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
       </div>
-      <div className="mt-2 h-5">
-        {showComparison && (
-          <div className="flex items-center gap-1.5">
-            {isPositive ? (
-              <TrendUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
-            ) : (
-              <TrendDown weight="duotone" className="w-4 h-4 text-volt-warning" />
-            )}
-            <span className={cn("text-sm font-display tabular-nums font-bold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
-              {isPositive ? '+' : ''}{comparison.percent.toFixed(0)}%
-            </span>
-            <span className="text-xs text-muted-foreground font-heading">
-              {comparison.periodLabel}
-            </span>
-          </div>
+      <div className="mt-2 h-5 flex items-center justify-between">
+        <div>
+          {showComparison && (
+            <div className="flex items-center gap-1.5">
+              {isPositive ? (
+                <TrendUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
+              ) : (
+                <TrendDown weight="duotone" className="w-4 h-4 text-volt-warning" />
+              )}
+              <span className={cn("text-sm font-display tabular-nums font-bold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
+                {isPositive ? '+' : ''}{comparison.percent.toFixed(0)}%
+              </span>
+              <span className="text-xs text-muted-foreground font-heading">
+                {comparison.periodLabel}
+              </span>
+            </div>
+          )}
+        </div>
+        {onClick && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onClick(); }}
+            className="w-8 h-8 rounded-md flex items-center justify-center bg-muted text-muted-foreground hover:text-foreground transition-colors"
+            data-testid={`${testId}-chart-btn`}
+          >
+            <ChartLineUp weight="duotone" className="w-4 h-4" />
+          </button>
         )}
       </div>
     </div>
@@ -397,7 +397,11 @@ export default function FleetLogs() {
     if (!comparisonParams) return undefined;
     return { startDate: comparisonParams.startDate, endDate: comparisonParams.endDate };
   }, [comparisonParams]);
-  const { data: comparisonSessionsData } = useFleetSessions(fleetId, comparisonFilters);
+  const { data: comparisonSessionsData } = useFleetSessions(
+    fleetId,
+    comparisonFilters,
+    { enabled: comparisonParams !== null }
+  );
 
   const fleetVehicles = useMemo(() => {
     const all = vehiclesResponse?.data || [];
@@ -481,7 +485,74 @@ export default function FleetLogs() {
     return sessionsData.reduce((sum, s) => sum + s.totalCost, 0);
   }, [sessionsData]);
 
+  const prevAvgEfficiency = useMemo(() => {
+    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
+    let totalKwh = 0;
+    let weightedKm = 0;
+    comparisonSessionsData.forEach(s => {
+      const kwh = s.kwh || 0;
+      const eff = s.vehicleEfficiency || 0;
+      if (kwh <= 0 || eff <= 0) return;
+      totalKwh += kwh;
+      weightedKm += kwh * eff;
+    });
+    return totalKwh > 0 ? weightedKm / totalKwh : 0;
+  }, [comparisonSessionsData]);
+
+  const prevTotalEnergy = useMemo(() => {
+    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
+    return comparisonSessionsData.reduce((sum, s) => sum + s.kwh, 0);
+  }, [comparisonSessionsData]);
+
+  const prevTotalCost = useMemo(() => {
+    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
+    return comparisonSessionsData.reduce((sum, s) => sum + s.totalCost, 0);
+  }, [comparisonSessionsData]);
+
+  const comparisonPeriodLabel = useMemo(() => {
+    if (dateFilter === 'all-time') return '';
+    const labels: Record<string, string> = {
+      'today': 'vs. yesterday',
+      'last-7-days': 'vs. prior 7 days',
+      'last-30-days': 'vs. prior 30 days',
+      'last-90-days': 'vs. prior 90 days',
+    };
+    if (labels[dateFilter]) return labels[dateFilter];
+    return 'vs. prior period';
+  }, [dateFilter]);
+
+  function calcComparison(current: number, previous: number): { percent: number; periodLabel: string } | null {
+    if (dateFilter === 'all-time') return null;
+    if (previous === 0) return current > 0 ? { percent: 100, periodLabel: comparisonPeriodLabel } : null;
+    const pct = ((current - previous) / previous) * 100;
+    return { percent: pct, periodLabel: comparisonPeriodLabel };
+  }
+
   const isHourlyView = dateFilter === 'today';
+
+  const peakLoad = useMemo(() => {
+    if (!sessionsData || sessionsData.length === 0) return 0;
+    const buckets: Record<string, number> = {};
+    sessionsData.forEach(s => {
+      const key = isHourlyView
+        ? `${new Date(s.startTime).getHours()}`
+        : new Date(s.startTime).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+      buckets[key] = (buckets[key] || 0) + s.kwh;
+    });
+    return Math.max(...Object.values(buckets), 0);
+  }, [sessionsData, isHourlyView]);
+
+  const prevPeakLoad = useMemo(() => {
+    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
+    const buckets: Record<string, number> = {};
+    comparisonSessionsData.forEach(s => {
+      const key = isHourlyView
+        ? `${new Date(s.startTime).getHours()}`
+        : new Date(s.startTime).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+      buckets[key] = (buckets[key] || 0) + s.kwh;
+    });
+    return Math.max(...Object.values(buckets), 0);
+  }, [comparisonSessionsData, isHourlyView]);
 
   const energyChartData = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return [];
@@ -783,8 +854,8 @@ export default function FleetLogs() {
           value={totalEnergy > 0 ? totalEnergy.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '—'}
           suffix="kWh"
           icon={<Lightning weight="duotone" className="w-5 h-5" />}
-          buttonLabel="View Chart"
           onClick={() => setChartModal('energy')}
+          comparison={calcComparison(totalEnergy, prevTotalEnergy)}
           testId="card-total-energy"
         />
         <SummaryStatCard
@@ -792,24 +863,24 @@ export default function FleetLogs() {
           value={avgEfficiency.toFixed(1)}
           suffix="km/kWh"
           icon={<Gauge weight="duotone" className="w-5 h-5" />}
-          buttonLabel="Breakdown"
           onClick={() => setChartModal('efficiency')}
+          comparison={calcComparison(avgEfficiency, prevAvgEfficiency)}
           testId="card-avg-efficiency"
         />
         <SummaryStatCard
           label="Total Cost"
           value={totalCost > 0 ? `₹${totalCost.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : '—'}
           icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
-          buttonLabel="View Chart"
           onClick={() => setChartModal('savings')}
+          comparison={calcComparison(totalCost, prevTotalCost)}
           testId="card-avg-savings"
         />
         <SummaryStatCard
           label="Grid Load Factor"
           value={gridLoadChartData.length > 0 ? (Math.max(...gridLoadChartData.map(d => d['Load Factor']))).toFixed(2) : '—'}
           icon={<ChartBar weight="duotone" className="w-5 h-5" />}
-          buttonLabel="View Chart"
           onClick={() => setChartModal('grid')}
+          comparison={calcComparison(peakLoad, prevPeakLoad)}
           testId="card-grid-load"
         />
       </div>

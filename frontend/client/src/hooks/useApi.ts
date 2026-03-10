@@ -195,9 +195,10 @@ export interface FleetSession {
   status: string;
 }
 
-export function useFleetSessions(fleetId: string = 'FLEET001', filters?: { startDate?: string, endDate?: string }) {
+export function useFleetSessions(fleetId: string = 'FLEET001', filters?: { startDate?: string, endDate?: string }, options?: { enabled?: boolean }) {
   return useQuery<FleetSession[]>({
     queryKey: ['/api/v1/fleets', fleetId, 'sessions', filters],
+    enabled: options?.enabled !== false,
     queryFn: async () => {
       const params = new URLSearchParams();
       if (filters?.startDate) params.append('start_date', filters.startDate);
