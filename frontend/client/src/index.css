@@ -1734,6 +1734,13 @@
   }
 }
 
+/* ─── Donut Chart Segment Gaps ─── */
+.dark .recharts-pie-sector path,
+.recharts-pie-sector path {
+  stroke: #0A1419;
+  stroke-width: 3px;
+}
+
 /* ─── Tremor Chart Dark Mode Overrides (Global — Modal charts etc.) ─── */
 .dark .tremor-BarChart text,
 .dark .tremor-LineChart text,
