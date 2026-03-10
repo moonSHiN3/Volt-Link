@@ -185,6 +185,9 @@ export function useUsage(fleetId: string = 'FLEET001', filters?: { startDate?: s
 
 export interface FleetSession {
   id: string;
+  vehicleId: number;
+  vehicleMake: string;
+  vehicleEfficiency: number;
   startTime: string;
   kwh: number;
   totalCost: number;
@@ -207,6 +210,9 @@ export function useFleetSessions(fleetId: string = 'FLEET001', filters?: { start
       const json = await res.json();
       return (json?.data || []).map((s: any) => ({
         id: s.id,
+        vehicleId: s.vehicle_id || 0,
+        vehicleMake: s.vehicle?.make || '',
+        vehicleEfficiency: s.vehicle?.efficiency_km_per_kwh || 0,
         startTime: s.start_time,
         kwh: s.kwh || 0,
         totalCost: s.total_cost || 0,

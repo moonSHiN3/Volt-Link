@@ -355,12 +355,6 @@ export default function FleetLogs() {
     return all.filter(v => v.fleetId === fleetId);
   }, [vehiclesResponse, fleetId]);
 
-  const vehicleMap = useMemo(() => {
-    const map: Record<string, Vehicle> = {};
-    fleetVehicles.forEach(v => { map[String(v.id)] = v; });
-    return map;
-  }, [fleetVehicles]);
-
   const efficiencyByMake = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) {
       const makeMap: Record<string, { totalEff: number; count: number }> = {};
@@ -378,16 +372,16 @@ export default function FleetLogs() {
         }))
         .sort((a, b) => b['Avg. Efficiency'] - a['Avg. Efficiency']);
     }
-    const makeMap: Record<string, { totalKwh: number; weightedKm: number; vehicleIds: Set<string> }> = {};
+    const makeMap: Record<string, { totalKwh: number; weightedKm: number; vehicleIds: Set<number> }> = {};
     sessionsData.forEach(s => {
-      const v = vehicleMap[String(s.vehicleId)];
-      if (!v) return;
-      const make = v.make || 'Unknown';
+      const make = s.vehicleMake || 'Unknown';
       const kwh = s.kwh || 0;
+      const eff = s.vehicleEfficiency || 0;
+      if (kwh <= 0 || eff <= 0) return;
       if (!makeMap[make]) makeMap[make] = { totalKwh: 0, weightedKm: 0, vehicleIds: new Set() };
       makeMap[make].totalKwh += kwh;
-      makeMap[make].weightedKm += kwh * (v.efficiencyKmPerKwh || 0);
-      makeMap[make].vehicleIds.add(String(v.id));
+      makeMap[make].weightedKm += kwh * eff;
+      makeMap[make].vehicleIds.add(s.vehicleId);
     });
     const sorted = Object.entries(makeMap)
       .filter(([, d]) => d.totalKwh > 0)
@@ -408,7 +402,7 @@ export default function FleetLogs() {
       vehicles: othersCount,
     });
     return top;
-  }, [sessionsData, vehicleMap, fleetVehicles]);
+  }, [sessionsData, fleetVehicles]);
 
   const avgEfficiency = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) {
@@ -419,14 +413,14 @@ export default function FleetLogs() {
     let totalKwh = 0;
     let weightedKm = 0;
     sessionsData.forEach(s => {
-      const v = vehicleMap[String(s.vehicleId)];
-      if (!v) return;
       const kwh = s.kwh || 0;
+      const eff = s.vehicleEfficiency || 0;
+      if (kwh <= 0 || eff <= 0) return;
       totalKwh += kwh;
-      weightedKm += kwh * (v.efficiencyKmPerKwh || 0);
+      weightedKm += kwh * eff;
     });
     return totalKwh > 0 ? weightedKm / totalKwh : 0;
-  }, [sessionsData, vehicleMap, fleetVehicles]);
+  }, [sessionsData, fleetVehicles]);
 
   const totalEnergy = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return 0;
