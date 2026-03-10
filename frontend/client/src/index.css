@@ -1756,21 +1756,15 @@
   font-size: 0.875rem !important;
 }
 
-/* ─── Refined Chart Styling — Analytics page cards ─── */
-.dark .chart-refined .recharts-cartesian-axis-tick text,
-.dark .chart-refined .recharts-cartesian-axis-tick tspan,
-.dark .chart-refined [data-tremor-id] text {
+/* ─── Refined Chart Styling — Analytics page cards (DO NOT let global overrides bleed in) ─── */
+.dark .chart-refined text,
+.dark .chart-refined tspan {
   fill: #7A8D9A !important;
   font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.75rem !important;
 }
 
-.dark .chart-refined .recharts-cartesian-axis line,
-.dark .chart-refined .recharts-cartesian-grid line {
-  stroke: #243038 !important;
-}
-
-.dark .chart-refined .recharts-cartesian-grid-horizontal line {
+.dark .chart-refined line {
   stroke: #2a3a44 !important;
 }
 
