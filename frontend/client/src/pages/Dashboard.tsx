@@ -11,17 +11,13 @@ import { UsageChart } from "@/components/charts/UsageChart";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
 import { Card } from "@/components/ui/card";
 import {
-  Battery,
-  Zap,
-  Car,
-  MapPin,
-  Loader2,
-} from "lucide-react";
-import {
   Car as PhCar,
   Lightning,
   TrendDown,
   WarningCircle,
+  Battery,
+  MapPin,
+  SpinnerGap,
 } from "@phosphor-icons/react";
 import gsap from "gsap";
 import { useVehicles, useChargingStations, useRecommendations, useFleetAnalytics, useCosts, useUsage, useAlerts, useMarkAlertRead } from "@/hooks/useApi";
@@ -77,7 +73,7 @@ export default function Dashboard() {
   if (vehiclesLoading || stationsLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        <SpinnerGap weight="duotone" className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -154,7 +150,7 @@ export default function Dashboard() {
             <Card className="p-6 rounded-lg">
               <div className="flex items-center justify-between gap-2 mb-5">
                 <div className="flex items-center gap-2.5">
-                  <Car className="w-4 h-4 text-muted-foreground" />
+                  <PhCar weight="duotone" className="w-4 h-4 text-muted-foreground" />
                   <h2 className="text-xl !font-bold">Fleet Vehicles</h2>
                   <span className="text-micro text-muted-foreground font-display tabular-nums">
                     ({vehicles.length})
@@ -182,7 +178,7 @@ export default function Dashboard() {
           <div className="card-span-4 space-y-6">
             <Card className="p-6 rounded-lg">
               <div className="flex items-center gap-2.5 mb-5">
-                <Zap className="w-4 h-4 text-eco-green-500" />
+                <Lightning weight="duotone" className="w-4 h-4 text-eco-green-500" />
                 <h2 className="text-xl !font-bold">Recommendations</h2>
               </div>
               {vehicleRecs.length > 0 ? (
@@ -193,7 +189,7 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="text-center py-10 text-muted-foreground">
-                  <Zap className="w-8 h-8 mx-auto mb-3 opacity-20" />
+                  <Lightning weight="duotone" className="w-8 h-8 mx-auto mb-3 opacity-20" />
                   <p className="text-xs">No recommendations for selected vehicle</p>
                 </div>
               )}
@@ -202,7 +198,7 @@ export default function Dashboard() {
             {lowBatteryVehicles.length > 0 && (
               <Card className="p-6 rounded-lg">
                 <div className="flex items-center gap-2.5 mb-5">
-                  <Battery className="w-4 h-4 text-volt-warning-red" />
+                  <Battery weight="duotone" className="w-4 h-4 text-volt-warning-red" />
                   <h2 className="text-xl !font-bold">Low Battery</h2>
                 </div>
                 <div className="space-y-3">
@@ -225,7 +221,7 @@ export default function Dashboard() {
 
             <Card className="p-6 rounded-lg">
               <div className="flex items-center gap-2.5 mb-5">
-                <MapPin className="w-4 h-4 text-muted-foreground" />
+                <MapPin weight="duotone" className="w-4 h-4 text-muted-foreground" />
                 <h2 className="text-xl !font-bold">Nearby Stations</h2>
               </div>
               <div className="space-y-4">

@@ -3,15 +3,6 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { AreaChart, BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import {
-  BatteryCharging,
-  Clock,
-  Search,
-  TrendingUp,
-  ArrowUpDown,
-  Leaf,
-  BadgeCheck,
-} from "lucide-react";
-import {
   CaretDown,
   ChartLineUp,
   PlugCharging,
@@ -19,6 +10,13 @@ import {
   Info,
   Gauge,
   WarningCircle,
+  BatteryCharging,
+  Clock,
+  MagnifyingGlass,
+  TrendUp,
+  ArrowsDownUp,
+  Leaf,
+  SealCheck,
 } from "@phosphor-icons/react";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { cn } from "@/lib/utils";
@@ -296,7 +294,7 @@ export default function CPODashboard() {
             <p className="text-sm text-muted-foreground">Aggregated availability, utilization, and benchmark health</p>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <BadgeCheck className="w-4 h-4 text-eco-green-500" />
+            <SealCheck weight="duotone" className="w-4 h-4 text-eco-green-500" />
             Network uptime {stationOverview.uptimePercent}%
           </div>
         </div>
@@ -433,7 +431,7 @@ export default function CPODashboard() {
                 }}
                 data-testid="filter-date-range"
               >
-                <Clock className="w-4 h-4 text-muted-foreground" />
+                <Clock weight="duotone" className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm">{DATE_OPTIONS.find((o) => o.value === dateRange)?.label}</span>
                 <CaretDown className="w-4 h-4 text-muted-foreground ml-auto" weight="bold" />
               </button>
@@ -506,7 +504,7 @@ export default function CPODashboard() {
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-base font-bold">Utilization Trend</h3>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <BatteryCharging className="w-4 h-4" />
+                <BatteryCharging weight="duotone" className="w-4 h-4" />
                 Avg {stationOverview.avgUtilization}%
               </div>
             </div>
@@ -554,7 +552,7 @@ export default function CPODashboard() {
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <input
                 type="search"
                 placeholder="Search bookings..."
@@ -719,10 +717,10 @@ export default function CPODashboard() {
             <div className="corner-accents" />
             <div className="flex items-center justify-between mb-4">
               <div className="w-10 h-10 rounded-lg bg-eco-green-500/15 flex items-center justify-center">
-                <Leaf className="w-5 h-5 text-eco-green-500" />
+                <Leaf weight="duotone" className="w-5 h-5 text-eco-green-500" />
               </div>
               <div className="text-xs text-eco-green-500 font-semibold flex items-center gap-1">
-                <TrendingUp className="w-4 h-4" />
+                <TrendUp weight="duotone" className="w-4 h-4" />
                 {greenCreditsSummary.trendPercent}% MoM
               </div>
             </div>
@@ -818,7 +816,7 @@ function SortButton({
       onClick={onClick}
     >
       <span>{label}</span>
-      <ArrowUpDown className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground")} />
+      <ArrowsDownUp weight="duotone" className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground")} />
       {active && <span className="text-xs text-muted-foreground">{direction.toUpperCase()}</span>}
     </button>
   );

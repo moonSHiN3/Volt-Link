@@ -5,15 +5,13 @@ import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import { Card } from "@/components/ui/card";
 import {
-  Loader2,
-} from "lucide-react";
-import {
   CurrencyInr,
   TrendDown,
   BatteryHigh,
   Car as PhCar,
   ChartPieSlice,
   Lightbulb,
+  SpinnerGap,
 } from "@phosphor-icons/react";
 import { useVehicles, useFleetAnalytics, useCosts, useUsage } from "@/hooks/useApi";
 import { DonutChart } from "@tremor/react";
@@ -60,7 +58,7 @@ export default function Analytics() {
   if (vehiclesLoading || analyticsLoading) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        <SpinnerGap weight="duotone" className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }

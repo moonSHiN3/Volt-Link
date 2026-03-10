@@ -6,14 +6,11 @@ import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import {
   BatteryCharging,
-  Activity,
-  MapPin,
-  Loader2,
-} from "lucide-react";
-import {
-  BatteryCharging as PhBatteryCharging,
   Lightning,
   Timer,
+  Pulse,
+  MapPin,
+  SpinnerGap,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
@@ -43,11 +40,11 @@ export default function Charging() {
 
         {isLoading ? (
           <div className="flex items-center justify-center p-20">
-            <Loader2 className="w-8 h-8 animate-spin text-eco-green-500" />
+            <SpinnerGap weight="duotone" className="w-8 h-8 animate-spin text-eco-green-500" />
           </div>
         ) : sessions.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-20 text-center space-y-4">
-            <BatteryCharging className="w-12 h-12 text-muted-foreground/30" />
+            <BatteryCharging weight="duotone" className="w-12 h-12 text-muted-foreground/30" />
             <p className="text-muted-foreground">No charging sessions found</p>
           </div>
         ) : (
@@ -56,7 +53,7 @@ export default function Charging() {
               <SummaryStatCard
                 label="Active Sessions"
                 value={String(activeSessions.length || chargingVehicles.length)}
-                icon={<PhBatteryCharging weight="duotone" className="w-5 h-5" />}
+                icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
                 testId="metric-active-sessions"
               />
               <SummaryStatCard
@@ -76,7 +73,7 @@ export default function Charging() {
 
             <div className="space-y-5">
               <div className="flex items-center gap-2.5">
-                <Activity className="w-4 h-4 text-muted-foreground" />
+                <Pulse weight="duotone" className="w-4 h-4 text-muted-foreground" />
                 <h2 className="text-xl !font-bold">Sessions</h2>
               </div>
 
@@ -94,6 +91,7 @@ export default function Charging() {
                           )}
                         >
                           <BatteryCharging
+                            weight="duotone"
                             className={cn(
                               "w-5 h-5",
                               session.status === "active" ? "text-eco-green-500" : "text-muted-foreground"
@@ -118,7 +116,7 @@ export default function Charging() {
                             </Badge>
                           </div>
                           <div className="flex items-center gap-1.5 mt-1">
-                            <MapPin className="w-3 h-3 text-muted-foreground" />
+                            <MapPin weight="duotone" className="w-3 h-3 text-muted-foreground" />
                             <span className="text-micro text-muted-foreground">
                               {session.stationName}
                             </span>
