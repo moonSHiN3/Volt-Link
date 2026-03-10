@@ -31,6 +31,14 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **`text-3xl`**: 40px (2.5rem). `.status-value`: `font-size: 2.5rem; font-weight: 700; line-height: 1.2; font-family: Address Sans Pro`.
 - **Modal chart axis styles (LOCKED)**: Global Tremor/Recharts dark mode overrides — axis tick text: `fill: #A8B8C2`, `font-family: Montserrat`, `font-size: 0.875rem`. Grid lines: `stroke: #A8B8C2`. These must NOT change. Analytics page charts use the SAME global axis styles as modal charts.
 - **Analytics page charts**: All chart cards use `card-with-corners` container (not `gradient-border-card`).
+- **Chart/Graph color palette (LOCKED)**: Tailwind's `emerald`, `cyan`, `teal`, `amber`, `slate` palettes are overridden in `tailwind.config.ts` to use our brand colors. Tremor chart `colors` prop must ONLY use these names. The mapping is:
+  - `emerald` → EcoGreen (`#04eaaa` at 500)
+  - `cyan` → EcoBlue (`#10a6de` at 500)
+  - `teal` → EcoTeal (`#207071` at 500)
+  - `amber` → Warning amber (`#f59e0b` at 500) — for status/warning series
+  - `slate` → Neutral-Teal scale (`#5A6D7A` at 500) — for secondary/muted series
+  - Any new chart series must use colors from this palette. Do NOT use Tailwind defaults or arbitrary hex values in chart `colors` props.
+- **Chart card header style (LOCKED)**: All chart/graph card titles must use `text-lg font-semibold leading-none tracking-tight font-heading` (matching modal `DialogTitle`). Subtitles use `text-sm text-muted-foreground mt-2`.
 
 ## System Architecture
 

@@ -134,7 +134,7 @@ export function DataTooltipSimple({
 const TREMOR_COLOR_MAP: Record<string, string> = {
   emerald: "#04eaaa",
   cyan: "#10a6de",
-  slate: "#94a3b8",
+  slate: "#5A6D7A",
   amber: "#f59e0b",
   teal: "#207071",
   violet: "#8b5cf6",
