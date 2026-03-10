@@ -40,7 +40,7 @@ export function VehicleCard({ vehicle, isSelected, onClick, index = 0 }: Vehicle
     <Card
       ref={cardRef}
       className={cn(
-        "p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-lg border-border",
+        "p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-lg",
         isSelected && "ring-1 ring-eco-green-500/30"
       )}
       onClick={onClick}

@@ -35,7 +35,7 @@ export function StationCard({ station, index = 0, onClick }: StationCardProps) {
   return (
     <Card
       ref={cardRef}
-      className="p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-lg border-border"
+      className="p-5 cursor-pointer transition-all duration-300 hover-elevate rounded-lg"
       onClick={onClick}
       data-testid={`card-station-${station.id}`}
     >
