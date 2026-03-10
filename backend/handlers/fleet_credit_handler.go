@@ -505,7 +505,7 @@ func FleetCreditsTransfer(c *gin.Context) {
 func GetCreditTransfers(c *gin.Context) {
 	fleetID := c.Param("id")
 	var list []models.FleetCreditTransfer
-	query := database.DB.Where("from_fleet_id = ? OR to_fleet_id = ?", fleetID, fleetID).Order("created_at DESC")
+	query := database.DB.Model(&models.FleetCreditTransfer{}).Where("from_fleet_id = ? OR to_fleet_id = ?", fleetID, fleetID).Order("created_at DESC")
 	resp, err := Paginate(query, ParsePagination(c), &list)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

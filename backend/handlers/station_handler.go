@@ -31,8 +31,8 @@ type StationResponse struct {
 	CreatedAt         string   `json:"created_at"`
 }
 
-// haversineKm returns the great-circle distance in km between two lat/lng points.
-func haversineKm(lat1, lon1, lat2, lon2 float64) float64 {
+// HaversineKm returns the great-circle distance in km between two lat/lng points.
+func HaversineKm(lat1, lon1, lat2, lon2 float64) float64 {
 	const R = 6371.0
 	dLat := (lat2 - lat1) * math.Pi / 180
 	dLon := (lon2 - lon1) * math.Pi / 180
@@ -100,7 +100,7 @@ func GetChargingStations(c *gin.Context) {
 	for _, loc := range locations {
 		// Skip stations outside exact radius (Haversine check after bounding-box)
 		if filterByLocation {
-			if haversineKm(filterLat, filterLng, loc.Latitude, loc.Longitude) > radiusKm {
+			if HaversineKm(filterLat, filterLng, loc.Latitude, loc.Longitude) > radiusKm {
 				continue
 			}
 		}

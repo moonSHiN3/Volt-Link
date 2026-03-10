@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"net/http"
 	"strconv"
 	"testing"
@@ -175,5 +176,149 @@ func TestCreateBooking_Success(t *testing.T) {
 
 	if w.Code != http.StatusCreated {
 		t.Fatalf("expected 201, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestCreateBooking_MissingRequiredFields(t *testing.T) {
+	helpers.SetupTestDB(t)
+	// Valid connector/vehicle/user graph but body is missing required fields.
+	user := models.User{Name: "u-missing", Email: "u-missing@booking.test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-missing", FleetManagerID: user.ID, Name: "fmissing"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-missing", LicensePlate: "LM", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-missing", LocationID: "locmissing"})
+	database.DB.Create(&models.Connector{ID: "c-missing", EVSEID: "ev-missing", ConnectorType: "CCS"})
+
+	// Body omits user_id/vehicle_id/connector_id/booking_time so handler should reject it.
+	body := []byte(`{}`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/bookings", body)
+
+	handlers.CreateBooking(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for missing required fields, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestCreateBooking_UnknownFieldRejected(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-unknown", Email: "u-unknown@booking.test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-unknown", FleetManagerID: user.ID, Name: "funknown"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-unknown", LicensePlate: "LU", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-unknown", LocationID: "locunknown"})
+	database.DB.Create(&models.Connector{ID: "c-unknown", EVSEID: "ev-unknown", ConnectorType: "CCS"})
+
+	bt := time.Now().Add(1 * time.Hour).UTC()
+	// strictBindJSON should fail because of the extra "extra_field".
+	body := []byte(`{"user_id": ` + strconv.FormatInt(user.ID, 10) + `, "vehicle_id": ` + strconv.FormatUint(uint64(vehicle.ID), 10) + `, "connector_id": "c-unknown", "booking_time": "` + bt.Format(time.RFC3339) + `", "extra_field": "not-allowed"}`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/bookings", body)
+
+	handlers.CreateBooking(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for unknown field, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestUpdateBooking_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+	// Body is otherwise valid but the booking id does not exist.
+	newTime := time.Now().Add(2 * time.Hour).UTC()
+	body := []byte(`{"booking_time": "` + newTime.Format(time.RFC3339) + `"}`)
+	c, w := helpers.NewGinTestContext(http.MethodPut, "/api/v1/bookings/does-not-exist", body)
+	c.Params = gin.Params{{Key: "id", Value: "does-not-exist"}}
+
+	handlers.UpdateBooking(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for missing booking, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestUpdateBooking_UnknownFieldRejected(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-upd-unknown", Email: "u-upd-unknown@booking.test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-upd-unknown", FleetManagerID: user.ID, Name: "fupd2"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-upd-unknown", LicensePlate: "LUP2", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-upd-unknown", LocationID: "locupd2"})
+	database.DB.Create(&models.Connector{ID: "c-upd-unknown", EVSEID: "ev-upd-unknown", ConnectorType: "CCS"})
+	booking := models.Booking{
+		ID: "b-upd-unknown", UserID: user.ID, VehicleID: vehicle.ID, ConnectorID: "c-upd-unknown",
+		BookingTime: time.Now().Add(2 * time.Hour), Status: "pending",
+	}
+	database.DB.Create(&booking)
+
+	body := []byte(`{"status": "confirmed", "extra_field": "not-allowed"}`)
+	c, w := helpers.NewGinTestContext(http.MethodPut, "/api/v1/bookings/b-upd-unknown", body)
+	c.Params = gin.Params{{Key: "id", Value: "b-upd-unknown"}}
+
+	handlers.UpdateBooking(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for unknown field in update, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetBookings_FilterByUserAndStatus(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user1 := models.User{Name: "u-list-1", Email: "u-list-1@booking.test", Role: "driver"}
+	user2 := models.User{Name: "u-list-2", Email: "u-list-2@booking.test", Role: "driver"}
+	database.DB.Create(&user1)
+	database.DB.Create(&user2)
+	fleet := models.Fleet{ID: "f-list", FleetManagerID: user1.ID, Name: "flist"}
+	database.DB.Create(&fleet)
+	vehicle1 := models.Vehicle{FleetID: "f-list", LicensePlate: "L1", CurrentSoc: 50}
+	vehicle2 := models.Vehicle{FleetID: "f-list", LicensePlate: "L2", CurrentSoc: 60}
+	database.DB.Create(&vehicle1)
+	database.DB.Create(&vehicle2)
+	database.DB.Create(&models.EVSE{ID: "ev-list", LocationID: "loclist"})
+	database.DB.Create(&models.Connector{ID: "c-list", EVSEID: "ev-list", ConnectorType: "CCS"})
+
+	// Two bookings for different users and statuses.
+	database.DB.Create(&models.Booking{
+		ID: "b-list-1", UserID: user1.ID, VehicleID: vehicle1.ID, ConnectorID: "c-list",
+		Status: "pending",
+	})
+	database.DB.Create(&models.Booking{
+		ID: "b-list-2", UserID: user2.ID, VehicleID: vehicle2.ID, ConnectorID: "c-list",
+		Status: "completed",
+	})
+
+	q := map[string]string{
+		"user_id":   strconv.FormatInt(user1.ID, 10),
+		"status":    "pending",
+		"page":      "1",
+		"page_size": "10",
+	}
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/bookings", q)
+
+	handlers.GetBookings(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+
+	var resp struct {
+		Data       []handlers.BookingResponse `json:"data"`
+		Pagination struct {
+			Total int64 `json:"total"`
+		} `json:"pagination"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode response: %v, body=%s", err, w.Body.String())
+	}
+	if resp.Pagination.Total != 1 {
+		t.Fatalf("expected total=1 for filtered bookings, got %d", resp.Pagination.Total)
+	}
+	if len(resp.Data) != 1 || resp.Data[0].ID != "b-list-1" {
+		t.Fatalf("expected exactly booking b-list-1 in response, got %+v", resp.Data)
 	}
 }

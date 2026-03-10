@@ -195,3 +195,66 @@ func TestUpdateSession_Success(t *testing.T) {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
 	}
 }
+
+func TestUpdateSession_NoFieldsToUpdate(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-upd-none", Email: "u-upd-none@test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-upd-none", FleetManagerID: user.ID, Name: "f1"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-upd-none", LicensePlate: "LP-UPD-NONE", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.Connector{ID: "con-upd-none", EVSEID: "ev-upd-none", ConnectorType: "CCS"})
+	session := models.Session{
+		ID: "SES-UPD-NONE", ConnectorID: "con-upd-none", UserID: user.ID, FleetID: "f-upd-none",
+		VehicleID: vehicle.ID, StartTime: time.Now(), Status: "active",
+	}
+	database.DB.Create(&session)
+
+	// Empty JSON object → no fields set on UpdateSessionRequest
+	body := []byte(`{}`)
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-NONE", body)
+	c.Params = gin.Params{{Key: "id", Value: "SES-UPD-NONE"}}
+
+	handlers.UpdateSession(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 when no fields to update, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetSessionByBookingID_NotFoundBooking(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/bookings/BK-MISSING/session", nil)
+	c.Params = gin.Params{{Key: "id", Value: "BK-MISSING"}}
+
+	handlers.GetSessionByBookingID(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 when booking not found, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetSessionByBookingID_NotFoundSession(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-bk", Email: "u-bk@test", Role: "driver"}
+	database.DB.Create(&user)
+	vehicle := models.Vehicle{FleetID: "f-bk", LicensePlate: "LP-BK", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.Connector{ID: "con-bk", EVSEID: "ev-bk", ConnectorType: "CCS"})
+	booking := models.Booking{
+		ID: "BK-NO-SESSION", UserID: user.ID, VehicleID: vehicle.ID, ConnectorID: "con-bk",
+		BookingTime: time.Now(), Status: "active",
+	}
+	database.DB.Create(&booking)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/bookings/BK-NO-SESSION/session", nil)
+	c.Params = gin.Params{{Key: "id", Value: "BK-NO-SESSION"}}
+
+	handlers.GetSessionByBookingID(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 when no session for booking, got %d body=%s", w.Code, w.Body.String())
+	}
+}

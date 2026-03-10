@@ -103,13 +103,15 @@ make dev
 | `make db-seed` | Seed database data only (no truncation) |
 | `make db-drop` | Drop all configured database tables |
 | `make test` | Run all backend tests |
-| `make test-coverage` | Generate backend coverage report (`backend/coverage.html`) |
-| `make test-coverage-check` | Fail if overall coverage (all packages except generated docs) is below threshold (default 48%; target 80%) |
+| `make test-coverage` | Generate backend coverage report (`backend/coverage.html`, focusing on business logic and HTTP layers; excludes generated docs, seed data, models, DB wiring, and CLI scripts) |
+| `make test-coverage-check` | Fail if overall coverage over that surface area is below threshold (default 80%; target 80%) |
 | `make clean` | Remove build artifacts |
 
 ### Backend testing
 
-From the repo root, run `make test` to execute all backend unit tests. Use `make test-coverage` to generate a coverage report and `make test-coverage-check` to enforce overall coverage (default threshold 48%; goal 80% over maintainable packages). Override with `COVERAGE_THRESHOLD=80 make test-coverage-check`. See [backend/tests/README.md](backend/tests/README.md) for conventions and structure.
+From the repo root, run `make test` to execute all backend unit tests. Use `make test-coverage` to generate a coverage report and `make test-coverage-check` to enforce overall coverage (default threshold 80%; goal 80% over backend business logic and HTTP layers, excluding generated docs, seed data, models, DB wiring, and CLI scripts). Override with `COVERAGE_THRESHOLD=80 make test-coverage-check`. See [backend/tests/README.md](backend/tests/README.md) for conventions and structure.
+
+The QA workflow (`.github/workflows/qa.yml`) runs `make test-coverage-check` in the `backend-tests` job whenever backend code changes and **fails the build if coverage over this surface area drops below 80%**.
 
 ## Production Considerations
 

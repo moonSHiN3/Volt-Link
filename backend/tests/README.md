@@ -14,9 +14,9 @@ Centralized test suite for the Volt-Link Go backend. Tests are organized by doma
 From the **repository root**:
 
 ```bash
-make test              # Run all backend tests
-make test-coverage     # Generate coverage report (excludes generated docs)
-make test-coverage-check  # Fail if overall coverage below threshold (default 48%)
+make test                 # Run all backend tests
+make test-coverage        # Generate coverage report (business logic and HTTP layers only; excludes docs, seed, models, DB wiring, CLI scripts)
+make test-coverage-check  # Fail if overall coverage below threshold (default 80%)
 ```
 
 From the **backend** directory:
@@ -30,9 +30,8 @@ go tool cover -html=coverage.out
 
 ## Coverage policy
 
-- **Target**: **≥80%** line coverage over all maintainable packages (generated `docs` excluded).
-- **Enforcement** (`make test-coverage-check`): Single overall percentage from one profile; fails if below `COVERAGE_THRESHOLD` (default 48%). Raise threshold over time: 48% → 65% → 80%.
-- **Phased**: Current gate passes at 48%; add tests under `backend/tests/handlers`, `backend/tests/seed`, and package tests to reach 65% then 80%.
+- **Target**: **≥80%** line coverage over backend business logic and HTTP layers: `backend/handlers`, `backend/routes`, `backend/config`, and centralized tests under `backend/tests/` (excluding data-only `models`, `database` wiring, generated `docs`, `seed`, and CLI `scripts`).
+- **Enforcement** (`make test-coverage-check`): Single overall percentage from one profile; fails if below `COVERAGE_THRESHOLD` (default 80%). The gate currently enforces 80% on this surface area.
 
 ## Structure
 

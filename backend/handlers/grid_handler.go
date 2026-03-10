@@ -297,7 +297,7 @@ func DeleteGridTariff(c *gin.Context) {
 // @Router /discoms/{discom_id}/grid-pricing-change-logs [get]
 func GetGridPricingChangeLogs(c *gin.Context) {
 	var logs []models.GridPricingChangeLog
-	query := database.DB.Preload("ChangedBy")
+	query := database.DB.Model(&models.GridPricingChangeLog{}).Preload("ChangedBy")
 
 	if tariffId := c.Query("tariff_id"); tariffId != "" {
 		query = query.Where("tariff_id = ?", tariffId)

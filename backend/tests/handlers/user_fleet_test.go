@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"bytes"
 	"net/http"
 	"strconv"
 	"testing"
@@ -391,6 +392,40 @@ func TestGetLiveRates_MissingLat(t *testing.T) {
 	}
 }
 
+func TestGetLiveRates_InvalidLat(t *testing.T) {
+	helpers.SetupTestDB(t)
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/b2c/live-rates", map[string]string{"lat": "not-a-number", "lng": "77.59"})
+
+	handlers.GetLiveRates(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for invalid latitude, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetLiveRates_InvalidLng(t *testing.T) {
+	helpers.SetupTestDB(t)
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/b2c/live-rates", map[string]string{"lat": "12.97", "lng": "not-a-number"})
+
+	handlers.GetLiveRates(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for invalid longitude, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetLiveRates_InvalidRadiusIsIgnored(t *testing.T) {
+	helpers.SetupTestDB(t)
+	// radius is non-numeric; handler should ignore it and still succeed.
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/b2c/live-rates", map[string]string{"lat": "12.97", "lng": "77.59", "radius": "not-a-number"})
+
+	handlers.GetLiveRates(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 when radius is invalid (ignored), got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
 func TestGetStationRates_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
 	user := models.User{Name: "cpo", Email: "cpo@station.test", Role: "CPO_MGR"}
@@ -405,6 +440,32 @@ func TestGetStationRates_Success(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetStationRates_InvalidID(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/charging-stations/invalid/rates", nil)
+	c.Params = gin.Params{{Key: "id", Value: "invalid"}}
+
+	handlers.GetStationRates(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for invalid station id, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetStationRates_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/charging-stations/99999/rates", nil)
+	c.Params = gin.Params{{Key: "id", Value: "99999"}}
+
+	handlers.GetStationRates(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for missing station, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 
@@ -634,6 +695,64 @@ func TestGetAlerts_Success(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestMarkAlertRead_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/fleets/f1/alerts/unknown/read", nil)
+	c.Params = gin.Params{{Key: "id", Value: "f1"}, {Key: "alert_id", Value: "unknown"}}
+
+	handlers.MarkAlertRead(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for missing alert, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestMarkAllAlertsRead_FleetScoped(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "fm-a2", Email: "fm-a2@test.com", Role: "admin"}
+	database.DB.Create(&user)
+	database.DB.Create(&models.Fleet{ID: "f-a1", FleetManagerID: user.ID, Name: "Fleet A1"})
+	database.DB.Create(&models.Fleet{ID: "f-a2", FleetManagerID: user.ID, Name: "Fleet A2"})
+
+	// Seed unread alerts for two fleets with explicit IDs to avoid unique constraint issues.
+	alerts := []models.Alert{
+		{ID: "a1-1", FleetID: "f-a1", Message: "A1-1", IsRead: false},
+		{ID: "a1-2", FleetID: "f-a1", Message: "A1-2", IsRead: false},
+		{ID: "a2-1", FleetID: "f-a2", Message: "A2-1", IsRead: false},
+	}
+	for i := range alerts {
+		if err := database.DB.Create(&alerts[i]).Error; err != nil {
+			t.Fatalf("create alert %d: %v", i, err)
+		}
+	}
+
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/fleets/f-a1/alerts/read-all", nil)
+	c.Params = gin.Params{{Key: "id", Value: "f-a1"}}
+
+	handlers.MarkAllAlertsRead(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 for mark-all, got %d body=%s", w.Code, w.Body.String())
+	}
+
+	// Verify only f-a1 alerts are marked as read
+	var remaining int64
+	if err := database.DB.Model(&models.Alert{}).Where("fleet_id = ? AND is_read = ?", "f-a1", false).Count(&remaining).Error; err != nil {
+		t.Fatalf("count remaining f-a1 alerts: %v", err)
+	}
+	if remaining != 0 {
+		t.Fatalf("expected all f-a1 alerts to be read, remaining=%d", remaining)
+	}
+	var unreadA2 int64
+	if err := database.DB.Model(&models.Alert{}).Where("fleet_id = ? AND is_read = ?", "f-a2", false).Count(&unreadA2).Error; err != nil {
+		t.Fatalf("count remaining f-a2 alerts: %v", err)
+	}
+	if unreadA2 != 1 {
+		t.Fatalf("expected f-a2 alerts to remain unread, unreadA2=%d", unreadA2)
 	}
 }
 
@@ -954,5 +1073,133 @@ func TestGetExtendedVehicle_Success(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestDeleteFamilyMember_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "b2c-del-fam", Email: "b2c-del-fam@test.com", Role: "B2C_CUSTOMER"}
+	database.DB.Create(&user)
+	member := models.FamilyMember{UserID: user.ID, Name: "Child"}
+	database.DB.Create(&member)
+
+	path := "/api/v1/users/" + strconv.FormatInt(user.ID, 10) + "/family/" + strconv.FormatInt(int64(member.ID), 10)
+	c, w := helpers.NewGinTestContext(http.MethodDelete, path, nil)
+	c.Params = gin.Params{
+		{Key: "id", Value: strconv.FormatInt(user.ID, 10)},
+		{Key: "fid", Value: strconv.FormatInt(int64(member.ID), 10)},
+	}
+
+	handlers.DeleteFamilyMember(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestDeleteFamilyMember_InvalidIDs(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodDelete, "/api/v1/users/invalid/family/invalid", nil)
+	c.Params = gin.Params{{Key: "id", Value: "invalid"}, {Key: "fid", Value: "invalid"}}
+
+	handlers.DeleteFamilyMember(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetSustainabilityScore_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "b2c-nosus", Email: "b2c-nosus@test.com", Role: "B2C_CUSTOMER"}
+	database.DB.Create(&user)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/users/"+strconv.FormatInt(user.ID, 10)+"/sustainability", nil)
+	c.Params = gin.Params{{Key: "id", Value: strconv.FormatInt(user.ID, 10)}}
+
+	handlers.GetSustainabilityScore(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetSustainabilityScore_InvalidID(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/users/invalid/sustainability", nil)
+	c.Params = gin.Params{{Key: "id", Value: "invalid"}}
+
+	handlers.GetSustainabilityScore(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestUpdateStation_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "cpo-upd", Email: "cpo-upd@test.com", Role: "CPO_MGR"}
+	database.DB.Create(&user)
+	loc := models.CPOLocation{ID: 21, CPOManagerUserID: user.ID, Name: "Old Station", City: "City", Country: "IN", Latitude: 12.0, Longitude: 77.0}
+	database.DB.Create(&loc)
+
+	body := []byte(`{"cpo_manager_user_id": ` + strconv.FormatInt(user.ID, 10) + `, "name": "Updated Station", "city": "New City", "country": "IN", "manager": {"name": "cpo-upd", "email": "cpo-upd@test.com", "role": "CPO_MGR"}}`)
+	c, w := helpers.NewGinTestContext(http.MethodPut, "/api/v1/charging-stations/21", body)
+	c.Params = gin.Params{{Key: "id", Value: "21"}}
+
+	handlers.UpdateStation(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestDeleteStation_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "cpo-del-st", Email: "cpo-del-st@test.com", Role: "CPO_MGR"}
+	database.DB.Create(&user)
+	loc := models.CPOLocation{ID: 22, CPOManagerUserID: user.ID, Name: "To Delete", City: "City", Country: "IN", Latitude: 12.0, Longitude: 77.0}
+	database.DB.Create(&loc)
+
+	c, w := helpers.NewGinTestContext(http.MethodDelete, "/api/v1/charging-stations/22", nil)
+	c.Params = gin.Params{{Key: "id", Value: "22"}}
+
+	handlers.DeleteStation(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetStationSlots_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "cpo-slots", Email: "cpo-slots@test.com", Role: "CPO_MGR"}
+	database.DB.Create(&user)
+	loc := models.CPOLocation{ID: 23, CPOManagerUserID: user.ID, Name: "Slots Station", City: "City", Country: "IN", Latitude: 12.0, Longitude: 77.0, OperatorID: "OP"}
+	database.DB.Create(&loc)
+
+	evse := models.EVSE{ID: "ev-slots", LocationID: "23"}
+	database.DB.Create(&evse)
+	conn := models.Connector{ID: "conn-slots", EVSEID: evse.ID, ConnectorType: "CCS", PowerKw: 50}
+	database.DB.Create(&conn)
+
+	q := map[string]string{"date": "2025-01-01"}
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/charging-stations/23/slots", q)
+	c.Params = gin.Params{{Key: "id", Value: "23"}}
+
+	handlers.GetStationSlots(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+	if !bytes.Contains(w.Body.Bytes(), []byte(`"slots"`)) {
+		t.Fatalf("expected slots in response, got %s", w.Body.String())
 	}
 }
