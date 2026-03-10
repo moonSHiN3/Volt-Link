@@ -1734,39 +1734,51 @@
   }
 }
 
-/* ─── Tremor Chart Dark Mode Overrides ─── */
-.dark [data-tremor-id] text,
-.dark .tremor-AreaChart text,
+/* ─── Tremor Chart Dark Mode Overrides (Global — Modal charts etc.) ─── */
 .dark .tremor-BarChart text,
 .dark .tremor-LineChart text,
 .dark .tremor-DonutChart text,
 .dark .recharts-cartesian-axis-tick text,
 .dark .recharts-cartesian-axis-tick tspan {
+  fill: #A8B8C2 !important;
+  font-family: 'Montserrat', -apple-system, sans-serif !important;
+  font-size: 0.875rem !important;
+}
+
+.dark .recharts-cartesian-axis line,
+.dark .recharts-cartesian-grid line {
+  stroke: #A8B8C2 !important;
+}
+
+:root [data-tremor-id] text,
+[data-tremor-id] text {
+  font-family: 'Montserrat', -apple-system, sans-serif !important;
+  font-size: 0.875rem !important;
+}
+
+/* ─── Refined Chart Styling — Analytics page cards ─── */
+.dark .chart-refined .recharts-cartesian-axis-tick text,
+.dark .chart-refined .recharts-cartesian-axis-tick tspan,
+.dark .chart-refined [data-tremor-id] text {
   fill: #7A8D9A !important;
   font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.75rem !important;
 }
 
-.dark .recharts-cartesian-axis line,
-.dark .recharts-cartesian-grid line {
+.dark .chart-refined .recharts-cartesian-axis line,
+.dark .chart-refined .recharts-cartesian-grid line {
   stroke: #243038 !important;
 }
 
-.dark .recharts-cartesian-grid-horizontal line {
+.dark .chart-refined .recharts-cartesian-grid-horizontal line {
   stroke: #2a3a44 !important;
 }
 
-.dark .recharts-cartesian-grid-vertical line {
+.dark .chart-refined .recharts-cartesian-grid-vertical line {
   stroke: transparent !important;
 }
 
-:root [data-tremor-id] text,
-[data-tremor-id] text {
-  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
-  font-size: 0.75rem !important;
-}
-
-.dark [data-tremor-id] .recharts-legend-item-text {
+.dark .chart-refined .recharts-legend-item-text {
   font-family: 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.8125rem !important;
   color: #7A8D9A !important;
