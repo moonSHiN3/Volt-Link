@@ -782,12 +782,12 @@ func seedAIRecommendations(db *gorm.DB) {
         vehicleIDs := buildVehicleIDMap(db)
 
         recs := []models.AIRecommendation{
-                {ID: "REC001", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE001", ReasonSummary: "Charge now at peak pricing", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 450, PredictedWaitTime: 0, PredictedRevenueLoss: 120},
-                {ID: "REC002", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE004", ReasonSummary: "Wait 2 hours for off-peak pricing and save Rs.170", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 280, PredictedWaitTime: 120, PredictedRevenueLoss: 50},
-                {ID: "REC003", UserID: 5, VehicleID: vehicleIDs["VH002"], EVSEID: "EVSE006", ReasonSummary: "Critical battery - charge immediately at nearest station", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 320, PredictedWaitTime: 5, PredictedRevenueLoss: 200},
-                {ID: "REC004", UserID: 6, VehicleID: vehicleIDs["VH005"], EVSEID: "EVSE009", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 180, PredictedWaitTime: 0, PredictedRevenueLoss: 0},
-                {ID: "REC005", UserID: 7, VehicleID: vehicleIDs["VH008"], EVSEID: "EVSE010", ReasonSummary: "High load on current grid - shift to alternative station", Type: "CHARGE LATER", Status: "DECLINED", PredictedCost: 550, PredictedWaitTime: 45, PredictedRevenueLoss: 80},
-                {ID: "REC006", UserID: 4, VehicleID: vehicleIDs["VH009"], EVSEID: "EVSE002", ReasonSummary: "Backup station suggested due to congestion", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 310, PredictedWaitTime: 10, PredictedRevenueLoss: 0},
+                {ID: "REC001", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE001", ReasonSummary: "Charge now at peak pricing", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 450, PredictedKwh: 32.5, PredictedWaitTime: 0, PredictedRevenueLoss: 120},
+                {ID: "REC002", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE004", ReasonSummary: "Wait 2 hours for off-peak pricing and save Rs.170", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 280, PredictedKwh: 28.0, PredictedWaitTime: 120, PredictedRevenueLoss: 50},
+                {ID: "REC003", UserID: 5, VehicleID: vehicleIDs["VH002"], EVSEID: "EVSE006", ReasonSummary: "Critical battery - charge immediately at nearest station", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 320, PredictedKwh: 45.0, PredictedWaitTime: 5, PredictedRevenueLoss: 200},
+                {ID: "REC004", UserID: 6, VehicleID: vehicleIDs["VH005"], EVSEID: "EVSE009", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 180, PredictedKwh: 18.5, PredictedWaitTime: 0, PredictedRevenueLoss: 0},
+                {ID: "REC005", UserID: 7, VehicleID: vehicleIDs["VH008"], EVSEID: "EVSE010", ReasonSummary: "High load on current grid - shift to alternative station", Type: "CHARGE LATER", Status: "DECLINED", PredictedCost: 550, PredictedKwh: 38.0, PredictedWaitTime: 45, PredictedRevenueLoss: 80},
+                {ID: "REC006", UserID: 4, VehicleID: vehicleIDs["VH009"], EVSEID: "EVSE002", ReasonSummary: "Backup station suggested due to congestion", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 310, PredictedKwh: 22.0, PredictedWaitTime: 10, PredictedRevenueLoss: 0},
         }
 
         // Also attach a couple of sample recommendations directly to vehicle ID 25
@@ -804,6 +804,7 @@ func seedAIRecommendations(db *gorm.DB) {
                                 Type:                 "CHARGE NOW",
                                 Status:               "WAITING",
                                 PredictedCost:        320,
+                                PredictedKwh:         35.0,
                                 PredictedWaitTime:    5,
                                 PredictedRevenueLoss: 90,
                         },
@@ -816,6 +817,7 @@ func seedAIRecommendations(db *gorm.DB) {
                                 Type:                 "CHARGE LATER",
                                 Status:               "WAITING",
                                 PredictedCost:        210,
+                                PredictedKwh:         24.0,
                                 PredictedWaitTime:    120,
                                 PredictedRevenueLoss: 40,
                         },

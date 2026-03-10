@@ -89,7 +89,7 @@ function getLogSortValue(log: DriverComplianceLog, column: LogSortColumn): strin
     case 'driver': return log.user?.name || '';
     case 'station': return log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : '';
     case 'status': return log.complianceStatus;
-    case 'energy': return 0;
+    case 'energy': return log.recommendation?.predictedKwh || 0;
     case 'cost': return log.recommendation?.predictedCost || 0;
     case 'potential': return log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0;
     case 'date': return new Date(log.createdAt).getTime();
@@ -140,7 +140,7 @@ function LogSortableHeader({ label, column, activeColumn, direction, onSort }: {
 
 function LogTableRow({ log }: { log: DriverComplianceLog }) {
   const stationName = log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown';
-  const energy = 0;
+  const energy = log.recommendation?.predictedKwh || 0;
   const cost = log.recommendation?.predictedCost || 0;
   const potentialLoss = log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0;
 

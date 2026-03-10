@@ -137,6 +137,7 @@ export interface DriverComplianceLog {
     type: 'CHARGE_NOW' | 'CHARGE_LATER';
     reasonSummary: string;
     predictedCost: number;
+    predictedKwh: number;
     predictedWaitTime: number;
     predictedRevenueLoss: number;
     evse?: {
