@@ -16,8 +16,6 @@ import {
   Gauge,
   CurrencyInr,
   ChartBar,
-  TrendUp,
-  TrendDown,
   ChartLineUp,
 } from '@phosphor-icons/react';
 import { format } from 'date-fns';
@@ -91,12 +89,12 @@ function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, test
           {showComparison && (
             <div className="flex items-center gap-1.5">
               {isPositive ? (
-                <TrendUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
+                <PhArrowUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
               ) : (
-                <TrendDown weight="duotone" className="w-4 h-4 text-volt-warning" />
+                <PhArrowDown weight="duotone" className="w-4 h-4 text-volt-warning" />
               )}
               <span className={cn("text-sm font-display tabular-nums font-bold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
-                {isPositive ? '+' : ''}{comparison.percent.toFixed(0)}%
+                {Math.abs(comparison.percent).toFixed(0)}%
               </span>
               <span className="text-xs text-muted-foreground font-heading">
                 {comparison.periodLabel}
