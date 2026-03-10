@@ -118,7 +118,7 @@ export default function Analytics() {
           </div>
 
           <div className="card-span-6">
-            <div className="card-with-corners p-6" data-testid="chart-fleet-status">
+            <div className="card-with-corners p-6 chart-refined" data-testid="chart-fleet-status">
               <div className="corner-accents" />
               <div className="flex items-center gap-2.5 mb-6">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50">
