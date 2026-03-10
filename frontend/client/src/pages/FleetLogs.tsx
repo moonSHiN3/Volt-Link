@@ -934,8 +934,8 @@ export default function FleetLogs() {
                 index="make"
                 categories={['Avg. Efficiency']}
                 colors={['cyan']}
-                yAxisWidth={80}
-                valueFormatter={(v) => `${v}\nkm/kWh`}
+                yAxisWidth={100}
+                valueFormatter={(v) => `${v} km/kWh`}
                 showAnimation={true}
                 customTooltip={createChartTooltip((v) => `${v} km/kWh`, ['cyan'])}
               />
