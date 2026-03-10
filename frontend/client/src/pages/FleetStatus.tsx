@@ -41,6 +41,7 @@ import {
 import gsap from "gsap";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useTheme } from "@/providers/ThemeProvider";
 import { useVehicles, useChargingStations } from "@/hooks/useApi";
 import type { Vehicle } from "@/shared/types";
 import { VehicleCardItem } from "@/pages/Fleet";
@@ -57,7 +58,7 @@ interface MapTooltipData {
   y: number;
 }
 
-function MapTooltip({ data }: { data: MapTooltipData }) {
+function MapTooltip({ data, isDark }: { data: MapTooltipData; isDark: boolean }) {
   const isCharging = data.status === "charging";
   const socColor = isCharging ? "#10a6de" : data.soc <= 20 ? "#ff4444" : data.soc <= 40 ? "#f97316" : "#04eaaa";
   const socBg = isCharging ? "rgba(16,166,222,0.15)" : data.soc <= 20 ? "rgba(255,68,68,0.15)" : data.soc <= 40 ? "rgba(249,115,22,0.15)" : "rgba(4,234,170,0.15)";
@@ -113,6 +114,8 @@ interface CityData {
 }
 
 function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations: any[] }) {
+  const { actualTheme } = useTheme();
+  const isDark = actualTheme === "dark";
   const [mapFilter, setMapFilter] = useState<"all" | "healthy" | "low" | "critical" | "charging">("all");
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const [tooltipData, setTooltipData] = useState<MapTooltipData | null>(null);
@@ -197,9 +200,11 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     });
 
     tileLayerRef.current = L.tileLayer(
-      "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+      "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&scale=2",
       {
         maxZoom: 19,
+        detectRetina: true,
+        className: isDark ? "google-maps-dark" : ""
       }
     ).addTo(map.current);
 
@@ -220,6 +225,18 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     };
   }, []);
 
+  useEffect(() => {
+    if (!map.current || !tileLayerRef.current) return;
+    tileLayerRef.current.remove();
+    tileLayerRef.current = L.tileLayer(
+      "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&scale=2",
+      {
+        maxZoom: 19,
+        detectRetina: true,
+        className: isDark ? "google-maps-dark" : ""
+      }
+    ).addTo(map.current);
+  }, [isDark]);
 
   useEffect(() => {
     if (!map.current) return;
@@ -348,7 +365,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
             </div>
           </div>
           <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" />
-          {tooltipData && <MapTooltip data={tooltipData} />}
+          {tooltipData && <MapTooltip data={tooltipData} isDark={isDark} />}
           <div className="absolute top-3 right-3 z-[1000]">
             <div className="tab-group tab-group-glass">
               {(["all", "healthy", "low", "critical", "charging"] as const).map((f) => (
@@ -365,12 +382,14 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
           </div>
           <div className={cn(
             "absolute bottom-4 right-4 z-[1000] flex flex-col gap-0 rounded-xl overflow-hidden backdrop-blur-[20px]",
-            "bg-[#152128]/80 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]"
+            isDark ? "bg-[#152128]/80 border border-[#243038] shadow-[0_4px_16px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.2)]" : "bg-white/80 border border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_4px_rgba(0,0,0,0.04)]"
           )}>
             <button
               className={cn(
                 "w-9 h-9 flex items-center justify-center transition-colors border-b",
-                "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                isDark
+                  ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                  : "text-neutral-700 hover:bg-neutral-100 border-black/10"
               )}
               onClick={() => map.current?.zoomIn()}
               data-testid="button-map-zoom-in"
@@ -380,7 +399,9 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
             <button
               className={cn(
                 "w-9 h-9 flex items-center justify-center transition-colors border-b",
-                "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                isDark
+                  ? "text-[#E5EAED] hover:bg-[#243038] border-[#243038]"
+                  : "text-neutral-700 hover:bg-neutral-100 border-black/10"
               )}
               onClick={() => map.current?.zoomOut()}
               data-testid="button-map-zoom-out"
@@ -390,7 +411,9 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
             <button
               className={cn(
                 "w-9 h-9 flex items-center justify-center transition-colors",
-                "text-[#E5EAED] hover:bg-[#243038]"
+                isDark
+                  ? "text-[#E5EAED] hover:bg-[#243038]"
+                  : "text-neutral-700 hover:bg-neutral-100"
               )}
               onClick={() => {
                 const wrapper = mapContainer.current?.closest('.fleet-map-wrapper') as HTMLElement | null;
