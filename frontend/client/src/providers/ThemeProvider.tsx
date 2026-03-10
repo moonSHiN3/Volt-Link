@@ -1,10 +1,9 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 
-type Theme = 'dark' | 'light' | 'system';
 type ThemeProviderState = {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-  actualTheme: 'dark' | 'light';
+  theme: 'dark';
+  setTheme: (theme: 'dark') => void;
+  actualTheme: 'dark';
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>({
@@ -15,40 +14,23 @@ const ThemeProviderContext = createContext<ThemeProviderState>({
 
 export function ThemeProvider({
   children,
-  defaultTheme = 'dark',
-  storageKey = 'voltlink-theme',
 }: {
   children: React.ReactNode;
-  defaultTheme?: Theme;
+  defaultTheme?: string;
   storageKey?: string;
 }) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
-  const [actualTheme, setActualTheme] = useState<'dark' | 'light'>('dark');
-
   useEffect(() => {
     const root = window.document.documentElement;
-    root.classList.remove('light', 'dark');
-    const resolved =
-      theme === 'system'
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light'
-        : theme;
-    root.classList.add(resolved);
-    setActualTheme(resolved);
-  }, [theme]);
+    root.classList.remove('light');
+    root.classList.add('dark');
+  }, []);
 
   return (
     <ThemeProviderContext.Provider
       value={{
-        theme,
-        setTheme: (t) => {
-          localStorage.setItem(storageKey, t);
-          setTheme(t);
-        },
-        actualTheme,
+        theme: 'dark',
+        setTheme: () => {},
+        actualTheme: 'dark',
       }}
     >
       {children}

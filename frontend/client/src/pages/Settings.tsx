@@ -6,15 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { useTheme } from "@/providers/ThemeProvider";
-import { Settings as SettingsIcon, Palette, Bell, Shield, Database } from "lucide-react";
+import { Settings as SettingsIcon, Bell, Shield, Database } from "lucide-react";
 
 export default function Settings() {
   useDocumentTitle("Settings");
   usePageEnter();
-  const { actualTheme } = useTheme();
-
   return (
     <div>
       <div className="page-container space-y-8">
@@ -26,29 +22,6 @@ export default function Settings() {
             Configure your VoltLink preferences
           </p>
         </div>
-
-        <Card className="p-6 rounded-lg" data-testid="card-appearance-settings">
-          <div className="flex items-center gap-3.5 mb-5">
-            <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center">
-              <Palette className="w-4 h-4 text-muted-foreground" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold">Appearance</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Customize the look and feel</p>
-            </div>
-          </div>
-          <div className="space-y-5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <Label className="text-sm">Theme</Label>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Current: {actualTheme === "dark" ? "Dark" : "Light"} mode
-                </p>
-              </div>
-              <ThemeToggle />
-            </div>
-          </div>
-        </Card>
 
         <Card className="p-6 rounded-lg" data-testid="card-notification-settings">
           <div className="flex items-center gap-3.5 mb-5">

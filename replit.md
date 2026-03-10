@@ -1,7 +1,7 @@
 # VoltLink - Grid-Aware EV Charging Intelligence Platform
 
 ## Overview
-VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a dark/light dual-theme UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards. The platform's core purpose is to optimize EV charging decisions by integrating grid awareness and providing intelligence to Charge Point Operators (CPO), Fleet Managers, and Distribution Companies (DISCOM).
+VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a dark-only UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards. Light mode has been removed; the map uses a light tile theme by default for contrast. The platform's core purpose is to optimize EV charging decisions by integrating grid awareness and providing intelligence to Charge Point Operators (CPO), Fleet Managers, and Distribution Companies (DISCOM).
 
 Key capabilities include:
 - **CPO Revenue & Utilization**: Insights into station performance, revenue trends, utilization, and grid pricing intelligence with AI recommendations.
@@ -15,7 +15,7 @@ Key capabilities include:
 The project aims to demonstrate advanced decision intelligence for EV charging infrastructure, catering to various stakeholders in the EV ecosystem.
 
 ## User Preferences
-- Dark mode as default theme
+- Dark-only theme (no light mode)
 - Swedish minimalism design approach
 - WCAG 2.2 AA accessibility compliance
 - Keyboard navigation support
@@ -73,9 +73,9 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Neutral-Teal Scale** (dark mode grays): Manual desaturated scale from #040C10 (950) to #F2F5F7 (50), hue locked at 200° with progressive desaturation (60%→6%). Key stops: 950=#040C10 (bg), 900=#152128 (subtle border), 800=#243038 (border), 700=#344149 (hover), 400=#7A8D9A (muted-fg), 50=#F2F5F7 (fg). Surface intermediates: card=#0A1419, popover=#0F1C23, accent=#243038.
 - **Fonts**: Montserrat (headings, body), Address Sans Pro (numerics, overlines, captions), Kode Mono (monospace).
 - **Typography**: Defined type scales for headings and body text, with specific usage for numeric and informational elements.
-- **Theming**: Default dark mode with a light mode toggle.
+- **Theming**: Dark-only mode. No light mode toggle.
 - **Visual Effects**: Glassmorphism with `backdrop-blur`, consistent border radius tiers.
-- **Accessibility**: WCAG 2.2 AA compliance, especially for color contrast in both dark and light modes.
+- **Accessibility**: WCAG 2.2 AA compliance for dark mode color contrast.
 
 ## External Dependencies
 - **PostgreSQL**: Database for persistent storage, managed via GORM.
