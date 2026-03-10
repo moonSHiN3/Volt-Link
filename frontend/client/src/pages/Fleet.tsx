@@ -291,14 +291,11 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
               style={{ backgroundColor: serviceInfo.color || "currentColor" }}
             />
           </span>
-          <span className={cn(!serviceInfo.color && "text-neutral-teal-300")}>
-            Service:{" "}
-            <span
-              className="font-medium"
-              style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
-            >
-              {serviceInfo.label}
-            </span>
+          <span
+            className="font-medium"
+            style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
+          >
+            {serviceInfo.label}
           </span>
           <Tooltip>
             <TooltipTrigger asChild>
