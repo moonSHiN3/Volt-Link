@@ -402,7 +402,7 @@ export default function CPOStations() {
                   </div>
 
                   <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
-                    <span className="text-sm text-neutral-teal-300">Rating</span>
+                    <span className="text-sm text-neutral-teal-300">Status</span>
                     <span
                       className={cn(
                         "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
