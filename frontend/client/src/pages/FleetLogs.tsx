@@ -407,9 +407,10 @@ export default function FleetLogs() {
       const total = fleetVehicles.reduce((sum, v) => sum + (v.efficiencyKmPerKwh || 0), 0);
       return total / fleetVehicles.length;
     }
+    const completed = sessionsData.filter(s => s.status !== 'active');
     let totalKwh = 0;
     let weightedKm = 0;
-    sessionsData.forEach(s => {
+    completed.forEach(s => {
       const kwh = s.kwh || 0;
       const eff = s.vehicleEfficiency || 0;
       if (kwh <= 0 || eff <= 0) return;
@@ -419,21 +420,31 @@ export default function FleetLogs() {
     return totalKwh > 0 ? weightedKm / totalKwh : 0;
   }, [sessionsData, fleetVehicles]);
 
-  const totalEnergy = useMemo(() => {
-    if (!sessionsData || sessionsData.length === 0) return 0;
-    return sessionsData.reduce((sum, s) => sum + s.kwh, 0);
+  const completedSessions = useMemo(() => {
+    if (!sessionsData) return [];
+    return sessionsData.filter(s => s.status !== 'active');
   }, [sessionsData]);
+
+  const completedComparisonSessions = useMemo(() => {
+    if (!comparisonSessionsData) return [];
+    return comparisonSessionsData.filter(s => s.status !== 'active');
+  }, [comparisonSessionsData]);
+
+  const totalEnergy = useMemo(() => {
+    if (completedSessions.length === 0) return 0;
+    return completedSessions.reduce((sum, s) => sum + s.kwh, 0);
+  }, [completedSessions]);
 
   const totalCost = useMemo(() => {
-    if (!sessionsData || sessionsData.length === 0) return 0;
-    return sessionsData.reduce((sum, s) => sum + s.totalCost, 0);
-  }, [sessionsData]);
+    if (completedSessions.length === 0) return 0;
+    return completedSessions.reduce((sum, s) => sum + s.totalCost, 0);
+  }, [completedSessions]);
 
   const prevAvgEfficiency = useMemo(() => {
-    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
+    if (completedComparisonSessions.length === 0) return 0;
     let totalKwh = 0;
     let weightedKm = 0;
-    comparisonSessionsData.forEach(s => {
+    completedComparisonSessions.forEach(s => {
       const kwh = s.kwh || 0;
       const eff = s.vehicleEfficiency || 0;
       if (kwh <= 0 || eff <= 0) return;
@@ -441,17 +452,17 @@ export default function FleetLogs() {
       weightedKm += kwh * eff;
     });
     return totalKwh > 0 ? weightedKm / totalKwh : 0;
-  }, [comparisonSessionsData]);
+  }, [completedComparisonSessions]);
 
   const prevTotalEnergy = useMemo(() => {
-    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
-    return comparisonSessionsData.reduce((sum, s) => sum + s.kwh, 0);
-  }, [comparisonSessionsData]);
+    if (completedComparisonSessions.length === 0) return 0;
+    return completedComparisonSessions.reduce((sum, s) => sum + s.kwh, 0);
+  }, [completedComparisonSessions]);
 
   const prevTotalCost = useMemo(() => {
-    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
-    return comparisonSessionsData.reduce((sum, s) => sum + s.totalCost, 0);
-  }, [comparisonSessionsData]);
+    if (completedComparisonSessions.length === 0) return 0;
+    return completedComparisonSessions.reduce((sum, s) => sum + s.totalCost, 0);
+  }, [completedComparisonSessions]);
 
   const comparisonPeriodLabel = useMemo(() => {
     if (dateFilter === 'all-time') return '';
@@ -475,28 +486,28 @@ export default function FleetLogs() {
   const isHourlyView = dateFilter === 'today';
 
   const peakLoad = useMemo(() => {
-    if (!sessionsData || sessionsData.length === 0) return 0;
+    if (completedSessions.length === 0) return 0;
     const buckets: Record<string, number> = {};
-    sessionsData.forEach(s => {
+    completedSessions.forEach(s => {
       const key = isHourlyView
         ? `${new Date(s.startTime).getHours()}`
         : new Date(s.startTime).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
       buckets[key] = (buckets[key] || 0) + s.kwh;
     });
     return Math.max(...Object.values(buckets), 0);
-  }, [sessionsData, isHourlyView]);
+  }, [completedSessions, isHourlyView]);
 
   const prevPeakLoad = useMemo(() => {
-    if (!comparisonSessionsData || comparisonSessionsData.length === 0) return 0;
+    if (completedComparisonSessions.length === 0) return 0;
     const buckets: Record<string, number> = {};
-    comparisonSessionsData.forEach(s => {
+    completedComparisonSessions.forEach(s => {
       const key = isHourlyView
         ? `${new Date(s.startTime).getHours()}`
         : new Date(s.startTime).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
       buckets[key] = (buckets[key] || 0) + s.kwh;
     });
     return Math.max(...Object.values(buckets), 0);
-  }, [comparisonSessionsData, isHourlyView]);
+  }, [completedComparisonSessions, isHourlyView]);
 
   const energyChartData = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return [];
