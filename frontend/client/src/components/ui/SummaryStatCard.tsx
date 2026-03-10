@@ -26,7 +26,7 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
 
   return (
     <div
-      className={cn("card-with-corners p-6", onClick && "cursor-pointer hover:border-white/20 transition-colors")}
+      className={cn("card-with-corners p-6", onClick && "cursor-pointer transition-colors")}
       onClick={onClick}
       data-testid={testId}
     >
