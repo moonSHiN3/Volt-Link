@@ -41,7 +41,7 @@ import { cn } from '@/lib/utils';
 import { usePageEnter } from '@/hooks/usePageEnter';
 import { exportToCSV, exportToExcel } from '@/utils/export';
 import { useFleetAnalytics, useFleetComplianceLogs, useVehicles, useFleetSessions } from '@/hooks/useApi';
-import type { DriverComplianceLog } from '@/shared/types';
+import type { DriverComplianceLog, Vehicle } from '@/shared/types';
 
 type DateRangeFilter = 'today' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time' | 'custom';
 type LogSortColumn = 'vehicle' | 'driver' | 'station' | 'status' | 'energy' | 'cost' | 'potential' | 'date';
@@ -355,46 +355,78 @@ export default function FleetLogs() {
     return all.filter(v => v.fleetId === fleetId);
   }, [vehiclesResponse, fleetId]);
 
-  const activeVehicles = useMemo(() => {
-    if (!sessionsData || sessionsData.length === 0) return fleetVehicles;
-    const activeIds = new Set(sessionsData.map(s => String(s.vehicleId)));
-    const filtered = fleetVehicles.filter(v => activeIds.has(String(v.id)));
-    return filtered.length > 0 ? filtered : fleetVehicles;
-  }, [fleetVehicles, sessionsData]);
+  const vehicleMap = useMemo(() => {
+    const map: Record<string, Vehicle> = {};
+    fleetVehicles.forEach(v => { map[String(v.id)] = v; });
+    return map;
+  }, [fleetVehicles]);
 
   const efficiencyByMake = useMemo(() => {
-    const makeMap: Record<string, { total: number; count: number }> = {};
-    activeVehicles.forEach(v => {
+    if (!sessionsData || sessionsData.length === 0) {
+      const makeMap: Record<string, { totalEff: number; count: number }> = {};
+      fleetVehicles.forEach(v => {
+        const make = v.make || 'Unknown';
+        if (!makeMap[make]) makeMap[make] = { totalEff: 0, count: 0 };
+        makeMap[make].totalEff += v.efficiencyKmPerKwh || 0;
+        makeMap[make].count += 1;
+      });
+      return Object.entries(makeMap)
+        .map(([make, { totalEff, count }]) => ({
+          make,
+          'Avg. Efficiency': parseFloat((totalEff / count).toFixed(1)),
+          vehicles: count,
+        }))
+        .sort((a, b) => b['Avg. Efficiency'] - a['Avg. Efficiency']);
+    }
+    const makeMap: Record<string, { totalKwh: number; weightedKm: number; vehicleIds: Set<string> }> = {};
+    sessionsData.forEach(s => {
+      const v = vehicleMap[String(s.vehicleId)];
+      if (!v) return;
       const make = v.make || 'Unknown';
-      if (!makeMap[make]) makeMap[make] = { total: 0, count: 0 };
-      makeMap[make].total += v.efficiencyKmPerKwh || 0;
-      makeMap[make].count += 1;
+      const kwh = s.kwh || 0;
+      if (!makeMap[make]) makeMap[make] = { totalKwh: 0, weightedKm: 0, vehicleIds: new Set() };
+      makeMap[make].totalKwh += kwh;
+      makeMap[make].weightedKm += kwh * (v.efficiencyKmPerKwh || 0);
+      makeMap[make].vehicleIds.add(String(v.id));
     });
     const sorted = Object.entries(makeMap)
-      .map(([make, { total, count }]) => ({
+      .filter(([, d]) => d.totalKwh > 0)
+      .map(([make, { totalKwh, weightedKm, vehicleIds }]) => ({
         make,
-        'Avg. Efficiency': parseFloat((total / count).toFixed(1)),
-        vehicles: count,
+        'Avg. Efficiency': parseFloat((weightedKm / totalKwh).toFixed(1)),
+        vehicles: vehicleIds.size,
       }))
       .sort((a, b) => b['Avg. Efficiency'] - a['Avg. Efficiency']);
     if (sorted.length <= 8) return sorted;
     const top = sorted.slice(0, 8);
     const rest = sorted.slice(8);
-    const othersTotal = rest.reduce((s, r) => s + r['Avg. Efficiency'] * r.vehicles, 0);
+    const othersKwh = rest.reduce((s, r) => s + r['Avg. Efficiency'] * r.vehicles, 0);
     const othersCount = rest.reduce((s, r) => s + r.vehicles, 0);
     top.push({
       make: 'Others',
-      'Avg. Efficiency': parseFloat((othersTotal / othersCount).toFixed(1)),
+      'Avg. Efficiency': parseFloat((othersKwh / othersCount).toFixed(1)),
       vehicles: othersCount,
     });
     return top;
-  }, [activeVehicles]);
+  }, [sessionsData, vehicleMap, fleetVehicles]);
 
   const avgEfficiency = useMemo(() => {
-    if (activeVehicles.length === 0) return 0;
-    const total = activeVehicles.reduce((sum, v) => sum + (v.efficiencyKmPerKwh || 0), 0);
-    return total / activeVehicles.length;
-  }, [activeVehicles]);
+    if (!sessionsData || sessionsData.length === 0) {
+      if (fleetVehicles.length === 0) return 0;
+      const total = fleetVehicles.reduce((sum, v) => sum + (v.efficiencyKmPerKwh || 0), 0);
+      return total / fleetVehicles.length;
+    }
+    let totalKwh = 0;
+    let weightedKm = 0;
+    sessionsData.forEach(s => {
+      const v = vehicleMap[String(s.vehicleId)];
+      if (!v) return;
+      const kwh = s.kwh || 0;
+      totalKwh += kwh;
+      weightedKm += kwh * (v.efficiencyKmPerKwh || 0);
+    });
+    return totalKwh > 0 ? weightedKm / totalKwh : 0;
+  }, [sessionsData, vehicleMap, fleetVehicles]);
 
   const totalEnergy = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) return 0;
