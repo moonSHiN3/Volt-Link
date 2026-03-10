@@ -326,6 +326,17 @@ export default function FleetLogs() {
   const comparisonParams = useMemo(() => {
     if (dateFilter === 'all-time') return null;
     if (!dateParams.startDate || !dateParams.endDate) return null;
+
+    if (dateFilter === 'today') {
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yesterdayMidnight = new Date(todayMidnight.getTime() - 24 * 60 * 60 * 1000);
+      return {
+        startDate: yesterdayMidnight.toISOString(),
+        endDate: todayMidnight.toISOString(),
+      };
+    }
+
     const start = new Date(dateParams.startDate);
     const end = new Date(dateParams.endDate);
     const durationMs = end.getTime() - start.getTime();
@@ -341,7 +352,7 @@ export default function FleetLogs() {
     if (!comparisonParams) return undefined;
     return { startDate: comparisonParams.startDate, endDate: comparisonParams.endDate };
   }, [comparisonParams]);
-  const { data: comparisonSessionsData } = useFleetSessions(
+  const { data: comparisonSessionsData, isSuccess: comparisonLoaded } = useFleetSessions(
     fleetId,
     comparisonFilters,
     { enabled: comparisonParams !== null }
@@ -478,7 +489,8 @@ export default function FleetLogs() {
 
   function calcComparison(current: number, previous: number): { percent: number; periodLabel: string } | null {
     if (dateFilter === 'all-time') return null;
-    if (previous === 0) return current > 0 ? { percent: 100, periodLabel: comparisonPeriodLabel } : null;
+    if (!comparisonLoaded) return null;
+    if (previous === 0) return null;
     const pct = ((current - previous) / previous) * 100;
     return { percent: pct, periodLabel: comparisonPeriodLabel };
   }

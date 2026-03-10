@@ -345,7 +345,7 @@ export function useFleetSessions(fleetId: string = 'FLEET001', filters?: { start
       const params = new URLSearchParams();
       if (filters?.startDate) params.append('start_date', filters.startDate);
       if (filters?.endDate) params.append('end_date', filters.endDate);
-      params.append('page_size', '500');
+      params.append('page_size', '2000');
       const url = `/api/v1/fleets/${fleetId}/sessions?${params.toString()}`;
 
       const res = await fetch(url);
