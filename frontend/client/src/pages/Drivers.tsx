@@ -400,7 +400,7 @@ export default function Drivers() {
             return (
               <Card
                 key={driver.id}
-                className="p-5 rounded-lg cursor-pointer"
+                className="p-5 rounded-lg cursor-pointer border-border"
                 data-testid={`card-driver-${driver.id}`}
               >
                 <div className="flex items-center justify-between mb-4">
