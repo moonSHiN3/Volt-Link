@@ -108,10 +108,10 @@ export default function Analytics() {
             />
           </div>
 
-          <div className="card-span-8">
+          <div className="card-span-6">
             <CostChart data={mockCostData} />
           </div>
-          <div className="card-span-4">
+          <div className="card-span-6">
             <UsageChart data={mockUsageData} />
           </div>
 
