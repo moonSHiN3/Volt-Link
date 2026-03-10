@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { usePageEnter } from '@/hooks/usePageEnter';
 import { useLocation } from 'wouter';
 import { Search, LayoutGrid, List } from 'lucide-react';
@@ -8,25 +8,97 @@ import {
   DownloadSimple,
   X,
   FileText as PhFileText,
-  CaretDown,
+  MapPin,
+  Lightning,
+  Faders as PhFaders,
+  ArrowUp as PhArrowUp,
+  ArrowDown as PhArrowDown,
+  ArrowsDownUp as PhArrowsDownUp,
+  Plug,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
-import { StationCard } from '@/components/cpo/StationCard';
 import { cn } from '@/lib/utils';
 import { mockCPOStations, filterCPOStations } from '@/shared/mock-data-stations';
+import type { CPOStation } from '@/shared/mock-data-stations';
 
 type ViewMode = 'grid' | 'list';
 type StatusFilter = 'all' | 'online' | 'offline' | 'maintenance';
 
-const ITEMS_PER_PAGE = 12;
+const ITEMS_PER_PAGE = 20;
 
-const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'All Status' },
-  { value: 'online', label: 'Online' },
-  { value: 'offline', label: 'Offline' },
-  { value: 'maintenance', label: 'Maintenance' },
-];
+const statusBadgeConfig: Record<string, { label: string; className: string }> = {
+  online: { label: 'Online', className: 'bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20' },
+  offline: { label: 'Offline', className: 'bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20' },
+  maintenance: { label: 'Maintenance', className: 'bg-volt-warning/15 text-volt-warning border-volt-warning/20' },
+};
+
+function getUtilizationColor(utilization: number): string {
+  if (utilization >= 80) return '#04eaaa';
+  if (utilization >= 50) return '#10a6de';
+  return '#f97316';
+}
+
+type SortColumn = 'name' | 'status' | 'city' | 'points' | 'available' | 'utilization';
+type SortDirection = 'asc' | 'desc';
+
+function sortStations(stations: CPOStation[], column: SortColumn, direction: SortDirection): CPOStation[] {
+  return [...stations].sort((a, b) => {
+    let cmp = 0;
+    switch (column) {
+      case 'name':
+        cmp = a.name.localeCompare(b.name);
+        break;
+      case 'status':
+        cmp = a.status.localeCompare(b.status);
+        break;
+      case 'city':
+        cmp = a.location.city.localeCompare(b.location.city);
+        break;
+      case 'points':
+        cmp = a.chargingPoints.total - b.chargingPoints.total;
+        break;
+      case 'available':
+        cmp = a.availability.available - b.availability.available;
+        break;
+      case 'utilization':
+        cmp = a.utilization - b.utilization;
+        break;
+    }
+    return direction === 'asc' ? cmp : -cmp;
+  });
+}
+
+function SortableHeader({ label, column, activeColumn, direction, onSort }: {
+  label: string;
+  column: SortColumn;
+  activeColumn: SortColumn | null;
+  direction: SortDirection;
+  onSort: (col: SortColumn) => void;
+}) {
+  const isActive = activeColumn === column;
+  return (
+    <th
+      className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors group"
+      onClick={() => onSort(column)}
+      data-testid={`sort-${column}`}
+    >
+      <span className="inline-flex items-center gap-1.5">
+        {label}
+        {isActive ? (
+          direction === 'asc' ? (
+            <PhArrowUp className="w-3.5 h-3.5 text-foreground" weight="duotone" />
+          ) : (
+            <PhArrowDown className="w-3.5 h-3.5 text-foreground" weight="duotone" />
+          )
+        ) : (
+          <PhArrowsDownUp className="w-3.5 h-3.5 opacity-0 group-hover:opacity-40 transition-opacity" weight="duotone" />
+        )}
+      </span>
+    </th>
+  );
+}
 
 export default function CPOStations() {
   usePageEnter();
@@ -37,21 +109,40 @@ export default function CPOStations() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [showImportModal, setShowImportModal] = useState(false);
-  const [showStatusMenu, setShowStatusMenu] = useState(false);
-  const [showLocationMenu, setShowLocationMenu] = useState(false);
+  const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
 
   const locations = useMemo(() => {
     const uniqueLocations = new Set(mockCPOStations.map(s => s.location.city));
     return ['all', ...Array.from(uniqueLocations).sort()];
   }, []);
 
+  const handleSort = useCallback((col: SortColumn) => {
+    if (sortColumn === col) {
+      if (sortDirection === 'asc') {
+        setSortDirection('desc');
+      } else {
+        setSortColumn(null);
+        setSortDirection('asc');
+      }
+    } else {
+      setSortColumn(col);
+      setSortDirection('asc');
+    }
+  }, [sortColumn, sortDirection]);
+
   const filteredStations = useMemo(() => {
-    return filterCPOStations(mockCPOStations, {
+    let result = filterCPOStations(mockCPOStations, {
       search: searchQuery,
       status: statusFilter,
       location: locationFilter,
     });
-  }, [searchQuery, statusFilter, locationFilter]);
+    if (sortColumn) {
+      result = sortStations(result, sortColumn, sortDirection);
+    }
+    return result;
+  }, [searchQuery, statusFilter, locationFilter, sortColumn, sortDirection]);
 
   const totalPages = Math.ceil(filteredStations.length / ITEMS_PER_PAGE);
   const paginatedStations = filteredStations.slice(
@@ -65,6 +156,24 @@ export default function CPOStations() {
 
   const handleStationClick = (stationId: string) => {
     navigate(`/stations/${stationId}`);
+  };
+
+  const hasActiveStationFilters = statusFilter !== 'all' || locationFilter !== 'all';
+
+  const filterPills = useMemo(() => {
+    const pills: { key: string; label: string; field: string; value: string }[] = [];
+    if (statusFilter !== 'all') {
+      pills.push({ key: `status-${statusFilter}`, label: statusBadgeConfig[statusFilter]?.label || statusFilter, field: 'status', value: statusFilter });
+    }
+    if (locationFilter !== 'all') {
+      pills.push({ key: `location-${locationFilter}`, label: locationFilter, field: 'location', value: locationFilter });
+    }
+    return pills;
+  }, [statusFilter, locationFilter]);
+
+  const removeFilterPill = (field: string) => {
+    if (field === 'status') setStatusFilter('all');
+    if (field === 'location') setLocationFilter('all');
   };
 
   return (
@@ -86,15 +195,14 @@ export default function CPOStations() {
         </div>
       </header>
 
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div className="flex items-center gap-2">
-          <Buildings className="w-5 h-5 text-muted-foreground" weight="duotone" />
-          <span className="text-lg font-bold" data-testid="text-station-count">
-            {filteredStations.length} Station{filteredStations.length !== 1 ? 's' : ''}
-          </span>
-          {statusFilter !== 'all' && (
-            <span className="text-sm text-muted-foreground">({statusFilter})</span>
-          )}
+      <div className="flex items-center justify-between mb-6 gap-3">
+        <div className="tab-group">
+          <button
+            className={cn("tab-button", "active")}
+            data-testid="tab-all-stations"
+          >
+            <span className="inline-flex items-center gap-1">All Stations <span className="font-display tabular-nums">({filteredStations.length})</span></span>
+          </button>
         </div>
 
         <div className="flex items-center gap-6">
@@ -112,62 +220,76 @@ export default function CPOStations() {
             </div>
 
             <div className="relative">
-              <button
-                className="search-input h-10 flex items-center gap-2 min-w-[140px] cursor-pointer"
-                onClick={() => { setShowStatusMenu(v => !v); setShowLocationMenu(false); }}
-                data-testid="button-filter-status"
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setFilterModalOpen(!filterModalOpen)}
+                className={cn(
+                  "relative",
+                  hasActiveStationFilters && "border-eco-green-500/50 text-eco-green-500"
+                )}
+                data-testid="button-station-filters"
               >
-                <span className="text-sm">{STATUS_OPTIONS.find(o => o.value === statusFilter)?.label}</span>
-                <CaretDown className="w-4 h-4 text-muted-foreground shrink-0 ml-auto" weight="bold" />
-              </button>
-              {showStatusMenu && (
-                <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setShowStatusMenu(false)} />
-                  <div className="absolute top-full mt-2 right-0 w-48 z-[1000]">
-                    <div className="card-with-corners p-2">
-                      <div className="corner-accents" />
-                      {STATUS_OPTIONS.map(opt => (
-                        <button
-                          key={opt.value}
-                          className="action-menu-item"
-                          onClick={() => { setStatusFilter(opt.value); setShowStatusMenu(false); }}
-                          data-testid={`button-filter-status-${opt.value}`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
+                <PhFaders weight="duotone" className="h-4 w-4" />
+                {hasActiveStationFilters && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500" />
+                )}
+              </Button>
 
-            <div className="relative">
-              <button
-                className="search-input h-10 flex items-center gap-2 min-w-[140px] cursor-pointer"
-                onClick={() => { setShowLocationMenu(v => !v); setShowStatusMenu(false); }}
-                data-testid="button-filter-location"
-              >
-                <span className="text-sm truncate">{locationFilter === 'all' ? 'All Locations' : locationFilter}</span>
-                <CaretDown className="w-4 h-4 text-muted-foreground shrink-0 ml-auto" weight="bold" />
-              </button>
-              {showLocationMenu && (
+              {filterModalOpen && (
                 <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setShowLocationMenu(false)} />
-                  <div className="absolute top-full mt-2 right-0 w-48 max-h-64 overflow-y-auto z-[1000]">
-                    <div className="card-with-corners p-2">
-                      <div className="corner-accents" />
-                      {locations.map(loc => (
-                        <button
-                          key={loc}
-                          className="action-menu-item"
-                          onClick={() => { setLocationFilter(loc); setShowLocationMenu(false); }}
-                          data-testid={`button-filter-location-${loc}`}
-                        >
-                          {loc === 'all' ? 'All Locations' : loc}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setFilterModalOpen(false)} />
+                  <div className="absolute top-full mt-2 right-0 w-72 z-[1000]">
+                    <Card className="p-4">
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="text-sm font-semibold font-heading">Filters</span>
+                        <Button variant="ghost" size="icon" onClick={() => setFilterModalOpen(false)} className="h-7 w-7" aria-label="Close filters">
+                          <X className="w-4 h-4" weight="bold" />
+                        </Button>
+                      </div>
+                      <div className="space-y-4">
+                        <div>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Status</span>
+                          <div className="flex flex-wrap gap-2">
+                            {(['all', 'online', 'offline', 'maintenance'] as StatusFilter[]).map(s => (
+                              <button
+                                key={s}
+                                className={cn(
+                                  "px-2.5 py-1 rounded-full text-xs font-medium transition-colors",
+                                  statusFilter === s
+                                    ? "bg-eco-green-500/15 text-eco-green-500 border border-eco-green-500/30"
+                                    : "bg-neutral-teal-800/60 text-neutral-teal-300 hover:bg-neutral-teal-700/60"
+                                )}
+                                onClick={() => setStatusFilter(s)}
+                                data-testid={`button-filter-status-${s}`}
+                              >
+                                {s === 'all' ? 'All' : statusBadgeConfig[s]?.label || s}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Location</span>
+                          <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+                            {locations.map(loc => (
+                              <button
+                                key={loc}
+                                className={cn(
+                                  "px-2.5 py-1 rounded-full text-xs font-medium transition-colors",
+                                  locationFilter === loc
+                                    ? "bg-eco-green-500/15 text-eco-green-500 border border-eco-green-500/30"
+                                    : "bg-neutral-teal-800/60 text-neutral-teal-300 hover:bg-neutral-teal-700/60"
+                                )}
+                                onClick={() => setLocationFilter(loc)}
+                                data-testid={`button-filter-location-${loc}`}
+                              >
+                                {loc === 'all' ? 'All' : loc}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
                   </div>
                 </>
               )}
@@ -195,6 +317,32 @@ export default function CPOStations() {
         </div>
       </div>
 
+      {filterPills.length > 0 && (
+        <div className="flex items-center gap-2 mb-5 flex-wrap" data-testid="filter-pills">
+          <span className="text-xs text-muted-foreground mr-1">Filtered by</span>
+          {filterPills.map((pill) => (
+            <button
+              key={pill.key}
+              type="button"
+              onClick={() => removeFilterPill(pill.field)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-teal-800/60 text-neutral-teal-300 hover:bg-neutral-teal-700/60 hover:text-foreground transition-colors"
+              data-testid={`pill-${pill.key}`}
+            >
+              {pill.label}
+              <X weight="bold" className="w-3 h-3 opacity-60" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => { setStatusFilter('all'); setLocationFilter('all'); }}
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors ml-1"
+            data-testid="button-clear-all-filters"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
       {filteredStations.length === 0 ? (
         <div className="card-with-corners p-16 text-center">
           <div className="corner-accents" />
@@ -205,7 +353,7 @@ export default function CPOStations() {
               ? `No stations match "${searchQuery}"`
               : 'No stations available for the selected filters'}
           </p>
-          {(searchQuery || statusFilter !== 'all' || locationFilter !== 'all') && (
+          {(searchQuery || hasActiveStationFilters) && (
             <Button
               variant="outline"
               onClick={() => { setSearchQuery(''); setStatusFilter('all'); setLocationFilter('all'); }}
@@ -215,23 +363,150 @@ export default function CPOStations() {
             </Button>
           )}
         </div>
+      ) : viewMode === 'grid' ? (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 mb-8">
+            {paginatedStations.map((station) => {
+              const badge = statusBadgeConfig[station.status] || statusBadgeConfig.online;
+              return (
+                <Card
+                  key={station.id}
+                  className="p-5 rounded-lg cursor-pointer"
+                  onClick={() => handleStationClick(station.id)}
+                  data-testid={`card-station-${station.id}`}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2.5 font-semibold text-sm">
+                      <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                        <Buildings className="w-5 h-5 text-muted-foreground" weight="duotone" />
+                      </div>
+                      <div>
+                        <span data-testid={`text-station-name-${station.id}`}>{station.name}</span>
+                        <p className="text-sm text-neutral-teal-300 mt-0.5">{station.id}</p>
+                      </div>
+                    </div>
+                    <span
+                      className="text-2xl font-bold font-display tabular-nums"
+                      style={{ color: getUtilizationColor(station.utilization) }}
+                      data-testid={`text-utilization-${station.id}`}
+                    >
+                      {station.utilization}%
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
+                    <span className="text-sm text-neutral-teal-300">Utilization</span>
+                    <span
+                      className={cn(
+                        "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
+                        badge.className
+                      )}
+                      data-testid={`badge-status-${station.id}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+                      <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                        <MapPin className="w-3.5 h-3.5" weight="duotone" />
+                      </span>
+                      <span>{station.location.city}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+                      <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                        <Lightning className="w-3.5 h-3.5" weight="duotone" />
+                      </span>
+                      <span>{station.chargingPoints.total} Points ({station.chargingPoints.ac} AC, {station.chargingPoints.dc} DC)</span>
+                    </div>
+                    <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
+                      <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                        <Plug className="w-3.5 h-3.5" weight="duotone" />
+                      </span>
+                      <span>Available: <span className="font-medium text-eco-green-500">{station.availability.available}</span>/{station.chargingPoints.total}</span>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {totalPages > 1 && (
+            <VehiclePagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          )}
+        </>
       ) : (
         <>
-          <div className={cn(
-            'grid gap-6 mb-8',
-            viewMode === 'grid'
-              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-              : 'grid-cols-1'
-          )}>
-            {paginatedStations.map(station => (
-              <StationCard
-                key={station.id}
-                station={station}
-                viewMode={viewMode}
-                onClick={() => handleStationClick(station.id)}
-              />
-            ))}
-          </div>
+          <Card className="rounded-lg overflow-hidden mb-8">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border/50">
+                    <SortableHeader label="Station" column="name" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <SortableHeader label="Status" column="status" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <SortableHeader label="City" column="city" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <SortableHeader label="Points" column="points" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <SortableHeader label="Available" column="available" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <SortableHeader label="Utilization" column="utilization" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedStations.map((station) => {
+                    const badge = statusBadgeConfig[station.status] || statusBadgeConfig.online;
+                    return (
+                      <tr
+                        key={station.id}
+                        className="border-b border-border/30 hover:bg-muted/30 transition-colors cursor-pointer"
+                        onClick={() => handleStationClick(station.id)}
+                        data-testid={`row-station-${station.id}`}
+                      >
+                        <td className="p-4 font-semibold text-sm">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                              <Buildings className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                            </div>
+                            <div>
+                              <span data-testid={`text-station-name-${station.id}`}>{station.name}</span>
+                              <p className="text-sm text-neutral-teal-300 font-normal">{station.id}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <span className={cn(
+                            "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
+                            badge.className
+                          )}>
+                            {badge.label}
+                          </span>
+                        </td>
+                        <td className="p-4 text-neutral-teal-300 text-sm">{station.location.city}</td>
+                        <td className="p-4 text-neutral-teal-300 text-sm tabular-nums">{station.chargingPoints.total} ({station.chargingPoints.ac}AC/{station.chargingPoints.dc}DC)</td>
+                        <td className="p-4">
+                          <span className="font-bold font-display tabular-nums text-eco-green-500">
+                            {station.availability.available}
+                          </span>
+                          <span className="text-neutral-teal-300">/{station.chargingPoints.total}</span>
+                        </td>
+                        <td className="p-4">
+                          <span
+                            className="font-bold font-display tabular-nums"
+                            style={{ color: getUtilizationColor(station.utilization) }}
+                          >
+                            {station.utilization}%
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
 
           {totalPages > 1 && (
             <VehiclePagination
@@ -289,7 +564,7 @@ Mall Road Station,456 Mall Rd,Mumbai,Maharashtra,400001,19.0760,72.8777,6,3,Publ
           <div className="corner-accents" />
 
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl !font-bold">Import Stations</h2>
+            <h2 className="text-xl font-bold font-heading">Import Stations</h2>
             <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" data-testid="button-close-import">
               <X className="w-5 h-5" weight="bold" />
             </Button>
@@ -326,14 +601,14 @@ Mall Road Station,456 Mall Rd,Mumbai,Maharashtra,400001,19.0760,72.8777,6,3,Publ
                   <label htmlFor="station-file-upload" className="cursor-pointer">
                     <UploadSimple className="w-12 h-12 mx-auto mb-4 text-muted-foreground" weight="duotone" />
                     <p className="text-sm font-medium mb-1">Click to upload or drag and drop</p>
-                    <p className="text-xs text-muted-foreground">CSV file only (max 10MB)</p>
+                    <p className="text-sm text-muted-foreground">CSV file only (max 10MB)</p>
                   </label>
                 ) : (
                   <div className="flex items-center justify-center gap-3">
                     <PhFileText className="w-8 h-8 text-eco-green-500" weight="duotone" />
                     <div className="text-left">
                       <p className="text-sm font-medium">{file.name}</p>
-                      <p className="text-xs text-muted-foreground font-display tabular-nums">
+                      <p className="text-sm text-muted-foreground font-display tabular-nums">
                         {(file.size / 1024).toFixed(2)} KB
                       </p>
                     </div>
