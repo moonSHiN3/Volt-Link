@@ -16,7 +16,6 @@ import {
   Gauge,
   CurrencyInr,
   ChartBar,
-  ChartLineUp,
 } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
@@ -39,6 +38,7 @@ import {
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { createChartTooltip } from '@/components/ui/data-tooltip';
 import { cn } from '@/lib/utils';
+import { SummaryStatCard } from '@/components/ui/SummaryStatCard';
 import { usePageEnter } from '@/hooks/usePageEnter';
 import { exportToCSV, exportToExcel } from '@/utils/export';
 import { useFleetAnalytics, useFleetComplianceLogs, useVehicles, useFleetSessions } from '@/hooks/useApi';
@@ -61,60 +61,6 @@ const PRESET_OPTIONS: { value: DateRangeFilter; label: string }[] = [
 
 type ChartModal = 'energy' | 'efficiency' | 'savings' | 'grid' | null;
 
-function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, testId }: {
-  label: string;
-  value: string;
-  suffix?: string;
-  icon?: React.ReactNode;
-  onClick?: () => void;
-  comparison?: { percent: number; periodLabel: string } | null;
-  testId?: string;
-}) {
-  const isPositive = comparison ? comparison.percent >= 0 : true;
-  const showComparison = comparison !== undefined && comparison !== null;
-
-  return (
-    <div className="card-with-corners p-6" data-testid={testId}>
-      <div className="corner-accents" />
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
-        {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
-      </div>
-      <div className="text-3xl font-bold font-display tabular-nums">
-        {value}
-        {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
-      </div>
-      <div className="mt-2 h-5 flex items-center justify-between">
-        <div>
-          {showComparison && (
-            <div className="flex items-center gap-1.5">
-              {isPositive ? (
-                <PhArrowUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
-              ) : (
-                <PhArrowDown weight="duotone" className="w-4 h-4 text-volt-warning" />
-              )}
-              <span className={cn("text-sm font-heading font-semibold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
-                {Math.abs(comparison.percent).toFixed(0)}%
-              </span>
-              <span className="text-sm text-muted-foreground font-heading">
-                {comparison.periodLabel}
-              </span>
-            </div>
-          )}
-        </div>
-        {onClick && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onClick(); }}
-            className="w-8 h-8 rounded-md flex items-center justify-center bg-muted text-muted-foreground hover:text-foreground transition-colors"
-            data-testid={`${testId}-chart-btn`}
-          >
-            <ChartLineUp weight="duotone" className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus'] }) {
   const styles: Record<DriverComplianceLog['complianceStatus'], string> = {

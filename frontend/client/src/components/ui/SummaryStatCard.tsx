@@ -1,0 +1,66 @@
+import {
+  ArrowUp as PhArrowUp,
+  ArrowDown as PhArrowDown,
+  ArrowRight,
+} from '@phosphor-icons/react';
+import { cn } from '@/lib/utils';
+
+export interface MetricComparison {
+  percent: number;
+  periodLabel: string;
+}
+
+interface SummaryStatCardProps {
+  label: string;
+  value: string;
+  suffix?: string;
+  icon?: React.ReactNode;
+  onClick?: () => void;
+  comparison?: MetricComparison | null;
+  testId?: string;
+}
+
+export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, testId }: SummaryStatCardProps) {
+  const isPositive = comparison ? comparison.percent >= 0 : true;
+  const showComparison = comparison !== undefined && comparison !== null;
+
+  return (
+    <div
+      className={cn("card-with-corners p-6", onClick && "cursor-pointer hover:border-white/20 transition-colors")}
+      onClick={onClick}
+      data-testid={testId}
+    >
+      <div className="corner-accents" />
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-sm text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
+        {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
+      </div>
+      <div className="text-3xl font-bold font-display tabular-nums">
+        {value}
+        {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
+      </div>
+      <div className="mt-2 h-5 flex items-center justify-between">
+        <div>
+          {showComparison && (
+            <div className="flex items-center gap-1.5">
+              {isPositive ? (
+                <PhArrowUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
+              ) : (
+                <PhArrowDown weight="duotone" className="w-4 h-4 text-volt-warning" />
+              )}
+              <span className={cn("text-sm font-heading font-semibold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
+                {Math.abs(comparison.percent).toFixed(0)}%
+              </span>
+              <span className="text-sm text-muted-foreground font-heading">
+                {comparison.periodLabel}
+              </span>
+            </div>
+          )}
+        </div>
+        {onClick && (
+          <ArrowRight weight="bold" className="w-4 h-4 text-muted-foreground" />
+        )}
+      </div>
+    </div>
+  );
+}
