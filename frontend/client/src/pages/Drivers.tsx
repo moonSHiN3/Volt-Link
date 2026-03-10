@@ -438,23 +438,26 @@ export default function Drivers() {
                 </div>
 
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-                    <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                  <div className="card-meta-row">
+                    <span className="card-meta-icon">
                       <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
                     </span>
-                    <span>Zone: {driver.zone}</span>
+                    <span className="card-meta-label">Zone</span>
+                    <span className="card-meta-value">{driver.zone}</span>
                   </div>
-                  <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-                    <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                  <div className="card-meta-row">
+                    <span className="card-meta-icon">
                       <Car className="w-3.5 h-3.5" weight="duotone" />
                     </span>
-                    <span>Vehicle: {driver.assignedVehicle}</span>
+                    <span className="card-meta-label">Vehicle</span>
+                    <span className="card-meta-value">{driver.assignedVehicle}</span>
                   </div>
-                  <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-                    <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                  <div className="card-meta-row">
+                    <span className="card-meta-icon">
                       <Path className="w-3.5 h-3.5" weight="duotone" />
                     </span>
-                    <span>Trips: {driver.totalTrips}</span>
+                    <span className="card-meta-label">Trips</span>
+                    <span className="card-meta-value">{driver.totalTrips}</span>
                   </div>
                 </div>
               </Card>

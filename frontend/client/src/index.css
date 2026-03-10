@@ -462,6 +462,37 @@
     height: 18px;
   }
 
+  .card-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    color: hsl(var(--neutral-teal-300));
+  }
+
+  .card-meta-row .card-meta-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.375rem;
+    background: hsl(var(--muted) / 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-meta-row .card-meta-label {
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  .card-meta-row .card-meta-value {
+    margin-left: auto;
+    text-align: right;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+
   .action-menu-item {
     display: flex;
     align-items: center;

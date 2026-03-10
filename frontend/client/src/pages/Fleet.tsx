@@ -205,33 +205,33 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
         </span>
       </div>
       <div className="space-y-2.5">
-        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+        <div className="card-meta-row">
+          <span className="card-meta-icon">
             <MapTrifold className="w-3.5 h-3.5" weight="duotone" />
           </span>
-          <span>Zone: {zone || "Unknown"}</span>
+          <span className="card-meta-label">Zone</span>
+          <span className="card-meta-value">{zone || "Unknown"}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+        <div className="card-meta-row">
+          <span className="card-meta-icon">
             <PhUserCircle className="w-3.5 h-3.5" weight="duotone" />
           </span>
-          <span>Driver: {driver?.name || "Unassigned"}</span>
+          <span className="card-meta-label">Driver</span>
+          <span className="card-meta-value">{driver?.name || "Unassigned"}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-          <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+        <div className="card-meta-row">
+          <span className="card-meta-icon">
             <span
               className="w-2 h-2 rounded-full"
               style={{ backgroundColor: serviceInfo.color || "currentColor" }}
             />
           </span>
-          <span>
-            Service:{" "}
-            <span
-              className="font-medium"
-              style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
-            >
-              {serviceInfo.label}
-            </span>
+          <span className="card-meta-label">Service</span>
+          <span
+            className="card-meta-value"
+            style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
+          >
+            {serviceInfo.label}
           </span>
         </div>
       </div>

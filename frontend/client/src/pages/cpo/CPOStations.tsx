@@ -408,23 +408,26 @@ export default function CPOStations() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-                      <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                    <div className="card-meta-row">
+                      <span className="card-meta-icon">
                         <MapPin className="w-3.5 h-3.5" weight="duotone" />
                       </span>
-                      <span>{station.location.city}</span>
+                      <span className="card-meta-label">City</span>
+                      <span className="card-meta-value">{station.location.city}</span>
                     </div>
-                    <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-                      <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                    <div className="card-meta-row">
+                      <span className="card-meta-icon">
                         <Lightning className="w-3.5 h-3.5" weight="duotone" />
                       </span>
-                      <span>{station.chargingPoints.total} Points ({station.chargingPoints.ac} AC, {station.chargingPoints.dc} DC)</span>
+                      <span className="card-meta-label">Points</span>
+                      <span className="card-meta-value">{station.chargingPoints.total} ({station.chargingPoints.ac} AC, {station.chargingPoints.dc} DC)</span>
                     </div>
-                    <div className="flex items-center gap-2.5 text-sm text-neutral-teal-300">
-                      <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
+                    <div className="card-meta-row">
+                      <span className="card-meta-icon">
                         <Plug className="w-3.5 h-3.5" weight="duotone" />
                       </span>
-                      <span>Available: <span className="font-medium text-eco-green-500">{station.availability.available}</span>/{station.chargingPoints.total}</span>
+                      <span className="card-meta-label">Available</span>
+                      <span className="card-meta-value"><span className="text-eco-green-500">{station.availability.available}</span>/{station.chargingPoints.total}</span>
                     </div>
                   </div>
                 </Card>
