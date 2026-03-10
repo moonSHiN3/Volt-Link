@@ -283,10 +283,10 @@ func seedGridTariffs(db *gorm.DB) {
 
 func seedCPOLocations(db *gorm.DB) {
         locations := []models.CPOLocation{
-		{CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Statiq Koramangala Hub", City: "Bangalore", Country: "India", Latitude: 12.9352, Longitude: 77.6191},
-		{CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Tata Power HSR Layout", City: "Bangalore", Country: "India", Latitude: 12.9121, Longitude: 77.6446},
-		{CPOManagerUserID: 9, GridLocationID: "GRID001", OperatorID: "ATHER", Name: "Ather Grid Indiranagar", City: "Bangalore", Country: "India", Latitude: 12.9784, Longitude: 77.6408},
-		{CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "ChargeZone Whitefield", City: "Bangalore", Country: "India", Latitude: 12.9698, Longitude: 77.7500},
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Statiq Koramangala Hub", City: "Bangalore", Country: "India", Latitude: 12.9352, Longitude: 77.6191},
+                {CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Tata Power HSR Layout", City: "Bangalore", Country: "India", Latitude: 12.9121, Longitude: 77.6446},
+                {CPOManagerUserID: 9, GridLocationID: "GRID001", OperatorID: "ATHER", Name: "Ather Grid Indiranagar", City: "Bangalore", Country: "India", Latitude: 12.9784, Longitude: 77.6408},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "ChargeZone Whitefield", City: "Bangalore", Country: "India", Latitude: 12.9698, Longitude: 77.7500},
                 // Additional demo locations roughly mirroring frontend mock stations
                 {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Tech Park Station", City: "Bangalore", Country: "India", Latitude: 12.9716, Longitude: 77.5946},
                 {CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Mall Road Charging Hub", City: "Mumbai", Country: "India", Latitude: 19.0760, Longitude: 72.8777},
@@ -579,6 +579,22 @@ func seedSessions(db *gorm.DB) {
                 {"SES-H31", "VH002", "CON004", "Statiq Koramangala Hub", 5, 28, 2.0, 20, 85, 26.0, 312.0, 5.2},
                 {"SES-H32", "VH007", "CON008", "Tata Power HSR Layout", 7, 29, 1.0, 50, 70, 12.0, 144.0, 2.4},
                 {"SES-H33", "VH003", "CON011", "Ather Grid Indiranagar", 7, 30, 2.5, 10, 90, 35.0, 420.0, 7.0},
+                // Days 31-44: Fill prior-30-day window — mix of vehicles for realistic comparison
+                {"SES-H51", "VH001", "CON001", "Statiq Koramangala Hub", 4, 31, 1.5, 30, 75, 24.0, 288.0, 4.8},
+                {"SES-H52", "VH004", "CON008", "Tata Power HSR Layout", 5, 32, 2.0, 20, 80, 28.0, 336.0, 5.6},
+                {"SES-H53", "VH002", "CON011", "Ather Grid Indiranagar", 6, 33, 1.5, 35, 80, 22.0, 264.0, 4.4},
+                {"SES-H54", "VH008", "CON006", "Tata Power MG Road", 7, 34, 1.0, 40, 65, 15.0, 180.0, 3.0},
+                {"SES-H55", "VH003", "CON004", "Statiq Koramangala Hub", 4, 35, 2.0, 15, 80, 30.0, 360.0, 6.0},
+                {"SES-H56", "VH005", "CON009", "ChargeZone Whitefield", 5, 36, 1.5, 25, 75, 20.0, 240.0, 4.0},
+                {"SES-H57", "VH007", "CON001", "Statiq Koramangala Hub", 4, 37, 2.5, 10, 85, 32.0, 384.0, 6.4},
+                {"SES-H58", "VH006", "CON008", "Tata Power HSR Layout", 6, 38, 1.0, 45, 70, 12.0, 144.0, 2.4},
+                {"SES-H59", "VH001", "CON011", "Ather Grid Indiranagar", 7, 39, 1.5, 20, 70, 25.0, 300.0, 5.0},
+                {"SES-H60", "VH004", "CON006", "Tata Power MG Road", 5, 40, 2.0, 30, 85, 26.0, 312.0, 5.2},
+                {"SES-H61", "VH002", "CON004", "Statiq Koramangala Hub", 4, 41, 1.5, 25, 75, 18.0, 216.0, 3.6},
+                {"SES-H62", "VH003", "CON009", "ChargeZone Whitefield", 6, 42, 2.0, 20, 80, 24.0, 288.0, 4.8},
+                {"SES-H63", "VH008", "CON001", "Statiq Koramangala Hub", 7, 43, 1.0, 35, 65, 16.0, 192.0, 3.2},
+                {"SES-H64", "VH005", "CON008", "Tata Power HSR Layout", 4, 44, 1.5, 30, 80, 22.0, 264.0, 4.4},
+                {"SES-H65", "VH007", "CON011", "Ather Grid Indiranagar", 5, 44, 2.0, 15, 80, 28.0, 336.0, 5.6},
                 // Days 45-80: Older sessions for 90-day range — dominated by VH002=8.4, VH007=8.8 → high avg ~8.5
                 {"SES-H41", "VH002", "CON001", "Statiq Koramangala Hub", 4, 45, 2.0, 20, 80, 30.0, 360.0, 6.0},
                 {"SES-H42", "VH007", "CON004", "Statiq Koramangala Hub", 5, 48, 1.5, 30, 85, 25.0, 300.0, 5.0},
@@ -1296,30 +1312,30 @@ func seedB2CSessions(db *gorm.DB) {
         // B2C credit transactions (reference existing B2C session IDs only)
         b2cTransactions := []models.EnergyCreditTransaction{
                 {AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "energy_credit", Description: "Energy credit from charging session"},
-		{AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
-		{AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
-		{AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
+                {AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
+                {AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
+                {AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
                 {AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "energy_credit", Description: "Energy credit from solar charging"},
                 {AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
-		{AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
+                {AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
         }
         for _, t := range b2cTransactions {
-		// Verify referenced session exists to avoid FK error
-		if t.ReferenceSessionID != "" {
-			var s models.Session
-			if err := db.First(&s, "id = ?", t.ReferenceSessionID).Error; err != nil {
-				log.Printf("Skipping seed B2C transaction: session %s not found", t.ReferenceSessionID)
-				continue
-			}
-			if err := db.Create(&t).Error; err != nil {
-				log.Printf("Error seeding B2C transaction: %v", err)
-			}
-		} else {
-			// Omit ReferenceSessionID so it stays NULL and does not trigger FK
-			if err := db.Omit("ReferenceSessionID").Create(&t).Error; err != nil {
-				log.Printf("Error seeding B2C transaction without session: %v", err)
-			}
-		}
+                // Verify referenced session exists to avoid FK error
+                if t.ReferenceSessionID != "" {
+                        var s models.Session
+                        if err := db.First(&s, "id = ?", t.ReferenceSessionID).Error; err != nil {
+                                log.Printf("Skipping seed B2C transaction: session %s not found", t.ReferenceSessionID)
+                                continue
+                        }
+                        if err := db.Create(&t).Error; err != nil {
+                                log.Printf("Error seeding B2C transaction: %v", err)
+                        }
+                } else {
+                        // Omit ReferenceSessionID so it stays NULL and does not trigger FK
+                        if err := db.Omit("ReferenceSessionID").Create(&t).Error; err != nil {
+                                log.Printf("Error seeding B2C transaction without session: %v", err)
+                        }
+                }
         }
 }
 
