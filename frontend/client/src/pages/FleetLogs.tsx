@@ -45,7 +45,7 @@ import { useFleetAnalytics, useFleetComplianceLogs, useVehicles, useFleetSession
 import type { DriverComplianceLog, Vehicle } from '@/shared/types';
 
 type DateRangeFilter = 'today' | 'last-7-days' | 'last-30-days' | 'last-90-days' | 'all-time' | 'custom';
-type LogSortColumn = 'vehicle' | 'driver' | 'station' | 'status' | 'energy' | 'cost' | 'potential' | 'date';
+type LogSortColumn = 'vehicle' | 'driver' | 'station' | 'status' | 'cost' | 'potential' | 'date';
 type SortDirection = 'asc' | 'desc';
 
 const ITEMS_PER_PAGE = 20;
@@ -89,7 +89,6 @@ function getLogSortValue(log: DriverComplianceLog, column: LogSortColumn): strin
     case 'driver': return log.user?.name || '';
     case 'station': return log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : '';
     case 'status': return log.complianceStatus;
-    case 'energy': return log.recommendation?.predictedKwh || 0;
     case 'cost': return log.recommendation?.predictedCost || 0;
     case 'potential': return log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0;
     case 'date': return new Date(log.createdAt).getTime();
@@ -140,7 +139,6 @@ function LogSortableHeader({ label, column, activeColumn, direction, onSort }: {
 
 function LogTableRow({ log }: { log: DriverComplianceLog }) {
   const stationName = log.recommendation?.evse ? `EVSE ${log.recommendation.evse.id}` : 'Unknown';
-  const energy = log.recommendation?.predictedKwh || 0;
   const cost = log.recommendation?.predictedCost || 0;
   const potentialLoss = log.complianceStatus === 'non_compliant' ? Math.abs(log.costDifference || 0) : 0;
 
@@ -198,12 +196,6 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
             </Tooltip>
           )}
         </div>
-      </td>
-
-      <td className="p-4">
-        <span className="font-semibold text-sm tabular-nums">
-          {energy > 0 ? energy.toFixed(1) : '—'}
-        </span>
       </td>
 
       <td className="p-4">
@@ -911,7 +903,6 @@ export default function FleetLogs() {
                         <LogSortableHeader label="Driver" column="driver" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                         <LogSortableHeader label="Station" column="station" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                         <LogSortableHeader label="Driver Response" column="status" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                        <LogSortableHeader label="Energy (kWh)" column="energy" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                         <LogSortableHeader label="Cost" column="cost" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                         <LogSortableHeader label="Potential Loss" column="potential" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                         <LogSortableHeader label="Date & Time" column="date" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
