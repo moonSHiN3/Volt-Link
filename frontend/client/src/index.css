@@ -2036,3 +2036,7 @@
   cursor: pointer;
   box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.15);
 }
+
+.google-maps-dark {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}

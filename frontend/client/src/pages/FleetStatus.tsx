@@ -200,10 +200,11 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     });
 
     tileLayerRef.current = L.tileLayer(
-      isDark
-        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-      { maxZoom: 19 }
+      "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+      {
+        maxZoom: 19,
+        className: isDark ? "google-maps-dark" : ""
+      }
     ).addTo(map.current);
 
     map.current.on("movestart", () => setTooltipData(null));
@@ -227,10 +228,11 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     if (!map.current || !tileLayerRef.current) return;
     tileLayerRef.current.remove();
     tileLayerRef.current = L.tileLayer(
-      isDark
-        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-      { maxZoom: 19 }
+      "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+      {
+        maxZoom: 19,
+        className: isDark ? "google-maps-dark" : ""
+      }
     ).addTo(map.current);
   }, [isDark]);
 

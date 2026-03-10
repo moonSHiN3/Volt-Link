@@ -11,6 +11,7 @@ backend/temp_server
 backend/tmp_server
 
 node_modules
+voltlink-mobile
 backend/coverage.*
 backend/cover_db.*
 backend/cover_r.*
