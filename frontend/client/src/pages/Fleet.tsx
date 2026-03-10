@@ -282,7 +282,7 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
         ~{estimatedRange} km
       </td>
       <td className="p-4 text-neutral-teal-300 text-sm">{zone || "Unknown"}</td>
-      <td className="p-4 text-neutral-teal-300 text-sm">{driver?.name && driver.name !== "Unassigned" ? driver.name : "—"}</td>
+      <td className="p-4 text-neutral-teal-300 text-sm">{driver?.name || "Unassigned"}</td>
       <td className="p-4">
         <div className="flex items-center gap-2 text-sm">
           <span className="w-6 h-6 rounded-md bg-muted/50 flex items-center justify-center flex-shrink-0">
