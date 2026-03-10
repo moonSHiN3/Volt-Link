@@ -16,6 +16,9 @@ import {
   Gauge,
   CurrencyInr,
   ChartBar,
+  TrendUp,
+  TrendDown,
+  ChartLineUp,
 } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
@@ -60,31 +63,57 @@ const PRESET_OPTIONS: { value: DateRangeFilter; label: string }[] = [
 
 type ChartModal = 'energy' | 'efficiency' | 'savings' | 'grid' | null;
 
-function SummaryStatCard({ label, value, suffix, icon, buttonLabel, onClick, testId }: { label: string; value: string; suffix?: string; icon?: React.ReactNode; buttonLabel?: string; onClick?: () => void; testId?: string }) {
+function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, testId }: {
+  label: string;
+  value: string;
+  suffix?: string;
+  icon?: React.ReactNode;
+  onClick?: () => void;
+  comparison?: { percent: number; periodLabel: string } | null;
+  testId?: string;
+}) {
+  const isPositive = comparison ? comparison.percent >= 0 : true;
+  const showComparison = comparison !== undefined && comparison !== null;
+
   return (
-    <div
-      className={cn("card-with-corners p-6", onClick && "cursor-pointer hover:border-white/20 transition-colors")}
-      onClick={onClick}
-      data-testid={testId}
-    >
+    <div className="card-with-corners p-6" data-testid={testId}>
       <div className="corner-accents" />
       <div className="flex items-center justify-between mb-2">
         <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
-        {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
+        <div className="flex items-center gap-2">
+          {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
+          {onClick && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onClick(); }}
+              className="w-8 h-8 rounded-md flex items-center justify-center bg-muted text-muted-foreground hover:text-foreground transition-colors"
+              data-testid={`${testId}-chart-btn`}
+            >
+              <ChartLineUp weight="duotone" className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
       <div className="text-3xl font-bold font-display tabular-nums">
         {value}
         {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
       </div>
-      {buttonLabel && onClick && (
-        <Button
-          variant="link"
-          onClick={(e) => { e.stopPropagation(); onClick(); }}
-          className="p-0 h-auto no-underline justify-start mt-2 text-muted-foreground hover:text-foreground font-heading text-sm"
-        >
-          {buttonLabel} →
-        </Button>
-      )}
+      <div className="mt-2 h-5">
+        {showComparison && (
+          <div className="flex items-center gap-1.5">
+            {isPositive ? (
+              <TrendUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
+            ) : (
+              <TrendDown weight="duotone" className="w-4 h-4 text-volt-warning" />
+            )}
+            <span className={cn("text-sm font-display tabular-nums font-bold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
+              {isPositive ? '+' : ''}{comparison.percent.toFixed(0)}%
+            </span>
+            <span className="text-xs text-muted-foreground font-heading">
+              {comparison.periodLabel}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -349,6 +378,26 @@ export default function FleetLogs() {
     return undefined;
   }, [dateParams]);
   const { data: sessionsData } = useFleetSessions(fleetId, sessionFilters);
+
+  const comparisonParams = useMemo(() => {
+    if (dateFilter === 'all-time') return null;
+    if (!dateParams.startDate || !dateParams.endDate) return null;
+    const start = new Date(dateParams.startDate);
+    const end = new Date(dateParams.endDate);
+    const durationMs = end.getTime() - start.getTime();
+    const prevEnd = new Date(start.getTime());
+    const prevStart = new Date(start.getTime() - durationMs);
+    return {
+      startDate: prevStart.toISOString(),
+      endDate: prevEnd.toISOString(),
+    };
+  }, [dateFilter, dateParams]);
+
+  const comparisonFilters = useMemo(() => {
+    if (!comparisonParams) return undefined;
+    return { startDate: comparisonParams.startDate, endDate: comparisonParams.endDate };
+  }, [comparisonParams]);
+  const { data: comparisonSessionsData } = useFleetSessions(fleetId, comparisonFilters);
 
   const fleetVehicles = useMemo(() => {
     const all = vehiclesResponse?.data || [];
