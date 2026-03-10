@@ -1,6 +1,6 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { MetricCard } from "@/components/data-display/MetricCard";
+import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import { Card } from "@/components/ui/card";
