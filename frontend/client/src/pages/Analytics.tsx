@@ -8,6 +8,8 @@ import {
   TrendDown,
   BatteryHigh,
   Car as PhCar,
+  ChartPieSlice,
+  Lightbulb,
   SpinnerGap,
 } from "@phosphor-icons/react";
 import { useVehicles, useFleetAnalytics, useCosts, useUsage } from "@/hooks/useApi";
@@ -118,7 +120,10 @@ export default function Analytics() {
           <div className="card-span-6">
             <div className="card-with-corners p-6" data-testid="chart-fleet-status">
               <div className="corner-accents" />
-              <div className="mb-6">
+              <div className="flex items-center gap-2.5 mb-6">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50">
+                  <ChartPieSlice className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                </div>
                 <h3 className="text-base font-bold font-heading">Fleet Status Distribution</h3>
               </div>
               <div className="flex items-center gap-8">
@@ -156,7 +161,10 @@ export default function Analytics() {
           <div className="card-span-6">
             <div className="card-with-corners p-6" data-testid="card-key-insights">
               <div className="corner-accents" />
-              <div className="mb-6">
+              <div className="flex items-center gap-2.5 mb-6">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50">
+                  <Lightbulb className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                </div>
                 <h3 className="text-base font-bold font-heading">Key Insights</h3>
               </div>
               <div className="space-y-4">

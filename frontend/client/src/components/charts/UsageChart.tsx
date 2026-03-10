@@ -1,6 +1,7 @@
 import { useEffect, useRef, useMemo } from "react";
 import { BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
+import { ChartBar } from "@phosphor-icons/react";
 import gsap from "gsap";
 import type { UsageDataPoint } from "@/shared/types";
 
@@ -24,11 +25,16 @@ export function UsageChart({ data }: UsageChartProps) {
   return (
     <div ref={chartRef} className="card-with-corners p-6" data-testid="chart-usage">
       <div className="corner-accents" />
-      <div className="mb-6">
-        <h3 className="text-base font-bold font-heading">Energy Usage Pattern</h3>
-        <p className="text-sm text-muted-foreground mt-1 font-heading">
-          Today's charging energy consumption by hour
-        </p>
+      <div className="flex items-center gap-2.5 mb-6">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50">
+          <ChartBar className="w-4 h-4 text-muted-foreground" weight="duotone" />
+        </div>
+        <div>
+          <h3 className="text-base font-bold font-heading">Energy Usage Pattern</h3>
+          <p className="text-sm text-muted-foreground mt-0.5 font-heading">
+            Today's charging energy consumption by hour
+          </p>
+        </div>
       </div>
       <div className="h-[300px]">
         <BarChart

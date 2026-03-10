@@ -1,6 +1,7 @@
 import { useEffect, useRef, useMemo } from "react";
 import { AreaChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
+import { ChartLine } from "@phosphor-icons/react";
 import gsap from "gsap";
 import type { CostDataPoint } from "@/shared/types";
 
@@ -24,11 +25,16 @@ export function CostChart({ data }: CostChartProps) {
   return (
     <div ref={chartRef} className="card-with-corners p-6" data-testid="chart-cost">
       <div className="corner-accents" />
-      <div className="mb-6">
-        <h3 className="text-base font-bold font-heading">Charging Cost Analysis</h3>
-        <p className="text-sm text-muted-foreground mt-1 font-heading">
-          Weekly actual vs predicted cost comparison
-        </p>
+      <div className="flex items-center gap-2.5 mb-6">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50">
+          <ChartLine className="w-4 h-4 text-muted-foreground" weight="duotone" />
+        </div>
+        <div>
+          <h3 className="text-base font-bold font-heading">Charging Cost Analysis</h3>
+          <p className="text-sm text-muted-foreground mt-0.5 font-heading">
+            Weekly actual vs predicted cost comparison
+          </p>
+        </div>
       </div>
       <div className="h-[300px]">
         <AreaChart

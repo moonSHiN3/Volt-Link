@@ -1735,17 +1735,16 @@
 }
 
 /* ─── Tremor Chart Dark Mode Overrides ─── */
-
+.dark [data-tremor-id] text,
+.dark .tremor-AreaChart text,
+.dark .tremor-BarChart text,
+.dark .tremor-LineChart text,
+.dark .tremor-DonutChart text,
 .dark .recharts-cartesian-axis-tick text,
 .dark .recharts-cartesian-axis-tick tspan {
   fill: #7A8D9A !important;
-  font-family: 'Montserrat', -apple-system, sans-serif !important;
+  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.75rem !important;
-}
-
-.dark .recharts-xAxis .recharts-cartesian-axis-tick text,
-.dark .recharts-xAxis .recharts-cartesian-axis-tick tspan {
-  font-size: 0.6875rem !important;
 }
 
 .dark .recharts-cartesian-axis line,
@@ -1761,27 +1760,16 @@
   stroke: transparent !important;
 }
 
-.recharts-cartesian-axis-tick text,
-.recharts-cartesian-axis-tick tspan {
-  font-family: 'Montserrat', -apple-system, sans-serif !important;
+:root [data-tremor-id] text,
+[data-tremor-id] text {
+  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.75rem !important;
-}
-
-.recharts-xAxis .recharts-cartesian-axis-tick text,
-.recharts-xAxis .recharts-cartesian-axis-tick tspan {
-  font-size: 0.6875rem !important;
 }
 
 .dark [data-tremor-id] .recharts-legend-item-text {
   font-family: 'Montserrat', -apple-system, sans-serif !important;
   font-size: 0.8125rem !important;
   color: #7A8D9A !important;
-}
-
-.dark .tremor-DonutChart text {
-  fill: #7A8D9A !important;
-  font-family: 'Montserrat', -apple-system, sans-serif !important;
-  font-size: 0.75rem !important;
 }
 
 /* ─── Unified Label Tooltip — Glassmorphism ─── */
