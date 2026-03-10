@@ -18,9 +18,10 @@ interface SummaryStatCardProps {
   onClick?: () => void;
   comparison?: MetricComparison | null;
   testId?: string;
+  variant?: 'default' | 'warning';
 }
 
-export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, testId }: SummaryStatCardProps) {
+export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, testId, variant = 'default' }: SummaryStatCardProps) {
   const isPositive = comparison ? comparison.percent >= 0 : true;
   const showComparison = comparison !== undefined && comparison !== null;
 
@@ -33,9 +34,19 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
       <div className="corner-accents" />
       <div className="flex items-center justify-between mb-2">
         <div className="text-sm text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
-        {icon && <div className="status-icon-minimal bg-muted/50 text-muted-foreground">{icon}</div>}
+        {icon && (
+          <div className={cn(
+            "status-icon-minimal",
+            variant === 'warning' ? "bg-volt-warning-red/15 text-volt-warning-red" : "bg-muted/50 text-muted-foreground"
+          )}>
+            {icon}
+          </div>
+        )}
       </div>
-      <div className="text-3xl font-bold font-display tabular-nums">
+      <div className={cn(
+        "text-3xl font-bold font-display tabular-nums",
+        variant === 'warning' && "text-volt-warning-red"
+      )}>
         {value}
         {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
       </div>

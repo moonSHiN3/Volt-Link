@@ -3,8 +3,6 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { AreaChart, BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import {
-  Activity,
-  AlertTriangle,
   BatteryCharging,
   Clock,
   Search,
@@ -19,7 +17,10 @@ import {
   PlugCharging,
   CurrencyInr,
   Info,
+  Gauge,
+  WarningCircle,
 } from "@phosphor-icons/react";
+import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -301,32 +302,33 @@ export default function CPODashboard() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
-          <MetricCard
-            icon={Activity}
+          <SummaryStatCard
             label="Total Stations"
-            value={stationOverview.totalStations}
-            trend={4.2}
-            trendLabel="vs last month"
+            value={String(stationOverview.totalStations)}
+            icon={<Gauge weight="duotone" className="w-5 h-5" />}
+            comparison={{ percent: 4.2, periodLabel: "vs last month" }}
+            testId="metric-total-stations"
           />
-          <MetricCard
-            icon={PlugCharging}
+          <SummaryStatCard
             label="Active Chargers"
-            value={stationOverview.activeChargers}
-            trend={2.8}
-            trendLabel="vs last week"
+            value={String(stationOverview.activeChargers)}
+            icon={<PlugCharging weight="duotone" className="w-5 h-5" />}
+            comparison={{ percent: 2.8, periodLabel: "vs last week" }}
+            testId="metric-active-chargers"
           />
-          <MetricCard
-            icon={ChartLineUp}
+          <SummaryStatCard
             label="Avg Utilization"
             value={`${stationOverview.avgUtilization}%`}
-            trend={1.5}
-            trendLabel="week over week"
+            icon={<ChartLineUp weight="duotone" className="w-5 h-5" />}
+            comparison={{ percent: 1.5, periodLabel: "week over week" }}
+            testId="metric-avg-utilization"
           />
-          <MetricCard
-            icon={AlertTriangle}
+          <SummaryStatCard
             label="Offline Stations"
-            value={stationOverview.offlineStations}
+            value={String(stationOverview.offlineStations)}
+            icon={<WarningCircle weight="duotone" className="w-5 h-5" />}
             variant="warning"
+            testId="metric-offline-stations"
           />
         </div>
 
@@ -757,46 +759,6 @@ export default function CPODashboard() {
   );
 }
 
-interface MetricCardProps {
-  icon: typeof Activity;
-  label: string;
-  value: string | number;
-  trend?: number;
-  trendLabel?: string;
-  variant?: "default" | "warning";
-}
-
-function MetricCard({ icon: Icon, label, value, trend, trendLabel, variant = "default" }: MetricCardProps) {
-  return (
-    <div className="card-with-corners p-6" data-testid={`metric-${label.toLowerCase().replace(/\s+/g, "-")}`}>
-      <div className="corner-accents" />
-      <div className="flex items-start justify-between mb-4">
-        <div className="text-xs text-muted-foreground uppercase tracking-wide">{label}</div>
-        <div
-          className={cn(
-            "w-10 h-10 rounded-lg flex items-center justify-center",
-            variant === "warning" ? "bg-volt-warning-red/15" : "bg-muted/60"
-          )}
-        >
-          <Icon className={cn("w-5 h-5", variant === "warning" ? "text-volt-warning-red" : "text-muted-foreground")} />
-        </div>
-      </div>
-      <div className={cn(
-        "text-3xl font-black font-display tabular-nums mb-2",
-        variant === "warning" && "text-volt-warning-red"
-      )}>
-        {typeof value === "number" ? value.toLocaleString() : value}
-      </div>
-      {trend !== undefined && trendLabel && (
-        <div className="flex items-center gap-2 text-xs text-eco-green-500">
-          <TrendingUp className="w-4 h-4" />
-          <span className="font-semibold">{trend}%</span>
-          <span className="text-muted-foreground">{trendLabel}</span>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function SegmentCard({
   title,

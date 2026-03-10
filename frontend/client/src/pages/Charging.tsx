@@ -3,15 +3,18 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
-import { MetricCard } from "@/components/data-display/MetricCard";
+import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import {
   BatteryCharging,
-  Zap,
-  Clock,
   Activity,
   MapPin,
   Loader2,
 } from "lucide-react";
+import {
+  BatteryCharging as PhBatteryCharging,
+  Lightning,
+  Timer,
+} from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 
@@ -50,24 +53,23 @@ export default function Charging() {
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <MetricCard
-                title="Active Sessions"
-                value={activeSessions.length || chargingVehicles.length}
-                icon={BatteryCharging}
-                animateValue
+              <SummaryStatCard
+                label="Active Sessions"
+                value={String(activeSessions.length || chargingVehicles.length)}
+                icon={<PhBatteryCharging weight="duotone" className="w-5 h-5" />}
                 testId="metric-active-sessions"
               />
-              <MetricCard
-                title="Total Energy Today"
-                value="342 kWh"
-                icon={Zap}
-                iconColor="text-eco-green-500"
+              <SummaryStatCard
+                label="Total Energy Today"
+                value="342"
+                suffix="kWh"
+                icon={<Lightning weight="duotone" className="w-5 h-5" />}
                 testId="metric-energy-today"
               />
-              <MetricCard
-                title="Avg Session Time"
+              <SummaryStatCard
+                label="Avg Session Time"
                 value="1h 24m"
-                icon={Clock}
+                icon={<Timer weight="duotone" className="w-5 h-5" />}
                 testId="metric-avg-session"
               />
             </div>

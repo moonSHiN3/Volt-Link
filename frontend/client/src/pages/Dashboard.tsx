@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { MetricCard } from "@/components/data-display/MetricCard";
+import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { VehicleCard } from "@/components/data-display/VehicleCard";
 import { StationCard } from "@/components/data-display/StationCard";
 import { AlertBanner } from "@/components/data-display/AlertBanner";
@@ -13,12 +13,16 @@ import { Card } from "@/components/ui/card";
 import {
   Battery,
   Zap,
-  TrendingDown,
-  AlertTriangle,
   Car,
   MapPin,
   Loader2,
 } from "lucide-react";
+import {
+  Car as PhCar,
+  Lightning,
+  TrendDown,
+  WarningCircle,
+} from "@phosphor-icons/react";
 import gsap from "gsap";
 import { useVehicles, useChargingStations, useRecommendations, useFleetAnalytics, useCosts, useUsage, useAlerts, useMarkAlertRead } from "@/hooks/useApi";
 import type { Alert } from "@/shared/types";
@@ -104,41 +108,37 @@ export default function Dashboard() {
           )}
 
           <div className="card-span-3" data-testid="section-metrics">
-            <MetricCard
-              title="Total Vehicles"
-              value={totalVehicles}
-              icon={Car}
-              trend={{ value: 12, label: "vs last month" }}
-              animateValue
+            <SummaryStatCard
+              label="Total Vehicles"
+              value={String(totalVehicles)}
+              icon={<PhCar weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 12, periodLabel: "vs last month" }}
               testId="metric-total-vehicles"
             />
           </div>
           <div className="card-span-3">
-            <MetricCard
-              title="Charging Now"
-              value={chargingVehicles}
-              icon={Zap}
-              iconColor="text-eco-green-500"
-              animateValue
+            <SummaryStatCard
+              label="Charging Now"
+              value={String(chargingVehicles)}
+              icon={<Lightning weight="duotone" className="w-5 h-5" />}
               testId="metric-charging"
             />
           </div>
           <div className="card-span-3">
-            <MetricCard
-              title="Cost Savings"
-              value={`Rs.${(costSavings / 1000).toFixed(1)}K`}
-              icon={TrendingDown}
-              trend={{ value: 23, label: "this month" }}
+            <SummaryStatCard
+              label="Cost Savings"
+              value={`₹${(costSavings / 1000).toFixed(1)}K`}
+              icon={<TrendDown weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 23, periodLabel: "this month" }}
               testId="metric-savings"
             />
           </div>
           <div className="card-span-3">
-            <MetricCard
-              title="Low Battery"
-              value={lowBatteryCount}
-              icon={AlertTriangle}
+            <SummaryStatCard
+              label="Low Battery"
+              value={String(lowBatteryCount)}
+              icon={<WarningCircle weight="duotone" className="w-5 h-5" />}
               variant={lowBatteryCount > 0 ? "warning" : "default"}
-              animateValue
               testId="metric-low-battery"
             />
           </div>

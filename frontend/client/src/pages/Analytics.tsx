@@ -79,38 +79,36 @@ export default function Analytics() {
 
         <div className="dashboard-grid">
           <div className="card-span-3">
-            <MetricCard
-              title="Weekly Cost"
+            <SummaryStatCard
+              label="Weekly Cost"
               value={`₹${(totalWeeklyCost / 1000).toFixed(1)}K`}
-              icon={CurrencyInr}
+              icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
               testId="metric-weekly-cost"
             />
           </div>
           <div className="card-span-3">
-            <MetricCard
-              title="Weekly Savings"
+            <SummaryStatCard
+              label="Weekly Savings"
               value={`₹${(totalWeeklySavings / 1000).toFixed(1)}K`}
-              icon={TrendDown}
-              iconColor="text-eco-green-500"
-              trend={{ value: 18, label: "vs peak" }}
+              icon={<TrendDown weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 18, periodLabel: "vs peak" }}
               testId="metric-weekly-savings"
             />
           </div>
           <div className="card-span-3">
-            <MetricCard
-              title="Avg Battery"
+            <SummaryStatCard
+              label="Avg Battery"
               value={`${avgSoc}%`}
-              icon={BatteryHigh}
+              icon={<BatteryHigh weight="duotone" className="w-5 h-5" />}
               testId="metric-avg-battery"
             />
           </div>
           <div className="card-span-3">
-            <MetricCard
-              title="Active Vehicles"
-              value={activeVehicleCount}
-              icon={PhCar}
-              trend={{ value: 5, label: "today" }}
-              animateValue
+            <SummaryStatCard
+              label="Active Vehicles"
+              value={String(activeVehicleCount)}
+              icon={<PhCar weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 5, periodLabel: "today" }}
               testId="metric-active-vehicles"
             />
           </div>
