@@ -201,6 +201,7 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       {
         maxZoom: 19,
         detectRetina: true,
+        className: "google-maps-dark",
       }
     ).addTo(map.current);
 
