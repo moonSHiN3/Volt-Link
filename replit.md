@@ -29,8 +29,8 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **ActiveChargingSessions Row 3 text**: `text-sm` (14px) `text-neutral-teal-300` — never `text-xs`.
 - **Max font weight**: `font-bold` (700). Never use `font-black` or `font-extrabold`.
 - **`text-3xl`**: 40px (2.5rem). `.status-value`: `font-size: 2.5rem; font-weight: 700; line-height: 1.2; font-family: Address Sans Pro`.
-- **Modal chart axis styles (LOCKED)**: Global Tremor/Recharts dark mode overrides — axis tick text: `fill: #A8B8C2`, `font-family: Montserrat`, `font-size: 0.875rem`. Grid lines: `stroke: #A8B8C2`. These must NOT change. Any new chart styling must be scoped (e.g., `.chart-refined` class for Analytics page).
-- **Analytics page charts**: Use `.chart-refined` class on chart containers for refined axis styling (Address Sans Pro, 0.75rem, #7A8D9A fill, subtle #2a3a44 grid lines, no vertical grid). All chart cards use `card-with-corners` container (not `gradient-border-card`).
+- **Modal chart axis styles (LOCKED)**: Global Tremor/Recharts dark mode overrides — axis tick text: `fill: #A8B8C2`, `font-family: Montserrat`, `font-size: 0.875rem`. Grid lines: `stroke: #A8B8C2`. These must NOT change. Analytics page charts use the SAME global axis styles as modal charts.
+- **Analytics page charts**: All chart cards use `card-with-corners` container (not `gradient-border-card`).
 
 ## System Architecture
 

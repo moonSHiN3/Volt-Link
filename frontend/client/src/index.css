@@ -1756,27 +1756,6 @@
   font-size: 0.875rem !important;
 }
 
-/* ─── Refined Chart Styling — Analytics page cards (DO NOT let global overrides bleed in) ─── */
-.dark .chart-refined text,
-.dark .chart-refined tspan {
-  fill: #7A8D9A !important;
-  font-family: 'Address Sans Pro', 'Montserrat', -apple-system, sans-serif !important;
-  font-size: 0.75rem !important;
-}
-
-.dark .chart-refined line {
-  stroke: #2a3a44 !important;
-}
-
-.dark .chart-refined .recharts-cartesian-grid-vertical line {
-  stroke: transparent !important;
-}
-
-.dark .chart-refined .recharts-legend-item-text {
-  font-family: 'Montserrat', -apple-system, sans-serif !important;
-  font-size: 0.8125rem !important;
-  color: #7A8D9A !important;
-}
 
 /* ─── Unified Label Tooltip — Glassmorphism ─── */
 .voltlink-tooltip {
