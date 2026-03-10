@@ -42,8 +42,8 @@ export function CostChart({ data }: CostChartProps) {
       <div className="corner-accents" />
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-base font-bold font-heading">Charging Cost Analysis</h3>
-          <p className="text-sm text-muted-foreground mt-0.5 font-heading">
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Charging Cost Analysis</h3>
+          <p className="text-sm text-muted-foreground mt-2 font-heading">
             Actual vs predicted · {PERIOD_LABELS[timeRange]}
           </p>
         </div>

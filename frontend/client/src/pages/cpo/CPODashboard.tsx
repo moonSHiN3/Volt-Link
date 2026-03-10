@@ -333,7 +333,7 @@ export default function CPODashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="card-with-corners p-6 lg:col-span-2" data-testid="chart-availability">
             <div className="corner-accents" />
-            <h3 className="text-base font-bold mb-6">Regional Availability Benchmarks</h3>
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Regional Availability Benchmarks</h3>
             <BarChart
               className="h-64"
               data={availabilityByRegion}
@@ -347,7 +347,7 @@ export default function CPODashboard() {
           </div>
           <div className="card-with-corners p-6" data-testid="benchmarks-panel">
             <div className="corner-accents" />
-            <h3 className="text-base font-bold mb-6">Operational Benchmarks</h3>
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Operational Benchmarks</h3>
             <div className="space-y-5">
               {(analytics?.stationBenchmarks || []).map((benchmark) => (
                 <div key={benchmark.label}>
@@ -502,7 +502,7 @@ export default function CPODashboard() {
           <div className="card-with-corners p-6" data-testid="chart-utilization">
             <div className="corner-accents" />
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-bold">Utilization Trend</h3>
+              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization Trend</h3>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <BatteryCharging weight="duotone" className="w-4 h-4" />
                 Avg {stationOverview.avgUtilization}%
@@ -523,7 +523,7 @@ export default function CPODashboard() {
           <div className="card-with-corners p-6" data-testid="chart-revenue">
             <div className="corner-accents" />
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-bold">Revenue Trend</h3>
+              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Trend</h3>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <CurrencyInr className="w-4 h-4" weight="bold" />
                 Weekly totals
@@ -739,7 +739,7 @@ export default function CPODashboard() {
 
           <div className="card-with-corners p-6 lg:col-span-2" data-testid="green-credits-chart">
             <div className="corner-accents" />
-            <h3 className="text-base font-bold mb-6">Credits Trend</h3>
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Credits Trend</h3>
             <BarChart
               className="h-64"
               data={greenCreditsSummary.creditsSeries}
