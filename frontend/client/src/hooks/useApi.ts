@@ -50,6 +50,148 @@ export function useChargingStations() {
   });
 }
 
+// CPO analytics hooks
+
+export interface CpoDashboardAnalytics {
+  stationBenchmarks: {
+    label: string;
+    value: string;
+    subtext: string;
+  }[];
+  availabilityByRegion: {
+    region: string;
+    availability: number;
+    utilization: number;
+  }[];
+  bookingRecords: {
+    id: string;
+    userType: 'Fleet' | 'B2C';
+    station: string;
+    region: string;
+    date: string;
+    durationMins: number;
+    energyKwh: number;
+    revenue: number;
+  }[];
+  greenCreditsSummary: {
+    totalCredits: number;
+    trendPercent: number;
+    renewableShare: number;
+    creditsSeries: { month: string; credits: number }[];
+  };
+}
+
+export function useCpoDashboardAnalytics() {
+  return useQuery<CpoDashboardAnalytics>({
+    queryKey: ['/api/v1/cpo/dashboard-analytics'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/cpo/dashboard-analytics');
+      if (!res.ok) throw new Error('Failed to fetch CPO dashboard analytics');
+      const json = await res.json();
+      return json?.data as CpoDashboardAnalytics;
+    },
+  });
+}
+
+export interface CpoPerformanceAnalytics {
+  totalSessions: number;
+  energyDispensed: number;
+  avgUtilization: number;
+  greenCredits: number;
+  sessionsTrend: number;
+  energyTrend: number;
+  fleetBookings: number;
+  b2cBookings: number;
+  renewablePercent: number;
+  historicalTrends: {
+    date: string;
+    sessions: number;
+    energy: number;
+    utilization: number;
+    peakHour: string;
+  }[];
+  trafficData: {
+    hour: string;
+    sessions: number;
+    energy: number;
+  }[];
+}
+
+export function useCpoPerformanceAnalytics(filters?: { dateRange?: string; station?: string; bookingType?: string }) {
+  // For now we ignore filters server-side and keep the same single payload
+  return useQuery<CpoPerformanceAnalytics>({
+    queryKey: ['/api/v1/cpo/performance-analytics'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/cpo/performance-analytics');
+      if (!res.ok) throw new Error('Failed to fetch CPO performance analytics');
+      const json = await res.json();
+      return json?.data as CpoPerformanceAnalytics;
+    },
+  });
+}
+
+export interface CpoRevenueAnalytics {
+  totalRevenue: number;
+  avgUtilization: number;
+  energySold: number;
+  avgRate: number;
+  revenueTrend: number;
+  energyTrend: number;
+  peakSessions: number;
+  peakRevenue: number;
+  peakRate: number;
+  offPeakSessions: number;
+  offPeakRevenue: number;
+  offPeakRate: number;
+  topStations: { name: string; revenue: number }[];
+  revenueTrendData: { day: string; revenue: number }[];
+  demandForecast: {
+    date: string;
+    day: string;
+    sessions: number;
+    demand: 'Low' | 'Medium' | 'High';
+  }[];
+}
+
+export function useCpoRevenueAnalytics(filters?: { dateRange?: string; station?: string }) {
+  // Filters are client-side only for now; server returns a canonical payload
+  return useQuery<CpoRevenueAnalytics>({
+    queryKey: ['/api/v1/cpo/revenue-analytics'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/cpo/revenue-analytics');
+      if (!res.ok) throw new Error('Failed to fetch CPO revenue analytics');
+      const json = await res.json();
+      return json?.data as CpoRevenueAnalytics;
+    },
+  });
+}
+
+export interface CpoPricingBase {
+  current: {
+    acGrid: number;
+    acRenewable: number;
+    dcGrid: number;
+    dcRenewable: number;
+  };
+  discomRates: {
+    grid: number;
+    renewable: number;
+    peakSurcharge: number;
+  };
+}
+
+export function useCpoPricingBase() {
+  return useQuery<CpoPricingBase>({
+    queryKey: ['/api/v1/cpo/pricing-base'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/cpo/pricing-base');
+      if (!res.ok) throw new Error('Failed to fetch CPO pricing base');
+      const json = await res.json();
+      return json?.data as CpoPricingBase;
+    },
+  });
+}
+
 export function useRecommendations(vehicleId?: string) {
   return useQuery<Recommendation[]>({
     queryKey: ['/api/v1/vehicles', vehicleId, 'recommendations'],

@@ -14,12 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { AreaChart, DonutChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
-import { mockCPOStations } from "@/shared/mock-data-stations";
-import {
-  mockPerformanceData,
-  filterPerformanceData,
-  calculatePerformanceStats,
-} from "@/shared/mock-data-performance";
+import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 
 type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days" | "all-time";
 type BookingTypeFilter = "all" | "fleet" | "b2c";
@@ -86,6 +81,8 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
 
 export default function StationPerformance() {
   usePageEnter();
+  const { data: stations = [] } = useChargingStations();
+  const { data: analytics } = useCpoPerformanceAnalytics();
   const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
   const [selectedStation, setSelectedStation] = useState("all");
   const [bookingType, setBookingType] = useState<BookingTypeFilter>("all");
@@ -95,21 +92,61 @@ export default function StationPerformance() {
   const [showBookingMenu, setShowBookingMenu] = useState(false);
 
   const stationNames = useMemo(() => {
-    const names = mockCPOStations.map((s) => s.name);
+    const names = stations.map((s) => s.name);
     return ["all", ...names.slice(0, 6)];
-  }, []);
+  }, [stations]);
 
   const filteredData = useMemo(() => {
-    return filterPerformanceData(mockPerformanceData, {
-      dateRange,
-      station: selectedStation,
-      bookingType,
-    });
-  }, [dateRange, selectedStation, bookingType]);
+    // For the first backend-backed version we keep filtering client-side
+    // using the same semantics as the previous mock helpers.
+    const base = analytics;
+    if (!base) {
+      return {
+        trafficData: [],
+        historicalTrends: [],
+      };
+    }
+    let historical = [...base.historicalTrends];
+
+    if (dateRange === "today") {
+      historical = historical.slice(0, 1);
+    }
+
+    // Station-level and booking-type filters are not yet backed by
+    // station IDs, so we keep them no-op while preserving the hook API.
+
+    return {
+      trafficData: base.trafficData,
+      historicalTrends: historical,
+    };
+  }, [analytics, dateRange, selectedStation, bookingType]);
 
   const stats = useMemo(() => {
-    return calculatePerformanceStats(filteredData);
-  }, [filteredData]);
+    if (!analytics) {
+      return {
+        totalSessions: 0,
+        energyDispensed: 0,
+        avgUtilization: 0,
+        greenCredits: 0,
+        sessionsTrend: 0,
+        energyTrend: 0,
+        fleetBookings: 0,
+        b2cBookings: 0,
+        renewablePercent: 0,
+      };
+    }
+    return {
+      totalSessions: analytics.totalSessions,
+      energyDispensed: analytics.energyDispensed,
+      avgUtilization: analytics.avgUtilization,
+      greenCredits: analytics.greenCredits,
+      sessionsTrend: analytics.sessionsTrend,
+      energyTrend: analytics.energyTrend,
+      fleetBookings: analytics.fleetBookings,
+      b2cBookings: analytics.b2cBookings,
+      renewablePercent: analytics.renewablePercent,
+    };
+  }, [analytics]);
 
   const handleRefresh = async () => {
     setIsLoading(true);
@@ -281,12 +318,6 @@ export default function StationPerformance() {
           trendLabel="vs previous period"
         />
         <StatCard
-          icon={ChartLineUp}
-          label="Avg. Utilization"
-          value={`${stats.avgUtilization}%`}
-          subtitle="Across all stations"
-        />
-        <StatCard
           icon={Leaf}
           label="Green Credits"
           value={stats.greenCredits.toLocaleString()}
@@ -379,41 +410,6 @@ export default function StationPerformance() {
         </div>
       </div>
 
-      <div className="card-with-corners p-6" data-testid="section-green-credits">
-        <div className="corner-accents" />
-        <div className="flex items-center justify-between mb-6 gap-4">
-          <div>
-            <h3 className="text-base font-bold mb-1">Green Credits Tracker</h3>
-            <p className="text-sm text-muted-foreground">
-              Environmental impact from renewable energy charging
-            </p>
-          </div>
-          <div className="w-14 h-14 rounded-full bg-eco-green-500/15 flex items-center justify-center flex-shrink-0">
-            <Leaf className="w-7 h-7 text-eco-green-500" weight="duotone" />
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div>
-            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Total Credits Earned</div>
-            <div className="text-3xl font-bold font-display tabular-nums mb-1">
-              {stats.greenCredits.toLocaleString()}
-            </div>
-            <div className="text-sm text-muted-foreground">kg CO₂ offset</div>
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Renewable Energy %</div>
-            <div className="text-3xl font-bold font-display tabular-nums mb-1">{stats.renewablePercent}%</div>
-            <div className="text-sm text-muted-foreground">of total energy</div>
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Trees Equivalent</div>
-            <div className="text-3xl font-bold font-display tabular-nums mb-1">
-              {Math.round(stats.greenCredits / 21)}
-            </div>
-            <div className="text-sm text-muted-foreground">trees planted</div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

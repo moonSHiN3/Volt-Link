@@ -1,12 +1,3 @@
-export const mockPricingData = {
-  current: {
-    acGrid: 9.5,
-    acRenewable: 8.2,
-    dcGrid: 14.0,
-    dcRenewable: 12.5,
-  },
-};
-
 export function calculateNewPricing(config: {
   discomRates: { grid: number; renewable: number; peakSurcharge: number };
   baseMargin: number;

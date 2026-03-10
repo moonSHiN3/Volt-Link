@@ -1,8 +1,31 @@
 import { Buildings, Lightning } from "@phosphor-icons/react";
-import { mockStationStatus } from "@/shared/mock-data-stations";
-import type { StationStatusData } from "@/shared/mock-data-stations";
+import { useChargingStations } from "@/hooks/useApi";
+
+interface StationStatusData {
+  id: string;
+  name: string;
+  total: number;
+  occupied: number;
+  available: number;
+}
 
 export function StationStatus() {
+  const { data: stations = [] } = useChargingStations();
+
+  const statusData: StationStatusData[] = stations.map((station) => {
+    const total = station.totalChargers ?? 0;
+    const available = station.availableChargers ?? 0;
+    const occupied = Math.max(0, total - available);
+
+    return {
+      id: station.id,
+      name: station.name,
+      total,
+      occupied,
+      available,
+    };
+  });
+
   return (
     <div className="card-with-corners p-6" data-testid="section-station-status">
       <div className="corner-accents" />
@@ -16,7 +39,7 @@ export function StationStatus() {
       </div>
 
       <div className="space-y-4">
-        {mockStationStatus.map((station) => (
+        {statusData.map((station) => (
           <StationItem key={station.id} station={station} />
         ))}
       </div>

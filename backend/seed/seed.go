@@ -283,10 +283,35 @@ func seedGridTariffs(db *gorm.DB) {
 
 func seedCPOLocations(db *gorm.DB) {
         locations := []models.CPOLocation{
-                {ID: 1, CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Statiq Koramangala Hub", City: "Bangalore", Country: "India", Latitude: 12.9352, Longitude: 77.6191},
-                {ID: 2, CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Tata Power HSR Layout", City: "Bangalore", Country: "India", Latitude: 12.9121, Longitude: 77.6446},
-                {ID: 3, CPOManagerUserID: 9, GridLocationID: "GRID001", OperatorID: "ATHER", Name: "Ather Grid Indiranagar", City: "Bangalore", Country: "India", Latitude: 12.9784, Longitude: 77.6408},
-                {ID: 4, CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "ChargeZone Whitefield", City: "Bangalore", Country: "India", Latitude: 12.9698, Longitude: 77.7500},
+		{CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Statiq Koramangala Hub", City: "Bangalore", Country: "India", Latitude: 12.9352, Longitude: 77.6191},
+		{CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Tata Power HSR Layout", City: "Bangalore", Country: "India", Latitude: 12.9121, Longitude: 77.6446},
+		{CPOManagerUserID: 9, GridLocationID: "GRID001", OperatorID: "ATHER", Name: "Ather Grid Indiranagar", City: "Bangalore", Country: "India", Latitude: 12.9784, Longitude: 77.6408},
+		{CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "ChargeZone Whitefield", City: "Bangalore", Country: "India", Latitude: 12.9698, Longitude: 77.7500},
+                // Additional demo locations roughly mirroring frontend mock stations
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Tech Park Station", City: "Bangalore", Country: "India", Latitude: 12.9716, Longitude: 77.5946},
+                {CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Mall Road Charging Hub", City: "Mumbai", Country: "India", Latitude: 19.0760, Longitude: 72.8777},
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "HSR Layout Hub", City: "Bangalore", Country: "India", Latitude: 12.9121, Longitude: 77.6446},
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "TATAPOWER", Name: "Whitefield Corporate Park", City: "Bangalore", Country: "India", Latitude: 12.9698, Longitude: 77.7499},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "Andheri Station Hub", City: "Mumbai", Country: "India", Latitude: 19.1197, Longitude: 72.8464},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "Connaught Place Station", City: "Delhi", Country: "India", Latitude: 28.6328, Longitude: 77.2197},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "STATIQ", Name: "Gurgaon Cyber Hub", City: "Gurgaon", Country: "India", Latitude: 28.4943, Longitude: 77.0887},
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "ATHER", Name: "Indiranagar Quick Charge", City: "Bangalore", Country: "India", Latitude: 12.9784, Longitude: 77.6408},
+                {CPOManagerUserID: 2, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Powai Lake Station", City: "Mumbai", Country: "India", Latitude: 19.1176, Longitude: 72.9060},
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Electronic City Phase 1", City: "Bangalore", Country: "India", Latitude: 12.8456, Longitude: 77.6603},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "Nehru Place Hub", City: "Delhi", Country: "India", Latitude: 28.5491, Longitude: 77.2533},
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Koramangala Forum", City: "Bangalore", Country: "India", Latitude: 12.9352, Longitude: 77.6245},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "Noida Sector 62", City: "Noida", Country: "India", Latitude: 28.6270, Longitude: 77.3650},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Bandra Worli Sea Link", City: "Mumbai", Country: "India", Latitude: 19.0440, Longitude: 72.8210},
+                {CPOManagerUserID: 2, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "MG Road Metro Station", City: "Bangalore", Country: "India", Latitude: 12.9756, Longitude: 77.6068},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "Dwarka Expressway Hub", City: "Delhi", Country: "India", Latitude: 28.5568, Longitude: 77.0501},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Hinjewadi IT Park", City: "Pune", Country: "India", Latitude: 18.5913, Longitude: 73.7389},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Kharadi EON Free Zone", City: "Pune", Country: "India", Latitude: 18.5530, Longitude: 73.9457},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "Salt Lake Sector V", City: "Kolkata", Country: "India", Latitude: 22.5726, Longitude: 88.4345},
+                {CPOManagerUserID: 9, GridLocationID: "GRID001", OperatorID: "STATIQ", Name: "Marathahalli Bridge Hub", City: "Bangalore", Country: "India", Latitude: 12.9591, Longitude: 77.6974},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "HITEC City Hyderabad", City: "Hyderabad", Country: "India", Latitude: 17.4474, Longitude: 78.3762},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Anna Nagar Station", City: "Chennai", Country: "India", Latitude: 13.0850, Longitude: 80.2101},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "TATAPOWER", Name: "Jubilee Hills Hub", City: "Hyderabad", Country: "India", Latitude: 17.4318, Longitude: 78.4073},
+                {CPOManagerUserID: 9, GridLocationID: "GRID002", OperatorID: "CHARGEZONE", Name: "Guindy Industrial Estate", City: "Chennai", Country: "India", Latitude: 13.0067, Longitude: 80.2206},
         }
         if err := db.Create(&locations).Error; err != nil {
                 log.Printf("Error seeding CPO locations: %v", err)
@@ -1271,23 +1296,30 @@ func seedB2CSessions(db *gorm.DB) {
         // B2C credit transactions (reference existing B2C session IDs only)
         b2cTransactions := []models.EnergyCreditTransaction{
                 {AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "energy_credit", Description: "Energy credit from charging session"},
-                {AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
-                {AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
-                {AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
+		{AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
+		{AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
+		{AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
                 {AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "energy_credit", Description: "Energy credit from solar charging"},
                 {AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
-                {AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
+		{AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
         }
         for _, t := range b2cTransactions {
-                // Verify referenced session exists to avoid FK error
-                if t.ReferenceSessionID != "" {
-                        var s models.Session
-                        if err := db.First(&s, "id = ?", t.ReferenceSessionID).Error; err != nil {
-                                log.Printf("Skipping seed B2C transaction: session %s not found", t.ReferenceSessionID)
-                                continue
-                        }
-                }
-                db.Create(&t)
+		// Verify referenced session exists to avoid FK error
+		if t.ReferenceSessionID != "" {
+			var s models.Session
+			if err := db.First(&s, "id = ?", t.ReferenceSessionID).Error; err != nil {
+				log.Printf("Skipping seed B2C transaction: session %s not found", t.ReferenceSessionID)
+				continue
+			}
+			if err := db.Create(&t).Error; err != nil {
+				log.Printf("Error seeding B2C transaction: %v", err)
+			}
+		} else {
+			// Omit ReferenceSessionID so it stays NULL and does not trigger FK
+			if err := db.Omit("ReferenceSessionID").Create(&t).Error; err != nil {
+				log.Printf("Error seeding B2C transaction without session: %v", err)
+			}
+		}
         }
 }
 

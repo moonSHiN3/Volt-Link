@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,8 @@ import {
   Calendar,
   Clock,
 } from "@phosphor-icons/react";
-import { mockCPOStations } from "@/shared/mock-data-stations";
 import type { CPOStation } from "@/shared/mock-data-stations";
+import { useChargingStations } from "@/hooks/useApi";
 
 type TabType = "details" | "performance" | "pricing" | "bookings";
 
@@ -323,10 +323,54 @@ export default function StationDetail() {
   usePageEnter();
   const { stationId } = useParams<{ stationId: string }>();
   const [, navigate] = useLocation();
+  const { data: apiStations = [] } = useChargingStations();
   const [activeTab, setActiveTab] = useState<TabType>("details");
   const [showActionsMenu, setShowActionsMenu] = useState(false);
 
-  const station = mockCPOStations.find((s) => s.id === stationId);
+  const station: CPOStation | undefined = useMemo(() => {
+    if (!apiStations || apiStations.length === 0 || !stationId) return undefined;
+    const numericMatch = apiStations.find((s) => s.id === stationId);
+    if (numericMatch) {
+      const total = numericMatch.totalChargers ?? 0;
+      const available = numericMatch.availableChargers ?? 0;
+      const occupied = Math.max(0, total - available);
+      const utilization = total > 0 ? Math.round((occupied / total) * 100) : 0;
+      const ac = Math.floor(total / 2);
+      const dc = total - ac;
+      const status: 'online' | 'offline' | 'maintenance' =
+        total === 0 ? 'offline' : available === 0 && occupied === 0 ? 'maintenance' : 'online';
+
+      return {
+        id: numericMatch.id,
+        name: numericMatch.name,
+        location: {
+          address: '',
+          city: numericMatch.city,
+          state: '',
+          postalCode: '',
+          coordinates: { lat: numericMatch.latitude, lng: numericMatch.longitude },
+        },
+        chargingPoints: {
+          total,
+          ac,
+          dc,
+        },
+        availability: {
+          available,
+          occupied,
+          offline: 0,
+        },
+        utilization,
+        rating: '4.0',
+        status,
+        type: 'public',
+        amenities: [],
+        connectorTypes: [],
+      };
+    }
+    return undefined;
+  }, [apiStations, stationId]);
+
   const extras = station ? deriveStationExtras(station) : null;
 
   if (!station || !extras) {

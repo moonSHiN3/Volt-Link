@@ -36,43 +36,26 @@ export interface RevenueStats {
   offPeakRate: number;
 }
 
+// Legacy revenue mock data; CPO revenue/utilization screens now use backend
+// analytics endpoints. We keep a zeroed-out shape so that any remaining
+// non-CPO callers can safely import the module.
+
 export const mockRevenueData: RevenueData = {
-  totalRevenue: 2847560,
-  avgUtilization: 68,
-  energySold: 284756,
-  avgRate: 10.0,
-  revenueTrend: 15,
-  energyTrend: 12,
-  peakSessions: 845,
-  peakRevenue: 1520000,
-  peakRate: 12.5,
-  offPeakSessions: 432,
-  offPeakRevenue: 745000,
-  offPeakRate: 8.5,
-  topStations: [
-    { name: "Tech Park Station", revenue: 845000 },
-    { name: "Mall Road Charging Hub", revenue: 720000 },
-    { name: "Airport Road CS", revenue: 658000 },
-    { name: "Central Plaza CS", revenue: 524560 },
-  ],
-  revenueTrendData: [
-    { day: "Feb 20", revenue: 92400 },
-    { day: "Feb 21", revenue: 105800 },
-    { day: "Feb 22", revenue: 88600 },
-    { day: "Feb 23", revenue: 78200 },
-    { day: "Feb 24", revenue: 98500 },
-    { day: "Feb 25", revenue: 112300 },
-    { day: "Feb 26", revenue: 118700 },
-  ],
-  demandForecast: [
-    { date: "Feb 27", day: "Thursday", sessions: 165, demand: "High" },
-    { date: "Feb 28", day: "Friday", sessions: 178, demand: "High" },
-    { date: "Mar 01", day: "Saturday", sessions: 142, demand: "Medium" },
-    { date: "Mar 02", day: "Sunday", sessions: 125, demand: "Low" },
-    { date: "Mar 03", day: "Monday", sessions: 158, demand: "Medium" },
-    { date: "Mar 04", day: "Tuesday", sessions: 162, demand: "Medium" },
-    { date: "Mar 05", day: "Wednesday", sessions: 170, demand: "High" },
-  ],
+  totalRevenue: 0,
+  avgUtilization: 0,
+  energySold: 0,
+  avgRate: 0,
+  revenueTrend: 0,
+  energyTrend: 0,
+  peakSessions: 0,
+  peakRevenue: 0,
+  peakRate: 0,
+  offPeakSessions: 0,
+  offPeakRevenue: 0,
+  offPeakRate: 0,
+  topStations: [],
+  revenueTrendData: [],
+  demandForecast: [],
 };
 
 export function filterRevenueData(

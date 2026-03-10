@@ -29,7 +29,8 @@ import {
 } from '@/components/ui/dialog';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
-import { mockCPOStations } from '@/shared/mock-data-stations';
+import { useChargingStations } from '@/hooks/useApi';
+import type { ChargingStation } from '@/shared/types';
 import type { CPOStation } from '@/shared/mock-data-stations';
 
 type ViewMode = 'grid' | 'list';
@@ -161,6 +162,47 @@ function sortStations(stations: CPOStation[], column: SortColumn, direction: Sor
   });
 }
 
+function mapChargingStationToCPOStation(station: ChargingStation): CPOStation {
+  const total = station.totalChargers ?? 0;
+  const available = station.availableChargers ?? 0;
+  const occupied = Math.max(0, total - available);
+  const utilization = total > 0 ? Math.round((occupied / total) * 100) : 0;
+
+  const ac = Math.floor(total / 2);
+  const dc = total - ac;
+
+  const status: 'online' | 'offline' | 'maintenance' =
+    total === 0 ? 'offline' : available === 0 && occupied === 0 ? 'maintenance' : 'online';
+
+  return {
+    id: station.id,
+    name: station.name,
+    location: {
+      address: '',
+      city: station.city,
+      state: '',
+      postalCode: '',
+      coordinates: { lat: station.latitude, lng: station.longitude },
+    },
+    chargingPoints: {
+      total,
+      ac,
+      dc,
+    },
+    availability: {
+      available,
+      occupied,
+      offline: 0,
+    },
+    utilization,
+    rating: '4.0',
+    status,
+    type: 'public',
+    amenities: [],
+    connectorTypes: [],
+  };
+}
+
 function SortableHeader({ label, column, activeColumn, direction, onSort }: {
   label: string;
   column: SortColumn;
@@ -194,6 +236,7 @@ function SortableHeader({ label, column, activeColumn, direction, onSort }: {
 export default function CPOStations() {
   usePageEnter();
   const [, navigate] = useLocation();
+  const { data: apiStations = [] } = useChargingStations();
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<StationFilters>(DEFAULT_STATION_FILTERS);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -202,6 +245,11 @@ export default function CPOStations() {
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [filterModalOpen, setFilterModalOpen] = useState(false);
+
+  const stations: CPOStation[] = useMemo(() => {
+    if (!apiStations || apiStations.length === 0) return [];
+    return apiStations.map(mapChargingStationToCPOStation);
+  }, [apiStations]);
 
   const handleSort = useCallback((col: SortColumn) => {
     if (sortColumn === col) {
@@ -218,12 +266,12 @@ export default function CPOStations() {
   }, [sortColumn, sortDirection]);
 
   const filteredStations = useMemo(() => {
-    let result = applyStationFilters(mockCPOStations, filters, searchQuery);
+    let result = applyStationFilters(stations, filters, searchQuery);
     if (sortColumn) {
       result = sortStations(result, sortColumn, sortDirection);
     }
     return result;
-  }, [searchQuery, filters, sortColumn, sortDirection]);
+  }, [stations, searchQuery, filters, sortColumn, sortDirection]);
 
   const totalPages = Math.ceil(filteredStations.length / ITEMS_PER_PAGE);
   const paginatedStations = filteredStations.slice(
@@ -544,6 +592,7 @@ export default function CPOStations() {
             </DialogDescription>
           </DialogHeader>
           <StationFilterBody
+            stations={stations}
             filters={filters}
             onApply={(f) => { setFilters(f); setFilterModalOpen(false); }}
             onReset={() => setFilters(DEFAULT_STATION_FILTERS)}
@@ -555,10 +604,12 @@ export default function CPOStations() {
 }
 
 function StationFilterBody({
+  stations,
   filters,
   onApply,
   onReset,
 }: {
+  stations: CPOStation[];
   filters: StationFilters;
   onApply: (f: StationFilters) => void;
   onReset: () => void;
@@ -574,29 +625,29 @@ function StationFilterBody({
 
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = { online: 0, offline: 0, maintenance: 0 };
-    mockCPOStations.forEach(s => { counts[s.status] = (counts[s.status] || 0) + 1; });
+    stations.forEach(s => { counts[s.status] = (counts[s.status] || 0) + 1; });
     return counts;
-  }, []);
+  }, [stations]);
 
   const ratingTierCounts = useMemo(() => {
     const counts: Record<RatingTier, number> = { excellent: 0, good: 0, poor: 0 };
-    mockCPOStations.forEach(s => { counts[getStationRatingTier(parseFloat(s.rating))]++; });
+    stations.forEach(s => { counts[getStationRatingTier(parseFloat(s.rating))]++; });
     return counts;
-  }, []);
+  }, [stations]);
 
   const cityCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    mockCPOStations.forEach(s => { counts[s.location.city] = (counts[s.location.city] || 0) + 1; });
+    stations.forEach(s => { counts[s.location.city] = (counts[s.location.city] || 0) + 1; });
     return Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0])).map(([value, count]) => ({ value, count }));
-  }, []);
+  }, [stations]);
 
   const typeCounts = useMemo(() => {
     const counts: Record<string, number> = { public: 0, private: 0 };
-    mockCPOStations.forEach(s => { counts[s.type] = (counts[s.type] || 0) + 1; });
+    stations.forEach(s => { counts[s.type] = (counts[s.type] || 0) + 1; });
     return counts;
-  }, []);
+  }, [stations]);
 
-  const matchCount = useMemo(() => applyStationFilters(mockCPOStations, draft, '').length, [draft]);
+  const matchCount = useMemo(() => applyStationFilters(stations, draft, '').length, [stations, draft]);
 
   return (
     <>

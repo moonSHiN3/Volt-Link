@@ -26,45 +26,22 @@ export interface PerformanceData {
   trafficData: TrafficDataPoint[];
 }
 
+// Legacy performance mock data; retained only for any non-CPO callers that
+// still need the types. Concrete CPO performance screens now use backend
+// analytics endpoints instead.
+
 export const mockPerformanceData: PerformanceData = {
-  totalSessions: 1847,
-  energyDispensed: 12485,
-  avgUtilization: 68,
-  greenCredits: 3745,
-  sessionsTrend: 12,
-  energyTrend: 8,
-  fleetBookings: 65,
-  b2cBookings: 35,
-  renewablePercent: 28,
-  historicalTrends: [
-    { date: "Feb 26, 2026", sessions: 156, energy: 1024.5, utilization: 72, peakHour: "6:00 PM – 8:00 PM" },
-    { date: "Feb 25, 2026", sessions: 142, energy: 956.8, utilization: 68, peakHour: "5:00 PM – 7:00 PM" },
-    { date: "Feb 24, 2026", sessions: 138, energy: 891.2, utilization: 65, peakHour: "6:00 PM – 8:00 PM" },
-    { date: "Feb 23, 2026", sessions: 125, energy: 812.3, utilization: 61, peakHour: "12:00 PM – 2:00 PM" },
-    { date: "Feb 22, 2026", sessions: 118, energy: 767.4, utilization: 58, peakHour: "11:00 AM – 1:00 PM" },
-    { date: "Feb 21, 2026", sessions: 145, energy: 945.6, utilization: 70, peakHour: "5:00 PM – 7:00 PM" },
-    { date: "Feb 20, 2026", sessions: 152, energy: 998.7, utilization: 73, peakHour: "6:00 PM – 8:00 PM" },
-  ],
-  trafficData: [
-    { hour: "6 AM", sessions: 8, energy: 52 },
-    { hour: "7 AM", sessions: 12, energy: 78 },
-    { hour: "8 AM", sessions: 22, energy: 145 },
-    { hour: "9 AM", sessions: 35, energy: 228 },
-    { hour: "10 AM", sessions: 28, energy: 182 },
-    { hour: "11 AM", sessions: 24, energy: 156 },
-    { hour: "12 PM", sessions: 30, energy: 195 },
-    { hour: "1 PM", sessions: 32, energy: 208 },
-    { hour: "2 PM", sessions: 26, energy: 169 },
-    { hour: "3 PM", sessions: 20, energy: 130 },
-    { hour: "4 PM", sessions: 25, energy: 163 },
-    { hour: "5 PM", sessions: 38, energy: 247 },
-    { hour: "6 PM", sessions: 45, energy: 293 },
-    { hour: "7 PM", sessions: 42, energy: 273 },
-    { hour: "8 PM", sessions: 35, energy: 228 },
-    { hour: "9 PM", sessions: 22, energy: 143 },
-    { hour: "10 PM", sessions: 14, energy: 91 },
-    { hour: "11 PM", sessions: 8, energy: 52 },
-  ],
+  totalSessions: 0,
+  energyDispensed: 0,
+  avgUtilization: 0,
+  greenCredits: 0,
+  sessionsTrend: 0,
+  energyTrend: 0,
+  fleetBookings: 0,
+  b2cBookings: 0,
+  renewablePercent: 0,
+  historicalTrends: [],
+  trafficData: [],
 };
 
 export interface PerformanceStats {

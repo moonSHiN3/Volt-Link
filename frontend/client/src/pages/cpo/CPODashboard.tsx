@@ -32,19 +32,10 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-  mockStationBenchmarks,
-  mockBookingRecords,
-  getLiveStatusSnapshot,
-  type BookingRecord,
-  type BookingUserType,
-} from "@/shared/mock-data-cpo-dashboard";
-import { mockCPOStations } from "@/shared/mock-data-stations";
-import { mockPerformanceData } from "@/shared/mock-data-performance";
-import { mockRevenueData } from "@/shared/mock-data-revenue";
+import { useChargingStations, useCpoDashboardAnalytics } from "@/hooks/useApi";
 
 type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days";
-type BookingFilter = "all" | BookingUserType;
+type BookingFilter = "all" | "Fleet" | "B2C";
 type SortKey = "date" | "durationMins" | "energyKwh" | "revenue";
 
 const DATE_OPTIONS: { value: DateRangeFilter; label: string }[] = [
@@ -74,12 +65,12 @@ const HEALTH_STYLES: Record<string, string> = {
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
-const getReferenceDate = (records: BookingRecord[]) => {
+const getReferenceDate = (records: { date: string }[]) => {
   const timestamps = records.map((record) => new Date(record.date).getTime());
   return new Date(Math.max(...timestamps));
 };
 
-const withinRange = (record: BookingRecord, range: DateRangeFilter, referenceDate: Date) => {
+const withinRange = (record: { date: string }, range: DateRangeFilter, referenceDate: Date) => {
   const recordTime = new Date(record.date).getTime();
   const dayMs = 24 * 60 * 60 * 1000;
   const diffDays = Math.floor((referenceDate.getTime() - recordTime) / dayMs);
@@ -91,6 +82,8 @@ const withinRange = (record: BookingRecord, range: DateRangeFilter, referenceDat
 
 export default function CPODashboard() {
   usePageEnter();
+  const { data: stations = [] } = useChargingStations();
+  const { data: analytics } = useCpoDashboardAnalytics();
   const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
   const [region, setRegion] = useState("All Regions");
   const [bookingFilter, setBookingFilter] = useState<BookingFilter>("all");
@@ -100,29 +93,69 @@ export default function CPODashboard() {
   const [showDateMenu, setShowDateMenu] = useState(false);
   const [showRegionMenu, setShowRegionMenu] = useState(false);
   const [showBookingMenu, setShowBookingMenu] = useState(false);
-  const [liveStatuses, setLiveStatuses] = useState(getLiveStatusSnapshot());
+  const [liveStatuses, setLiveStatuses] = useState<
+    {
+      id: string;
+      station: string;
+      status: "active" | "idle" | "error";
+      energyDrawn: number;
+      sessionDuration: string;
+      queueLength: number;
+      health: "Good" | "Warning" | "Critical";
+    }[]
+  >([]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setLiveStatuses(getLiveStatusSnapshot());
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+    // For now we synthesise a simple live status feed from station list.
+    if (!stations.length) return;
+    const base = stations.slice(0, Math.min(6, stations.length)).map((station, index) => {
+      const utilization =
+        station.totalChargers && station.availableChargers !== undefined
+          ? Math.round(((station.totalChargers - station.availableChargers) / station.totalChargers) * 100)
+          : 0;
+      const status: "active" | "idle" | "error" =
+        utilization === 0 ? "idle" : utilization > 80 ? "active" : "active";
+      const health: "Good" | "Warning" | "Critical" =
+        utilization > 90 ? "Warning" : utilization === 0 ? "Good" : "Good";
+      return {
+        id: `CH-${String(index + 1).padStart(4, "0")}`,
+        station: station.name,
+        status,
+        energyDrawn: 10 + index * 3,
+        sessionDuration: `${20 + index * 5} min`,
+        queueLength: Math.max(0, index - 2),
+        health,
+      };
+    });
+    setLiveStatuses(base);
+  }, [stations]);
 
-  const referenceDate = useMemo(() => getReferenceDate(mockBookingRecords), []);
+  const referenceDate = useMemo(
+    () => getReferenceDate(analytics?.bookingRecords || []),
+    [analytics?.bookingRecords],
+  );
 
   const stationOverview = useMemo(() => {
-    const totalStations = mockCPOStations.length;
-    const totalChargers = mockCPOStations.reduce((sum, station) => sum + station.chargingPoints.total, 0);
-    const offlineChargers = mockCPOStations.reduce((sum, station) => sum + station.availability.offline, 0);
-    const activeChargers = Math.max(0, totalChargers - offlineChargers);
-    const avgUtilization = totalStations
-      ? Math.round(
-          mockCPOStations.reduce((sum, station) => sum + station.utilization, 0) / totalStations
-        )
-      : 0;
-    const offlineStations = mockCPOStations.filter((station) => station.status === "offline").length;
-    const uptimePercent = totalStations ? Math.round(((totalStations - offlineStations) / totalStations) * 1000) / 10 : 0;
+    const totalStations = stations.length;
+    if (!totalStations) {
+      return {
+        totalStations: 0,
+        activeChargers: 0,
+        avgUtilization: 0,
+        uptimePercent: 0,
+        offlineStations: 0,
+      };
+    }
+
+    const totalChargers = stations.reduce((sum, station) => sum + (station.totalChargers ?? 0), 0);
+    const availableChargers = stations.reduce((sum, station) => sum + (station.availableChargers ?? 0), 0);
+    const activeChargers = availableChargers;
+    const usedChargers = Math.max(0, totalChargers - availableChargers);
+    const avgUtilization = totalChargers ? Math.round((usedChargers / totalChargers) * 100) : 0;
+    const offlineStations = stations.filter((station) => (station.totalChargers ?? 0) === 0).length;
+    const uptimePercent =
+      totalStations ? Math.round(((totalStations - offlineStations) / totalStations) * 1000) / 10 : 0;
+
     return {
       totalStations,
       activeChargers,
@@ -130,32 +163,34 @@ export default function CPODashboard() {
       uptimePercent,
       offlineStations,
     };
-  }, []);
+  }, [stations]);
 
   const availabilityByRegion = useMemo(() => {
-    const grouped = new Map<string, { available: number; total: number; utilization: number; count: number }>();
-    mockCPOStations.forEach((station) => {
-      const entry = grouped.get(station.location.city) || { available: 0, total: 0, utilization: 0, count: 0 };
-      entry.available += station.availability.available;
-      entry.total += station.chargingPoints.total;
-      entry.utilization += station.utilization;
+    const grouped = new Map<string, { available: number; total: number; count: number }>();
+    stations.forEach((station) => {
+      const total = station.totalChargers ?? 0;
+      const available = station.availableChargers ?? 0;
+      const entry = grouped.get(station.city) || { available: 0, total: 0, count: 0 };
+      entry.available += available;
+      entry.total += total;
       entry.count += 1;
-      grouped.set(station.location.city, entry);
+      grouped.set(station.city, entry);
     });
     return Array.from(grouped.entries()).map(([region, values]) => ({
       region,
       availability: values.total ? Math.round((values.available / values.total) * 100) : 0,
-      utilization: values.count ? Math.round(values.utilization / values.count) : 0,
+      utilization: values.total ? Math.round(((values.total - values.available) / values.total) * 100) : 0,
     }));
-  }, []);
+  }, [stations]);
 
   const regions = useMemo(() => {
-    const uniqueRegions = new Set(mockCPOStations.map((station) => station.location.city));
+    const uniqueRegions = new Set(stations.map((station) => station.city));
     return ["All Regions", ...Array.from(uniqueRegions).sort()];
-  }, []);
+  }, [stations]);
 
   const filteredRecords = useMemo(() => {
-    return mockBookingRecords
+    const records = analytics?.bookingRecords || [];
+    return records
       .filter((record) => withinRange(record, dateRange, referenceDate))
       .filter((record) => (region === "All Regions" ? true : record.region === region))
       .filter((record) => (bookingFilter === "all" ? true : record.userType === bookingFilter))
@@ -202,32 +237,31 @@ export default function CPODashboard() {
   }, [filteredRecords]);
 
   const utilizationData = useMemo(() => {
-    return mockPerformanceData.historicalTrends.map((trend) => ({
-      date: trend.date,
-      utilization: region === "All Regions" ? trend.utilization : Math.max(45, trend.utilization - 5),
+    return (analytics?.availabilityByRegion || []).map((regionEntry) => ({
+      date: regionEntry.region,
+      utilization: regionEntry.utilization,
     }));
-  }, [region]);
+  }, [analytics?.availabilityByRegion]);
 
   const revenueData = useMemo(() => {
-    return mockRevenueData.revenueTrendData.map((point) => ({
-      date: point.day,
-      revenue: region === "All Regions" ? point.revenue : Math.round(point.revenue * 0.86),
+    // For now we approximate revenue per region using utilization as a proxy.
+    return (analytics?.availabilityByRegion || []).map((regionEntry) => ({
+      date: regionEntry.region,
+      revenue: regionEntry.utilization * 1_000,
     }));
-  }, [region]);
+  }, [analytics?.availabilityByRegion]);
 
   const greenCreditsSummary = useMemo(() => {
-    const creditsSeries = mockPerformanceData.historicalTrends.map((trend) => ({
-      month: trend.date.split(",")[0],
-      credits: Math.round(trend.energy * 2.6),
-    }));
-    const trendPercent = Math.round(((creditsSeries[0]?.credits ?? 0) / (creditsSeries.at(-1)?.credits ?? 1) - 1) * 100);
-    return {
-      totalCredits: mockPerformanceData.greenCredits,
-      trendPercent: Number.isFinite(trendPercent) ? Math.abs(trendPercent) : 0,
-      renewableShare: mockPerformanceData.renewablePercent,
-      creditsSeries,
-    };
-  }, []);
+    if (!analytics?.greenCreditsSummary) {
+      return {
+        totalCredits: 0,
+        trendPercent: 0,
+        renewableShare: 0,
+        creditsSeries: [] as { month: string; credits: number }[],
+      };
+    }
+    return analytics.greenCreditsSummary;
+  }, [analytics?.greenCreditsSummary]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -315,7 +349,7 @@ export default function CPODashboard() {
             <div className="corner-accents" />
             <h3 className="text-base font-bold mb-6">Operational Benchmarks</h3>
             <div className="space-y-5">
-              {mockStationBenchmarks.map((benchmark) => (
+              {(analytics?.stationBenchmarks || []).map((benchmark) => (
                 <div key={benchmark.label}>
                   <div className="text-xs uppercase tracking-wide text-muted-foreground">{benchmark.label}</div>
                   <div className="text-2xl font-black font-display tabular-nums mt-1">{benchmark.value}</div>

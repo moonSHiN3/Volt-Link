@@ -19,11 +19,10 @@ import {
   UsersThree,
 } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
-import { mockPricingData, calculateNewPricing } from "@/shared/mock-data-pricing";
+import { useCpoPricingBase } from "@/hooks/useApi";
+import { calculateNewPricing } from "@/shared/mock-data-pricing";
 
 type PricingMode = "bulk" | "per-station";
-
-const DISCOM_RATES = { grid: 6.5, renewable: 5.2, peakSurcharge: 2.0 };
 
 const GUARDRAILS = {
   marginMin: 20,
@@ -121,6 +120,7 @@ export default function PricingManagement() {
   usePageEnter();
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const { data: pricingBase } = useCpoPricingBase();
 
   const [pricingMode, setPricingMode] = useState<PricingMode>("bulk");
   const [showPreview, setShowPreview] = useState(false);
@@ -132,16 +132,37 @@ export default function PricingManagement() {
   const [reDiscount, setReDiscount] = useState(10);
   const [fleetDiscount, setFleetDiscount] = useState(15);
 
+  const discomRates = useMemo(
+    () =>
+      pricingBase?.discomRates ?? {
+        grid: 6.5,
+        renewable: 5.2,
+        peakSurcharge: 2.0,
+      },
+    [pricingBase?.discomRates],
+  );
+
+  const currentPricing = useMemo(
+    () =>
+      pricingBase?.current ?? {
+        acGrid: 9.5,
+        acRenewable: 8.2,
+        dcGrid: 14.0,
+        dcRenewable: 12.5,
+      },
+    [pricingBase?.current],
+  );
+
   const newPricing = useMemo(() => {
     return calculateNewPricing({
-      discomRates: DISCOM_RATES,
+      discomRates,
       baseMargin,
       acMultiplier,
       dcMultiplier,
       reDiscount,
       fleetDiscount,
     });
-  }, [baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount]);
+  }, [discomRates, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount]);
 
   const validationErrors = useMemo(() => {
     const errors: string[] = [];
@@ -224,18 +245,18 @@ export default function PricingManagement() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="p-4 rounded-lg bg-muted/30">
                   <div className="text-xs text-muted-foreground mb-1">Grid Power</div>
-                  <div className="text-2xl font-bold font-display tabular-nums">₹{DISCOM_RATES.grid.toFixed(2)}/kWh</div>
+                  <div className="text-2xl font-bold font-display tabular-nums">₹{discomRates.grid.toFixed(2)}/kWh</div>
                 </div>
                 <div className="p-4 rounded-lg bg-eco-green-500/10 border border-eco-green-500/20">
                   <div className="text-xs text-muted-foreground mb-1">Renewable Energy</div>
                   <div className="text-2xl font-bold font-display tabular-nums text-eco-green-700 dark:text-eco-green-500">
-                    ₹{DISCOM_RATES.renewable.toFixed(2)}/kWh
+                    ₹{discomRates.renewable.toFixed(2)}/kWh
                   </div>
                 </div>
                 <div className="p-4 rounded-lg bg-orange-500/10 border border-orange-500/20">
                   <div className="text-xs text-muted-foreground mb-1">Peak Surcharge</div>
                   <div className="text-2xl font-bold font-display tabular-nums text-orange-600 dark:text-orange-500">
-                    +₹{DISCOM_RATES.peakSurcharge.toFixed(2)}/kWh
+                    +₹{discomRates.peakSurcharge.toFixed(2)}/kWh
                   </div>
                 </div>
               </div>

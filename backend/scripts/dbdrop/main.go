@@ -24,6 +24,8 @@ func main() {
 		"energy_sources", "grid_locations", "grid_tariffs",
 		"grid_pricing_change_logs", "ai_recommendations", "action_recommendations", "sessions",
 		"energy_credit_accounts", "energy_credit_transactions",
+		"fleet_credit_accounts", "fleet_credit_ledger_entries",
+		"fleet_credit_transfers", "fleet_credit_applications",
 		"driver_compliance_logs", "alerts", "cost_data_points",
 		"usage_data_points", "discom_power_generations",
 		"discom_demand_forecasts", "cpo_demand_forecasts",
