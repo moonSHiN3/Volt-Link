@@ -16,16 +16,23 @@ import {
   ArrowsDownUp as PhArrowsDownUp,
   Plug,
   Star,
+  Check as PhCheck,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
-import { mockCPOStations, filterCPOStations } from '@/shared/mock-data-stations';
+import { mockCPOStations } from '@/shared/mock-data-stations';
 import type { CPOStation } from '@/shared/mock-data-stations';
 
 type ViewMode = 'grid' | 'list';
-type StatusFilter = 'all' | 'online' | 'offline' | 'maintenance';
 
 const ITEMS_PER_PAGE = 20;
 
@@ -34,6 +41,83 @@ const statusBadgeConfig: Record<string, { label: string; className: string }> = 
   offline: { label: 'Offline', className: 'bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20' },
   maintenance: { label: 'Maintenance', className: 'bg-volt-warning/15 text-volt-warning border-volt-warning/20' },
 };
+
+type RatingTier = 'excellent' | 'good' | 'poor';
+
+interface StationFilters {
+  statuses: string[];
+  cities: string[];
+  types: string[];
+  ratingTiers: RatingTier[];
+}
+
+const DEFAULT_STATION_FILTERS: StationFilters = {
+  statuses: [],
+  cities: [],
+  types: [],
+  ratingTiers: [],
+};
+
+function hasActiveStationFiltersCheck(filters: StationFilters): boolean {
+  return filters.statuses.length > 0 || filters.cities.length > 0 || filters.types.length > 0 || filters.ratingTiers.length > 0;
+}
+
+function getStationRatingTier(rating: number): RatingTier {
+  if (rating >= 4.0) return 'excellent';
+  if (rating >= 3.0) return 'good';
+  return 'poor';
+}
+
+function applyStationFilters(stations: CPOStation[], filters: StationFilters, search: string): CPOStation[] {
+  let result = stations;
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    result = result.filter(s => s.name.toLowerCase().includes(q) || s.location.city.toLowerCase().includes(q) || s.location.address.toLowerCase().includes(q));
+  }
+  if (filters.statuses.length > 0) result = result.filter(s => filters.statuses.includes(s.status));
+  if (filters.cities.length > 0) result = result.filter(s => filters.cities.includes(s.location.city));
+  if (filters.types.length > 0) result = result.filter(s => filters.types.includes(s.type));
+  if (filters.ratingTiers.length > 0) result = result.filter(s => filters.ratingTiers.includes(getStationRatingTier(parseFloat(s.rating))));
+  return result;
+}
+
+function getStationFilterPills(filters: StationFilters) {
+  const pills: { key: string; label: string; field: keyof StationFilters; value: string }[] = [];
+  const statusLabels: Record<string, string> = { online: 'Online', offline: 'Offline', maintenance: 'Maintenance' };
+  filters.statuses.forEach(s => pills.push({ key: `status-${s}`, label: statusLabels[s] || s, field: 'statuses', value: s }));
+  const tierLabels: Record<RatingTier, string> = { excellent: '≥ 4.0', good: '3.0–3.9', poor: '< 3.0' };
+  filters.ratingTiers.forEach(t => pills.push({ key: `rating-${t}`, label: tierLabels[t], field: 'ratingTiers', value: t }));
+  filters.cities.forEach(c => pills.push({ key: `city-${c}`, label: c, field: 'cities', value: c }));
+  const typeLabels: Record<string, string> = { public: 'Public', private: 'Private' };
+  filters.types.forEach(t => pills.push({ key: `type-${t}`, label: typeLabels[t] || t, field: 'types', value: t }));
+  return pills;
+}
+
+function removeStationFilterPill(filters: StationFilters, field: keyof StationFilters, value: string): StationFilters {
+  const next = { ...filters };
+  if (field === 'statuses') next.statuses = filters.statuses.filter(s => s !== value);
+  if (field === 'cities') next.cities = filters.cities.filter(c => c !== value);
+  if (field === 'types') next.types = filters.types.filter(t => t !== value);
+  if (field === 'ratingTiers') next.ratingTiers = filters.ratingTiers.filter(t => t !== value);
+  return next;
+}
+
+const STATUS_FILTER_OPTIONS: { value: string; label: string; color: string }[] = [
+  { value: 'online', label: 'Online', color: '#04eaaa' },
+  { value: 'offline', label: 'Offline', color: '#ff4444' },
+  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
+];
+
+const RATING_TIER_OPTIONS: { value: RatingTier; label: string; color: string }[] = [
+  { value: 'excellent', label: 'Excellent (≥ 4.0)', color: '#04eaaa' },
+  { value: 'good', label: 'Good (3.0–3.9)', color: '#f97316' },
+  { value: 'poor', label: 'Poor (< 3.0)', color: '#ff4444' },
+];
+
+const TYPE_FILTER_OPTIONS: { value: string; label: string }[] = [
+  { value: 'public', label: 'Public' },
+  { value: 'private', label: 'Private' },
+];
 
 function getRatingColor(rating: number): string {
   if (rating >= 4.0) return 'text-eco-green-500';
@@ -111,19 +195,13 @@ export default function CPOStations() {
   usePageEnter();
   const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [locationFilter, setLocationFilter] = useState('all');
+  const [filters, setFilters] = useState<StationFilters>(DEFAULT_STATION_FILTERS);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [showImportModal, setShowImportModal] = useState(false);
   const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [filterModalOpen, setFilterModalOpen] = useState(false);
-
-  const locations = useMemo(() => {
-    const uniqueLocations = new Set(mockCPOStations.map(s => s.location.city));
-    return ['all', ...Array.from(uniqueLocations).sort()];
-  }, []);
 
   const handleSort = useCallback((col: SortColumn) => {
     if (sortColumn === col) {
@@ -140,16 +218,12 @@ export default function CPOStations() {
   }, [sortColumn, sortDirection]);
 
   const filteredStations = useMemo(() => {
-    let result = filterCPOStations(mockCPOStations, {
-      search: searchQuery,
-      status: statusFilter,
-      location: locationFilter,
-    });
+    let result = applyStationFilters(mockCPOStations, filters, searchQuery);
     if (sortColumn) {
       result = sortStations(result, sortColumn, sortDirection);
     }
     return result;
-  }, [searchQuery, statusFilter, locationFilter, sortColumn, sortDirection]);
+  }, [searchQuery, filters, sortColumn, sortDirection]);
 
   const totalPages = Math.ceil(filteredStations.length / ITEMS_PER_PAGE);
   const paginatedStations = filteredStations.slice(
@@ -159,29 +233,14 @@ export default function CPOStations() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter, locationFilter]);
+  }, [searchQuery, filters]);
 
   const handleStationClick = (stationId: string) => {
     navigate(`/stations/${stationId}`);
   };
 
-  const hasActiveStationFilters = statusFilter !== 'all' || locationFilter !== 'all';
-
-  const filterPills = useMemo(() => {
-    const pills: { key: string; label: string; field: string; value: string }[] = [];
-    if (statusFilter !== 'all') {
-      pills.push({ key: `status-${statusFilter}`, label: statusBadgeConfig[statusFilter]?.label || statusFilter, field: 'status', value: statusFilter });
-    }
-    if (locationFilter !== 'all') {
-      pills.push({ key: `location-${locationFilter}`, label: locationFilter, field: 'location', value: locationFilter });
-    }
-    return pills;
-  }, [statusFilter, locationFilter]);
-
-  const removeFilterPill = (field: string) => {
-    if (field === 'status') setStatusFilter('all');
-    if (field === 'location') setLocationFilter('all');
-  };
+  const hasFilters = hasActiveStationFiltersCheck(filters);
+  const filterPills = useMemo(() => getStationFilterPills(filters), [filters]);
 
   return (
     <div className="page-container">
@@ -226,81 +285,21 @@ export default function CPOStations() {
               />
             </div>
 
-            <div className="relative">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setFilterModalOpen(!filterModalOpen)}
-                className={cn(
-                  "relative",
-                  hasActiveStationFilters && "border-eco-green-500/50 text-eco-green-500"
-                )}
-                data-testid="button-station-filters"
-              >
-                <PhFaders weight="duotone" className="h-4 w-4" />
-                {hasActiveStationFilters && (
-                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500" />
-                )}
-              </Button>
-
-              {filterModalOpen && (
-                <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setFilterModalOpen(false)} />
-                  <div className="absolute top-full mt-2 right-0 w-72 z-[1000]">
-                    <Card className="p-4">
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="text-sm font-semibold font-heading">Filters</span>
-                        <Button variant="ghost" size="icon" onClick={() => setFilterModalOpen(false)} className="h-7 w-7" aria-label="Close filters">
-                          <X className="w-4 h-4" weight="bold" />
-                        </Button>
-                      </div>
-                      <div className="space-y-4">
-                        <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Status</span>
-                          <div className="flex flex-wrap gap-2">
-                            {(['all', 'online', 'offline', 'maintenance'] as StatusFilter[]).map(s => (
-                              <button
-                                key={s}
-                                className={cn(
-                                  "px-2.5 py-1 rounded-full text-xs font-medium transition-colors",
-                                  statusFilter === s
-                                    ? "bg-eco-green-500/15 text-eco-green-500 border border-eco-green-500/30"
-                                    : "bg-neutral-teal-800/60 text-neutral-teal-300 hover:bg-neutral-teal-700/60"
-                                )}
-                                onClick={() => setStatusFilter(s)}
-                                data-testid={`button-filter-status-${s}`}
-                              >
-                                {s === 'all' ? 'All' : statusBadgeConfig[s]?.label || s}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Location</span>
-                          <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
-                            {locations.map(loc => (
-                              <button
-                                key={loc}
-                                className={cn(
-                                  "px-2.5 py-1 rounded-full text-xs font-medium transition-colors",
-                                  locationFilter === loc
-                                    ? "bg-eco-green-500/15 text-eco-green-500 border border-eco-green-500/30"
-                                    : "bg-neutral-teal-800/60 text-neutral-teal-300 hover:bg-neutral-teal-700/60"
-                                )}
-                                onClick={() => setLocationFilter(loc)}
-                                data-testid={`button-filter-location-${loc}`}
-                              >
-                                {loc === 'all' ? 'All' : loc}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
-                  </div>
-                </>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setFilterModalOpen(true)}
+              className={cn(
+                "relative",
+                hasFilters && "border-eco-green-500/50 text-eco-green-500"
               )}
-            </div>
+              data-testid="button-station-filters"
+            >
+              <PhFaders weight="duotone" className="h-4 w-4" />
+              {hasFilters && (
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500" />
+              )}
+            </Button>
           </div>
 
           <div className="tab-group">
@@ -331,7 +330,7 @@ export default function CPOStations() {
             <button
               key={pill.key}
               type="button"
-              onClick={() => removeFilterPill(pill.field)}
+              onClick={() => setFilters(prev => removeStationFilterPill(prev, pill.field, pill.value))}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-teal-800/60 text-neutral-teal-300 hover:bg-neutral-teal-700/60 hover:text-foreground transition-colors"
               data-testid={`pill-${pill.key}`}
             >
@@ -341,7 +340,7 @@ export default function CPOStations() {
           ))}
           <button
             type="button"
-            onClick={() => { setStatusFilter('all'); setLocationFilter('all'); }}
+            onClick={() => setFilters(DEFAULT_STATION_FILTERS)}
             className="text-xs text-muted-foreground hover:text-foreground transition-colors ml-1"
             data-testid="button-clear-all-filters"
           >
@@ -360,10 +359,10 @@ export default function CPOStations() {
               ? `No stations match "${searchQuery}"`
               : 'No stations available for the selected filters'}
           </p>
-          {(searchQuery || hasActiveStationFilters) && (
+          {(searchQuery || hasFilters) && (
             <Button
               variant="outline"
-              onClick={() => { setSearchQuery(''); setStatusFilter('all'); setLocationFilter('all'); }}
+              onClick={() => { setSearchQuery(''); setFilters(DEFAULT_STATION_FILTERS); }}
               data-testid="button-clear-filters"
             >
               Clear Filters
@@ -532,7 +531,240 @@ export default function CPOStations() {
       {showImportModal && (
         <ImportStationsModal onClose={() => setShowImportModal(false)} />
       )}
+
+      <Dialog open={filterModalOpen} onOpenChange={setFilterModalOpen}>
+        <DialogContent className="sm:max-w-[640px] p-0 gap-0">
+          <DialogHeader className="pl-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
+            <DialogTitle className="flex items-center gap-2 text-base font-semibold font-heading">
+              <PhFaders weight="duotone" className="w-5 h-5 text-eco-green-500" />
+              Filter Stations
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground mt-2">
+              Narrow down the station list by status, rating, city, or type.
+            </DialogDescription>
+          </DialogHeader>
+          <StationFilterBody
+            filters={filters}
+            onApply={(f) => { setFilters(f); setFilterModalOpen(false); }}
+            onReset={() => setFilters(DEFAULT_STATION_FILTERS)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+function StationFilterBody({
+  filters,
+  onApply,
+  onReset,
+}: {
+  filters: StationFilters;
+  onApply: (f: StationFilters) => void;
+  onReset: () => void;
+}) {
+  const [draft, setDraft] = useState<StationFilters>(filters);
+
+  useEffect(() => {
+    setDraft(filters);
+  }, [filters]);
+
+  const toggleArray = <T extends string>(arr: T[], val: T): T[] =>
+    arr.includes(val) ? arr.filter(v => v !== val) : [...arr, val];
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { online: 0, offline: 0, maintenance: 0 };
+    mockCPOStations.forEach(s => { counts[s.status] = (counts[s.status] || 0) + 1; });
+    return counts;
+  }, []);
+
+  const ratingTierCounts = useMemo(() => {
+    const counts: Record<RatingTier, number> = { excellent: 0, good: 0, poor: 0 };
+    mockCPOStations.forEach(s => { counts[getStationRatingTier(parseFloat(s.rating))]++; });
+    return counts;
+  }, []);
+
+  const cityCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    mockCPOStations.forEach(s => { counts[s.location.city] = (counts[s.location.city] || 0) + 1; });
+    return Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0])).map(([value, count]) => ({ value, count }));
+  }, []);
+
+  const typeCounts = useMemo(() => {
+    const counts: Record<string, number> = { public: 0, private: 0 };
+    mockCPOStations.forEach(s => { counts[s.type] = (counts[s.type] || 0) + 1; });
+    return counts;
+  }, []);
+
+  const matchCount = useMemo(() => applyStationFilters(mockCPOStations, draft, '').length, [draft]);
+
+  return (
+    <>
+      <div>
+        <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+          <div className="px-5 py-4 flex items-start">
+            <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Status</span>
+          </div>
+          <div className="px-4 py-3">
+            <div className="space-y-1">
+              {STATUS_FILTER_OPTIONS.map(opt => {
+                const isChecked = draft.statuses.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setDraft(prev => ({ ...prev, statuses: toggleArray(prev.statuses, opt.value) }))}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+                      isChecked ? "bg-eco-green-500/10 text-foreground" : "text-foreground hover:bg-muted/50"
+                    )}
+                    data-testid={`filter-status-${opt.value}`}
+                  >
+                    <div className={cn(
+                      "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                      isChecked ? "bg-eco-green-500 border-eco-green-500" : "border-neutral-teal-700"
+                    )}>
+                      {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+                    </div>
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: opt.color }} />
+                    <span className="flex-1 text-left">{opt.label}</span>
+                    <span className="font-display tabular-nums text-xs text-muted-foreground">{statusCounts[opt.value] || 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+          <div className="px-5 py-4 flex items-start">
+            <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Rating</span>
+          </div>
+          <div className="px-4 py-3">
+            <div className="space-y-1">
+              {RATING_TIER_OPTIONS.map(opt => {
+                const isChecked = draft.ratingTiers.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setDraft(prev => ({ ...prev, ratingTiers: toggleArray(prev.ratingTiers, opt.value) }))}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+                      isChecked ? "bg-eco-green-500/10 text-foreground" : "text-foreground hover:bg-muted/50"
+                    )}
+                    data-testid={`filter-rating-${opt.value}`}
+                  >
+                    <div className={cn(
+                      "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                      isChecked ? "bg-eco-green-500 border-eco-green-500" : "border-neutral-teal-700"
+                    )}>
+                      {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+                    </div>
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: opt.color }} />
+                    <span className="flex-1 text-left">{opt.label}</span>
+                    <span className="font-display tabular-nums text-xs text-muted-foreground">{ratingTierCounts[opt.value] || 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+          <div className="px-5 py-4 flex items-start">
+            <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">City</span>
+          </div>
+          <div className="px-4 py-3 max-h-[176px] overflow-y-auto scrollbar-thin">
+            <div className="space-y-1">
+              {cityCounts.map(opt => {
+                const isChecked = draft.cities.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setDraft(prev => ({ ...prev, cities: toggleArray(prev.cities, opt.value) }))}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+                      isChecked ? "bg-eco-green-500/10 text-foreground" : "text-foreground hover:bg-muted/50"
+                    )}
+                    data-testid={`filter-city-${opt.value}`}
+                  >
+                    <div className={cn(
+                      "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                      isChecked ? "bg-eco-green-500 border-eco-green-500" : "border-neutral-teal-700"
+                    )}>
+                      {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+                    </div>
+                    <span className="flex-1 text-left">{opt.value}</span>
+                    <span className="font-display tabular-nums text-xs text-muted-foreground">{opt.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-[160px_1fr]">
+          <div className="px-5 py-4 flex items-start">
+            <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Type</span>
+          </div>
+          <div className="px-4 py-3">
+            <div className="space-y-1">
+              {TYPE_FILTER_OPTIONS.map(opt => {
+                const isChecked = draft.types.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setDraft(prev => ({ ...prev, types: toggleArray(prev.types, opt.value) }))}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
+                      isChecked ? "bg-eco-green-500/10 text-foreground" : "text-foreground hover:bg-muted/50"
+                    )}
+                    data-testid={`filter-type-${opt.value}`}
+                  >
+                    <div className={cn(
+                      "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                      isChecked ? "bg-eco-green-500 border-eco-green-500" : "border-neutral-teal-700"
+                    )}>
+                      {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
+                    </div>
+                    <span className="flex-1 text-left">{opt.label}</span>
+                    <span className="font-display tabular-nums text-xs text-muted-foreground">{typeCounts[opt.value] || 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-6 py-4 border-t border-neutral-teal-800/50 flex items-center justify-between">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => { onReset(); }}
+          className="text-muted-foreground hover:text-foreground"
+          data-testid="button-filter-reset"
+        >
+          Reset All
+        </Button>
+        <div className="flex items-center gap-3">
+          <span className="text-base text-muted-foreground font-display tabular-nums">
+            {matchCount} station{matchCount !== 1 ? 's' : ''}
+          </span>
+          <Button
+            size="sm"
+            onClick={() => onApply(draft)}
+            className="font-semibold px-5"
+            data-testid="button-filter-apply"
+          >
+            Apply
+          </Button>
+        </div>
+      </div>
+    </>
   );
 }
 
