@@ -458,11 +458,11 @@ export default function CPOStations() {
                 <thead>
                   <tr className="border-b border-border/50">
                     <SortableHeader label="Station" column="name" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <SortableHeader label="Rating" column="rating" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <SortableHeader label="Status" column="status" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <SortableHeader label="City" column="city" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <SortableHeader label="Points" column="points" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <SortableHeader label="Available" column="available" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <SortableHeader label="Rating" column="rating" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                   </tr>
                 </thead>
                 <tbody>
@@ -487,6 +487,15 @@ export default function CPOStations() {
                           </div>
                         </td>
                         <td className="p-4">
+                          <span
+                            className={cn("flex items-center gap-1 font-bold font-display tabular-nums", getRatingColor(parseFloat(station.rating)))}
+                            data-testid={`text-rating-${station.id}`}
+                          >
+                            {station.rating}
+                            <Star className="w-3.5 h-3.5" weight="duotone" />
+                          </span>
+                        </td>
+                        <td className="p-4">
                           <span className={cn(
                             "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
                             badge.className
@@ -501,16 +510,6 @@ export default function CPOStations() {
                             {station.availability.available}
                           </span>
                           <span className="text-neutral-teal-300">/{station.chargingPoints.total}</span>
-                        </td>
-                        <td className="p-4">
-                          <span
-                            className="inline-flex items-center gap-1 font-bold font-display tabular-nums"
-                            style={{ color: getRatingColorHex(parseFloat(station.rating)) }}
-                            data-testid={`text-rating-${station.id}`}
-                          >
-                            {station.rating}
-                            <Star className="w-3.5 h-3.5 relative top-[-1px]" weight="duotone" />
-                          </span>
                         </td>
                       </tr>
                     );
