@@ -930,33 +930,39 @@ func seedDriverComplianceLogs(db *gorm.DB) {
 
         vehicleIDs := buildVehicleIDMap(db)
 
+        now := time.Now()
+        daysAgo := func(d int, hour int) time.Time {
+                t := now.AddDate(0, 0, -d)
+                return time.Date(t.Year(), t.Month(), t.Day(), hour, (d*17)%60, 0, 0, t.Location())
+        }
+
         logs := []models.DriverComplianceLog{
-                {UserID: 4, VehicleID: vehicleIDs["VH001"], RecommendationID: "REC001", CostDifference: 170, ComplianceStatus: "non_compliant", Reason: declineReasons[0]},
-                {UserID: 6, VehicleID: vehicleIDs["VH005"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver followed AI recommendation for off-peak charging"},
-                {UserID: 7, VehicleID: vehicleIDs["VH008"], RecommendationID: "REC005", CostDifference: -80, ComplianceStatus: "non_compliant", Reason: declineReasons[1]},
-                {UserID: 4, VehicleID: vehicleIDs["VH009"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Accepted backup station to avoid wait times"},
-                {UserID: 5, VehicleID: vehicleIDs["VH002"], RecommendationID: "REC003", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-                {UserID: 4, VehicleID: vehicleIDs["VH001"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-                {UserID: 8, VehicleID: vehicleIDs["VH010"], RecommendationID: "REC002", CostDifference: 120, ComplianceStatus: "non_compliant", Reason: declineReasons[2]},
-                {UserID: 4, VehicleID: vehicleIDs["VH012"], RecommendationID: "REC001", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-                {UserID: 5, VehicleID: vehicleIDs["VH014"], RecommendationID: "REC003", CostDifference: 95, ComplianceStatus: "non_compliant", Reason: declineReasons[3]},
-                {UserID: 6, VehicleID: vehicleIDs["VH015"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Efficient charging session completed as planned"},
-                {UserID: 7, VehicleID: vehicleIDs["VH016"], RecommendationID: "REC005", CostDifference: 150, ComplianceStatus: "non_compliant", Reason: declineReasons[4]},
-                {UserID: 8, VehicleID: vehicleIDs["VH017"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-                {UserID: 4, VehicleID: vehicleIDs["VH006"], RecommendationID: "REC001", CostDifference: 210, ComplianceStatus: "non_compliant", Reason: declineReasons[5]},
-                {UserID: 5, VehicleID: vehicleIDs["VH007"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver switched to off-peak charging successfully"},
-                {UserID: 6, VehicleID: vehicleIDs["VH003"], RecommendationID: "REC001", CostDifference: 140, ComplianceStatus: "non_compliant", Reason: declineReasons[6]},
-                {UserID: 7, VehicleID: vehicleIDs["VH004"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-                {UserID: 8, VehicleID: vehicleIDs["VH011"], RecommendationID: "REC003", CostDifference: 110, ComplianceStatus: "non_compliant", Reason: declineReasons[7]},
-                {UserID: 4, VehicleID: vehicleIDs["VH013"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Compliance confirmed for eco-mode charging"},
-                {UserID: 5, VehicleID: vehicleIDs["VH018"], RecommendationID: "REC005", CostDifference: 185, ComplianceStatus: "non_compliant", Reason: declineReasons[8]},
-                {UserID: 6, VehicleID: vehicleIDs["VH019"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-                {UserID: 7, VehicleID: vehicleIDs["VH020"], RecommendationID: "REC001", CostDifference: 90, ComplianceStatus: "non_compliant", Reason: declineReasons[9]},
-                {UserID: 8, VehicleID: vehicleIDs["VH021"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Successfully migrated to green energy source during peak"},
-                {UserID: 4, VehicleID: vehicleIDs["VH005"], RecommendationID: "REC003", CostDifference: 130, ComplianceStatus: "non_compliant", Reason: declineReasons[0]},
-                {UserID: 5, VehicleID: vehicleIDs["VH001"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "pending", Reason: ""},
-                {UserID: 6, VehicleID: vehicleIDs["VH008"], RecommendationID: "REC005", CostDifference: -50, ComplianceStatus: "non_compliant", Reason: declineReasons[1]},
-                {UserID: 7, VehicleID: vehicleIDs["VH009"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Optimized charging schedule followed accurately"},
+                {UserID: 4, VehicleID: vehicleIDs["VH001"], RecommendationID: "REC001", CostDifference: 170, ComplianceStatus: "non_compliant", Reason: declineReasons[0], CreatedAt: daysAgo(0, 8)},
+                {UserID: 6, VehicleID: vehicleIDs["VH005"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver followed AI recommendation for off-peak charging", CreatedAt: daysAgo(1, 10)},
+                {UserID: 7, VehicleID: vehicleIDs["VH008"], RecommendationID: "REC005", CostDifference: -80, ComplianceStatus: "non_compliant", Reason: declineReasons[1], CreatedAt: daysAgo(2, 14)},
+                {UserID: 4, VehicleID: vehicleIDs["VH009"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Accepted backup station to avoid wait times", CreatedAt: daysAgo(3, 9)},
+                {UserID: 5, VehicleID: vehicleIDs["VH002"], RecommendationID: "REC003", CostDifference: 0, ComplianceStatus: "pending", Reason: "", CreatedAt: daysAgo(4, 16)},
+                {UserID: 4, VehicleID: vehicleIDs["VH001"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: "", CreatedAt: daysAgo(5, 11)},
+                {UserID: 8, VehicleID: vehicleIDs["VH010"], RecommendationID: "REC002", CostDifference: 120, ComplianceStatus: "non_compliant", Reason: declineReasons[2], CreatedAt: daysAgo(7, 13)},
+                {UserID: 4, VehicleID: vehicleIDs["VH012"], RecommendationID: "REC001", CostDifference: 0, ComplianceStatus: "pending", Reason: "", CreatedAt: daysAgo(10, 7)},
+                {UserID: 5, VehicleID: vehicleIDs["VH014"], RecommendationID: "REC003", CostDifference: 95, ComplianceStatus: "non_compliant", Reason: declineReasons[3], CreatedAt: daysAgo(14, 15)},
+                {UserID: 6, VehicleID: vehicleIDs["VH015"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Efficient charging session completed as planned", CreatedAt: daysAgo(18, 12)},
+                {UserID: 7, VehicleID: vehicleIDs["VH016"], RecommendationID: "REC005", CostDifference: 150, ComplianceStatus: "non_compliant", Reason: declineReasons[4], CreatedAt: daysAgo(22, 8)},
+                {UserID: 8, VehicleID: vehicleIDs["VH017"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: "", CreatedAt: daysAgo(25, 17)},
+                {UserID: 4, VehicleID: vehicleIDs["VH006"], RecommendationID: "REC001", CostDifference: 210, ComplianceStatus: "non_compliant", Reason: declineReasons[5], CreatedAt: daysAgo(30, 10)},
+                {UserID: 5, VehicleID: vehicleIDs["VH007"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Driver switched to off-peak charging successfully", CreatedAt: daysAgo(35, 14)},
+                {UserID: 6, VehicleID: vehicleIDs["VH003"], RecommendationID: "REC001", CostDifference: 140, ComplianceStatus: "non_compliant", Reason: declineReasons[6], CreatedAt: daysAgo(40, 9)},
+                {UserID: 7, VehicleID: vehicleIDs["VH004"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "pending", Reason: "", CreatedAt: daysAgo(45, 11)},
+                {UserID: 8, VehicleID: vehicleIDs["VH011"], RecommendationID: "REC003", CostDifference: 110, ComplianceStatus: "non_compliant", Reason: declineReasons[7], CreatedAt: daysAgo(50, 16)},
+                {UserID: 4, VehicleID: vehicleIDs["VH013"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Compliance confirmed for eco-mode charging", CreatedAt: daysAgo(55, 13)},
+                {UserID: 5, VehicleID: vehicleIDs["VH018"], RecommendationID: "REC005", CostDifference: 185, ComplianceStatus: "non_compliant", Reason: declineReasons[8], CreatedAt: daysAgo(60, 7)},
+                {UserID: 6, VehicleID: vehicleIDs["VH019"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "pending", Reason: "", CreatedAt: daysAgo(65, 15)},
+                {UserID: 7, VehicleID: vehicleIDs["VH020"], RecommendationID: "REC001", CostDifference: 90, ComplianceStatus: "non_compliant", Reason: declineReasons[9], CreatedAt: daysAgo(70, 12)},
+                {UserID: 8, VehicleID: vehicleIDs["VH021"], RecommendationID: "REC002", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Successfully migrated to green energy source during peak", CreatedAt: daysAgo(75, 8)},
+                {UserID: 4, VehicleID: vehicleIDs["VH005"], RecommendationID: "REC003", CostDifference: 130, ComplianceStatus: "non_compliant", Reason: declineReasons[0], CreatedAt: daysAgo(80, 10)},
+                {UserID: 5, VehicleID: vehicleIDs["VH001"], RecommendationID: "REC004", CostDifference: 0, ComplianceStatus: "pending", Reason: "", CreatedAt: daysAgo(85, 14)},
+                {UserID: 6, VehicleID: vehicleIDs["VH008"], RecommendationID: "REC005", CostDifference: -50, ComplianceStatus: "non_compliant", Reason: declineReasons[1], CreatedAt: daysAgo(88, 9)},
+                {UserID: 7, VehicleID: vehicleIDs["VH009"], RecommendationID: "REC006", CostDifference: 0, ComplianceStatus: "compliant", Reason: "Optimized charging schedule followed accurately", CreatedAt: daysAgo(90, 11)},
         }
         if err := db.Create(&logs).Error; err != nil {
                 log.Printf("Error seeding driver compliance logs: %v", err)
