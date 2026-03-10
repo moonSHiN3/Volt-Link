@@ -15,6 +15,7 @@ import {
   ArrowDown as PhArrowDown,
   ArrowsDownUp as PhArrowsDownUp,
   Plug,
+  Star,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -34,13 +35,19 @@ const statusBadgeConfig: Record<string, { label: string; className: string }> = 
   maintenance: { label: 'Maintenance', className: 'bg-volt-warning/15 text-volt-warning border-volt-warning/20' },
 };
 
-function getUtilizationColor(utilization: number): string {
-  if (utilization >= 80) return '#04eaaa';
-  if (utilization >= 50) return '#10a6de';
-  return '#f97316';
+function getRatingColor(rating: number): string {
+  if (rating >= 4.0) return 'text-eco-green-500';
+  if (rating >= 3.0) return 'text-volt-warning';
+  return 'text-volt-warning-red';
 }
 
-type SortColumn = 'name' | 'status' | 'city' | 'points' | 'available' | 'utilization';
+function getRatingColorHex(rating: number): string {
+  if (rating >= 4.0) return '#04eaaa';
+  if (rating >= 3.0) return '#f97316';
+  return '#ff4444';
+}
+
+type SortColumn = 'name' | 'status' | 'city' | 'points' | 'available' | 'rating';
 type SortDirection = 'asc' | 'desc';
 
 function sortStations(stations: CPOStation[], column: SortColumn, direction: SortDirection): CPOStation[] {
@@ -62,8 +69,8 @@ function sortStations(stations: CPOStation[], column: SortColumn, direction: Sor
       case 'available':
         cmp = a.availability.available - b.availability.available;
         break;
-      case 'utilization':
-        cmp = a.utilization - b.utilization;
+      case 'rating':
+        cmp = parseFloat(a.rating) - parseFloat(b.rating);
         break;
     }
     return direction === 'asc' ? cmp : -cmp;
@@ -386,16 +393,16 @@ export default function CPOStations() {
                       </div>
                     </div>
                     <span
-                      className="text-2xl font-bold font-display tabular-nums"
-                      style={{ color: getUtilizationColor(station.utilization) }}
-                      data-testid={`text-utilization-${station.id}`}
+                      className={cn("flex items-center gap-1 text-2xl font-bold font-display tabular-nums", getRatingColor(parseFloat(station.rating)))}
+                      data-testid={`text-rating-${station.id}`}
                     >
-                      {station.utilization}%
+                      {station.rating}
+                      <Star className="w-4 h-4" weight="duotone" />
                     </span>
                   </div>
 
                   <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
-                    <span className="text-sm text-neutral-teal-300">Utilization</span>
+                    <span className="text-sm text-neutral-teal-300">Rating</span>
                     <span
                       className={cn(
                         "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
@@ -455,7 +462,7 @@ export default function CPOStations() {
                     <SortableHeader label="City" column="city" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <SortableHeader label="Points" column="points" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     <SortableHeader label="Available" column="available" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                    <SortableHeader label="Utilization" column="utilization" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                    <SortableHeader label="Rating" column="rating" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                   </tr>
                 </thead>
                 <tbody>
@@ -497,10 +504,12 @@ export default function CPOStations() {
                         </td>
                         <td className="p-4">
                           <span
-                            className="font-bold font-display tabular-nums"
-                            style={{ color: getUtilizationColor(station.utilization) }}
+                            className="inline-flex items-center gap-1 font-bold font-display tabular-nums"
+                            style={{ color: getRatingColorHex(parseFloat(station.rating)) }}
+                            data-testid={`text-rating-${station.id}`}
                           >
-                            {station.utilization}%
+                            {station.rating}
+                            <Star className="w-3.5 h-3.5 relative top-[-1px]" weight="duotone" />
                           </span>
                         </td>
                       </tr>
