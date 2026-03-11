@@ -19,7 +19,7 @@ export default function Charging() {
   useDocumentTitle("Charging Sessions");
   usePageEnter();
 
-  const { data: response } = useVehicles(1, 1000);
+  const { data: response } = useVehicles('FLEET001', 1, 1000);
   const vehicles = response?.data || [];
   const { data: sessions = [], isLoading } = useSessions();
 

@@ -260,7 +260,7 @@ export default function FleetLogs() {
   const fleetId = 'FLEET001';
 
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics(fleetId);
-  const { data: vehiclesResponse } = useVehicles(1, 1000);
+  const { data: vehiclesResponse } = useVehicles(fleetId, 1, 1000);
   const dateParams = useMemo(() => {
     if (dateFilter === 'all-time') return { startDate: undefined, endDate: undefined };
     if (dateFilter === 'custom') {
@@ -350,10 +350,7 @@ export default function FleetLogs() {
     { enabled: comparisonParams !== null }
   );
 
-  const fleetVehicles = useMemo(() => {
-    const all = vehiclesResponse?.data || [];
-    return all.filter(v => v.fleetId === fleetId);
-  }, [vehiclesResponse, fleetId]);
+  const fleetVehicles = useMemo(() => vehiclesResponse?.data || [], [vehiclesResponse]);
 
   const efficiencyByMake = useMemo(() => {
     if (!sessionsData || sessionsData.length === 0) {

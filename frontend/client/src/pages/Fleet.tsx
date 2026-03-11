@@ -439,8 +439,8 @@ export default function Fleet() {
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [fleetFilters, setFleetFilters] = useState<FleetFilters>(getInitialFilters);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
-  const { data: response } = useVehicles(currentPage, ITEMS_PER_PAGE);
-  const { data: allResponse } = useVehicles(1, 200);
+  const { data: response } = useVehicles('FLEET001', currentPage, ITEMS_PER_PAGE);
+  const { data: allResponse } = useVehicles('FLEET001', 1, 200);
 
   const mockVehiclesExtended = response?.data || [];
   const allVehicles = allResponse?.data || [];

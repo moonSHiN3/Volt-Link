@@ -128,30 +128,6 @@ func TestGetAllDiscomCredits_Success(t *testing.T) {
 	}
 }
 
-func TestEnergyCreditAccountsHandlers_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-
-	user := models.User{Name: "ec-user", Email: "ec-user@test.com", Role: "driver"}
-	database.DB.Create(&user)
-	acc := models.EnergyCreditAccount{UserID: user.ID, CurrentBalance: 42}
-	database.DB.Create(&acc)
-
-	// List
-	cList, wList := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/energy-credit-accounts", map[string]string{"page": "1"})
-	handlers.GetEnergyCreditAccounts(cList)
-	if wList.Code != http.StatusOK {
-		t.Fatalf("expected 200 for list, got %d body=%s", wList.Code, wList.Body.String())
-	}
-
-	// Get by id
-	cGet, wGet := helpers.NewGinTestContext(http.MethodGet, "/api/v1/energy-credit-accounts/id", nil)
-	cGet.Params = gin.Params{{Key: "id", Value: acc.ID}}
-	handlers.GetEnergyCreditAccount(cGet)
-	if wGet.Code != http.StatusOK {
-		t.Fatalf("expected 200 for get, got %d body=%s", wGet.Code, wGet.Body.String())
-	}
-}
-
 func TestCpoAnalyticsEndpoints_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
 

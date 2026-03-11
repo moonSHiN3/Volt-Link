@@ -7,11 +7,11 @@ import type {
   Fleet
 } from '@/shared/types';
 
-export function useVehicles(page: number = 1, pageSize: number = 20, status?: string) {
+export function useVehicles(fleetId: string = 'FLEET001', page: number = 1, pageSize: number = 20, status?: string) {
   return useQuery<PaginatedResponse<Vehicle>>({
-    queryKey: ['/api/v1/vehicles', page, pageSize, status],
+    queryKey: ['/api/v1/fleets', fleetId, 'vehicles', page, pageSize, status],
     queryFn: async () => {
-      let url = `/api/v1/vehicles?page=${page}&page_size=${pageSize}`;
+      let url = `/api/v1/fleets/${fleetId}/vehicles?page=${page}&page_size=${pageSize}`;
       if (status && status !== 'all') {
         url += `&status=${status}`;
       }
@@ -235,28 +235,6 @@ export function useFleetAnalytics(fleetId: string = 'FLEET001') {
   return useQuery<FleetAnalytics>({
     queryKey: ['/api/v1/fleets', fleetId, 'analytics'],
     select: (data: any) => mapFleetAnalytics(data),
-  });
-}
-
-export function useActionRecommendations(fleetId: string = 'FLEET001') {
-  return useQuery<any[]>({
-    queryKey: ['/api/v1/fleets', fleetId, 'action-recommendations'],
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/fleets/${fleetId}/action-recommendations`);
-      if (!res.ok) throw new Error('Failed to fetch action recommendations');
-      return res.json();
-    },
-    select: (res: any) => (res?.data || []).map((item: any) => ({
-      ...item,
-      id: item.id,
-      priority: item.priority,
-      type: item.type,
-      vehicleId: item.vehicleId,
-      title: item.title,
-      description: item.description,
-      context: item.contextDataObj?.context || item.contextData || "",
-      actions: item.actions || [],
-    })),
   });
 }
 

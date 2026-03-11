@@ -59,9 +59,6 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/fleets/:id/alerts", handlers.GetAlerts)
 		v1.PATCH("/fleets/:id/alerts/:alert_id/read", handlers.MarkAlertRead)
 		v1.PATCH("/fleets/:id/alerts/read-all", handlers.MarkAllAlertsRead)
-		v1.GET("/fleets/:id/action-recommendations", handlers.GetFleetActionRecommendations)
-		v1.POST("/fleets/:id/action-recommendations", handlers.CreateFleetActionRecommendation)
-
 		// Fleet ONDC Credits Dashboard
 		v1.GET("/fleets/:id/credits/overview", handlers.GetCreditsOverview)
 		v1.GET("/fleets/:id/credits/earnings", handlers.GetCreditsEarnings)
@@ -116,15 +113,10 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/sessions", handlers.GetSessions)
 		v1.GET("/sessions/:id", handlers.GetSession)
 		v1.POST("/sessions", handlers.CreateSession)
-		v1.PATCH("/sessions/:id", handlers.UpdateSession)
+		v1.PATCH("/sessions/:id/start", handlers.UpdateSession)
 		v1.PATCH("/sessions/:id/stop", handlers.StopSession)
 
 		v1.GET("/energy-sources", handlers.GetEnergySources)
-		v1.GET("/energy-sources/:id", handlers.GetEnergySource)
-		v1.POST("/energy-sources", handlers.CreateEnergySource)
-
-		v1.GET("/energy-credit-accounts", handlers.GetEnergyCreditAccounts)
-		v1.GET("/energy-credit-accounts/:id", handlers.GetEnergyCreditAccount)
 
 		v1.GET("/credits/fleet-balances", handlers.GetAllFleetCreditBalances)
 

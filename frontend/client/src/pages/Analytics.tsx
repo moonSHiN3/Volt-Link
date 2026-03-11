@@ -30,7 +30,7 @@ export default function Analytics() {
   useDocumentTitle("Analytics");
   usePageEnter();
 
-  const { data: response, isLoading: vehiclesLoading } = useVehicles(1, 1000);
+  const { data: response, isLoading: vehiclesLoading } = useVehicles('FLEET001', 1, 1000);
   const vehicles = response?.data || [];
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics();
   const { data: mockCostData = [] } = useCosts();

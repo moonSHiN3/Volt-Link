@@ -431,7 +431,7 @@ export default function FleetStatus() {
     return () => clearInterval(timer);
   }, []);
 
-  const { data: response, isLoading: vehiclesLoading } = useVehicles(1, 1000);
+  const { data: response, isLoading: vehiclesLoading } = useVehicles('FLEET001', 1, 1000);
   const vehicles = response?.data || [];
   const { data: stations = [], isLoading: stationsLoading } = useChargingStations();
 

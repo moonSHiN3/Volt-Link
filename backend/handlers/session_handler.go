@@ -325,7 +325,7 @@ func StopSession(c *gin.Context) {
 }
 
 // UpdateSession godoc
-// @Summary Update a session
+// @Summary Start/update a session
 // @Description Update mutable fields of a session (currently status only). Use /sessions/{id}/stop for lifecycle completion.
 // @Tags sessions
 // @Accept json
@@ -336,7 +336,7 @@ func StopSession(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /sessions/{id} [patch]
+// @Router /sessions/{id}/start [patch]
 func UpdateSession(c *gin.Context) {
 	id := c.Param("id")
 

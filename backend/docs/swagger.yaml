@@ -341,40 +341,6 @@ definitions:
       vehicle_id:
         type: integer
     type: object
-  models.ActionRecommendation:
-    properties:
-      context_data:
-        type: string
-      created_at:
-        type: string
-      description:
-        type: string
-      fleet:
-        allOf:
-        - $ref: '#/definitions/models.Fleet'
-        description: Relationships
-      fleet_id:
-        type: string
-      id:
-        type: string
-      priority:
-        description: '''urgent'', ''today'', ''normal'''
-        type: string
-      status:
-        description: '''pending'', ''completed'', ''dismissed'''
-        type: string
-      title:
-        type: string
-      type:
-        type: string
-      updated_at:
-        type: string
-      vehicle:
-        $ref: '#/definitions/models.Vehicle'
-      vehicle_id:
-        description: Optional, if the action is specific to a vehicle
-        type: integer
-    type: object
   models.Booking:
     properties:
       booking_time:
@@ -2560,68 +2526,6 @@ paths:
       summary: Get all DISCOM revenue records
       tags:
       - discom
-  /energy-credit-accounts:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a list of energy credit accounts
-      parameters:
-      - default: 1
-        description: Page number
-        in: query
-        name: page
-        type: integer
-      - default: 20
-        description: Page size
-        in: query
-        name: page_size
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.PaginatedResponse'
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Energy Credit Accounts
-      tags:
-      - credits
-  /energy-credit-accounts/{id}:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a specific energy credit account by its ID
-      parameters:
-      - description: Energy Credit Account ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.EnergyCreditAccount'
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Energy Credit Account by ID
-      tags:
-      - credits
   /energy-sources:
     get:
       consumes:
@@ -2655,68 +2559,6 @@ paths:
             additionalProperties: true
             type: object
       summary: Get all Energy Sources
-      tags:
-      - discom
-    post:
-      consumes:
-      - application/json
-      description: Create a new energy source
-      parameters:
-      - description: Energy Source object
-        in: body
-        name: source
-        required: true
-        schema:
-          $ref: '#/definitions/models.EnergySource'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/models.EnergySource'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Create an Energy Source
-      tags:
-      - discom
-  /energy-sources/{id}:
-    get:
-      consumes:
-      - application/json
-      description: Retrieve a specific energy source by its ID
-      parameters:
-      - description: Energy Source ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/models.EnergySource'
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get Energy Source by ID
       tags:
       - discom
   /fleets:
@@ -2887,85 +2729,6 @@ paths:
               type: string
             type: object
       summary: Update a fleet
-      tags:
-      - fleet
-  /fleets/{id}/action-recommendations:
-    get:
-      consumes:
-      - application/json
-      description: Get a list of actionable insights/recommendations for a fleet
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - default: 1
-        description: Page number
-        in: query
-        name: page
-        type: integer
-      - default: 20
-        description: Page size
-        in: query
-        name: page_size
-        type: integer
-      - description: Filter by status
-        in: query
-        name: status
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.PaginatedResponse'
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: List fleet action recommendations
-      tags:
-      - fleet
-    post:
-      consumes:
-      - application/json
-      description: Creates a new actionable recommendation for a fleet
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Recommendation details
-        in: body
-        name: recommendation
-        required: true
-        schema:
-          $ref: '#/definitions/models.ActionRecommendation'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/models.ActionRecommendation'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Create an action recommendation
       tags:
       - fleet
   /fleets/{id}/alerts:
@@ -3831,6 +3594,7 @@ paths:
       summary: Get a session
       tags:
       - sessions
+  /sessions/{id}/start:
     patch:
       consumes:
       - application/json
@@ -3873,7 +3637,7 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Update a session
+      summary: Start/update a session
       tags:
       - sessions
   /sessions/{id}/stop:

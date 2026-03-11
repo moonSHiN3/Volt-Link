@@ -186,7 +186,7 @@ func TestUpdateSession_Success(t *testing.T) {
 	database.DB.Create(&session)
 
 	body := []byte(`{"status": "completed"}`)
-	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-1", body)
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-1/start", body)
 	c.Params = gin.Params{{Key: "id", Value: "SES-UPD-1"}}
 
 	handlers.UpdateSession(c)
@@ -213,7 +213,7 @@ func TestUpdateSession_NoFieldsToUpdate(t *testing.T) {
 
 	// Empty JSON object → no fields set on UpdateSessionRequest
 	body := []byte(`{}`)
-	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-NONE", body)
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-NONE/start", body)
 	c.Params = gin.Params{{Key: "id", Value: "SES-UPD-NONE"}}
 
 	handlers.UpdateSession(c)

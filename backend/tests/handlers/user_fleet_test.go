@@ -668,20 +668,6 @@ func TestGetEnergySources_Success(t *testing.T) {
 	}
 }
 
-func TestGetEnergySource_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	database.DB.Create(&models.EnergySource{ID: "ES-TEST", Name: "Solar", Category: "renewable", IsActive: true})
-
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/energy-sources/ES-TEST", nil)
-	c.Params = gin.Params{{Key: "id", Value: "ES-TEST"}}
-
-	handlers.GetEnergySource(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
 func TestGetAlerts_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
 	user := models.User{Name: "fm-a", Email: "fm-a@test.com", Role: "admin"}
@@ -788,18 +774,6 @@ func TestGetVehicle_Success(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestCreateEnergySource_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	body := []byte(`{"id": "ES-NEW", "name": "Wind Test", "category": "renewable", "carbon_intensity": 0.02, "is_active": true}`)
-	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/energy-sources", body)
-
-	handlers.CreateEnergySource(c)
-
-	if w.Code != http.StatusCreated {
-		t.Fatalf("expected 201, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 

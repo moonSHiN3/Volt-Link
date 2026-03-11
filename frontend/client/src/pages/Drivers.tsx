@@ -193,7 +193,7 @@ export default function Drivers() {
   const [filterModalOpen, setFilterModalOpen] = useState(false);
 
   const { data: apiDrivers = [], isLoading: driversLoading } = useDrivers();
-  const { data: response } = useVehicles(1, 1000);
+  const { data: response } = useVehicles('FLEET001', 1, 1000);
   const vehicles = response?.data || [];
 
   const drivers: DriverData[] = useMemo(() => apiDrivers.map((d: any, index: number) => {
