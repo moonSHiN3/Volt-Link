@@ -211,17 +211,32 @@ export function createChartTooltip(
   valueFormatter?: (value: number) => string,
   colors?: string[],
   colorIndexMap?: Record<string, number>,
+  placement?: 'default' | 'donut',
 ) {
   return function TremorChartTooltip({ active, payload, label }: ChartTooltipProps) {
+    let offsetStyle: React.CSSProperties | undefined;
+
+    if (placement === 'donut' && active && payload?.[0]?.payload) {
+      const seg = payload[0].payload as Record<string, unknown>;
+      const midAngle = (seg.midAngle as number) ?? 0;
+      const isRight = midAngle < 90 || midAngle > 270;
+      offsetStyle = {
+        transform: `translateX(${isRight ? 60 : -60}px)`,
+        pointerEvents: 'none' as const,
+      };
+    }
+
     return (
-      <ChartTooltip
-        active={active}
-        payload={payload}
-        label={label}
-        valueFormatter={valueFormatter}
-        colors={colors}
-        colorIndexMap={colorIndexMap}
-      />
+      <div style={offsetStyle}>
+        <ChartTooltip
+          active={active}
+          payload={payload}
+          label={label}
+          valueFormatter={valueFormatter}
+          colors={colors}
+          colorIndexMap={colorIndexMap}
+        />
+      </div>
     );
   };
 }

@@ -354,7 +354,7 @@ export default function StationPerformance() {
               index="name"
               colors={["emerald", "cyan"]}
               showLabel={false}
-              customTooltip={createChartTooltip((v) => `${v} bookings`, ["emerald", "cyan"])}
+              customTooltip={createChartTooltip((v) => `${v} bookings`, ["emerald", "cyan"], undefined, 'donut')}
             />
             <div className="space-y-4 flex-1">
               {pieData.map((item, idx) => (

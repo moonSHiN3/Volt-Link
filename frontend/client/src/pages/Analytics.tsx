@@ -148,7 +148,7 @@ export default function Analytics() {
                     showTooltip={true}
                     showLabel={false}
                     className="h-[200px] w-[200px]"
-                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap)}
+                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, 'donut')}
                   />
                 </div>
                 <div className="space-y-4 flex-1">

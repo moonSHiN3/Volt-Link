@@ -107,7 +107,7 @@ export default function DiscomCredits() {
                             colors={["emerald", "cyan", "amber", "violet"]}
                             valueFormatter={(v) => `${v.toFixed(2)} CR`}
                             className="h-full"
-                            customTooltip={createChartTooltip((v) => `${v.toFixed(2)} CR`, ["emerald", "cyan", "amber", "violet"])}
+                            customTooltip={createChartTooltip((v) => `${v.toFixed(2)} CR`, ["emerald", "cyan", "amber", "violet"], undefined, 'donut')}
                         />
                     </CardContent>
                 </Card>
