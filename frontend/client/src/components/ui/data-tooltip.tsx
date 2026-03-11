@@ -211,9 +211,10 @@ export function createChartTooltip(
   valueFormatter?: (value: number) => string,
   colors?: string[],
   colorIndexMap?: Record<string, number>,
+  offset?: { x: number; y: number },
 ) {
   return function TremorChartTooltip({ active, payload, label }: ChartTooltipProps) {
-    return (
+    const tooltip = (
       <ChartTooltip
         active={active}
         payload={payload}
@@ -223,5 +224,13 @@ export function createChartTooltip(
         colorIndexMap={colorIndexMap}
       />
     );
+    if (offset) {
+      return (
+        <div style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}>
+          {tooltip}
+        </div>
+      );
+    }
+    return tooltip;
   };
 }

@@ -137,7 +137,7 @@ export default function Analytics() {
                 </p>
               </div>
               <div className="flex items-center gap-8">
-                <div className="h-[200px] w-[200px] donut-chart-wrapper">
+                <div className="h-[200px] w-[200px]">
                   <DonutChart
                     data={statusData}
                     category="value"
@@ -148,7 +148,7 @@ export default function Analytics() {
                     showTooltip={true}
                     showLabel={false}
                     className="h-[200px] w-[200px]"
-                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap)}
+                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
                   />
                 </div>
                 <div className="space-y-4 flex-1">

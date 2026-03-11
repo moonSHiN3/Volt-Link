@@ -99,7 +99,7 @@ export default function DiscomCredits() {
                         <CardTitle>Credit Distribution</CardTitle>
                         <CardDescription>Total Aggregate: {totalCredits.toFixed(2)} CR</CardDescription>
                     </CardHeader>
-                    <CardContent className="h-[350px] donut-chart-wrapper">
+                    <CardContent className="h-[350px]">
                         <DonutChart
                             data={chartData}
                             category="value"
@@ -107,7 +107,7 @@ export default function DiscomCredits() {
                             colors={["emerald", "cyan", "amber", "violet"]}
                             valueFormatter={(v) => `${v.toFixed(2)} CR`}
                             className="h-full"
-                            customTooltip={createChartTooltip((v) => `${v.toFixed(2)} CR`, ["emerald", "cyan", "amber", "violet"])}
+                            customTooltip={createChartTooltip((v) => `${v.toFixed(2)} CR`, ["emerald", "cyan", "amber", "violet"], undefined, { x: 40, y: -20 })}
                         />
                     </CardContent>
                 </Card>
