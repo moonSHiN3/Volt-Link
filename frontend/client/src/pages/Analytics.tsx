@@ -193,7 +193,7 @@ export default function Analytics() {
                     customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
                   />
                 </div>
-                <div className="space-y-4 pb-2 w-[180px]">
+                <div className="space-y-4 pb-2 w-[180px] ml-auto">
                   {statusData.map((item) => (
                     <div key={item.name} className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
