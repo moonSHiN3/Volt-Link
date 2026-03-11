@@ -1011,11 +1011,11 @@ export default function FleetLogs() {
                 data={efficiencyByMake}
                 index="make"
                 categories={['Avg. Efficiency']}
-                colors={['cyan']}
+                colors={['emerald']}
                 yAxisWidth={100}
                 valueFormatter={(v) => `${v} km/kWh`}
                 showAnimation={true}
-                customTooltip={createChartTooltip((v) => `${v} km/kWh`, ['cyan'])}
+                customTooltip={createChartTooltip((v) => `${v} km/kWh`, ['emerald'])}
               />
             ) : (
               <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
