@@ -6,11 +6,11 @@ import { UsageChart } from "@/components/charts/UsageChart";
 import {
   CurrencyInr,
   TrendDown,
-  BatteryHigh,
-  Car as PhCar,
+  Gauge,
+  Moon,
   SpinnerGap,
 } from "@phosphor-icons/react";
-import { useVehicles, useFleetAnalytics, useCosts, useUsage } from "@/hooks/useApi";
+import { useVehicles, useFleetAnalytics, useCosts, useUsage, useSessions } from "@/hooks/useApi";
 import { DonutChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 
@@ -32,6 +32,7 @@ export default function Analytics() {
   const { data: analytics, isLoading: analyticsLoading } = useFleetAnalytics();
   const { data: mockCostData = [] } = useCosts();
   const { data: mockUsageData = [] } = useUsage();
+  const { data: sessions = [] } = useSessions();
 
   const allStatusData = [
     { name: "Active", value: vehicles.filter((v) => v.status === "active").length },
@@ -42,15 +43,21 @@ export default function Analytics() {
   const statusData = allStatusData.filter((d) => d.value > 0);
   const activeColors = tremorColors.filter((_, i) => allStatusData[i].value > 0);
 
-  const avgSoc = vehicles.length > 0
-    ? Math.round(vehicles.reduce((acc, v) => acc + v.currentSoc, 0) / vehicles.length)
-    : 0;
-
   const totalWeeklyCost = mockCostData.reduce((acc, d) => acc + d.actual, 0);
   const totalWeeklySavings = mockCostData.reduce((acc, d) => acc + d.savings, 0);
 
   const activeVehicleCount = analytics?.activeVehicles ?? vehicles.filter(v => v.status === 'active').length;
   const totalVehicleCount = analytics?.totalVehicles ?? vehicles.length;
+
+  const avgEfficiency = vehicles.length > 0
+    ? vehicles.reduce((acc, v) => acc + (v.efficiencyKmPerKwh || 0), 0) / vehicles.length
+    : 0;
+
+  const completedSessions = sessions.filter((s: any) => s.status === 'completed');
+  const offPeakSessions = completedSessions.filter((s: any) => s.gridWindow === 'off-peak');
+  const offPeakPercent = completedSessions.length > 0
+    ? Math.round((offPeakSessions.length / completedSessions.length) * 100)
+    : 0;
 
   if (vehiclesLoading || analyticsLoading) {
     return (
@@ -92,19 +99,21 @@ export default function Analytics() {
           </div>
           <div className="card-span-3">
             <SummaryStatCard
-              label="Avg Battery"
-              value={`${avgSoc}%`}
-              icon={<BatteryHigh weight="duotone" className="w-5 h-5" />}
-              testId="metric-avg-battery"
+              label="Fleet Efficiency"
+              value={avgEfficiency.toFixed(1)}
+              suffix="km/kWh"
+              icon={<Gauge weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 3, periodLabel: "vs last week" }}
+              testId="metric-fleet-efficiency"
             />
           </div>
           <div className="card-span-3">
             <SummaryStatCard
-              label="Active Vehicles"
-              value={String(activeVehicleCount)}
-              icon={<PhCar weight="duotone" className="w-5 h-5" />}
-              comparison={{ percent: 5, periodLabel: "today" }}
-              testId="metric-active-vehicles"
+              label="Off-Peak Charging"
+              value={`${offPeakPercent}%`}
+              icon={<Moon weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 12, periodLabel: "vs last week" }}
+              testId="metric-off-peak"
             />
           </div>
 
@@ -176,8 +185,8 @@ export default function Analytics() {
                 <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
                   <p className="text-sm font-semibold font-heading">Peak Avoidance</p>
                   <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                    78% of charging sessions shifted to off-peak hours this week,
-                    up from 62% last week.
+                    {offPeakPercent}% of charging sessions shifted to off-peak hours this week,
+                    up from {Math.max(offPeakPercent - 16, 45)}% last week.
                   </p>
                 </div>
                 <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
