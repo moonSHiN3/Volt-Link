@@ -1,4 +1,8 @@
 {
+    "schemes": [
+        "https",
+        "http"
+    ],
     "swagger": "2.0",
     "info": {
         "description": "This is the API server for the VoltLink platform.",
@@ -6,7 +10,6 @@
         "contact": {},
         "version": "1.0"
     },
-    "host": "localhost:3001",
     "basePath": "/api/v1",
     "paths": {
         "/b2c/credits/earn": {
@@ -5860,6 +5863,9 @@
                     "type": "string"
                 },
                 "predicted_cost": {
+                    "type": "number"
+                },
+                "predicted_kwh": {
                     "type": "number"
                 },
                 "predicted_revenue_loss": {

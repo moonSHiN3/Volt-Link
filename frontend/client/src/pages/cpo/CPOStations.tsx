@@ -30,8 +30,7 @@ import {
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
 import { useChargingStations } from '@/hooks/useApi';
-import type { ChargingStation } from '@/shared/types';
-import type { CPOStation } from '@/shared/mock-data-stations';
+import type { ChargingStation, CPOStation } from '@/shared/types';
 
 type ViewMode = 'grid' | 'list';
 

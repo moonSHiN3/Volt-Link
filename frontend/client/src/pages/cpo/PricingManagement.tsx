@@ -20,7 +20,7 @@ import {
 } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { useCpoPricingBase } from "@/hooks/useApi";
-import { calculateNewPricing } from "@/shared/mock-data-pricing";
+import { calculateNewPricing } from "@/shared/pricing-utils";
 
 type PricingMode = "bulk" | "per-station";
 

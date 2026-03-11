@@ -364,3 +364,31 @@ export interface FleetCreditApplication {
   business_rule: string;
   created_at: string;
 }
+
+export interface CPOStation {
+  id: string;
+  name: string;
+  location: {
+    address: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    coordinates: { lat: number; lng: number };
+  };
+  chargingPoints: {
+    total: number;
+    ac: number;
+    dc: number;
+  };
+  availability: {
+    available: number;
+    occupied: number;
+    offline: number;
+  };
+  utilization: number;
+  rating: string;
+  status: 'online' | 'offline' | 'maintenance';
+  type: 'public' | 'private';
+  amenities: string[];
+  connectorTypes: string[];
+}

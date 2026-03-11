@@ -320,6 +320,8 @@ definitions:
         type: string
       predicted_cost:
         type: number
+      predicted_kwh:
+        type: number
       predicted_revenue_loss:
         type: number
       predicted_wait_time:
@@ -1061,7 +1063,6 @@ definitions:
       zone:
         type: string
     type: object
-host: localhost:3001
 info:
   contact: {}
   description: This is the API server for the VoltLink platform.
@@ -4677,4 +4678,7 @@ paths:
       tags:
       - vehicle
       - sessions
+schemes:
+- https
+- http
 swagger: "2.0"

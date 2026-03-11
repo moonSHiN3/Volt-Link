@@ -23,7 +23,7 @@ import {
   Calendar,
   Clock,
 } from "@phosphor-icons/react";
-import type { CPOStation } from "@/shared/mock-data-stations";
+import type { CPOStation } from "@/shared/types";
 import { useChargingStations } from "@/hooks/useApi";
 
 type TabType = "details" | "performance" | "pricing" | "bookings";

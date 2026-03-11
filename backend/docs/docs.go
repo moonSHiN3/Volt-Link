@@ -5868,6 +5868,9 @@ const docTemplate = `{
                 "predicted_cost": {
                     "type": "number"
                 },
+                "predicted_kwh": {
+                    "type": "number"
+                },
                 "predicted_revenue_loss": {
                     "type": "number"
                 },
@@ -6993,9 +6996,9 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:3001",
+	Host:             "",
 	BasePath:         "/api/v1",
-	Schemes:          []string{},
+	Schemes:          []string{"https", "http"},
 	Title:            "VoltLink API",
 	Description:      "This is the API server for the VoltLink platform.",
 	InfoInstanceName: "swagger",

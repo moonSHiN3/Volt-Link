@@ -1,7 +1,7 @@
 // @title VoltLink API
 // @version 1.0
 // @description This is the API server for the VoltLink platform.
-// @host localhost:3001
+// @schemes https http
 // @BasePath /api/v1
 
 package main
