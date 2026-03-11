@@ -46,6 +46,13 @@ export default function Charging() {
   const vehicles = response?.data || [];
   const { data: sessions = [], isLoading } = useSessions();
 
+  const todayFilters = useMemo(() => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return { startDate: startOfToday.toISOString(), endDate: now.toISOString() };
+  }, []);
+  const { data: todaySessions = [] } = useFleetSessions('FLEET001', todayFilters);
+
   const yesterdayFilters = useMemo(() => {
     const now = new Date();
     const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
@@ -97,44 +104,58 @@ export default function Charging() {
     return Math.round(total);
   }, [completedSessions, activeSessions]);
 
-  const filteredYesterdaySessions = useMemo(() => {
+  const todayCompleted = useMemo(() => {
+    return todaySessions.filter((s: any) => s.status !== 'active');
+  }, [todaySessions]);
+
+  const yesterdayCompleted = useMemo(() => {
     return yesterdaySessions.filter((s: any) => s.status !== 'active');
   }, [yesterdaySessions]);
 
-  const prevSessionCount = filteredYesterdaySessions.length;
+  const todaySessionCount = todaySessions.length;
+  const prevSessionCount = yesterdaySessions.length;
+
+  const todayEnergyComp = useMemo(() => {
+    return Math.round(todaySessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0));
+  }, [todaySessions]);
 
   const prevTotalEnergy = useMemo(() => {
-    return Math.round(filteredYesterdaySessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0));
-  }, [filteredYesterdaySessions]);
+    return Math.round(yesterdaySessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0));
+  }, [yesterdaySessions]);
 
-  const prevAvgSessionTime = useMemo(() => {
-    const withTime = filteredYesterdaySessions.filter((s: any) => s.startTime && s.endTime);
+  const todayAvgTimeMinutes = useMemo(() => {
+    const withTime = todayCompleted.filter((s: any) => s.startTime);
     if (withTime.length === 0) return 0;
     const totalMinutes = withTime.reduce((acc: number, s: any) => {
       const start = new Date(s.startTime).getTime();
-      const end = new Date(s.endTime).getTime();
-      return acc + (end - start) / 60000;
+      const duration = (s.kwh || 0) * 3;
+      return acc + duration;
     }, 0);
     return totalMinutes / withTime.length;
-  }, [filteredYesterdaySessions]);
+  }, [todayCompleted]);
 
-  const avgSessionTimeMinutes = useMemo(() => {
-    const sessionsWithTime = completedSessions.filter((s: any) => s.startTime && s.endTime);
-    if (sessionsWithTime.length === 0) return 0;
-    const totalMinutes = sessionsWithTime.reduce((acc: number, s: any) => {
+  const prevAvgTimeMinutes = useMemo(() => {
+    const withTime = yesterdayCompleted.filter((s: any) => s.startTime);
+    if (withTime.length === 0) return 0;
+    const totalMinutes = withTime.reduce((acc: number, s: any) => {
       const start = new Date(s.startTime).getTime();
-      const end = new Date(s.endTime).getTime();
-      return acc + (end - start) / 60000;
+      const duration = (s.kwh || 0) * 3;
+      return acc + duration;
     }, 0);
-    return totalMinutes / sessionsWithTime.length;
-  }, [completedSessions]);
+    return totalMinutes / withTime.length;
+  }, [yesterdayCompleted]);
+
+  const todayCostComp = useMemo(() => {
+    return Math.round(todaySessions.reduce((acc: number, s: any) => acc + (s.totalCost || 0), 0));
+  }, [todaySessions]);
 
   const prevTotalCost = useMemo(() => {
-    return Math.round(filteredYesterdaySessions.reduce((acc: number, s: any) => acc + (s.totalCost || s.cost || 0), 0));
-  }, [filteredYesterdaySessions]);
+    return Math.round(yesterdaySessions.reduce((acc: number, s: any) => acc + (s.totalCost || 0), 0));
+  }, [yesterdaySessions]);
 
   function calcComparison(current: number, previous: number): { percent: number; periodLabel: string } | null {
     if (!yesterdayLoaded) return null;
+    if (previous === 0 && current === 0) return null;
     if (previous === 0) return null;
     const pct = ((current - previous) / previous) * 100;
     return { percent: pct, periodLabel: "vs yesterday" };
@@ -194,7 +215,7 @@ export default function Charging() {
                   label="Active Sessions"
                   value={String(activeSessions.length || (selectedCity === "all" ? chargingVehicles.length : 0))}
                   icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
-                  comparison={calcComparison(activeSessions.length + completedSessions.length, prevSessionCount)}
+                  comparison={calcComparison(todaySessionCount, prevSessionCount)}
                   testId="metric-active-sessions"
                 />
               </div>
@@ -204,7 +225,7 @@ export default function Charging() {
                   value={String(totalEnergyToday)}
                   suffix="kWh"
                   icon={<Lightning weight="duotone" className="w-5 h-5" />}
-                  comparison={calcComparison(totalEnergyToday, prevTotalEnergy)}
+                  comparison={calcComparison(todayEnergyComp, prevTotalEnergy)}
                   testId="metric-energy-today"
                 />
               </div>
@@ -213,7 +234,7 @@ export default function Charging() {
                   label="Avg Session Time"
                   value={avgSessionTime}
                   icon={<Timer weight="duotone" className="w-5 h-5" />}
-                  comparison={calcComparison(avgSessionTimeMinutes, prevAvgSessionTime)}
+                  comparison={calcComparison(todayAvgTimeMinutes, prevAvgTimeMinutes)}
                   testId="metric-avg-session"
                 />
               </div>
@@ -222,7 +243,7 @@ export default function Charging() {
                   label="Total Cost Today"
                   value={`₹${totalCostToday.toLocaleString()}`}
                   icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
-                  comparison={calcComparison(totalCostToday, prevTotalCost)}
+                  comparison={calcComparison(todayCostComp, prevTotalCost)}
                   testId="metric-cost-today"
                 />
               </div>
