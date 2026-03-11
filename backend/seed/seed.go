@@ -153,7 +153,7 @@ func seedUsers(db *gorm.DB) {
 		{ID: 2, Name: "Priya Sharma", Email: "priya@voltlink.io", Role: "CPO_MGR", IsActive: true},
 		{ID: 3, Name: "Amit Patel", Email: "amit@voltlink.io", Role: "DISCOM_MGR", IsActive: true},
 		{ID: 4, Name: "Suresh Reddy", Email: "suresh@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 5, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+		{ID: 5, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", IsActive: true},
 		// Additional drivers
 		{ID: 6, Name: "Deepa Nair", Email: "deepa@voltlink.io", Role: "DRIVER", IsActive: true},
 		{ID: 7, Name: "Vikram Singh", Email: "vikram@voltlink.io", Role: "DRIVER", IsActive: true},
@@ -163,8 +163,8 @@ func seedUsers(db *gorm.DB) {
 		{ID: 10, Name: "Meera Gupta", Email: "meera@voltlink.io", Role: "CPO_MGR", IsActive: true},
 		{ID: 11, Name: "Arjun Menon", Email: "arjun@voltlink.io", Role: "FLEET_MGR", IsActive: true},
 		// Additional B2C Customers
-		{ID: 12, Name: "Sneha Iyer", Email: "sneha@gmail.com", Phone: "+91-9876543211", Role: "B2C_CUSTOMER", V2GEnabled: false, IsActive: true},
-		{ID: 13, Name: "Arun Krishnan", Email: "arun@gmail.com", Phone: "+91-9876543212", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+		{ID: 12, Name: "Sneha Iyer", Email: "sneha@gmail.com", Phone: "+91-9876543211", Role: "B2C_CUSTOMER", IsActive: true},
+		{ID: 13, Name: "Arun Krishnan", Email: "arun@gmail.com", Phone: "+91-9876543212", Role: "B2C_CUSTOMER", IsActive: true},
 		// More drivers
 		{ID: 14, Name: "Ravi Shankar", Email: "ravi@voltlink.io", Role: "DRIVER", IsActive: true},
 		{ID: 15, Name: "Lakshmi Iyer", Email: "lakshmi@voltlink.io", Role: "DRIVER", IsActive: true},

@@ -322,3 +322,30 @@ func TestGetBookings_FilterByUserAndStatus(t *testing.T) {
 		t.Fatalf("expected exactly booking b-list-1 in response, got %+v", resp.Data)
 	}
 }
+
+func TestDeleteBooking_ById(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "u-del", Email: "u-del@booking.test", Role: "driver"}
+	database.DB.Create(&user)
+	fleet := models.Fleet{ID: "f-del", FleetManagerID: user.ID, Name: "fdel"}
+	database.DB.Create(&fleet)
+	vehicle := models.Vehicle{FleetID: "f-del", LicensePlate: "LDEL", CurrentSoc: 50}
+	database.DB.Create(&vehicle)
+	database.DB.Create(&models.EVSE{ID: "ev-del", LocationID: "locdel"})
+	database.DB.Create(&models.Connector{ID: "c-del", EVSEID: "ev-del", ConnectorType: "CCS"})
+	booking := models.Booking{
+		ID: "b-del", UserID: user.ID, VehicleID: vehicle.ID, ConnectorID: "c-del",
+		BookingTime: time.Now().Add(2 * time.Hour), Status: "pending",
+	}
+	database.DB.Create(&booking)
+
+	c, w := helpers.NewGinTestContext(http.MethodDelete, "/api/v1/bookings/b-del", nil)
+	c.Params = gin.Params{{Key: "id", Value: "b-del"}}
+
+	handlers.DeleteBooking(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+

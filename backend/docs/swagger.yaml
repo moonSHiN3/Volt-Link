@@ -1,20 +1,5 @@
 basePath: /api/v1
 definitions:
-  handlers.B2CProfileResponse:
-    properties:
-      family_members:
-        items:
-          $ref: '#/definitions/models.FamilyMember'
-        type: array
-      sustainability_score:
-        $ref: '#/definitions/models.SustainabilityScore'
-      user:
-        $ref: '#/definitions/models.User'
-      vehicles:
-        items:
-          $ref: '#/definitions/models.Vehicle'
-        type: array
-    type: object
   handlers.BookingConnectorSummary:
     properties:
       connector_type:
@@ -274,6 +259,23 @@ definitions:
       price_per_kwh:
         type: number
       time:
+        type: string
+    type: object
+  handlers.SustainabilityLeaderboardEntry:
+    properties:
+      carbon_saved_kg:
+        type: number
+      green_score:
+        type: number
+      rank:
+        type: integer
+      renewable_percent:
+        type: number
+      total_session_count:
+        type: integer
+      user_id:
+        type: integer
+      user_name:
         type: string
     type: object
   handlers.UpdateBookingRequest:
@@ -981,8 +983,6 @@ definitions:
         $ref: '#/definitions/models.SustainabilityScore'
       updated_at:
         type: string
-      v2g_enabled:
-        type: boolean
       vehicles:
         items:
           $ref: '#/definitions/models.Vehicle'
@@ -1166,7 +1166,7 @@ paths:
             type: object
       summary: Create a Booking
       tags:
-      - b2c
+      - bookings
   /bookings/{id}:
     delete:
       consumes:
@@ -1193,7 +1193,7 @@ paths:
             type: object
       summary: Delete a Booking
       tags:
-      - b2c
+      - bookings
     get:
       consumes:
       - application/json
@@ -1224,7 +1224,7 @@ paths:
             type: object
       summary: Get Booking by ID
       tags:
-      - b2c
+      - bookings
     put:
       consumes:
       - application/json
@@ -1265,7 +1265,7 @@ paths:
             type: object
       summary: Update a Booking
       tags:
-      - b2c
+      - bookings
   /bookings/{id}/cancel:
     post:
       consumes:
@@ -1310,7 +1310,7 @@ paths:
             type: object
       summary: Cancel a booking
       tags:
-      - b2c
+      - bookings
   /charging-stations:
     get:
       consumes:
@@ -2977,7 +2977,7 @@ paths:
             type: object
       summary: Create a Recommendation
       tags:
-      - vehicle
+      - recommendations
   /recommendations/{id}:
     delete:
       consumes:
@@ -3004,7 +3004,7 @@ paths:
             type: object
       summary: Delete a Recommendation
       tags:
-      - vehicle
+      - recommendations
     get:
       consumes:
       - application/json
@@ -3034,7 +3034,7 @@ paths:
             type: object
       summary: Get Recommendation by ID
       tags:
-      - vehicle
+      - recommendations
     put:
       consumes:
       - application/json
@@ -3075,7 +3075,7 @@ paths:
             type: object
       summary: Update a Recommendation
       tags:
-      - vehicle
+      - recommendations
   /sessions:
     get:
       consumes:
@@ -3489,7 +3489,7 @@ paths:
             type: object
       summary: Get compliance logs for a user
       tags:
-      - compliance
+      - users
   /users/{id}/energy-credits/balance:
     get:
       consumes:
@@ -3806,46 +3806,6 @@ paths:
       summary: Remove a family member
       tags:
       - users
-  /users/{id}/profile:
-    get:
-      consumes:
-      - application/json
-      description: Get full B2C customer profile including vehicles, family, credits
-        summary, and sustainability score
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.B2CProfileResponse'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get B2C user profile
-      tags:
-      - users
   /users/{id}/sessions:
     get:
       consumes:
@@ -3886,7 +3846,6 @@ paths:
       summary: Get all user charging sessions
       tags:
       - users
-      - sessions
   /users/{id}/sustainability:
     get:
       consumes:
@@ -3924,6 +3883,76 @@ paths:
               type: string
             type: object
       summary: Get sustainability score
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: Initialize or get existing sustainability score for a user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SustainabilityScore'
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.SustainabilityScore'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Initialize sustainability score
+      tags:
+      - users
+  /users/sustainability/leaderboard:
+    get:
+      consumes:
+      - application/json
+      description: Get the top users ranked by green score
+      parameters:
+      - description: Number of entries to return (default 10, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.SustainabilityLeaderboardEntry'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get sustainability leaderboard
       tags:
       - users
   /vehicles:
@@ -4201,7 +4230,6 @@ paths:
       summary: Get active session for a vehicle
       tags:
       - vehicle
-      - sessions
 schemes:
 - https
 - http

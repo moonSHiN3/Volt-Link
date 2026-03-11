@@ -147,7 +147,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "b2c"
+                    "bookings"
                 ],
                 "summary": "Create a Booking",
                 "parameters": [
@@ -195,7 +195,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "b2c"
+                    "bookings"
                 ],
                 "summary": "Get Booking by ID",
                 "parameters": [
@@ -239,7 +239,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "b2c"
+                    "bookings"
                 ],
                 "summary": "Update a Booking",
                 "parameters": [
@@ -299,7 +299,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "b2c"
+                    "bookings"
                 ],
                 "summary": "Delete a Booking",
                 "parameters": [
@@ -339,7 +339,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "b2c"
+                    "bookings"
                 ],
                 "summary": "Cancel a booking",
                 "parameters": [
@@ -2829,7 +2829,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicle"
+                    "recommendations"
                 ],
                 "summary": "Create a Recommendation",
                 "parameters": [
@@ -2877,7 +2877,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicle"
+                    "recommendations"
                 ],
                 "summary": "Get Recommendation by ID",
                 "parameters": [
@@ -2921,7 +2921,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicle"
+                    "recommendations"
                 ],
                 "summary": "Update a Recommendation",
                 "parameters": [
@@ -2981,7 +2981,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicle"
+                    "recommendations"
                 ],
                 "summary": "Delete a Recommendation",
                 "parameters": [
@@ -3411,6 +3411,49 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/sustainability/leaderboard": {
+            "get": {
+                "description": "Get the top users ranked by green score",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get sustainability leaderboard",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Number of entries to return (default 10, max 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handlers.SustainabilityLeaderboardEntry"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/users/{id}": {
             "get": {
                 "description": "Get a single user by ID",
@@ -3597,7 +3640,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "compliance"
+                    "users"
                 ],
                 "summary": "Get compliance logs for a user",
                 "parameters": [
@@ -4102,65 +4145,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/users/{id}/profile": {
-            "get": {
-                "description": "Get full B2C customer profile including vehicles, family, credits summary, and sustainability score",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "users"
-                ],
-                "summary": "Get B2C user profile",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "User ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.B2CProfileResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/users/{id}/sessions": {
             "get": {
                 "description": "Get all charging sessions for a user with optional status filtering. Returns a slim session payload (charging stats and status only).",
@@ -4171,8 +4155,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "users",
-                    "sessions"
+                    "users"
                 ],
                 "summary": "Get all user charging sessions",
                 "parameters": [
@@ -4246,6 +4229,69 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.SustainabilityScore"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Initialize or get existing sustainability score for a user",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Initialize sustainability score",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.SustainabilityScore"
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
                         "schema": {
                             "$ref": "#/definitions/models.SustainabilityScore"
                         }
@@ -4651,8 +4697,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "vehicle",
-                    "sessions"
+                    "vehicle"
                 ],
                 "summary": "Get active session for a vehicle",
                 "parameters": [
@@ -4694,29 +4739,6 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "handlers.B2CProfileResponse": {
-            "type": "object",
-            "properties": {
-                "family_members": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/models.FamilyMember"
-                    }
-                },
-                "sustainability_score": {
-                    "$ref": "#/definitions/models.SustainabilityScore"
-                },
-                "user": {
-                    "$ref": "#/definitions/models.User"
-                },
-                "vehicles": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/models.Vehicle"
-                    }
-                }
-            }
-        },
         "handlers.BookingConnectorSummary": {
             "type": "object",
             "properties": {
@@ -5107,6 +5129,32 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "time": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.SustainabilityLeaderboardEntry": {
+            "type": "object",
+            "properties": {
+                "carbon_saved_kg": {
+                    "type": "number"
+                },
+                "green_score": {
+                    "type": "number"
+                },
+                "rank": {
+                    "type": "integer"
+                },
+                "renewable_percent": {
+                    "type": "number"
+                },
+                "total_session_count": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "user_name": {
                     "type": "string"
                 }
             }
@@ -6181,9 +6229,6 @@ const docTemplate = `{
                 },
                 "updated_at": {
                     "type": "string"
-                },
-                "v2g_enabled": {
-                    "type": "boolean"
                 },
                 "vehicles": {
                     "type": "array",

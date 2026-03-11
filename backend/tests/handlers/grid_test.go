@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -454,6 +455,102 @@ func TestGetGridPricingChangeLogs_WithTariffFilter(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetGridLocations_WithData(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "discom-list", Email: "discom-list@test.com", Role: "DISCOM_MGR"}
+	if err := database.DB.Create(&user).Error; err != nil {
+		t.Fatalf("failed to create user: %v", err)
+	}
+
+	loc1 := models.GridLocation{ID: "gl-list-1", DiscomManagerUserID: user.ID, Name: "Location 1"}
+	loc2 := models.GridLocation{ID: "gl-list-2", DiscomManagerUserID: user.ID, Name: "Location 2"}
+	database.DB.Create(&loc1)
+	database.DB.Create(&loc2)
+
+	c, w := helpers.NewGinTestContextWithQuery(
+		http.MethodGet,
+		"/api/v1/discoms/d1/grid-locations",
+		map[string]string{"page": "1", "page_size": "20"},
+	)
+	c.Params = gin.Params{{Key: "discom_id", Value: "d1"}}
+
+	handlers.GetGridLocations(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetGridLocation_ById(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "discom-get", Email: "discom-get@test.com", Role: "DISCOM_MGR"}
+	if err := database.DB.Create(&user).Error; err != nil {
+		t.Fatalf("failed to create user: %v", err)
+	}
+
+	loc := models.GridLocation{ID: "gl-get", DiscomManagerUserID: user.ID, Name: "Get Location", Country: "IN"}
+	if err := database.DB.Create(&loc).Error; err != nil {
+		t.Fatalf("failed to create grid location: %v", err)
+	}
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/discoms/d1/grid-locations/gl-get", nil)
+	c.Params = gin.Params{{Key: "discom_id", Value: "d1"}, {Key: "id", Value: "gl-get"}}
+
+	handlers.GetGridLocation(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetGridLocation_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/discoms/d1/grid-locations/nonexistent", nil)
+	c.Params = gin.Params{{Key: "discom_id", Value: "d1"}, {Key: "id", Value: "nonexistent"}}
+
+	handlers.GetGridLocation(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestCreateGridLocation_NewLocation(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "discom-create", Email: "discom-create@test.com", Role: "DISCOM_MGR"}
+	if err := database.DB.Create(&user).Error; err != nil {
+		t.Fatalf("failed to create user: %v", err)
+	}
+
+	body := []byte(`{"id": "gl-new", "name": "New Grid Location", "country": "IN", "discom_manager_user_id": ` + strconv.FormatInt(user.ID, 10) + `, "manager": {"name": "discom-create", "email": "discom-create@test.com", "role": "DISCOM_MGR"}}`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/discoms/d1/grid-locations", body)
+	c.Params = gin.Params{{Key: "discom_id", Value: "d1"}}
+
+	handlers.CreateGridLocation(c)
+
+	if w.Code != http.StatusCreated {
+		t.Fatalf("expected 201, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestCreateGridLocation_BadRequest(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	body := []byte(`{invalid json`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/discoms/d1/grid-locations", body)
+	c.Params = gin.Params{{Key: "discom_id", Value: "d1"}}
+
+	handlers.CreateGridLocation(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 

@@ -265,7 +265,7 @@ func StopSession(c *gin.Context) {
 	id := c.Param("id")
 
 	var session models.Session
-	if err := database.DB.Preload("Vehicle").Preload("Connector").First(&session, "id = ?", id).Error; err != nil {
+	if err := database.DB.Preload("Vehicle").Preload("Connector.EVSE.EnergySource").First(&session, "id = ?", id).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Session not found"})
 			return
@@ -293,8 +293,33 @@ func StopSession(c *gin.Context) {
 	}
 	totalCost := math.Round(kwh*pricePerKwh*100) / 100
 
-	// Calculate carbon saved (0.82 kg CO₂ per kWh of green energy)
-	carbonSaved := math.Round(kwh*0.82*100) / 100
+	// Get energy source for carbon calculation
+	var energySource *models.EnergySource
+	var energySourceID string
+	if session.Connector != nil && session.Connector.EVSE.EnergySource != nil {
+		energySource = session.Connector.EVSE.EnergySource
+		energySourceID = energySource.ID
+	}
+
+	// Calculate carbon saved based on energy source
+	carbonSaved := 0.0
+	if energySource != nil {
+		gridCarbonIntensity := 0.82
+		carbonSaved = kwh * (gridCarbonIntensity - energySource.CarbonIntensity)
+		if carbonSaved < 0 {
+			carbonSaved = 0
+		}
+	} else {
+		carbonSaved = kwh * 0.82
+	}
+	carbonSaved = math.Round(carbonSaved*100) / 100
+
+	// Calculate credits earned (1 credit per kWh, bonus for renewable)
+	creditsEarned := kwh
+	if energySource != nil && energySource.Category == "renewable" {
+		creditsEarned = kwh * 1.5
+	}
+	creditsEarned = math.Round(creditsEarned*100) / 100
 
 	// Estimate final SOC (charging: add SOC)
 	finalSoc := session.StartSoc
@@ -312,8 +337,17 @@ func StopSession(c *gin.Context) {
 		"kwh":             kwh,
 		"total_cost":      totalCost,
 		"carbon_saved_kg": carbonSaved,
+		"credits_earned":  creditsEarned,
 		"current_soc":     finalSoc,
 	})
+
+	// Award energy credits and update sustainability score
+	if energySourceID != "" && kwh > 0 {
+		if err := EarnCreditsAndUpdateSustainability(database.DB, session.UserID, creditsEarned, kwh, energySourceID); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update credits: " + err.Error()})
+			return
+		}
+	}
 
 	// Reload updated session (no preloads) to return a slim detail response
 	if err := database.DB.First(&session, "id = ?", id).Error; err != nil {

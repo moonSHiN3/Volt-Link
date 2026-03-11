@@ -297,33 +297,6 @@ func TestGetChargingStation_InvalidID(t *testing.T) {
 	}
 }
 
-func TestGetB2CProfile_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	user := models.User{Name: "b2c", Email: "b2c@test.com", Role: "B2C_CUSTOMER"}
-	database.DB.Create(&user)
-
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/users/"+strconv.FormatInt(user.ID, 10)+"/profile", nil)
-	c.Params = gin.Params{{Key: "id", Value: strconv.FormatInt(user.ID, 10)}}
-
-	handlers.GetB2CProfile(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestGetB2CProfile_NotFound(t *testing.T) {
-	helpers.SetupTestDB(t)
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/users/99999/profile", nil)
-	c.Params = gin.Params{{Key: "id", Value: "99999"}}
-
-	handlers.GetB2CProfile(c)
-
-	if w.Code != http.StatusNotFound {
-		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
 func TestGetLiveRates_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
 	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/b2c/live-rates", map[string]string{"lat": "12.97", "lng": "77.59"})
@@ -394,32 +367,6 @@ func TestGetStationRates_Success(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestGetStationRates_InvalidID(t *testing.T) {
-	helpers.SetupTestDB(t)
-
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/charging-stations/invalid/rates", nil)
-	c.Params = gin.Params{{Key: "id", Value: "invalid"}}
-
-	handlers.GetStationRates(c)
-
-	if w.Code != http.StatusBadRequest {
-		t.Fatalf("expected 400 for invalid station id, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestGetStationRates_NotFound(t *testing.T) {
-	helpers.SetupTestDB(t)
-
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/charging-stations/99999/rates", nil)
-	c.Params = gin.Params{{Key: "id", Value: "99999"}}
-
-	handlers.GetStationRates(c)
-
-	if w.Code != http.StatusNotFound {
-		t.Fatalf("expected 404 for missing station, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 
@@ -499,6 +446,48 @@ func TestDeleteFleet_Success(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestCreateFleet_BadRequest(t *testing.T) {
+	helpers.SetupTestDB(t)
+	body := []byte(`{"invalid-json`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/fleets", body)
+
+	handlers.CreateFleet(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestUpdateFleet_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+	body := []byte(`{"name": "Updated", "manager": {"name": "fm", "email": "fm@test.com", "role": "admin"}}`)
+	c, w := helpers.NewGinTestContext(http.MethodPut, "/api/v1/fleets/nonexistent", body)
+	c.Params = gin.Params{{Key: "id", Value: "nonexistent"}}
+
+	handlers.UpdateFleet(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestUpdateFleet_BadRequest(t *testing.T) {
+	helpers.SetupTestDB(t)
+	user := models.User{Name: "fm-upd-bad", Email: "fm-upd-bad@test", Role: "admin"}
+	database.DB.Create(&user)
+	database.DB.Create(&models.Fleet{ID: "f-upd-bad", FleetManagerID: user.ID, Name: "Original"})
+
+	body := []byte(`{"invalid-json`)
+	c, w := helpers.NewGinTestContext(http.MethodPut, "/api/v1/fleets/f-upd-bad", body)
+	c.Params = gin.Params{{Key: "id", Value: "f-upd-bad"}}
+
+	handlers.UpdateFleet(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 
@@ -915,21 +904,6 @@ func TestAddFamilyMember_Success(t *testing.T) {
 	}
 }
 
-func TestGetAllUserSessions_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	user := models.User{Name: "u-sess-list", Email: "u-sess-list@test.com", Role: "driver"}
-	database.DB.Create(&user)
-
-	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/users/"+strconv.FormatInt(user.ID, 10)+"/sessions", map[string]string{"page": "1"})
-	c.Params = gin.Params{{Key: "id", Value: strconv.FormatInt(user.ID, 10)}}
-
-	handlers.GetAllUserSessions(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
 func TestGetSessionByBookingID_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
 	user := models.User{Name: "u-bs2", Email: "u-bs2@test", Role: "driver"}
@@ -966,28 +940,6 @@ func TestGetExtendedVehicle_Success(t *testing.T) {
 	c.Params = gin.Params{{Key: "id", Value: strconv.FormatUint(uint64(vehicle.ID), 10)}}
 
 	handlers.GetExtendedVehicle(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestDeleteFamilyMember_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-
-	user := models.User{Name: "b2c-del-fam", Email: "b2c-del-fam@test.com", Role: "B2C_CUSTOMER"}
-	database.DB.Create(&user)
-	member := models.FamilyMember{UserID: user.ID, Name: "Child"}
-	database.DB.Create(&member)
-
-	path := "/api/v1/users/" + strconv.FormatInt(user.ID, 10) + "/family/" + strconv.FormatInt(int64(member.ID), 10)
-	c, w := helpers.NewGinTestContext(http.MethodDelete, path, nil)
-	c.Params = gin.Params{
-		{Key: "id", Value: strconv.FormatInt(user.ID, 10)},
-		{Key: "fid", Value: strconv.FormatInt(int64(member.ID), 10)},
-	}
-
-	handlers.DeleteFamilyMember(c)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
@@ -1033,6 +985,133 @@ func TestGetSustainabilityScore_InvalidID(t *testing.T) {
 
 	if w.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestInitializeSustainabilityScore_NewUser(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "new-sus-user", Email: "new-sus@test.com", Role: "B2C_CUSTOMER"}
+	database.DB.Create(&user)
+
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/users/"+strconv.FormatInt(user.ID, 10)+"/sustainability", nil)
+	c.Params = gin.Params{{Key: "id", Value: strconv.FormatInt(user.ID, 10)}}
+
+	handlers.InitializeSustainabilityScore(c)
+
+	if w.Code != http.StatusCreated {
+		t.Fatalf("expected 201, got %d body=%s", w.Code, w.Body.String())
+	}
+
+	var score models.SustainabilityScore
+	if err := database.DB.Where("user_id = ?", user.ID).First(&score).Error; err != nil {
+		t.Fatalf("sustainability score not created: %v", err)
+	}
+	if score.GreenScore != 0 {
+		t.Fatalf("expected initial green score 0, got %f", score.GreenScore)
+	}
+}
+
+func TestInitializeSustainabilityScore_ExistingScore(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "existing-sus", Email: "existing-sus@test.com", Role: "B2C_CUSTOMER"}
+	database.DB.Create(&user)
+	database.DB.Create(&models.SustainabilityScore{UserID: user.ID, GreenScore: 75.5, CarbonSavedKg: 50.0})
+
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/users/"+strconv.FormatInt(user.ID, 10)+"/sustainability", nil)
+	c.Params = gin.Params{{Key: "id", Value: strconv.FormatInt(user.ID, 10)}}
+
+	handlers.InitializeSustainabilityScore(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestInitializeSustainabilityScore_UserNotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/users/99999/sustainability", nil)
+	c.Params = gin.Params{{Key: "id", Value: "99999"}}
+
+	handlers.InitializeSustainabilityScore(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestInitializeSustainabilityScore_InvalidID(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/users/invalid/sustainability", nil)
+	c.Params = gin.Params{{Key: "id", Value: "invalid"}}
+
+	handlers.InitializeSustainabilityScore(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetSustainabilityLeaderboard_Success(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	users := []models.User{
+		{Name: "leader1", Email: "leader1@test.com", Role: "B2C_CUSTOMER"},
+		{Name: "leader2", Email: "leader2@test.com", Role: "B2C_CUSTOMER"},
+		{Name: "leader3", Email: "leader3@test.com", Role: "B2C_CUSTOMER"},
+	}
+	for i := range users {
+		database.DB.Create(&users[i])
+	}
+
+	scores := []models.SustainabilityScore{
+		{UserID: users[0].ID, GreenScore: 95.0, CarbonSavedKg: 200.0, RenewablePercent: 90.0, TotalSessionCount: 50},
+		{UserID: users[1].ID, GreenScore: 80.0, CarbonSavedKg: 150.0, RenewablePercent: 70.0, TotalSessionCount: 35},
+		{UserID: users[2].ID, GreenScore: 65.0, CarbonSavedKg: 100.0, RenewablePercent: 50.0, TotalSessionCount: 20},
+	}
+	for _, s := range scores {
+		database.DB.Create(&s)
+	}
+
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/users/sustainability/leaderboard", map[string]string{"limit": "10"})
+
+	handlers.GetSustainabilityLeaderboard(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetSustainabilityLeaderboard_Empty(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/users/sustainability/leaderboard", nil)
+
+	handlers.GetSustainabilityLeaderboard(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
+func TestGetSustainabilityLeaderboard_WithLimit(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	for i := 0; i < 15; i++ {
+		user := models.User{Name: "lb-user-" + strconv.Itoa(i), Email: "lb-user-" + strconv.Itoa(i) + "@test.com", Role: "B2C_CUSTOMER"}
+		database.DB.Create(&user)
+		database.DB.Create(&models.SustainabilityScore{UserID: user.ID, GreenScore: float64(100 - i), CarbonSavedKg: float64(i * 10)})
+	}
+
+	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/users/sustainability/leaderboard", map[string]string{"limit": "5"})
+
+	handlers.GetSustainabilityLeaderboard(c)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 

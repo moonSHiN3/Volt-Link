@@ -20,7 +20,7 @@ type CancelBookingRequest struct {
 // CancelBooking godoc
 // @Summary Cancel a booking
 // @Description Cancel a booking and apply a penalty if within the penalty window
-// @Tags b2c
+// @Tags bookings
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"

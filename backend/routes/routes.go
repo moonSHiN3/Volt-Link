@@ -38,11 +38,12 @@ func SetupRouter() *gin.Engine {
 		v1.DELETE("/users/:id", handlers.DeleteUser)
 		v1.GET("/users/:id/sessions", handlers.GetAllUserSessions)
 		v1.GET("/users/:id/compliance-logs", handlers.GetUserComplianceLogs)
-		v1.GET("/users/:id/profile", handlers.GetB2CProfile)
 		v1.GET("/users/:id/family", handlers.GetFamilyMembers)
 		v1.POST("/users/:id/family", handlers.AddFamilyMember)
 		v1.DELETE("/users/:id/family/:fid", handlers.DeleteFamilyMember)
 		v1.GET("/users/:id/sustainability", handlers.GetSustainabilityScore)
+		v1.POST("/users/:id/sustainability", handlers.InitializeSustainabilityScore)
+		v1.GET("/users/sustainability/leaderboard", handlers.GetSustainabilityLeaderboard)
 
 		// User Energy Credits
 		v1.GET("/users/:id/energy-credits/balance", handlers.GetEnergyCreditBalance)

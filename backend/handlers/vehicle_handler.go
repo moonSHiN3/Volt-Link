@@ -225,7 +225,7 @@ func GetExtendedVehicle(c *gin.Context) {
 // GetVehicleActiveSession godoc
 // @Summary Get active session for a vehicle
 // @Description Get the currently active charging session for a vehicle. Returns 404 if no active session.
-// @Tags vehicle, sessions
+// @Tags vehicle
 // @Accept json
 // @Produce json
 // @Param id path string true "Vehicle ID"

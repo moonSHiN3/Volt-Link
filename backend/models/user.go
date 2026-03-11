@@ -8,7 +8,6 @@ type User struct {
 	Email      string    `json:"email" binding:"required,email" gorm:"type:text;uniqueIndex;not null"`
 	Phone      string    `json:"phone" gorm:"type:text"`
 	Role       string    `json:"role" binding:"required" gorm:"type:text;not null"`
-	V2GEnabled bool      `json:"v2g_enabled" gorm:"default:false"`
 	IsActive   bool      `json:"is_active" gorm:"default:true"`
 	CreatedAt  time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt  time.Time `json:"updated_at" gorm:"autoUpdateTime"`

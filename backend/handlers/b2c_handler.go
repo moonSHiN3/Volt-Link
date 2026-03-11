@@ -13,64 +13,6 @@ import (
 	"voltlink-backend/models"
 )
 
-// --- Response Types ---
-
-type B2CProfileResponse struct {
-	User                models.User                 `json:"user"`
-	Vehicles            []models.Vehicle            `json:"vehicles"`
-	FamilyMembers       []models.FamilyMember       `json:"family_members"`
-	SustainabilityScore *models.SustainabilityScore `json:"sustainability_score"`
-}
-
-// GetB2CProfile godoc
-// @Summary Get B2C user profile
-// @Description Get full B2C customer profile including vehicles, family, credits summary, and sustainability score
-// @Tags users
-// @Accept json
-// @Produce json
-// @Param id path int true "User ID"
-// @Success 200 {object} B2CProfileResponse
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
-// @Router /users/{id}/profile [get]
-func GetB2CProfile(c *gin.Context) {
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
-		return
-	}
-
-	var user models.User
-	if err := database.DB.First(&user, id).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
-			return
-		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	var vehicles []models.Vehicle
-	database.DB.Where("driver_id = ?", id).Find(&vehicles)
-
-	var familyMembers []models.FamilyMember
-	database.DB.Where("user_id = ?", id).Find(&familyMembers)
-
-	var sustainability models.SustainabilityScore
-	var sustainPtr *models.SustainabilityScore
-	if err := database.DB.Where("user_id = ?", id).First(&sustainability).Error; err == nil {
-		sustainPtr = &sustainability
-	}
-
-	c.JSON(http.StatusOK, B2CProfileResponse{
-		User:                user,
-		Vehicles:            vehicles,
-		FamilyMembers:       familyMembers,
-		SustainabilityScore: sustainPtr,
-	})
-}
-
 // GetFamilyMembers godoc
 // @Summary List family members
 // @Description Get all family members for a user
@@ -194,10 +136,125 @@ func GetSustainabilityScore(c *gin.Context) {
 	c.JSON(http.StatusOK, score)
 }
 
+// InitializeSustainabilityScore godoc
+// @Summary Initialize sustainability score
+// @Description Initialize or get existing sustainability score for a user
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path int true "User ID"
+// @Success 200 {object} models.SustainabilityScore
+// @Success 201 {object} models.SustainabilityScore
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /users/{id}/sustainability [post]
+func InitializeSustainabilityScore(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	var user models.User
+	if err := database.DB.First(&user, id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	var score models.SustainabilityScore
+	err = database.DB.Where("user_id = ?", id).First(&score).Error
+	if err == nil {
+		c.JSON(http.StatusOK, score)
+		return
+	}
+	if err != gorm.ErrRecordNotFound {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	score = models.SustainabilityScore{
+		UserID:            id,
+		GreenScore:        0,
+		CarbonSavedKg:     0,
+		RenewablePercent:  0,
+		TotalSessionCount: 0,
+		CarbonRank:        0,
+	}
+	if err := database.DB.Create(&score).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusCreated, score)
+}
+
+// SustainabilityLeaderboardEntry represents a user's position in the sustainability leaderboard
+type SustainabilityLeaderboardEntry struct {
+	Rank              int     `json:"rank"`
+	UserID            int64   `json:"user_id"`
+	UserName          string  `json:"user_name"`
+	GreenScore        float64 `json:"green_score"`
+	CarbonSavedKg     float64 `json:"carbon_saved_kg"`
+	RenewablePercent  float64 `json:"renewable_percent"`
+	TotalSessionCount int     `json:"total_session_count"`
+}
+
+// GetSustainabilityLeaderboard godoc
+// @Summary Get sustainability leaderboard
+// @Description Get the top users ranked by green score
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param limit query int false "Number of entries to return (default 10, max 100)"
+// @Success 200 {array} SustainabilityLeaderboardEntry
+// @Failure 500 {object} map[string]string
+// @Router /users/sustainability/leaderboard [get]
+func GetSustainabilityLeaderboard(c *gin.Context) {
+	limit := 10
+	if l := c.Query("limit"); l != "" {
+		if parsed, err := strconv.Atoi(l); err == nil && parsed > 0 {
+			limit = parsed
+			if limit > 100 {
+				limit = 100
+			}
+		}
+	}
+
+	var scores []models.SustainabilityScore
+	if err := database.DB.Preload("User").Order("green_score DESC").Limit(limit).Find(&scores).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	leaderboard := make([]SustainabilityLeaderboardEntry, len(scores))
+	for i, score := range scores {
+		userName := ""
+		if score.User.Name != "" {
+			userName = score.User.Name
+		}
+		leaderboard[i] = SustainabilityLeaderboardEntry{
+			Rank:              i + 1,
+			UserID:            score.UserID,
+			UserName:          userName,
+			GreenScore:        score.GreenScore,
+			CarbonSavedKg:     score.CarbonSavedKg,
+			RenewablePercent:  score.RenewablePercent,
+			TotalSessionCount: score.TotalSessionCount,
+		}
+	}
+
+	c.JSON(http.StatusOK, leaderboard)
+}
+
 // GetAllUserSessions godoc
 // @Summary Get all user charging sessions
 // @Description Get all charging sessions for a user with optional status filtering. Returns a slim session payload (charging stats and status only).
-// @Tags users, sessions
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path int true "User ID"

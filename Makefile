@@ -61,14 +61,15 @@ test:
 	@echo "Running backend tests..."
 	cd backend && go test ./...
 
-# Exclude generated docs, seed data, low-value infra (models, DB wiring, CLI scripts), and the root main package
-# from the coverage denominator so the 80%% target focuses on maintainable business logic and HTTP layers.
+# Exclude generated docs, seed data, low-value infra (models, DB wiring, CLI scripts), the root main package,
+# and test packages from the coverage denominator so the 80%% target focuses on maintainable business logic and HTTP layers.
 COVERPKG = $(shell cd backend && go list ./... \
 	| grep -v '/docs$$' \
 	| grep -v '/seed$$' \
 	| grep -v '/models$$' \
 	| grep -v '/database$$' \
 	| grep -v '/scripts/' \
+	| grep -v '/tests/' \
 	| grep -v '^voltlink-backend$$' \
 	| tr '\n' ',' | sed 's/,$$//')
 

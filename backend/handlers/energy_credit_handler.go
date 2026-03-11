@@ -445,3 +445,94 @@ func CreateEnergyCreditTransfer(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, transfer)
 }
+
+// EarnCreditsAndUpdateSustainability awards energy credits to a user and updates their sustainability score.
+// This should be called when a charging session completes.
+func EarnCreditsAndUpdateSustainability(db *gorm.DB, userID int64, creditsEarned float64, kwhCharged float64, energySourceID string) error {
+	return db.Transaction(func(tx *gorm.DB) error {
+		account, err := getOrCreateAccount(tx, userID)
+		if err != nil {
+			return err
+		}
+
+		var energySource models.EnergySource
+		if err := tx.First(&energySource, "id = ?", energySourceID).Error; err != nil {
+			return err
+		}
+
+		ledgerEntry := models.EnergyCreditLedgerEntry{
+			AccountID:      account.ID,
+			EntryType:      "credit",
+			Amount:         creditsEarned,
+			Reason:         "earn",
+			EnergySourceID: &energySourceID,
+			Description:    "Charging session credits - " + energySource.Name,
+		}
+		if err := tx.Create(&ledgerEntry).Error; err != nil {
+			return err
+		}
+
+		if err := tx.Model(account).Update("current_balance", gorm.Expr("current_balance + ?", creditsEarned)).Error; err != nil {
+			return err
+		}
+
+		if err := updateSustainabilityScore(tx, userID, kwhCharged, &energySource); err != nil {
+			return err
+		}
+
+		return nil
+	})
+}
+
+// updateSustainabilityScore updates a user's sustainability metrics based on a charging session.
+func updateSustainabilityScore(db *gorm.DB, userID int64, kwhCharged float64, energySource *models.EnergySource) error {
+	var score models.SustainabilityScore
+	err := db.Where("user_id = ?", userID).First(&score).Error
+	if err == gorm.ErrRecordNotFound {
+		score = models.SustainabilityScore{
+			UserID:            userID,
+			GreenScore:        0,
+			CarbonSavedKg:     0,
+			RenewablePercent:  0,
+			TotalSessionCount: 0,
+		}
+		if err := db.Create(&score).Error; err != nil {
+			return err
+		}
+	} else if err != nil {
+		return err
+	}
+
+	isRenewable := energySource.Category == "renewable"
+
+	gridCarbonIntensity := 0.82
+	carbonSaved := kwhCharged * (gridCarbonIntensity - energySource.CarbonIntensity)
+	if carbonSaved < 0 {
+		carbonSaved = 0
+	}
+
+	newSessionCount := score.TotalSessionCount + 1
+	renewableSessions := float64(score.TotalSessionCount) * (score.RenewablePercent / 100)
+	if isRenewable {
+		renewableSessions++
+	}
+	newRenewablePercent := (renewableSessions / float64(newSessionCount)) * 100
+
+	greenScoreIncrease := 0.0
+	if isRenewable {
+		greenScoreIncrease = 2.0 + (kwhCharged * 0.05)
+	} else {
+		greenScoreIncrease = 0.5
+	}
+	newGreenScore := score.GreenScore + greenScoreIncrease
+	if newGreenScore > 100 {
+		newGreenScore = 100
+	}
+
+	return db.Model(&score).Updates(map[string]interface{}{
+		"green_score":         newGreenScore,
+		"carbon_saved_kg":     score.CarbonSavedKg + carbonSaved,
+		"renewable_percent":   newRenewablePercent,
+		"total_session_count": newSessionCount,
+	}).Error
+}

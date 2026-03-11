@@ -24,7 +24,7 @@ type CreateBookingRequest struct {
 // UpdateBookingRequest is the allowed body for PUT /api/v1/bookings/:id (only these fields accepted).
 type UpdateBookingRequest struct {
 	BookingTime *time.Time `json:"booking_time"`
-	Status      string    `json:"status"`
+	Status      string     `json:"status"`
 }
 
 // BookingUserSummary is minimal user info for booking responses.
@@ -50,18 +50,18 @@ type BookingConnectorSummary struct {
 
 // BookingResponse is the relevant booking details returned by GET booking(s) endpoints.
 type BookingResponse struct {
-	ID                 string     `json:"id"`
-	UserID             int64      `json:"user_id"`
-	VehicleID          uint       `json:"vehicle_id"`
-	ConnectorID        string     `json:"connector_id"`
-	BookingTime        time.Time  `json:"booking_time"`
-	Status             string     `json:"status"`
-	CancelledAt        *time.Time `json:"cancelled_at,omitempty"`
-	MissedAt           *time.Time `json:"missed_at,omitempty"`
-	PenaltyAmount      float64    `json:"penalty_amount"`
-	CancellationReason string     `json:"cancellation_reason,omitempty"`
-	User               *BookingUserSummary    `json:"user,omitempty"`
-	Vehicle            *BookingVehicleSummary  `json:"vehicle,omitempty"`
+	ID                 string                   `json:"id"`
+	UserID             int64                    `json:"user_id"`
+	VehicleID          uint                     `json:"vehicle_id"`
+	ConnectorID        string                   `json:"connector_id"`
+	BookingTime        time.Time                `json:"booking_time"`
+	Status             string                   `json:"status"`
+	CancelledAt        *time.Time               `json:"cancelled_at,omitempty"`
+	MissedAt           *time.Time               `json:"missed_at,omitempty"`
+	PenaltyAmount      float64                  `json:"penalty_amount"`
+	CancellationReason string                   `json:"cancellation_reason,omitempty"`
+	User               *BookingUserSummary      `json:"user,omitempty"`
+	Vehicle            *BookingVehicleSummary   `json:"vehicle,omitempty"`
 	Connector          *BookingConnectorSummary `json:"connector,omitempty"`
 }
 
@@ -109,7 +109,7 @@ func strictBindJSON(c *gin.Context, v interface{}) error {
 // GetBooking godoc
 // @Summary Get Booking by ID
 // @Description Retrieve relevant booking details by ID (minimal user, vehicle, connector summary)
-// @Tags b2c
+// @Tags bookings
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"
@@ -135,7 +135,7 @@ func GetBooking(c *gin.Context) {
 // CreateBooking godoc
 // @Summary Create a Booking
 // @Description Create a new booking
-// @Tags b2c
+// @Tags bookings
 // @Accept json
 // @Produce json
 // @Param booking body CreateBookingRequest true "Booking creation payload (user_id, vehicle_id, connector_id, booking_time)"
@@ -193,7 +193,7 @@ func CreateBooking(c *gin.Context) {
 // UpdateBooking godoc
 // @Summary Update a Booking
 // @Description Update an existing booking by ID
-// @Tags b2c
+// @Tags bookings
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"
@@ -250,7 +250,7 @@ func UpdateBooking(c *gin.Context) {
 // DeleteBooking godoc
 // @Summary Delete a Booking
 // @Description Delete a specific booking by ID
-// @Tags b2c
+// @Tags bookings
 // @Accept json
 // @Produce json
 // @Param id path string true "Booking ID"
@@ -306,7 +306,7 @@ func GetBookings(c *gin.Context) {
 // GetUserComplianceLogs godoc
 // @Summary Get compliance logs for a user
 // @Description Retrieve driver compliance logs for a specific user by their ID
-// @Tags compliance
+// @Tags users
 // @Accept json
 // @Produce json
 // @Param id path string true "User ID"

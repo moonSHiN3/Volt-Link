@@ -15,3 +15,5 @@ voltlink-mobile
 backend/coverage.*
 backend/cover_db.*
 backend/cover_r.*
+backend/handlers_coverage.out
+*.out
