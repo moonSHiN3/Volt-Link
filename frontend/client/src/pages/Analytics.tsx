@@ -170,7 +170,7 @@ export default function Analytics() {
             <CostChart data={mockCostData} />
           </div>
           <div className="card-span-6">
-            <div className="card-with-corners p-6" data-testid="chart-fleet-status">
+            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-fleet-status">
               <div className="corner-accents" />
               <div className="mb-6">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Fleet Status Distribution</h3>
@@ -178,8 +178,8 @@ export default function Analytics() {
                   Live operational readiness across all vehicles
                 </p>
               </div>
-              <div className="flex items-end gap-6">
-                <div className="flex-1 flex justify-center">
+              <div className="flex items-center gap-6 flex-1">
+                <div className="flex justify-start">
                   <DonutChart
                     data={statusData}
                     category="value"
