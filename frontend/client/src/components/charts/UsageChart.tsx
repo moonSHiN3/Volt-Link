@@ -37,7 +37,7 @@ interface UsageChartProps {
 export function UsageChart({ data }: UsageChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>("7d");
-  const tooltip = useMemo(() => createChartTooltip((v) => `${v} kWh`, ["emerald"]), []);
+  const tooltip = useMemo(() => createChartTooltip((v) => `${v} kWh`, ["cyan"]), []);
 
   const chartData = useMemo(
     () => generateUsageData(data, timeRange),
@@ -82,7 +82,7 @@ export function UsageChart({ data }: UsageChartProps) {
           data={chartData}
           index="hour"
           categories={["kwh"]}
-          colors={["emerald"]}
+          colors={["cyan"]}
           valueFormatter={(v) => `${v} kWh`}
           showAnimation={true}
           customTooltip={tooltip}

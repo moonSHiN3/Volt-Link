@@ -196,12 +196,12 @@ export default function Stations() {
                           }))}
                           index="date"
                           categories={["forecast_kw"]}
-                          colors={["emerald"]}
+                          colors={["cyan"]}
                           valueFormatter={(v) => `${v.toFixed(0)} kW`}
                           showLegend={false}
                           showXAxis={false}
                           curveType="natural"
-                          customTooltip={createChartTooltip((v) => `${v.toFixed(0)} kW`, ["emerald"])}
+                          customTooltip={createChartTooltip((v) => `${v.toFixed(0)} kW`, ["cyan"])}
                         />
                       )}
                     </div>

@@ -335,10 +335,10 @@ export default function StationPerformance() {
             data={filteredData.trafficData}
             index="hour"
             categories={["sessions"]}
-            colors={["emerald"]}
+            colors={["cyan"]}
             curveType="monotone"
             showLegend={false}
-            customTooltip={createChartTooltip((v) => `${v} sessions`, ["emerald"])}
+            customTooltip={createChartTooltip((v) => `${v} sessions`, ["cyan"])}
           />
         </div>
 

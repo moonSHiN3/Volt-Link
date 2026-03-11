@@ -515,11 +515,11 @@ export default function CPODashboard() {
               data={utilizationData}
               index="date"
               categories={["utilization"]}
-              colors={["emerald"]}
+              colors={["cyan"]}
               valueFormatter={(value) => `${value}%`}
               showLegend={false}
               curveType="monotone"
-              customTooltip={createChartTooltip((v) => `${v}%`, ["emerald"])}
+              customTooltip={createChartTooltip((v) => `${v}%`, ["cyan"])}
             />
           </div>
           <div className="card-with-corners p-6" data-testid="chart-revenue">
@@ -748,10 +748,10 @@ export default function CPODashboard() {
               data={greenCreditsSummary.creditsSeries}
               index="month"
               categories={["credits"]}
-              colors={["emerald"]}
+              colors={["cyan"]}
               valueFormatter={(value) => `${value.toLocaleString()} credits`}
               showLegend={false}
-              customTooltip={createChartTooltip((v) => `${v.toLocaleString()} credits`, ["emerald"])}
+              customTooltip={createChartTooltip((v) => `${v.toLocaleString()} credits`, ["cyan"])}
             />
           </div>
         </div>
