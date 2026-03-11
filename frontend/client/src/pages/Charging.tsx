@@ -1,20 +1,17 @@
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { BatteryIndicator } from "@/components/data-display/BatteryIndicator";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
+import { ChargingSessionItem } from "@/components/fleet/ChargingSessionItem";
 import {
   BatteryCharging,
   Lightning,
   Timer,
-  Pulse,
-  MapPin,
   SpinnerGap,
   CurrencyInr,
+  Pulse,
+  CheckCircle,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
-import { cn } from "@/lib/utils";
 import { useMemo } from "react";
 
 export default function Charging() {
@@ -114,118 +111,73 @@ export default function Charging() {
               </div>
             </div>
 
-            <div className="space-y-5">
-              <div className="flex items-center gap-2.5">
-                <Pulse weight="duotone" className="w-4 h-4 text-muted-foreground" />
-                <h2 className="text-xl !font-bold">Sessions</h2>
-              </div>
+            <div className="space-y-8">
+              <div>
+                <div className="flex items-center gap-2.5 mb-4">
+                  <Pulse weight="duotone" className="w-4 h-4 text-eco-green-500" />
+                  <h2 className="text-xl !font-bold flex items-baseline gap-2">
+                    Active Charging Sessions
+                    <span className="text-sm text-muted-foreground font-heading font-normal">
+                      ({activeSessions.length})
+                    </span>
+                  </h2>
+                </div>
 
-              <div className="space-y-4">
-                {sessions.map((session: any) => (
-                  <Card key={session.id} className="p-6 rounded-lg transition-all duration-300 hover-elevate" data-testid={`card-session-${session.id}`}>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                      <div className="flex items-center gap-4">
-                        <div
-                          className={cn(
-                            "w-11 h-11 rounded-lg flex items-center justify-center",
-                            session.status === "active"
-                              ? "bg-eco-green-500/10"
-                              : "bg-muted"
-                          )}
-                        >
-                          <BatteryCharging
-                            weight="duotone"
-                            className={cn(
-                              "w-5 h-5",
-                              session.status === "active" ? "text-eco-green-500" : "text-muted-foreground"
-                            )}
-                          />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2.5">
-                            <span className="text-sm font-semibold font-display tabular-nums">
-                              {session.licensePlate || session.license_plate || session.vehicleIdentifier || "Unknown"}
-                            </span>
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                "text-micro border-transparent",
-                                session.status === "active"
-                                  ? "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
-                                  : "bg-eco-green-500/10 text-eco-green-600 dark:text-eco-green-300"
-                              )}
-                            >
-                              {session.status === "active" ? "Charging" : "Completed"}
-                            </Badge>
-                          </div>
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <MapPin weight="duotone" className="w-3 h-3 text-muted-foreground" />
-                            <span className="text-micro text-muted-foreground">
-                              {session.stationName}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-8">
-                        <div className="text-center">
-                          <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
-                            SoC
-                          </p>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-micro text-muted-foreground font-display tabular-nums">
-                              {session.startSoc}%
-                            </span>
-                            <span className="text-micro text-muted-foreground">→</span>
-                            <BatteryIndicator soc={session.currentSoc} size="sm" />
-                          </div>
-                        </div>
-
-                        {session.chargingRateKw > 0 && (
-                          <div className="text-center">
-                            <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
-                              Rate
-                            </p>
-                            <span className="text-xs font-display tabular-nums font-semibold">
-                              {session.chargingRateKw} kW
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="text-center">
-                          <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
-                            ETA
-                          </p>
-                          <span className="text-xs font-display tabular-nums font-semibold">
-                            {session.estimatedCompletion}
-                          </span>
-                        </div>
-
-                        <div className="text-center">
-                          <p className="text-micro text-muted-foreground uppercase tracking-wider mb-1">
-                            Cost
-                          </p>
-                          <span className="text-xs font-display tabular-nums font-semibold">
-                            Rs.{session.cost}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {session.status === "active" && (
-                      <div className="mt-4 pt-4 border-t border-border/30">
-                        <div className="w-full h-1.5 bg-muted rounded-full">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-eco-green-600 to-eco-green-400 transition-all duration-1000"
-                            style={{
-                              width: `${((session.currentSoc - session.startSoc) / (100 - session.startSoc)) * 100}%`,
-                            }}
-                          />
-                        </div>
+                <div className="card-with-corners p-6">
+                  <div className="corner-accents" />
+                  <div className="space-y-4">
+                    {activeSessions.length > 0 ? (
+                      activeSessions.map((session: any, idx: number) => (
+                        <ChargingSessionItem
+                          key={session.id}
+                          session={session}
+                          index={idx}
+                          showBadge={true}
+                          showCost={true}
+                          animated={true}
+                        />
+                      ))
+                    ) : (
+                      <div className="text-center py-6 text-muted-foreground text-sm">
+                        No active charging sessions
                       </div>
                     )}
-                  </Card>
-                ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2.5 mb-4">
+                  <CheckCircle weight="duotone" className="w-4 h-4 text-muted-foreground" />
+                  <h2 className="text-xl !font-bold flex items-baseline gap-2">
+                    Completed Sessions
+                    <span className="text-sm text-muted-foreground font-heading font-normal">
+                      ({completedSessions.length})
+                    </span>
+                  </h2>
+                </div>
+
+                <div className="card-with-corners p-6">
+                  <div className="corner-accents" />
+                  <div className="space-y-4">
+                    {completedSessions.length > 0 ? (
+                      completedSessions.map((session: any, idx: number) => (
+                        <ChargingSessionItem
+                          key={session.id}
+                          session={session}
+                          index={idx}
+                          showBadge={true}
+                          showCost={true}
+                          animated={false}
+                        />
+                      ))
+                    ) : (
+                      <div className="text-center py-6 text-muted-foreground text-sm">
+                        No completed sessions today
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           </>
