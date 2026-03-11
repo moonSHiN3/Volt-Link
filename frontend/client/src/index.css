@@ -2109,6 +2109,9 @@
   font-family: 'Montserrat', -apple-system, sans-serif !important;
 }
 
+.recharts-wrapper {
+  overflow: visible !important;
+}
 
 /* ─── Sidebar Collapsed State Overrides ─── */
 

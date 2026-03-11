@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils"
+import { createPortal } from "react-dom"
+import { useState, useEffect } from "react"
 
 interface DataTooltipItem {
   color: string;
@@ -207,6 +209,50 @@ export function ChartTooltip({
   );
 }
 
+function PortalTooltip({
+  active,
+  payload,
+  label,
+  valueFormatter,
+  colors,
+  colorIndexMap,
+  offset,
+}: ChartTooltipProps & { offset: { x: number; y: number } }) {
+  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      setMouse({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener("mousemove", handler);
+    return () => window.removeEventListener("mousemove", handler);
+  }, []);
+
+  if (!active || !payload || payload.length === 0 || !mouse) return null;
+
+  return createPortal(
+    <div
+      style={{
+        position: "fixed",
+        left: mouse.x + offset.x,
+        top: mouse.y + offset.y,
+        zIndex: 9999,
+        pointerEvents: "none",
+      }}
+    >
+      <ChartTooltip
+        active={active}
+        payload={payload}
+        label={label}
+        valueFormatter={valueFormatter}
+        colors={colors}
+        colorIndexMap={colorIndexMap}
+      />
+    </div>,
+    document.body,
+  );
+}
+
 export function createChartTooltip(
   valueFormatter?: (value: number) => string,
   colors?: string[],
@@ -214,7 +260,20 @@ export function createChartTooltip(
   offset?: { x: number; y: number },
 ) {
   return function TremorChartTooltip({ active, payload, label }: ChartTooltipProps) {
-    const tooltip = (
+    if (offset) {
+      return (
+        <PortalTooltip
+          active={active}
+          payload={payload}
+          label={label}
+          valueFormatter={valueFormatter}
+          colors={colors}
+          colorIndexMap={colorIndexMap}
+          offset={offset}
+        />
+      );
+    }
+    return (
       <ChartTooltip
         active={active}
         payload={payload}
@@ -224,13 +283,5 @@ export function createChartTooltip(
         colorIndexMap={colorIndexMap}
       />
     );
-    if (offset) {
-      return (
-        <div style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}>
-          {tooltip}
-        </div>
-      );
-    }
-    return tooltip;
   };
 }
