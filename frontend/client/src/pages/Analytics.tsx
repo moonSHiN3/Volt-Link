@@ -18,10 +18,10 @@ const statusColorMap: Record<string, string> = {
   Active: "bg-emerald-500",
   Charging: "bg-cyan-500",
   Idle: "bg-amber-500",
-  Maintenance: "bg-slate-500",
+  Maintenance: "bg-red-500",
 };
 
-const tremorColors = ["emerald", "cyan", "amber", "slate"];
+const tremorColors = ["emerald", "cyan", "amber", "red"];
 
 export default function Analytics() {
   useDocumentTitle("Analytics");
@@ -42,6 +42,9 @@ export default function Analytics() {
   ];
   const statusData = allStatusData.filter((d) => d.value > 0);
   const activeColors = tremorColors.filter((_, i) => allStatusData[i].value > 0);
+  const statusColorIndexMap = Object.fromEntries(
+    statusData.map((d, i) => [d.name, i])
+  );
 
   const totalWeeklyCost = mockCostData.reduce((acc, d) => acc + d.actual, 0);
   const totalWeeklySavings = mockCostData.reduce((acc, d) => acc + d.savings, 0);
@@ -145,7 +148,7 @@ export default function Analytics() {
                     showTooltip={true}
                     showLabel={false}
                     className="h-[200px] w-[200px]"
-                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors)}
+                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap)}
                   />
                 </div>
                 <div className="space-y-4 flex-1">

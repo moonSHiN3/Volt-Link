@@ -168,6 +168,7 @@ interface ChartTooltipProps {
   label?: string;
   valueFormatter?: (value: number) => string;
   colors?: string[];
+  colorIndexMap?: Record<string, number>;
 }
 
 export function ChartTooltip({
@@ -176,13 +177,19 @@ export function ChartTooltip({
   label,
   valueFormatter,
   colors,
+  colorIndexMap,
 }: ChartTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
 
   const items: DataTooltipItem[] = payload.map((entry, i) => {
     let color = entry.color || "#04eaaa";
-    if (colors && colors[i]) {
-      color = TREMOR_COLOR_MAP[colors[i]] || colors[i];
+    if (colors) {
+      const name = entry.name || entry.dataKey;
+      const mappedIndex = colorIndexMap?.[name];
+      const colorIndex = mappedIndex !== undefined ? mappedIndex : i;
+      if (colors[colorIndex]) {
+        color = TREMOR_COLOR_MAP[colors[colorIndex]] || colors[colorIndex];
+      }
     }
     const formattedValue = valueFormatter
       ? valueFormatter(entry.value)
@@ -203,6 +210,7 @@ export function ChartTooltip({
 export function createChartTooltip(
   valueFormatter?: (value: number) => string,
   colors?: string[],
+  colorIndexMap?: Record<string, number>,
 ) {
   return function TremorChartTooltip({ active, payload, label }: ChartTooltipProps) {
     return (
@@ -212,6 +220,7 @@ export function createChartTooltip(
         label={label}
         valueFormatter={valueFormatter}
         colors={colors}
+        colorIndexMap={colorIndexMap}
       />
     );
   };
