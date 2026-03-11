@@ -13,12 +13,6 @@ const TIME_OPTIONS = [
 
 type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 
-const PERIOD_LABELS: Record<TimeRange, string> = {
-  "7d": "Last 7 days",
-  "30d": "Last 30 days",
-  "90d": "Last 90 days",
-};
-
 interface UsageChartProps {
   data: UsageDataPoint[];
 }
@@ -44,7 +38,7 @@ export function UsageChart({ data }: UsageChartProps) {
         <div>
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Energy Usage Pattern</h3>
           <p className="text-sm text-muted-foreground mt-2 font-heading">
-            Hourly consumption profile for off-peak shift planning · {PERIOD_LABELS[timeRange]}
+            Hourly consumption profile for off-peak shift planning
           </p>
         </div>
         <div className="flex items-center gap-1" data-testid="filter-usage-timerange">
