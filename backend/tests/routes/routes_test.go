@@ -245,20 +245,6 @@ func TestRouter_DiscomDashboard_Integration(t *testing.T) {
 	}
 }
 
-func TestRouter_B2CLiveRates_Integration(t *testing.T) {
-	helpers.SetupTestDB(t)
-
-	r := routes.SetupRouter()
-
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/b2c/live-rates?lat=12.97&lng=77.59", nil)
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200 for router b2c live-rates, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
 func TestRouter_SustainabilityLeaderboard_Integration(t *testing.T) {
 	helpers.SetupTestDB(t)
 
@@ -917,23 +903,6 @@ func TestRouter_GetChargingStationById_Integration(t *testing.T) {
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200 for router get charging station by id, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestRouter_GetStationRates_Integration(t *testing.T) {
-	helpers.SetupTestDB(t)
-
-	loc := models.CPOLocation{Name: "Rates Station", OperatorID: "OP1", Latitude: 12.97, Longitude: 77.59}
-	database.DB.Create(&loc)
-
-	r := routes.SetupRouter()
-
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/charging-stations/"+strconv.FormatInt(loc.ID, 10)+"/rates", nil)
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200 for router station rates, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 

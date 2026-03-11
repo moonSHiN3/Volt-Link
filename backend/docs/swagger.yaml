@@ -181,35 +181,6 @@ definitions:
           $ref: '#/definitions/models.EnergyCreditTransfer'
         type: array
     type: object
-  handlers.LiveRateResponse:
-    properties:
-      available_chargers:
-        type: integer
-      avg_rating:
-        type: number
-      distance_km:
-        type: number
-      energy_source:
-        type: string
-      grid_window:
-        type: string
-      latitude:
-        type: number
-      longitude:
-        type: number
-      operator_id:
-        type: string
-      price_per_kwh:
-        type: number
-      rating_count:
-        type: integer
-      station_id:
-        type: integer
-      station_name:
-        type: string
-      total_chargers:
-        type: integer
-    type: object
   handlers.PaginatedResponse:
     properties:
       data: {}
@@ -1051,50 +1022,6 @@ info:
   title: VoltLink API
   version: "1.0"
 paths:
-  /b2c/live-rates:
-    get:
-      consumes:
-      - application/json
-      description: Get live charging rates sorted by distance from the given location
-      parameters:
-      - description: Latitude
-        in: query
-        name: lat
-        required: true
-        type: number
-      - description: Longitude
-        in: query
-        name: lng
-        required: true
-        type: number
-      - description: Search radius in km (default 50)
-        in: query
-        name: radius
-        type: number
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/handlers.LiveRateResponse'
-            type: array
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get live charging rates
-      tags:
-      - b2c
   /bookings:
     get:
       consumes:
@@ -1636,45 +1563,6 @@ paths:
               type: string
             type: object
       summary: Report station issue
-      tags:
-      - charging-stations
-  /charging-stations/{id}/rates:
-    get:
-      consumes:
-      - application/json
-      description: Get detailed live rate information for a specific charging station
-      parameters:
-      - description: Station ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.LiveRateResponse'
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Get live rate detail for a station
       tags:
       - charging-stations
   /charging-stations/{id}/ratings:

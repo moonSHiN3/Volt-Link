@@ -85,7 +85,6 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/charging-stations/:id/ratings", handlers.GetAllStationRatings)
 		v1.POST("/charging-stations/:id/issues", handlers.ReportStationIssue)
 		v1.GET("/charging-stations/:id/issues", handlers.GetStationIssues)
-		v1.GET("/charging-stations/:id/rates", handlers.GetStationRates)
 		v1.GET("/charging-stations/:id/slots", handlers.GetStationSlots)
 		v1.GET("/charging-stations/:id/forecast", handlers.GetAllStationForecastPoints)
 
@@ -139,12 +138,6 @@ func SetupRouter() *gin.Engine {
 			discom.GET("/grid-pricing-logs", handlers.GetGridPricingChangeLogs)
 		}
 
-		// B2C Customer APIs (non-user core)
-		b2c := v1.Group("/b2c")
-		{
-			// Live Rates
-			b2c.GET("/live-rates", handlers.GetLiveRates)
-		}
 	}
 
 	return r

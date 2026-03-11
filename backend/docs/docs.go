@@ -15,72 +15,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/b2c/live-rates": {
-            "get": {
-                "description": "Get live charging rates sorted by distance from the given location",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Get live charging rates",
-                "parameters": [
-                    {
-                        "type": "number",
-                        "description": "Latitude",
-                        "name": "lat",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "number",
-                        "description": "Longitude",
-                        "name": "lng",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "number",
-                        "description": "Search radius in km (default 50)",
-                        "name": "radius",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/handlers.LiveRateResponse"
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/bookings": {
             "get": {
                 "description": "Get a paginated list of bookings with relevant details only. Use query params to filter by user_id and/or status.",
@@ -867,65 +801,6 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/charging-stations/{id}/rates": {
-            "get": {
-                "description": "Get detailed live rate information for a specific charging station",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "charging-stations"
-                ],
-                "summary": "Get live rate detail for a station",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "Station ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.LiveRateResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -5008,50 +4883,6 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/models.EnergyCreditTransfer"
                     }
-                }
-            }
-        },
-        "handlers.LiveRateResponse": {
-            "type": "object",
-            "properties": {
-                "available_chargers": {
-                    "type": "integer"
-                },
-                "avg_rating": {
-                    "type": "number"
-                },
-                "distance_km": {
-                    "type": "number"
-                },
-                "energy_source": {
-                    "type": "string"
-                },
-                "grid_window": {
-                    "type": "string"
-                },
-                "latitude": {
-                    "type": "number"
-                },
-                "longitude": {
-                    "type": "number"
-                },
-                "operator_id": {
-                    "type": "string"
-                },
-                "price_per_kwh": {
-                    "type": "number"
-                },
-                "rating_count": {
-                    "type": "integer"
-                },
-                "station_id": {
-                    "type": "integer"
-                },
-                "station_name": {
-                    "type": "string"
-                },
-                "total_chargers": {
-                    "type": "integer"
                 }
             }
         },

@@ -75,7 +75,7 @@ COVERPKG = $(shell cd backend && go list ./... \
 
 test-coverage:
 	@echo "Generating backend coverage report (all packages except generated docs)..."
-	cd backend && go test -coverpkg="$(COVERPKG)" -coverprofile=coverage.out ./...
+	cd backend && go test -count=1 -coverpkg="$(COVERPKG)" -coverprofile=coverage.out ./...
 	cd backend && go tool cover -html=coverage.out -o coverage.html
 	@echo "Coverage report: backend/coverage.html"
 	@$(MAKE) test-coverage-report

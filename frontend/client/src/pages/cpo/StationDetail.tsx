@@ -48,31 +48,42 @@ interface StationExtras {
 function deriveStationExtras(station: CPOStation): StationExtras {
   const idNum = parseInt(station.id.replace(/[^0-9]/g, ""), 10) || 1;
   const connectors: StationConnector[] = [];
-  const types = station.connectorTypes;
+  const types = station.connectorTypes?.length ? station.connectorTypes : ["CCS2"];
   let cpIdx = 1;
+
+  const getConnectorType = (idx: number) => {
+    const baseType = types[idx % types.length];
+    const suffix = baseType.includes("Type") ? " AC" : " DC";
+    return baseType + suffix;
+  };
+
+  const getConnectorPower = (idx: number) => {
+    const baseType = types[idx % types.length];
+    return baseType.includes("Type") ? "22 kW" : "50 kW";
+  };
 
   for (let i = 0; i < station.availability.available; i++) {
     connectors.push({
       id: `CP-${String(cpIdx++).padStart(3, "0")}`,
-      type: types[i % types.length] + (types[i % types.length].includes("Type") ? " AC" : " DC"),
+      type: getConnectorType(i),
       status: "available",
-      power: types[i % types.length].includes("Type") ? "22 kW" : "50 kW",
+      power: getConnectorPower(i),
     });
   }
   for (let i = 0; i < station.availability.occupied; i++) {
     connectors.push({
       id: `CP-${String(cpIdx++).padStart(3, "0")}`,
-      type: types[i % types.length] + (types[i % types.length].includes("Type") ? " AC" : " DC"),
+      type: getConnectorType(i),
       status: "occupied",
-      power: types[i % types.length].includes("Type") ? "22 kW" : "50 kW",
+      power: getConnectorPower(i),
     });
   }
   for (let i = 0; i < station.availability.offline; i++) {
     connectors.push({
       id: `CP-${String(cpIdx++).padStart(3, "0")}`,
-      type: types[i % types.length] + (types[i % types.length].includes("Type") ? " AC" : " DC"),
+      type: getConnectorType(i),
       status: "offline",
-      power: types[i % types.length].includes("Type") ? "22 kW" : "50 kW",
+      power: getConnectorPower(i),
     });
   }
 
