@@ -9,6 +9,9 @@ import {
   Gauge,
   Moon,
   SpinnerGap,
+  Lightning,
+  ClockCountdown,
+  ChartPieSlice,
 } from "@phosphor-icons/react";
 import { useVehicles, useFleetAnalytics, useCosts, useUsage, useSessions } from "@/hooks/useApi";
 import { DonutChart } from "@tremor/react";
@@ -82,16 +85,14 @@ export default function Analytics() {
           </p>
         </div>
 
-        <div className="dashboard-grid">
-          <div className="card-span-3">
+        <div className="grid grid-cols-12 gap-6">
+          <div className="col-span-7 grid grid-cols-2 gap-4">
             <SummaryStatCard
               label="Weekly Cost"
               value={`₹${(totalWeeklyCost / 1000).toFixed(1)}K`}
               icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
               testId="metric-weekly-cost"
             />
-          </div>
-          <div className="card-span-3">
             <SummaryStatCard
               label="Weekly Savings"
               value={`₹${(totalWeeklySavings / 1000).toFixed(1)}K`}
@@ -99,8 +100,6 @@ export default function Analytics() {
               comparison={{ percent: 18, periodLabel: "vs peak" }}
               testId="metric-weekly-savings"
             />
-          </div>
-          <div className="card-span-3">
             <SummaryStatCard
               label="Fleet Efficiency"
               value={avgEfficiency.toFixed(1)}
@@ -109,8 +108,6 @@ export default function Analytics() {
               comparison={{ percent: 3, periodLabel: "vs last week" }}
               testId="metric-fleet-efficiency"
             />
-          </div>
-          <div className="card-span-3">
             <SummaryStatCard
               label="Off-Peak Charging"
               value={`${offPeakPercent}%`}
@@ -120,6 +117,55 @@ export default function Analytics() {
             />
           </div>
 
+          <div className="col-span-5">
+            <div className="card-with-corners p-5 h-full" data-testid="card-key-insights">
+              <div className="corner-accents" />
+              <div className="mb-4">
+                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights</h3>
+                <p className="text-sm text-muted-foreground mt-1.5 font-heading">
+                  Actionable intelligence from fleet charging data
+                </p>
+              </div>
+              <div className="space-y-3">
+                <div className="flex gap-3 p-3 rounded-lg bg-eco-green-500/5 border border-eco-green-500/10">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-eco-green-500/10 flex items-center justify-center">
+                    <Lightning weight="duotone" className="w-4 h-4 text-eco-green-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-eco-green-500 font-heading">Cost Optimization</p>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                      Off-peak strategy saved ₹{totalWeeklySavings.toLocaleString()} this week. Projected monthly: ₹{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-3 p-3 rounded-lg bg-cyan-500/5 border border-cyan-500/10">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
+                    <ClockCountdown weight="duotone" className="w-4 h-4 text-cyan-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-cyan-500 font-heading">Peak Avoidance</p>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                      {offPeakPercent}% sessions shifted to off-peak this week, up from {Math.max(offPeakPercent - 16, 45)}% last week.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-3 p-3 rounded-lg bg-teal-500/5 border border-teal-500/10">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-teal-500/10 flex items-center justify-center">
+                    <ChartPieSlice weight="duotone" className="w-4 h-4 text-teal-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-teal-500 font-heading">Fleet Utilization</p>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                      Utilization at {totalVehicleCount > 0 ? Math.round((activeVehicleCount / totalVehicleCount) * 100) : 0}%. {vehicles.filter(v => v.status === 'maintenance').length} vehicle(s) in maintenance.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="dashboard-grid">
           <div className="card-span-6">
             <CostChart data={mockCostData} />
           </div>
@@ -163,41 +209,6 @@ export default function Analytics() {
                     className="h-[260px] w-[260px]"
                     customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
                   />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="card-span-6">
-            <div className="card-with-corners p-6" data-testid="card-key-insights">
-              <div className="corner-accents" />
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights</h3>
-                <p className="text-sm text-muted-foreground mt-2 font-heading">
-                  Actionable recommendations based on fleet charging patterns
-                </p>
-              </div>
-              <div className="space-y-4">
-                <div className="p-4 rounded-lg bg-eco-green-500/5 border border-eco-green-500/10">
-                  <p className="text-sm font-semibold text-eco-green-700 dark:text-eco-green-500">Cost Optimization</p>
-                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                    Off-peak charging strategy saved ₹{totalWeeklySavings.toLocaleString()} this week.
-                    Projected monthly savings: ₹{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
-                  <p className="text-sm font-semibold font-heading">Peak Avoidance</p>
-                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                    {offPeakPercent}% of charging sessions shifted to off-peak hours this week,
-                    up from {Math.max(offPeakPercent - 16, 45)}% last week.
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg bg-muted/30 border border-border/50">
-                  <p className="text-sm font-semibold font-heading">Fleet Utilization</p>
-                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                    Average fleet utilization at {totalVehicleCount > 0 ? Math.round((activeVehicleCount / totalVehicleCount) * 100) : 0}%.
-                    {vehicles.filter(v => v.status === 'maintenance').length} vehicle(s) in maintenance.
-                  </p>
                 </div>
               </div>
             </div>
