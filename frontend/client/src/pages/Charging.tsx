@@ -12,13 +12,28 @@ import {
   CaretDown,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
   usePageEnter();
 
   const [selectedCity, setSelectedCity] = useState<string>("all");
+  const [isStuck, setIsStuck] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    const scrollArea = document.getElementById("main-scroll-area");
+    if (!sentinel || !scrollArea) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsStuck(!entry.isIntersecting),
+      { root: scrollArea, threshold: 0 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   const { data: response } = useVehicles('FLEET001', 1, 1000);
   const vehicles = response?.data || [];
@@ -70,7 +85,8 @@ export default function Charging() {
   return (
     <div>
       <div className="page-container space-y-8">
-        <div className="sticky top-[48px] z-20 -mx-12 px-12 -mt-8 pt-8 pb-4 bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" data-testid="section-charging-header">
+        <div ref={sentinelRef} className="h-0 w-full" aria-hidden="true" />
+        <div className={`sticky top-[48px] z-20 -mx-12 px-12 -mt-8 pt-8 pb-4 transition-all duration-300 ${isStuck ? "bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" : "border-b border-transparent"}`} data-testid="section-charging-header">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
               <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
