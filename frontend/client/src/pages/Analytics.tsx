@@ -86,7 +86,7 @@ export default function Analytics() {
         </div>
 
         <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-7 grid grid-cols-2 gap-4">
+          <div className="col-span-6 grid grid-cols-2 gap-4">
             <SummaryStatCard
               label="Weekly Cost"
               value={`₹${(totalWeeklyCost / 1000).toFixed(1)}K`}
@@ -117,7 +117,7 @@ export default function Analytics() {
             />
           </div>
 
-          <div className="col-span-5">
+          <div className="col-span-6">
             <div className="card-with-corners p-5 h-full" data-testid="card-key-insights">
               <div className="corner-accents" />
               <div className="mb-4">
