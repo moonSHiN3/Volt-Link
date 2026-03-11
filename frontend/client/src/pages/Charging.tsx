@@ -48,15 +48,15 @@ export default function Charging() {
 
   const todayFilters = useMemo(() => {
     const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     return { startDate: startOfToday.toISOString(), endDate: now.toISOString() };
   }, []);
   const { data: todaySessions = [] } = useFleetSessions('FLEET001', todayFilters);
 
   const yesterdayFilters = useMemo(() => {
     const now = new Date();
-    const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    const endOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfYesterday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1));
+    const endOfYesterday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     return { startDate: startOfYesterday.toISOString(), endDate: endOfYesterday.toISOString() };
   }, []);
   const { data: yesterdaySessions = [], isSuccess: yesterdayLoaded } = useFleetSessions('FLEET001', yesterdayFilters);
@@ -79,78 +79,44 @@ export default function Charging() {
   const completedSessions = filteredSessions.filter((s: any) => s.status === "completed");
 
   const totalEnergyToday = useMemo(() => {
-    const total = completedSessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0) +
-      activeSessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0);
-    return Math.round(total);
-  }, [completedSessions, activeSessions]);
+    return Math.round(todaySessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0));
+  }, [todaySessions]);
+
+  const totalCostToday = useMemo(() => {
+    return Math.round(todaySessions.reduce((acc: number, s: any) => acc + (s.totalCost || 0), 0));
+  }, [todaySessions]);
 
   const avgSessionTime = useMemo(() => {
-    const sessionsWithTime = completedSessions.filter((s: any) => s.startTime && s.endTime);
-    if (sessionsWithTime.length === 0) return "—";
-    const totalMinutes = sessionsWithTime.reduce((acc: number, s: any) => {
-      const start = new Date(s.startTime).getTime();
-      const end = new Date(s.endTime).getTime();
-      return acc + (end - start) / 60000;
+    const completed = todaySessions.filter((s: any) => s.status !== 'active');
+    if (completed.length === 0) return "—";
+    const totalMinutes = completed.reduce((acc: number, s: any) => {
+      const durationEstimate = (s.kwh || 0) * 3;
+      return acc + durationEstimate;
     }, 0);
-    const avg = totalMinutes / sessionsWithTime.length;
+    const avg = totalMinutes / completed.length;
     const hours = Math.floor(avg / 60);
     const mins = Math.round(avg % 60);
     return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
-  }, [completedSessions]);
-
-  const totalCostToday = useMemo(() => {
-    const total = completedSessions.reduce((acc: number, s: any) => acc + (s.totalCost || s.cost || 0), 0) +
-      activeSessions.reduce((acc: number, s: any) => acc + (s.totalCost || s.cost || 0), 0);
-    return Math.round(total);
-  }, [completedSessions, activeSessions]);
-
-  const todayCompleted = useMemo(() => {
-    return todaySessions.filter((s: any) => s.status !== 'active');
-  }, [todaySessions]);
-
-  const yesterdayCompleted = useMemo(() => {
-    return yesterdaySessions.filter((s: any) => s.status !== 'active');
-  }, [yesterdaySessions]);
-
-  const todaySessionCount = todaySessions.length;
-  const prevSessionCount = yesterdaySessions.length;
-
-  const todayEnergyComp = useMemo(() => {
-    return Math.round(todaySessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0));
   }, [todaySessions]);
 
   const prevTotalEnergy = useMemo(() => {
     return Math.round(yesterdaySessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0));
   }, [yesterdaySessions]);
 
-  const todayAvgTimeMinutes = useMemo(() => {
-    const withTime = todayCompleted.filter((s: any) => s.startTime);
-    if (withTime.length === 0) return 0;
-    const totalMinutes = withTime.reduce((acc: number, s: any) => {
-      const start = new Date(s.startTime).getTime();
-      const duration = (s.kwh || 0) * 3;
-      return acc + duration;
-    }, 0);
-    return totalMinutes / withTime.length;
-  }, [todayCompleted]);
-
-  const prevAvgTimeMinutes = useMemo(() => {
-    const withTime = yesterdayCompleted.filter((s: any) => s.startTime);
-    if (withTime.length === 0) return 0;
-    const totalMinutes = withTime.reduce((acc: number, s: any) => {
-      const start = new Date(s.startTime).getTime();
-      const duration = (s.kwh || 0) * 3;
-      return acc + duration;
-    }, 0);
-    return totalMinutes / withTime.length;
-  }, [yesterdayCompleted]);
-
-  const todayCostComp = useMemo(() => {
-    return Math.round(todaySessions.reduce((acc: number, s: any) => acc + (s.totalCost || 0), 0));
-  }, [todaySessions]);
-
   const prevTotalCost = useMemo(() => {
     return Math.round(yesterdaySessions.reduce((acc: number, s: any) => acc + (s.totalCost || 0), 0));
+  }, [yesterdaySessions]);
+
+  const todayAvgTimeMinutes = useMemo(() => {
+    const completed = todaySessions.filter((s: any) => s.status !== 'active');
+    if (completed.length === 0) return 0;
+    return completed.reduce((acc: number, s: any) => acc + (s.kwh || 0) * 3, 0) / completed.length;
+  }, [todaySessions]);
+
+  const prevAvgTimeMinutes = useMemo(() => {
+    const completed = yesterdaySessions.filter((s: any) => s.status !== 'active');
+    if (completed.length === 0) return 0;
+    return completed.reduce((acc: number, s: any) => acc + (s.kwh || 0) * 3, 0) / completed.length;
   }, [yesterdaySessions]);
 
   function calcComparison(current: number, previous: number): { percent: number; periodLabel: string } | null {
@@ -215,7 +181,7 @@ export default function Charging() {
                   label="Active Sessions"
                   value={String(activeSessions.length || (selectedCity === "all" ? chargingVehicles.length : 0))}
                   icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
-                  comparison={calcComparison(todaySessionCount, prevSessionCount)}
+                  comparison={calcComparison(todaySessions.length, yesterdaySessions.length)}
                   testId="metric-active-sessions"
                 />
               </div>
@@ -225,7 +191,7 @@ export default function Charging() {
                   value={String(totalEnergyToday)}
                   suffix="kWh"
                   icon={<Lightning weight="duotone" className="w-5 h-5" />}
-                  comparison={calcComparison(todayEnergyComp, prevTotalEnergy)}
+                  comparison={calcComparison(totalEnergyToday, prevTotalEnergy)}
                   testId="metric-energy-today"
                 />
               </div>
@@ -243,7 +209,7 @@ export default function Charging() {
                   label="Total Cost Today"
                   value={`₹${totalCostToday.toLocaleString()}`}
                   icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
-                  comparison={calcComparison(todayCostComp, prevTotalCost)}
+                  comparison={calcComparison(totalCostToday, prevTotalCost)}
                   testId="metric-cost-today"
                 />
               </div>
