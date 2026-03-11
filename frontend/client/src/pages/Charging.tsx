@@ -84,8 +84,8 @@ export default function Charging() {
 
   return (
     <div>
-      <div className="page-container space-y-8">
-        <div ref={sentinelRef} className="h-0 w-full" aria-hidden="true" />
+      <div className="page-container space-y-8 relative">
+        <div ref={sentinelRef} className="absolute top-0 left-0 h-px w-full" aria-hidden="true" />
         <div className={`sticky top-[48px] z-20 -mx-12 px-12 -mt-8 pt-8 pb-4 transition-all duration-300 ${isStuck ? "bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" : "border-b border-transparent"}`} data-testid="section-charging-header">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
