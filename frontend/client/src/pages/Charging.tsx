@@ -8,8 +8,6 @@ import {
   Timer,
   SpinnerGap,
   CurrencyInr,
-  Pulse,
-  CheckCircle,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
 import { useMemo } from "react";
@@ -114,7 +112,6 @@ export default function Charging() {
             <div className="space-y-8">
               <div>
                 <div className="flex items-center gap-2.5 mb-4">
-                  <Pulse weight="duotone" className="w-4 h-4 text-eco-green-500" />
                   <h2 className="text-xl !font-bold flex items-baseline gap-2">
                     Active Charging Sessions
                     <span className="text-sm text-muted-foreground font-heading font-normal">
@@ -148,7 +145,6 @@ export default function Charging() {
 
               <div>
                 <div className="flex items-center gap-2.5 mb-4">
-                  <CheckCircle weight="duotone" className="w-4 h-4 text-muted-foreground" />
                   <h2 className="text-xl !font-bold flex items-baseline gap-2">
                     Completed Sessions
                     <span className="text-sm text-muted-foreground font-heading font-normal">
