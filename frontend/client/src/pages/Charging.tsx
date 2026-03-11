@@ -9,10 +9,17 @@ import {
   SpinnerGap,
   CurrencyInr,
   MapPin,
-  CaretDown,
+  CalendarBlank,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
@@ -95,20 +102,25 @@ export default function Charging() {
               Monitor active and recent charging sessions
             </p>
           </div>
-          <div className="relative" data-testid="filter-city-selector">
-            <MapPin weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-            <select
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className="appearance-none bg-card border border-border rounded-lg pl-9 pr-9 py-2 text-sm font-heading text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-eco-green-500/50 focus:border-eco-green-500/50 transition-colors"
-              data-testid="select-city-filter"
-            >
-              <option value="all">All Cities</option>
-              {cities.map((city) => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
-            <CaretDown weight="bold" className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+          <div className="flex items-center gap-3" data-testid="section-charging-filters">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+              <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm font-heading text-foreground">
+                {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+              </span>
+            </div>
+            <Select value={selectedCity} onValueChange={setSelectedCity}>
+              <SelectTrigger className="w-[160px] rounded-lg border-border bg-muted/30" data-testid="select-city-filter">
+                <MapPin weight="duotone" className="w-4 h-4 text-muted-foreground shrink-0" />
+                <SelectValue placeholder="All Cities" />
+              </SelectTrigger>
+              <SelectContent data-testid="dropdown-city-options">
+                <SelectItem value="all">All Cities</SelectItem>
+                {cities.map((city) => (
+                  <SelectItem key={city} value={city}>{city}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>
