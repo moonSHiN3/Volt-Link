@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { MapPin, Clock, CurrencyInr, CheckCircle } from "@phosphor-icons/react";
-import { StatusBadge } from "@/components/data-display/StatusBadge";
+import { cn } from "@/lib/utils";
 import gsap from "gsap";
 
 interface ChargingSessionItemProps {
@@ -140,10 +140,17 @@ export function ChargingSessionItem({
             {session.vehicleIdentifier || session.licensePlate || session.license_plate || "Unknown"}
           </span>
           {showBadge && (
-            <StatusBadge
-              status={isActive ? "charging" : "completed"}
-              testId={`badge-session-${session.vehicleId || session.id}`}
-            />
+            <span
+              className={cn(
+                "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
+                isActive
+                  ? "bg-eco-green-500/15 text-eco-green-300 border-eco-green-500/20"
+                  : "bg-muted text-muted-foreground border-transparent"
+              )}
+              data-testid={`badge-session-${session.vehicleId || session.id}`}
+            >
+              {isActive ? "Charging" : "Completed"}
+            </span>
           )}
         </div>
         <span
