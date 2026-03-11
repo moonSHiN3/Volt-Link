@@ -5,7 +5,7 @@ import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import {
   CurrencyInr,
-  TrendDown,
+  PiggyBank,
   Gauge,
   Moon,
   SpinnerGap,
@@ -96,7 +96,7 @@ export default function Analytics() {
             <SummaryStatCard
               label="Weekly Savings"
               value={`₹${(totalWeeklySavings / 1000).toFixed(1)}K`}
-              icon={<TrendDown weight="duotone" className="w-5 h-5" />}
+              icon={<PiggyBank weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: 18, periodLabel: "vs peak" }}
               testId="metric-weekly-savings"
             />
