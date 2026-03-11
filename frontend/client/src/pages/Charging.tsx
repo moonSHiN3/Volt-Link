@@ -11,9 +11,11 @@ import {
   Pulse,
   MapPin,
   SpinnerGap,
+  CurrencyInr,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
+import { useMemo } from "react";
 
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
@@ -25,6 +27,33 @@ export default function Charging() {
 
   const chargingVehicles = vehicles.filter(v => v.status === 'charging');
   const activeSessions = sessions.filter((s: any) => s.status === "active");
+  const completedSessions = sessions.filter((s: any) => s.status === "completed");
+
+  const totalEnergyToday = useMemo(() => {
+    const total = completedSessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0) +
+      activeSessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0);
+    return Math.round(total);
+  }, [completedSessions, activeSessions]);
+
+  const avgSessionTime = useMemo(() => {
+    const sessionsWithTime = completedSessions.filter((s: any) => s.startTime && s.endTime);
+    if (sessionsWithTime.length === 0) return "—";
+    const totalMinutes = sessionsWithTime.reduce((acc: number, s: any) => {
+      const start = new Date(s.startTime).getTime();
+      const end = new Date(s.endTime).getTime();
+      return acc + (end - start) / 60000;
+    }, 0);
+    const avg = totalMinutes / sessionsWithTime.length;
+    const hours = Math.floor(avg / 60);
+    const mins = Math.round(avg % 60);
+    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+  }, [completedSessions]);
+
+  const totalCostToday = useMemo(() => {
+    const total = completedSessions.reduce((acc: number, s: any) => acc + (s.totalCost || s.cost || 0), 0) +
+      activeSessions.reduce((acc: number, s: any) => acc + (s.totalCost || s.cost || 0), 0);
+    return Math.round(total);
+  }, [completedSessions, activeSessions]);
 
   return (
     <div>
@@ -49,26 +78,40 @@ export default function Charging() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <SummaryStatCard
-                label="Active Sessions"
-                value={String(activeSessions.length || chargingVehicles.length)}
-                icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
-                testId="metric-active-sessions"
-              />
-              <SummaryStatCard
-                label="Total Energy Today"
-                value="342"
-                suffix="kWh"
-                icon={<Lightning weight="duotone" className="w-5 h-5" />}
-                testId="metric-energy-today"
-              />
-              <SummaryStatCard
-                label="Avg Session Time"
-                value="1h 24m"
-                icon={<Timer weight="duotone" className="w-5 h-5" />}
-                testId="metric-avg-session"
-              />
+            <div className="dashboard-grid">
+              <div className="card-span-3">
+                <SummaryStatCard
+                  label="Active Sessions"
+                  value={String(activeSessions.length || chargingVehicles.length)}
+                  icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
+                  testId="metric-active-sessions"
+                />
+              </div>
+              <div className="card-span-3">
+                <SummaryStatCard
+                  label="Total Energy Today"
+                  value={String(totalEnergyToday)}
+                  suffix="kWh"
+                  icon={<Lightning weight="duotone" className="w-5 h-5" />}
+                  testId="metric-energy-today"
+                />
+              </div>
+              <div className="card-span-3">
+                <SummaryStatCard
+                  label="Avg Session Time"
+                  value={avgSessionTime}
+                  icon={<Timer weight="duotone" className="w-5 h-5" />}
+                  testId="metric-avg-session"
+                />
+              </div>
+              <div className="card-span-3">
+                <SummaryStatCard
+                  label="Total Cost Today"
+                  value={`₹${totalCostToday.toLocaleString()}`}
+                  icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
+                  testId="metric-cost-today"
+                />
+              </div>
             </div>
 
             <div className="space-y-5">
