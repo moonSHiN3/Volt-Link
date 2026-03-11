@@ -133,7 +133,7 @@ export default function Analytics() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-eco-green-500 font-heading">Cost Optimization</p>
-                    <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                    <p className="text-base text-muted-foreground mt-1 leading-relaxed">
                       Off-peak strategy saved ₹{totalWeeklySavings.toLocaleString()} this week. Projected monthly: ₹{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </p>
                   </div>
@@ -144,7 +144,7 @@ export default function Analytics() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-cyan-500 font-heading">Peak Avoidance</p>
-                    <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                    <p className="text-base text-muted-foreground mt-1 leading-relaxed">
                       {offPeakPercent}% sessions shifted to off-peak this week, up from {Math.max(offPeakPercent - 16, 45)}% last week.
                     </p>
                   </div>
@@ -155,7 +155,7 @@ export default function Analytics() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-teal-500 font-heading">Fleet Utilization</p>
-                    <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                    <p className="text-base text-muted-foreground mt-1 leading-relaxed">
                       Utilization at {totalVehicleCount > 0 ? Math.round((activeVehicleCount / totalVehicleCount) * 100) : 0}%. {vehicles.filter(v => v.status === 'maintenance').length} vehicle(s) in maintenance.
                     </p>
                   </div>
