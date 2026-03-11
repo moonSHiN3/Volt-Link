@@ -87,11 +87,10 @@ export default function Charging() {
   }, [todaySessions]);
 
   const avgSessionTime = useMemo(() => {
-    const completed = todaySessions.filter((s: any) => s.status !== 'active');
+    const completed = todaySessions.filter((s: any) => s.status !== 'active' && s.startTime && s.endTime);
     if (completed.length === 0) return "—";
     const totalMinutes = completed.reduce((acc: number, s: any) => {
-      const durationEstimate = (s.kwh || 0) * 3;
-      return acc + durationEstimate;
+      return acc + (new Date(s.endTime).getTime() - new Date(s.startTime).getTime()) / 60000;
     }, 0);
     const avg = totalMinutes / completed.length;
     const hours = Math.floor(avg / 60);
@@ -108,15 +107,19 @@ export default function Charging() {
   }, [yesterdaySessions]);
 
   const todayAvgTimeMinutes = useMemo(() => {
-    const completed = todaySessions.filter((s: any) => s.status !== 'active');
+    const completed = todaySessions.filter((s: any) => s.status !== 'active' && s.startTime && s.endTime);
     if (completed.length === 0) return 0;
-    return completed.reduce((acc: number, s: any) => acc + (s.kwh || 0) * 3, 0) / completed.length;
+    return completed.reduce((acc: number, s: any) => {
+      return acc + (new Date(s.endTime).getTime() - new Date(s.startTime).getTime()) / 60000;
+    }, 0) / completed.length;
   }, [todaySessions]);
 
   const prevAvgTimeMinutes = useMemo(() => {
-    const completed = yesterdaySessions.filter((s: any) => s.status !== 'active');
+    const completed = yesterdaySessions.filter((s: any) => s.status !== 'active' && s.startTime && s.endTime);
     if (completed.length === 0) return 0;
-    return completed.reduce((acc: number, s: any) => acc + (s.kwh || 0) * 3, 0) / completed.length;
+    return completed.reduce((acc: number, s: any) => {
+      return acc + (new Date(s.endTime).getTime() - new Date(s.startTime).getTime()) / 60000;
+    }, 0) / completed.length;
   }, [yesterdaySessions]);
 
   function calcComparison(current: number, previous: number): { percent: number; periodLabel: string } | null {

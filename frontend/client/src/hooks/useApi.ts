@@ -309,6 +309,7 @@ export interface FleetSession {
   vehicleMake: string;
   vehicleEfficiency: number;
   startTime: string;
+  endTime: string | null;
   kwh: number;
   totalCost: number;
   stationName: string;
@@ -335,6 +336,7 @@ export function useFleetSessions(fleetId: string = 'FLEET001', filters?: { start
         vehicleMake: s.vehicle?.make || '',
         vehicleEfficiency: s.vehicle?.efficiency_km_per_kwh || 0,
         startTime: s.start_time,
+        endTime: s.end_time || null,
         kwh: s.kwh || 0,
         totalCost: s.total_cost || 0,
         stationName: s.station_name || '',
