@@ -184,8 +184,8 @@ export function AppSidebar() {
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2 transition-all duration-200">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <div className="flex flex-col gap-2 cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
-              <span className="text-micro uppercase tracking-wider text-muted-foreground font-medium transition-all duration-200 overflow-hidden group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:m-0 group-data-[collapsible=icon]:p-0">
+            <div className="flex flex-col cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
+              <span className="text-micro uppercase tracking-wider text-muted-foreground font-medium transition-all duration-200 overflow-hidden mb-2 leading-normal group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:mb-0">
                 {getRoleLabel(role)}
               </span>
               <div className="flex items-center gap-3">
