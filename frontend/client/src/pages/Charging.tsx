@@ -8,21 +8,38 @@ import {
   Timer,
   SpinnerGap,
   CurrencyInr,
+  MapPin,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions } from "@/hooks/useApi";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
   usePageEnter();
 
+  const [selectedCity, setSelectedCity] = useState<string>("all");
+
   const { data: response } = useVehicles('FLEET001', 1, 1000);
   const vehicles = response?.data || [];
   const { data: sessions = [], isLoading } = useSessions();
 
+  const cities = useMemo(() => {
+    const citySet = new Set<string>();
+    sessions.forEach((s: any) => {
+      if (s.city) citySet.add(s.city);
+    });
+    return Array.from(citySet).sort();
+  }, [sessions]);
+
+  const filteredSessions = useMemo(() => {
+    if (selectedCity === "all") return sessions;
+    return sessions.filter((s: any) => s.city === selectedCity);
+  }, [sessions, selectedCity]);
+
   const chargingVehicles = vehicles.filter(v => v.status === 'charging');
-  const activeSessions = sessions.filter((s: any) => s.status === "active");
-  const completedSessions = sessions.filter((s: any) => s.status === "completed");
+  const activeSessions = filteredSessions.filter((s: any) => s.status === "active");
+  const completedSessions = filteredSessions.filter((s: any) => s.status === "completed");
 
   const totalEnergyToday = useMemo(() => {
     const total = completedSessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0) +
@@ -53,13 +70,32 @@ export default function Charging() {
   return (
     <div>
       <div className="page-container space-y-8">
-        <div>
-          <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
-            Charging Sessions
-          </h1>
-          <p className="text-base text-neutral-teal-300 mt-2 tracking-[0.02em]">
-            Monitor active and recent charging sessions
-          </p>
+        <div className="sticky top-0 z-20 -mx-12 px-12 py-4 -mt-8 bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" data-testid="section-charging-header">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
+                Charging Sessions
+              </h1>
+              <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
+                Monitor active and recent charging sessions
+              </p>
+            </div>
+            <div className="relative" data-testid="filter-city-selector">
+              <MapPin weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <select
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                className="appearance-none bg-card border border-border rounded-lg pl-9 pr-9 py-2 text-sm font-heading text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-eco-green-500/50 focus:border-eco-green-500/50 transition-colors"
+                data-testid="select-city-filter"
+              >
+                <option value="all">All Cities</option>
+                {cities.map((city) => (
+                  <option key={city} value={city}>{city}</option>
+                ))}
+              </select>
+              <CaretDown weight="bold" className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            </div>
+          </div>
         </div>
 
         {isLoading ? (
@@ -77,7 +113,7 @@ export default function Charging() {
               <div className="card-span-3">
                 <SummaryStatCard
                   label="Active Sessions"
-                  value={String(activeSessions.length || chargingVehicles.length)}
+                  value={String(activeSessions.length || (selectedCity === "all" ? chargingVehicles.length : 0))}
                   icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
                   testId="metric-active-sessions"
                 />
@@ -111,14 +147,12 @@ export default function Charging() {
 
             <div className="space-y-8">
               <div>
-                <div className="flex items-center gap-2.5 mb-4">
-                  <h2 className="text-xl !font-bold flex items-baseline gap-2">
-                    Active Charging Sessions
-                    <span className="text-sm text-muted-foreground font-heading font-normal">
-                      ({activeSessions.length})
-                    </span>
-                  </h2>
-                </div>
+                <h2 className="text-xl !font-bold flex items-baseline gap-2 mb-4">
+                  Active Charging Sessions
+                  <span className="text-sm text-muted-foreground font-heading font-normal">
+                    ({activeSessions.length})
+                  </span>
+                </h2>
 
                 <div className="card-with-corners p-6">
                   <div className="corner-accents" />
@@ -136,7 +170,7 @@ export default function Charging() {
                       ))
                     ) : (
                       <div className="text-center py-6 text-muted-foreground text-sm">
-                        No active charging sessions
+                        No active charging sessions{selectedCity !== "all" ? ` in ${selectedCity}` : ""}
                       </div>
                     )}
                   </div>
@@ -144,14 +178,12 @@ export default function Charging() {
               </div>
 
               <div>
-                <div className="flex items-center gap-2.5 mb-4">
-                  <h2 className="text-xl !font-bold flex items-baseline gap-2">
-                    Completed Sessions
-                    <span className="text-sm text-muted-foreground font-heading font-normal">
-                      ({completedSessions.length})
-                    </span>
-                  </h2>
-                </div>
+                <h2 className="text-xl !font-bold flex items-baseline gap-2 mb-4">
+                  Completed Sessions
+                  <span className="text-sm text-muted-foreground font-heading font-normal">
+                    ({completedSessions.length})
+                  </span>
+                </h2>
 
                 <div className="card-with-corners p-6">
                   <div className="corner-accents" />
@@ -169,7 +201,7 @@ export default function Charging() {
                       ))
                     ) : (
                       <div className="text-center py-6 text-muted-foreground text-sm">
-                        No completed sessions today
+                        No completed sessions{selectedCity !== "all" ? ` in ${selectedCity}` : " today"}
                       </div>
                     )}
                   </div>

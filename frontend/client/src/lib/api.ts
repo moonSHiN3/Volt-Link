@@ -195,12 +195,15 @@ export function mapSession(apiData: any): any {
     licensePlate: converted.vehicle?.licensePlate || converted.licensePlate || "",
     stationName: converted.stationName || "Station",
     startTime: converted.startTime,
+    endTime: converted.endTime,
     currentSoc: converted.currentSoc || 0,
     startSoc: converted.startSoc || 0,
     chargingRateKw: converted.chargingRateKw || 0,
     estimatedCompletion: converted.estimatedCompletion || "—",
     status: converted.status || "active",
     cost: converted.totalCost || 0,
+    kwh: converted.kwh || 0,
+    city: converted.vehicle?.city || "",
   };
 }
 
