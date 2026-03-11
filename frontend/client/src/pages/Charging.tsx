@@ -84,35 +84,35 @@ export default function Charging() {
 
   return (
     <div>
-      <div className="page-container space-y-8 relative">
-        <div ref={sentinelRef} className="absolute top-0 left-0 h-px w-full" aria-hidden="true" />
-        <div className={`sticky top-[48px] z-20 -mx-12 px-12 -mt-8 pt-8 pb-4 transition-all duration-300 ${isStuck ? "bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" : "border-b border-transparent"}`} data-testid="section-charging-header">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
-                Charging Sessions
-              </h1>
-              <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
-                Monitor active and recent charging sessions
-              </p>
-            </div>
-            <div className="relative" data-testid="filter-city-selector">
-              <MapPin weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <select
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                className="appearance-none bg-card border border-border rounded-lg pl-9 pr-9 py-2 text-sm font-heading text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-eco-green-500/50 focus:border-eco-green-500/50 transition-colors"
-                data-testid="select-city-filter"
-              >
-                <option value="all">All Cities</option>
-                {cities.map((city) => (
-                  <option key={city} value={city}>{city}</option>
-                ))}
-              </select>
-              <CaretDown weight="bold" className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-            </div>
+      <div ref={sentinelRef} aria-hidden="true" />
+      <div className={`sticky top-[48px] z-20 px-12 pt-8 pb-4 transition-all duration-300 ${isStuck ? "bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" : "border-b border-transparent"}`} data-testid="section-charging-header">
+        <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
+              Charging Sessions
+            </h1>
+            <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
+              Monitor active and recent charging sessions
+            </p>
+          </div>
+          <div className="relative" data-testid="filter-city-selector">
+            <MapPin weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <select
+              value={selectedCity}
+              onChange={(e) => setSelectedCity(e.target.value)}
+              className="appearance-none bg-card border border-border rounded-lg pl-9 pr-9 py-2 text-sm font-heading text-foreground cursor-pointer focus:outline-none focus:ring-1 focus:ring-eco-green-500/50 focus:border-eco-green-500/50 transition-colors"
+              data-testid="select-city-filter"
+            >
+              <option value="all">All Cities</option>
+              {cities.map((city) => (
+                <option key={city} value={city}>{city}</option>
+              ))}
+            </select>
+            <CaretDown weight="bold" className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
           </div>
         </div>
+      </div>
+      <div className="page-container space-y-8 !pt-4">
 
         {isLoading ? (
           <div className="flex items-center justify-center p-20">
