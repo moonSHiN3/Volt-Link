@@ -127,7 +127,7 @@ export default function Analytics() {
                 </p>
               </div>
               <div className="space-y-3">
-                <div className="flex gap-3 p-3 rounded-lg bg-eco-green-500/5 border border-eco-green-500/10">
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-eco-green-500/10 flex items-center justify-center">
                     <Lightning weight="duotone" className="w-4 h-4 text-eco-green-500" />
                   </div>
@@ -138,7 +138,7 @@ export default function Analytics() {
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-3 p-3 rounded-lg bg-cyan-500/5 border border-cyan-500/10">
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
                     <ClockCountdown weight="duotone" className="w-4 h-4 text-cyan-500" />
                   </div>
@@ -149,7 +149,7 @@ export default function Analytics() {
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-3 p-3 rounded-lg bg-teal-500/5 border border-teal-500/10">
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-teal-500/10 flex items-center justify-center">
                     <ChartPieSlice weight="duotone" className="w-4 h-4 text-teal-500" />
                   </div>
