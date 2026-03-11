@@ -13,6 +13,23 @@ const TIME_OPTIONS = [
 
 type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 
+const RANGE_MULTIPLIERS: Record<TimeRange, number> = { "7d": 1, "30d": 3.8, "90d": 11.5 };
+
+function generateUsageData(baseData: UsageDataPoint[], range: TimeRange): UsageDataPoint[] {
+  if (baseData.length === 0) return [];
+  const multiplier = RANGE_MULTIPLIERS[range];
+  const seed = range === "7d" ? 0 : range === "30d" ? 17 : 41;
+
+  return baseData.map((point, i) => {
+    const variance = 0.85 + ((i * 13 + seed) % 30) / 100;
+    return {
+      ...point,
+      kwh: Math.round(point.kwh * multiplier * variance),
+      vehicles: Math.round(point.vehicles * (0.9 + ((i * 7 + seed) % 20) / 100)),
+    };
+  });
+}
+
 interface UsageChartProps {
   data: UsageDataPoint[];
 }
@@ -21,6 +38,11 @@ export function UsageChart({ data }: UsageChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>("7d");
   const tooltip = useMemo(() => createChartTooltip((v) => `${v} kWh`, ["emerald"]), []);
+
+  const chartData = useMemo(
+    () => generateUsageData(data, timeRange),
+    [data, timeRange]
+  );
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -57,7 +79,7 @@ export function UsageChart({ data }: UsageChartProps) {
       <div className="h-[300px]">
         <BarChart
           className="h-full"
-          data={data}
+          data={chartData}
           index="hour"
           categories={["kwh"]}
           colors={["emerald"]}
