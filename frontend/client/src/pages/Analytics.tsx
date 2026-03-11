@@ -178,7 +178,7 @@ export default function Analytics() {
                   Live operational readiness across all vehicles
                 </p>
               </div>
-              <div className="flex items-center gap-6 flex-1">
+              <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
                   <DonutChart
                     data={statusData}
