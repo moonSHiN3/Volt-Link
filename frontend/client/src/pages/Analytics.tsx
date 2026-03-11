@@ -136,29 +136,33 @@ export default function Analytics() {
                   Live operational readiness across all vehicles
                 </p>
               </div>
-              <div className="flex flex-col items-center gap-5">
-                <DonutChart
-                  data={statusData}
-                  category="value"
-                  index="name"
-                  colors={activeColors}
-                  showAnimation={true}
-                  animationDuration={1200}
-                  showTooltip={true}
-                  showLabel={false}
-                  className="h-[240px] w-[240px]"
-                  customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
-                />
-                <div className="flex items-center gap-5 flex-wrap justify-center">
+              <div className="flex items-end gap-6">
+                <div className="space-y-3 pb-2">
                   {statusData.map((item) => (
-                    <div key={item.name} className="flex items-center gap-2">
-                      <div
-                        className={`w-2.5 h-2.5 rounded-full ${statusColorMap[item.name] ?? "bg-gray-500"}`}
-                      />
-                      <span className="text-sm text-muted-foreground">{item.name}</span>
+                    <div key={item.name} className="flex items-center gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-2.5 h-2.5 rounded-full ${statusColorMap[item.name] ?? "bg-gray-500"}`}
+                        />
+                        <span className="text-sm text-muted-foreground">{item.name}</span>
+                      </div>
                       <span className="text-sm font-display tabular-nums font-semibold">{item.value}</span>
                     </div>
                   ))}
+                </div>
+                <div className="flex-1 flex justify-center">
+                  <DonutChart
+                    data={statusData}
+                    category="value"
+                    index="name"
+                    colors={activeColors}
+                    showAnimation={true}
+                    animationDuration={1200}
+                    showTooltip={true}
+                    showLabel={false}
+                    className="h-[260px] w-[260px]"
+                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
+                  />
                 </div>
               </div>
             </div>
