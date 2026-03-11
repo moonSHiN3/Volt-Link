@@ -50,6 +50,44 @@ export function useChargingStations() {
   });
 }
 
+export interface APIConnector {
+  id: string;
+  connector_type: string;
+  power_kw: number;
+  status: string;
+}
+
+export interface APIEVSE {
+  id: string;
+  status: string;
+  connectors?: APIConnector[];
+}
+
+export interface StationDetailResponse {
+  id: number;
+  name: string;
+  city: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  operator_id: string;
+  grid_location_id: string;
+  evses?: APIEVSE[];
+  cpo_tariffs?: { id: string; base_price_per_kwh: number }[];
+}
+
+export function useChargingStationDetail(stationId?: string) {
+  return useQuery<StationDetailResponse>({
+    queryKey: ['/api/v1/charging-stations', stationId],
+    enabled: !!stationId,
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/charging-stations/${stationId}`);
+      if (!res.ok) throw new Error('Failed to fetch station detail');
+      return res.json();
+    },
+  });
+}
+
 // CPO analytics hooks
 
 export interface CpoDashboardAnalytics {

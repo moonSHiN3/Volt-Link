@@ -24,7 +24,8 @@ import {
   Clock,
 } from "@phosphor-icons/react";
 import type { CPOStation } from "@/shared/types";
-import { useChargingStations } from "@/hooks/useApi";
+import { useChargingStationDetail } from "@/hooks/useApi";
+import type { APIConnector } from "@/hooks/useApi";
 
 type TabType = "details" | "performance" | "pricing" | "bookings";
 
@@ -334,55 +335,73 @@ export default function StationDetail() {
   usePageEnter();
   const { stationId } = useParams<{ stationId: string }>();
   const [, navigate] = useLocation();
-  const { data: apiStations = [] } = useChargingStations();
+  const { data: detailData, isLoading } = useChargingStationDetail(stationId);
   const [activeTab, setActiveTab] = useState<TabType>("details");
   const [showActionsMenu, setShowActionsMenu] = useState(false);
 
   const station: CPOStation | undefined = useMemo(() => {
-    if (!apiStations || apiStations.length === 0 || !stationId) return undefined;
-    const numericMatch = apiStations.find((s) => s.id === stationId);
-    if (numericMatch) {
-      const total = numericMatch.totalChargers ?? 0;
-      const available = numericMatch.availableChargers ?? 0;
-      const occupied = Math.max(0, total - available);
-      const utilization = total > 0 ? Math.round((occupied / total) * 100) : 0;
-      const ac = Math.floor(total / 2);
-      const dc = total - ac;
-      const status: 'online' | 'offline' | 'maintenance' =
-        total === 0 ? 'offline' : available === 0 && occupied === 0 ? 'maintenance' : 'online';
+    if (!detailData || !stationId) return undefined;
 
-      return {
-        id: numericMatch.id,
-        name: numericMatch.name,
-        location: {
-          address: '',
-          city: numericMatch.city,
-          state: '',
-          postalCode: '',
-          coordinates: { lat: numericMatch.latitude, lng: numericMatch.longitude },
-        },
-        chargingPoints: {
-          total,
-          ac,
-          dc,
-        },
-        availability: {
-          available,
-          occupied,
-          offline: 0,
-        },
-        utilization,
-        rating: '4.0',
-        status,
-        type: 'public',
-        amenities: [],
-        connectorTypes: [],
-      };
+    const evses = detailData.evses || [];
+    const allConnectors: APIConnector[] = evses.flatMap((e) => e.connectors || []);
+    const total = allConnectors.length;
+    const available = allConnectors.filter((c) => c.status === "available").length;
+    const occupied = allConnectors.filter((c) => c.status === "occupied").length;
+    const offline = allConnectors.filter((c) => c.status === "out_of_service").length;
+    const utilization = total > 0 ? Math.round(((total - available) / total) * 100) : 0;
+
+    const connectorTypeSet = new Set(allConnectors.map((c) => c.connector_type).filter(Boolean));
+    const connectorTypes = Array.from(connectorTypeSet);
+    const ac = allConnectors.filter((c) => c.connector_type === "Type2").length;
+    const dc = total - ac;
+
+    const status: "online" | "offline" | "maintenance" =
+      total === 0 ? "offline" : available === 0 && occupied === 0 ? "maintenance" : "online";
+
+    return {
+      id: String(detailData.id),
+      name: detailData.name,
+      location: {
+        address: "",
+        city: detailData.city,
+        state: "",
+        postalCode: "",
+        coordinates: { lat: detailData.latitude, lng: detailData.longitude },
+      },
+      chargingPoints: { total, ac, dc },
+      availability: { available, occupied, offline },
+      utilization,
+      rating: "4.0",
+      status,
+      type: "public",
+      amenities: [],
+      connectorTypes,
+    };
+  }, [detailData, stationId]);
+
+  const extras = useMemo(() => {
+    if (!station || !detailData) return null;
+    const base = deriveStationExtras(station);
+    const evses = detailData.evses || [];
+    const apiConnectors = evses.flatMap((e) => e.connectors || []);
+    if (apiConnectors.length > 0) {
+      base.connectors = apiConnectors.map((c) => ({
+        id: c.id,
+        type: c.connector_type + (c.connector_type === "Type2" ? " AC" : " DC"),
+        status: (c.status === "out_of_service" ? "offline" : c.status) as "available" | "occupied" | "offline",
+        power: c.power_kw >= 1 ? `${c.power_kw} kW` : `${(c.power_kw * 1000).toFixed(0)} W`,
+      }));
     }
-    return undefined;
-  }, [apiStations, stationId]);
+    return base;
+  }, [station, detailData]);
 
-  const extras = station ? deriveStationExtras(station) : null;
+  if (isLoading) {
+    return (
+      <div className="page-container flex items-center justify-center min-h-[400px]">
+        <div className="text-muted-foreground">Loading station...</div>
+      </div>
+    );
+  }
 
   if (!station || !extras) {
     return (
