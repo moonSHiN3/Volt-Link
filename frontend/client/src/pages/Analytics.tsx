@@ -179,19 +179,6 @@ export default function Analytics() {
                 </p>
               </div>
               <div className="flex items-end gap-6">
-                <div className="space-y-4 pb-2 w-[180px]">
-                  {statusData.map((item) => (
-                    <div key={item.name} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${statusColorMap[item.name] ?? "bg-gray-500"}`}
-                        />
-                        <span className="text-sm text-muted-foreground">{item.name}</span>
-                      </div>
-                      <span className="text-sm font-display tabular-nums font-semibold">{item.value}</span>
-                    </div>
-                  ))}
-                </div>
                 <div className="flex-1 flex justify-center">
                   <DonutChart
                     data={statusData}
@@ -205,6 +192,19 @@ export default function Analytics() {
                     className="h-[260px] w-[260px]"
                     customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
                   />
+                </div>
+                <div className="space-y-4 pb-2 w-[180px]">
+                  {statusData.map((item) => (
+                    <div key={item.name} className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${statusColorMap[item.name] ?? "bg-gray-500"}`}
+                        />
+                        <span className="text-sm text-muted-foreground">{item.name}</span>
+                      </div>
+                      <span className="text-sm font-display tabular-nums font-semibold">{item.value}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
