@@ -314,7 +314,8 @@ export default function RevenueUtilization() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="card-with-corners p-6" data-testid="chart-revenue-trend">
           <div className="corner-accents" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Revenue Trend</h3>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Trend</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Daily revenue progression across all stations</p>
           <AreaChart
             className="h-64"
             data={filteredData.revenueTrendData}
@@ -330,7 +331,8 @@ export default function RevenueUtilization() {
 
         <div className="card-with-corners p-6" data-testid="chart-top-stations">
           <div className="corner-accents" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Top Stations by Revenue</h3>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Highest-earning stations ranked by total revenue</p>
           <div className="space-y-4">
             {filteredData.topStations.map((station, index) => (
               <div key={index}>
@@ -358,7 +360,8 @@ export default function RevenueUtilization() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="card-with-corners p-6" data-testid="chart-utilization">
           <div className="corner-accents" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Utilization by Station</h3>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization by Station</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Charger uptime percentage per station — identify underperformers</p>
           <BarChart
             className="h-64"
             data={utilizationData}
@@ -373,7 +376,8 @@ export default function RevenueUtilization() {
 
         <div className="card-with-corners p-6" data-testid="section-peak-offpeak">
           <div className="corner-accents" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Peak vs Off-Peak Usage</h3>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Usage</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Session and revenue split between peak and off-peak windows</p>
           <div className="space-y-6">
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -433,7 +437,7 @@ export default function RevenueUtilization() {
         <div className="p-6 border-b border-border/30">
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Grid Pricing Intelligence</h3>
           <p className="text-sm text-muted-foreground mt-2">
-            Current DISCOM rates, time-of-use windows, and demand forecasts
+            Live DISCOM tariffs and time-of-use windows for pricing optimization
           </p>
         </div>
 

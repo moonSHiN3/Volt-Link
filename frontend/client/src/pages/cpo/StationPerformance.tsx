@@ -328,7 +328,8 @@ export default function StationPerformance() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="card-with-corners p-6" data-testid="chart-traffic-inflow">
           <div className="corner-accents" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Real-Time Traffic Inflow</h3>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Real-Time Traffic Inflow</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Hourly session volume to identify congestion and idle periods</p>
           <AreaChart
             className="h-64"
             data={filteredData.trafficData}
@@ -343,7 +344,8 @@ export default function StationPerformance() {
 
         <div className="card-with-corners p-6" data-testid="chart-booking-distribution">
           <div className="corner-accents" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Booking Distribution</h3>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Booking Distribution</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Walk-in vs scheduled session ratio for capacity planning</p>
           <div className="h-64 flex items-center justify-center">
             <DonutChart
               className="h-[200px] w-[200px]"
@@ -373,6 +375,7 @@ export default function StationPerformance() {
         <div className="corner-accents" />
         <div className="p-6 border-b border-border/30">
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Historical Trends</h3>
+          <p className="text-sm text-muted-foreground mt-2">Weekly performance snapshot — sessions, energy, and utilization</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">

@@ -44,7 +44,7 @@ export function UsageChart({ data }: UsageChartProps) {
         <div>
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Energy Usage Pattern</h3>
           <p className="text-sm text-muted-foreground mt-2 font-heading">
-            Consumption by hour · {PERIOD_LABELS[timeRange]}
+            Hourly consumption profile for off-peak shift planning · {PERIOD_LABELS[timeRange]}
           </p>
         </div>
         <div className="flex items-center gap-1" data-testid="filter-usage-timerange">

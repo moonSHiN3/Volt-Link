@@ -121,7 +121,7 @@ export default function Analytics() {
               <div className="mb-6">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Fleet Status Distribution</h3>
                 <p className="text-sm text-muted-foreground mt-2 font-heading">
-                  Current fleet breakdown by status
+                  Live operational readiness across all vehicles
                 </p>
               </div>
               <div className="flex items-center gap-8">
@@ -162,7 +162,7 @@ export default function Analytics() {
               <div className="mb-6">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights</h3>
                 <p className="text-sm text-muted-foreground mt-2 font-heading">
-                  AI-powered recommendations
+                  Actionable recommendations based on fleet charging patterns
                 </p>
               </div>
               <div className="space-y-4">

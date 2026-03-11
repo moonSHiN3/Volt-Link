@@ -44,7 +44,7 @@ export function CostChart({ data }: CostChartProps) {
         <div>
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Charging Cost Analysis</h3>
           <p className="text-sm text-muted-foreground mt-2 font-heading">
-            Actual vs predicted · {PERIOD_LABELS[timeRange]}
+            Track spend against AI forecasts to spot billing anomalies · {PERIOD_LABELS[timeRange]}
           </p>
         </div>
         <div className="flex items-center gap-1" data-testid="filter-cost-timerange">

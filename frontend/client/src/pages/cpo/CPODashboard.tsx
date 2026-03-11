@@ -333,7 +333,8 @@ export default function CPODashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="card-with-corners p-6 lg:col-span-2" data-testid="chart-availability">
             <div className="corner-accents" />
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Regional Availability Benchmarks</h3>
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Regional Availability Benchmarks</h3>
+            <p className="text-sm text-muted-foreground mt-2 mb-6">Availability vs utilization by region — spot coverage gaps</p>
             <BarChart
               className="h-64"
               data={availabilityByRegion}
@@ -347,7 +348,8 @@ export default function CPODashboard() {
           </div>
           <div className="card-with-corners p-6" data-testid="benchmarks-panel">
             <div className="corner-accents" />
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Operational Benchmarks</h3>
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Operational Benchmarks</h3>
+            <p className="text-sm text-muted-foreground mt-2 mb-6">Key performance indicators across your station network</p>
             <div className="space-y-5">
               {(analytics?.stationBenchmarks || []).map((benchmark) => (
                 <div key={benchmark.label}>
@@ -739,7 +741,8 @@ export default function CPODashboard() {
 
           <div className="card-with-corners p-6 lg:col-span-2" data-testid="green-credits-chart">
             <div className="corner-accents" />
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-6">Credits Trend</h3>
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Credits Trend</h3>
+            <p className="text-sm text-muted-foreground mt-2 mb-6">Monthly green credit accrual from renewable energy usage</p>
             <BarChart
               className="h-64"
               data={greenCreditsSummary.creditsSeries}
