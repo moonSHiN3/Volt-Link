@@ -972,10 +972,10 @@ export default function FleetLogs() {
                 data={energyChartData}
                 index="period"
                 categories={['Energy (kWh)']}
-                colors={['emerald']}
+                colors={['cyan']}
                 valueFormatter={(v) => `${v} kWh`}
                 showAnimation={true}
-                customTooltip={createChartTooltip((v) => `${v} kWh`, ['emerald'])}
+                customTooltip={createChartTooltip((v) => `${v} kWh`, ['cyan'])}
               />
             ) : (
               <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
