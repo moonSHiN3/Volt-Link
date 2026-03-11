@@ -105,52 +105,6 @@ func TestGetFleet_Success(t *testing.T) {
 	}
 }
 
-func TestGetAllFleetCreditBalances_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/credits/fleet-balances", nil)
-
-	handlers.GetAllFleetCreditBalances(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestGetCreditsOverview_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	user := models.User{Name: "fo", Email: "fo@fleet.test", Role: "admin"}
-	database.DB.Create(&user)
-	fleet := models.Fleet{ID: "f-overview", FleetManagerID: user.ID, Name: "Fleet Overview"}
-	database.DB.Create(&fleet)
-
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/fleets/f-overview/credits/overview", nil)
-	c.Params = gin.Params{{Key: "id", Value: "f-overview"}}
-
-	handlers.GetCreditsOverview(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestFleetCreditsEarn_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	user := models.User{Name: "fe", Email: "fe@fleet.test", Role: "admin"}
-	database.DB.Create(&user)
-	fleet := models.Fleet{ID: "f-earn", FleetManagerID: user.ID, Name: "Fleet Earn"}
-	database.DB.Create(&fleet)
-
-	body := []byte(`{"session_id": "sess-1", "amount": 25.5, "description": "Charging session"}`)
-	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/fleets/f-earn/credits/earn", body)
-	c.Params = gin.Params{{Key: "id", Value: "f-earn"}}
-
-	handlers.FleetCreditsEarn(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
 func TestGetBooking_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
 	user := models.User{Name: "u-bg", Email: "u-bg@booking.test", Role: "driver"}
@@ -802,38 +756,6 @@ func TestGetFleetSessions_Success(t *testing.T) {
 	c.Params = gin.Params{{Key: "id", Value: "f-sess"}}
 
 	handlers.GetFleetSessions(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestGetCreditApplications_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	user := models.User{Name: "fm-ca", Email: "fm-ca@test.com", Role: "admin"}
-	database.DB.Create(&user)
-	database.DB.Create(&models.Fleet{ID: "f-ca", FleetManagerID: user.ID, Name: "Credits Fleet"})
-
-	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/fleets/f-ca/credits/applications", map[string]string{"page": "1"})
-	c.Params = gin.Params{{Key: "id", Value: "f-ca"}}
-
-	handlers.GetCreditApplications(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
-func TestGetCreditsLedger_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-	user := models.User{Name: "fm-ledger", Email: "fm-ledger@test.com", Role: "admin"}
-	database.DB.Create(&user)
-	database.DB.Create(&models.Fleet{ID: "f-ledger", FleetManagerID: user.ID, Name: "Ledger Fleet"})
-
-	c, w := helpers.NewGinTestContextWithQuery(http.MethodGet, "/api/v1/fleets/f-ledger/credits/ledger", map[string]string{"page": "1"})
-	c.Params = gin.Params{{Key: "id", Value: "f-ledger"}}
-
-	handlers.GetCreditsLedger(c)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())

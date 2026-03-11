@@ -18,11 +18,11 @@ type User struct {
 	AIRecommendations    []AIRecommendation    `json:"ai_recommendations,omitempty" gorm:"foreignKey:UserID"`
 	CPOLocations         []CPOLocation         `json:"cpo_locations,omitempty" gorm:"foreignKey:CPOManagerUserID"`
 	GridLocations        []GridLocation        `json:"grid_locations,omitempty" gorm:"foreignKey:DiscomManagerUserID"`
-	EnergyCreditAccounts []EnergyCreditAccount `json:"energy_credit_accounts,omitempty" gorm:"foreignKey:UserID"`
 	DriverComplianceLogs []DriverComplianceLog `json:"driver_compliance_logs,omitempty" gorm:"foreignKey:UserID"`
 	FamilyMembers        []FamilyMember        `json:"family_members,omitempty" gorm:"foreignKey:UserID"`
 	StationRatings       []StationRating       `json:"station_ratings,omitempty" gorm:"foreignKey:UserID"`
 	StationIssues        []StationIssueReport  `json:"station_issues,omitempty" gorm:"foreignKey:UserID"`
-	SustainabilityScore  *SustainabilityScore  `json:"sustainability_score,omitempty" gorm:"foreignKey:UserID"`
-	Vehicles             []Vehicle             `json:"vehicles,omitempty" gorm:"foreignKey:DriverID;references:ID"`
+	SustainabilityScore   *SustainabilityScore   `json:"sustainability_score,omitempty" gorm:"foreignKey:UserID"`
+	Vehicles              []Vehicle              `json:"vehicles,omitempty" gorm:"foreignKey:DriverID;references:ID"`
+	EnergyCreditAccount   *EnergyCreditAccount   `json:"energy_credit_account,omitempty" gorm:"foreignKey:UserID"`
 }

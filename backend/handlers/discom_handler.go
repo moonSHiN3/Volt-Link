@@ -410,34 +410,3 @@ func GetAllDiscomDemandForecasts(c *gin.Context) {
 		CPOs: cpoForecasts,
 	})
 }
-
-// GetAllDiscomCredits godoc
-// @Summary Get all DISCOM credits
-// @Description Get aggregated credits tied to ONDC, Battery, and Green for a DISCOM.
-// @Tags discom
-// @Accept json
-// @Produce json
-// @Param discom_id path string true "DISCOM ID"
-// @Success 200 {array} map[string]interface{}
-// @Failure 500 {object} map[string]interface{}
-// @Router /discoms/{discom_id}/credit [get]
-func GetAllDiscomCredits(c *gin.Context) {
-	type CreditSummary struct {
-		TransactionType string  `json:"transaction_type"`
-		TotalAmount     float64 `json:"total_amount"`
-	}
-
-	var specificTypes = []string{"energy_credit", "battery_credit", "green_credit"}
-	var summary []CreditSummary
-
-	if err := database.DB.Model(&models.EnergyCreditTransaction{}).
-		Where("transaction_type IN ?", specificTypes).
-		Select("transaction_type, SUM(credit_amount) as total_amount").
-		Group("transaction_type").
-		Scan(&summary).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusOK, summary)
-}

@@ -282,6 +282,64 @@ export interface DiscomCreditSummary {
   total_amount: number;
 }
 
+export interface EnergyCreditAccount {
+  account_id: number;
+  user_id: number;
+  current_balance: number;
+}
+
+export interface EnergyCreditLedgerEntry {
+  id: number;
+  account_id: number;
+  entry_type: 'credit' | 'debit';
+  amount: number;
+  reason: 'earn' | 'transfer_in' | 'transfer_out' | 'adjustment';
+  energy_source_id?: string;
+  counterparty_account_id?: number;
+  transfer_id?: number;
+  description: string;
+  created_at: string;
+  energy_source?: EnergySource;
+  counterparty_account?: {
+    id: number;
+    user_id: number;
+    user?: { id: number; name: string; email: string };
+  };
+}
+
+export interface EnergyCreditTransfer {
+  id: number;
+  from_account_id: number;
+  to_account_id: number;
+  amount: number;
+  status: 'pending' | 'completed' | 'failed';
+  energy_source_id?: string;
+  description: string;
+  created_at: string;
+  completed_at?: string;
+  from_account?: {
+    id: number;
+    user_id: number;
+    user?: { id: number; name: string; email: string };
+  };
+  to_account?: {
+    id: number;
+    user_id: number;
+    user?: { id: number; name: string; email: string };
+  };
+  energy_source?: EnergySource;
+}
+
+export interface EnergyCreditLedgerResponse {
+  entries: EnergyCreditLedgerEntry[];
+  pagination: PaginationMeta;
+}
+
+export interface EnergyCreditTransfersResponse {
+  transfers: EnergyCreditTransfer[];
+  pagination: PaginationMeta;
+}
+
 export interface EnergySource {
   id: string;
   name: string;

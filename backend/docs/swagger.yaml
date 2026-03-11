@@ -2,8 +2,6 @@ basePath: /api/v1
 definitions:
   handlers.B2CProfileResponse:
     properties:
-      credit_account:
-        $ref: '#/definitions/models.EnergyCreditAccount'
       family_members:
         items:
           $ref: '#/definitions/models.FamilyMember'
@@ -157,37 +155,46 @@ definitions:
     - user_id
     - vehicle_id
     type: object
-  handlers.EarnCreditsRequest:
+  handlers.CreateTransferRequest:
     properties:
-      account_id:
-        type: string
       amount:
         type: number
-      session_id:
+      description:
         type: string
-      type:
-        description: energy_credit, green_credit, battery_credit
-        enum:
-        - energy_credit
-        - green_credit
-        - battery_credit
+      energy_source_id:
         type: string
+      to_user_id:
+        type: integer
     required:
-    - account_id
     - amount
-    - session_id
-    - type
+    - to_user_id
     type: object
-  handlers.FleetBalanceRow:
+  handlers.EnergyCreditBalanceResponse:
     properties:
-      available_balance:
-        type: number
+      account_id:
+        type: integer
       current_balance:
         type: number
-      fleet_id:
-        type: string
-      fleet_name:
-        type: string
+      user_id:
+        type: integer
+    type: object
+  handlers.EnergyCreditLedgerResponse:
+    properties:
+      entries:
+        items:
+          $ref: '#/definitions/models.EnergyCreditLedgerEntry'
+        type: array
+      pagination:
+        $ref: '#/definitions/handlers.PaginationMeta'
+    type: object
+  handlers.EnergyCreditTransfersResponse:
+    properties:
+      pagination:
+        $ref: '#/definitions/handlers.PaginationMeta'
+      transfers:
+        items:
+          $ref: '#/definitions/models.EnergyCreditTransfer'
+        type: array
     type: object
   handlers.LiveRateResponse:
     properties:
@@ -235,18 +242,6 @@ definitions:
       total_pages:
         type: integer
     type: object
-  handlers.SellCreditsRequest:
-    properties:
-      account_id:
-        type: string
-      amount:
-        type: number
-      description:
-        type: string
-    required:
-    - account_id
-    - amount
-    type: object
   handlers.SessionDetailResponse:
     properties:
       connector_id:
@@ -280,21 +275,6 @@ definitions:
         type: number
       time:
         type: string
-    type: object
-  handlers.TransferCreditsRequest:
-    properties:
-      amount:
-        type: number
-      description:
-        type: string
-      from_account_id:
-        type: string
-      to_account_id:
-        type: string
-    required:
-    - amount
-    - from_account_id
-    - to_account_id
     type: object
   handlers.UpdateBookingRequest:
     properties:
@@ -528,13 +508,15 @@ definitions:
     type: object
   models.EnergyCreditAccount:
     properties:
+      created_at:
+        type: string
       current_balance:
         type: number
       id:
-        type: string
-      transactions:
+        type: integer
+      ledger_entries:
         items:
-          $ref: '#/definitions/models.EnergyCreditTransaction'
+          $ref: '#/definitions/models.EnergyCreditLedgerEntry'
         type: array
       updated_at:
         type: string
@@ -543,30 +525,66 @@ definitions:
       user_id:
         type: integer
     type: object
-  models.EnergyCreditTransaction:
+  models.EnergyCreditLedgerEntry:
     properties:
       account:
         $ref: '#/definitions/models.EnergyCreditAccount'
       account_id:
-        type: string
+        type: integer
+      amount:
+        type: number
+      counterparty_account:
+        $ref: '#/definitions/models.EnergyCreditAccount'
       counterparty_account_id:
-        type: string
+        type: integer
       created_at:
         type: string
-      credit_amount:
-        type: number
       description:
+        type: string
+      energy_source:
+        $ref: '#/definitions/models.EnergySource'
+      energy_source_id:
+        type: string
+      entry_type:
+        description: credit, debit
         type: string
       id:
         type: integer
-      reference_session:
-        $ref: '#/definitions/models.Session'
-      reference_session_id:
+      reason:
+        description: earn, transfer_in, transfer_out, adjustment
         type: string
-      transaction_type:
-        description: energy_credit, v2g_credit, battery_credit, green_credit, transfer,
-          sell
+      transfer:
+        $ref: '#/definitions/models.EnergyCreditTransfer'
+      transfer_id:
+        type: integer
+    type: object
+  models.EnergyCreditTransfer:
+    properties:
+      amount:
+        type: number
+      completed_at:
         type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      energy_source:
+        $ref: '#/definitions/models.EnergySource'
+      energy_source_id:
+        type: string
+      from_account:
+        $ref: '#/definitions/models.EnergyCreditAccount'
+      from_account_id:
+        type: integer
+      id:
+        type: integer
+      status:
+        description: pending, completed, failed
+        type: string
+      to_account:
+        $ref: '#/definitions/models.EnergyCreditAccount'
+      to_account_id:
+        type: integer
     type: object
   models.EnergySource:
     properties:
@@ -927,10 +945,8 @@ definitions:
         type: array
       email:
         type: string
-      energy_credit_accounts:
-        items:
-          $ref: '#/definitions/models.EnergyCreditAccount'
-        type: array
+      energy_credit_account:
+        $ref: '#/definitions/models.EnergyCreditAccount'
       family_members:
         items:
           $ref: '#/definitions/models.FamilyMember'
@@ -1035,130 +1051,6 @@ info:
   title: VoltLink API
   version: "1.0"
 paths:
-  /b2c/credits/earn:
-    post:
-      consumes:
-      - application/json
-      description: Earn ONDC-style credits from a charging session
-      parameters:
-      - description: Earn details
-        in: body
-        name: earn
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.EarnCreditsRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Earn credits from a session
-      tags:
-      - b2c
-  /b2c/credits/sell:
-    post:
-      consumes:
-      - application/json
-      description: Sell energy credits and convert them to monetary value
-      parameters:
-      - description: Sell details
-        in: body
-        name: sell
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.SellCreditsRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Sell credits
-      tags:
-      - b2c
-  /b2c/credits/transfer:
-    post:
-      consumes:
-      - application/json
-      description: Transfer energy credits from one account to another (e.g., to family
-        members)
-      parameters:
-      - description: Transfer details
-        in: body
-        name: transfer
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.TransferCreditsRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "404":
-          description: Not Found
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Transfer credits
-      tags:
-      - b2c
   /b2c/live-rates:
     get:
       consumes:
@@ -1903,18 +1795,6 @@ paths:
       summary: Get charging station slot availability
       tags:
       - charging-stations
-  /credits/fleet-balances:
-    get:
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/handlers.FleetBalanceRow'
-            type: array
-      summary: All fleet credit balances
-      tags:
-      - fleet-credits
   /discoms/{discom_id}/consumption-records:
     get:
       description: Get a paginated list of aggregated consumption records for a DISCOM.
@@ -1945,35 +1825,6 @@ paths:
             additionalProperties: true
             type: object
       summary: Get all DISCOM consumption records
-      tags:
-      - discom
-  /discoms/{discom_id}/credit:
-    get:
-      consumes:
-      - application/json
-      description: Get aggregated credits tied to ONDC, Battery, and Green for a DISCOM.
-      parameters:
-      - description: DISCOM ID
-        in: path
-        name: discom_id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              additionalProperties: true
-              type: object
-            type: array
-        "500":
-          description: Internal Server Error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get all DISCOM credits
       tags:
       - discom
   /discoms/{discom_id}/dashboard:
@@ -2958,261 +2809,6 @@ paths:
       summary: Get fleet costs
       tags:
       - fleet
-  /fleets/{id}/credits/applications:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.PaginatedResponse'
-      summary: List credit applications
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/apply:
-    post:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Apply credits to recharge
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/balance:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - default: 30
-        description: Days for trend
-        in: query
-        name: days
-        type: integer
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Fleet credit balance and trend
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/earn:
-    post:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Record credits earned
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/earnings:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Start (YYYY-MM-DD)
-        in: query
-        name: start_date
-        type: string
-      - description: End (YYYY-MM-DD)
-        in: query
-        name: end_date
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Fleet credits earnings
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/ledger:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Transaction type filter
-        in: query
-        name: type
-        type: string
-      - description: From date
-        in: query
-        name: from
-        type: string
-      - description: To date
-        in: query
-        name: to
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.PaginatedResponse'
-      summary: Fleet credits ledger
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/ledger/export:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: From date
-        in: query
-        name: from
-        type: string
-      - description: To date
-        in: query
-        name: to
-        type: string
-      responses: {}
-      summary: Export ledger CSV
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/market-rate:
-    get:
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get market rate
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/overview:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Fleet credits overview
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/sell:
-    post:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Sell credits
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/sessions:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Vehicle ID
-        in: query
-        name: vehicle_id
-        type: string
-      - description: Station name filter
-        in: query
-        name: station
-        type: string
-      - description: From date YYYY-MM-DD
-        in: query
-        name: from
-        type: string
-      - description: To date YYYY-MM-DD
-        in: query
-        name: to
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.PaginatedResponse'
-      summary: Fleet session credits
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/transfer:
-    post:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Transfer credits
-      tags:
-      - fleet-credits
-  /fleets/{id}/credits/transfers:
-    get:
-      parameters:
-      - description: Fleet ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/handlers.PaginatedResponse'
-      summary: List credit transfers
-      tags:
-      - fleet-credits
   /fleets/{id}/sessions:
     get:
       consumes:
@@ -3894,11 +3490,12 @@ paths:
       summary: Get compliance logs for a user
       tags:
       - compliance
-  /users/{id}/credits:
+  /users/{id}/energy-credits/balance:
     get:
       consumes:
       - application/json
-      description: Get energy credit account with full transaction history for a user
+      description: Get or create the energy credit account for a user and return the
+        current balance
       parameters:
       - description: User ID
         in: path
@@ -3911,7 +3508,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.EnergyCreditAccount'
+            $ref: '#/definitions/handlers.EnergyCreditBalanceResponse'
         "400":
           description: Bad Request
           schema:
@@ -3930,9 +3527,172 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Get user credit account
+      summary: Get user energy credit balance
       tags:
-      - users
+      - energy-credits
+  /users/{id}/energy-credits/ledger:
+    get:
+      consumes:
+      - application/json
+      description: Get paginated ledger history for a user's energy credit account
+        with optional filters
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Page size (default 20)
+        in: query
+        name: page_size
+        type: integer
+      - description: Filter by entry type (credit, debit)
+        in: query
+        name: entry_type
+        type: string
+      - description: Filter by reason (earn, transfer_in, transfer_out, adjustment)
+        in: query
+        name: reason
+        type: string
+      - description: Filter by energy source ID
+        in: query
+        name: energy_source_id
+        type: string
+      - description: Start date (RFC3339 format)
+        in: query
+        name: from
+        type: string
+      - description: End date (RFC3339 format)
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.EnergyCreditLedgerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user energy credit ledger
+      tags:
+      - energy-credits
+  /users/{id}/energy-credits/transfers:
+    get:
+      consumes:
+      - application/json
+      description: Get paginated transfer history where the user is sender or receiver
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Page size (default 20)
+        in: query
+        name: page_size
+        type: integer
+      - description: Filter by direction (sent, received)
+        in: query
+        name: direction
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.EnergyCreditTransfersResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get user energy credit transfers
+      tags:
+      - energy-credits
+    post:
+      consumes:
+      - application/json
+      description: Execute an atomic transfer of energy credits between two user accounts
+      parameters:
+      - description: Sender User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Transfer details
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreateTransferRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.EnergyCreditTransfer'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Transfer energy credits
+      tags:
+      - energy-credits
   /users/{id}/family:
     get:
       consumes:

@@ -19,7 +19,6 @@ type B2CProfileResponse struct {
 	User                models.User                 `json:"user"`
 	Vehicles            []models.Vehicle            `json:"vehicles"`
 	FamilyMembers       []models.FamilyMember       `json:"family_members"`
-	CreditAccount       *models.EnergyCreditAccount `json:"credit_account"`
 	SustainabilityScore *models.SustainabilityScore `json:"sustainability_score"`
 }
 
@@ -58,12 +57,6 @@ func GetB2CProfile(c *gin.Context) {
 	var familyMembers []models.FamilyMember
 	database.DB.Where("user_id = ?", id).Find(&familyMembers)
 
-	var creditAccount models.EnergyCreditAccount
-	var creditPtr *models.EnergyCreditAccount
-	if err := database.DB.Preload("Transactions").Where("user_id = ?", id).First(&creditAccount).Error; err == nil {
-		creditPtr = &creditAccount
-	}
-
 	var sustainability models.SustainabilityScore
 	var sustainPtr *models.SustainabilityScore
 	if err := database.DB.Where("user_id = ?", id).First(&sustainability).Error; err == nil {
@@ -74,7 +67,6 @@ func GetB2CProfile(c *gin.Context) {
 		User:                user,
 		Vehicles:            vehicles,
 		FamilyMembers:       familyMembers,
-		CreditAccount:       creditPtr,
 		SustainabilityScore: sustainPtr,
 	})
 }

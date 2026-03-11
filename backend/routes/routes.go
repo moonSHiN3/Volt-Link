@@ -43,7 +43,12 @@ func SetupRouter() *gin.Engine {
 		v1.POST("/users/:id/family", handlers.AddFamilyMember)
 		v1.DELETE("/users/:id/family/:fid", handlers.DeleteFamilyMember)
 		v1.GET("/users/:id/sustainability", handlers.GetSustainabilityScore)
-		v1.GET("/users/:id/credits", handlers.GetUserCredits)
+
+		// User Energy Credits
+		v1.GET("/users/:id/energy-credits/balance", handlers.GetEnergyCreditBalance)
+		v1.GET("/users/:id/energy-credits/ledger", handlers.GetEnergyCreditLedger)
+		v1.GET("/users/:id/energy-credits/transfers", handlers.GetEnergyCreditTransfers)
+		v1.POST("/users/:id/energy-credits/transfers", handlers.CreateEnergyCreditTransfer)
 
 		v1.GET("/fleets", handlers.GetFleets)
 		v1.GET("/fleets/:id", handlers.GetFleet)
@@ -59,20 +64,6 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/fleets/:id/alerts", handlers.GetAlerts)
 		v1.PATCH("/fleets/:id/alerts/:alert_id/read", handlers.MarkAlertRead)
 		v1.PATCH("/fleets/:id/alerts/read-all", handlers.MarkAllAlertsRead)
-		// Fleet ONDC Credits Dashboard
-		v1.GET("/fleets/:id/credits/overview", handlers.GetCreditsOverview)
-		v1.GET("/fleets/:id/credits/earnings", handlers.GetCreditsEarnings)
-		v1.GET("/fleets/:id/credits/sessions", handlers.GetSessionCredits)
-		v1.GET("/fleets/:id/credits/balance", handlers.GetCreditsBalance)
-		v1.GET("/fleets/:id/credits/applications", handlers.GetCreditApplications)
-		v1.GET("/fleets/:id/credits/transfers", handlers.GetCreditTransfers)
-		v1.GET("/fleets/:id/credits/ledger", handlers.GetCreditsLedger)
-		v1.GET("/fleets/:id/credits/ledger/export", handlers.ExportLedgerCSV)
-		v1.GET("/fleets/:id/credits/market-rate", handlers.GetCreditsMarketRate)
-		v1.POST("/fleets/:id/credits/earn", handlers.FleetCreditsEarn)
-		v1.POST("/fleets/:id/credits/apply", handlers.ApplyCredits)
-		v1.POST("/fleets/:id/credits/transfer", handlers.FleetCreditsTransfer)
-		v1.POST("/fleets/:id/credits/sell", handlers.FleetCreditsSell)
 
 		v1.GET("/vehicles", handlers.GetVehicles)
 
@@ -118,8 +109,6 @@ func SetupRouter() *gin.Engine {
 
 		v1.GET("/energy-sources", handlers.GetEnergySources)
 
-		v1.GET("/credits/fleet-balances", handlers.GetAllFleetCreditBalances)
-
 		// CPO analytics & pricing (for CPO dashboard screens)
 		v1.GET("/cpo/dashboard-analytics", handlers.GetCpoDashboardAnalytics)
 		v1.GET("/cpo/performance-analytics", handlers.GetCpoPerformanceAnalytics)
@@ -133,7 +122,6 @@ func SetupRouter() *gin.Engine {
 			discom.GET("/consumption", handlers.GetAllDiscomConsumptionRecords)
 			discom.GET("/revenue", handlers.GetAllDiscomRevenueRecords)
 			discom.GET("/demand-forecast", handlers.GetAllDiscomDemandForecasts)
-			discom.GET("/credit", handlers.GetAllDiscomCredits)
 
 			// Consolidated Grid APIs
 			discom.GET("/grid-locations", handlers.GetGridLocations)
@@ -153,11 +141,6 @@ func SetupRouter() *gin.Engine {
 		// B2C Customer APIs (non-user core)
 		b2c := v1.Group("/b2c")
 		{
-			// Credits operations not bound to a specific user path
-			b2c.POST("/credits/transfer", handlers.TransferCredits)
-			b2c.POST("/credits/sell", handlers.SellCredits)
-			b2c.POST("/credits/earn", handlers.EarnCredits)
-
 			// Live Rates
 			b2c.GET("/live-rates", handlers.GetLiveRates)
 		}

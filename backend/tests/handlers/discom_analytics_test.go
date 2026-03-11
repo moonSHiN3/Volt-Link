@@ -111,23 +111,6 @@ func TestGetAllDiscomDemandForecasts_Success(t *testing.T) {
 	}
 }
 
-func TestGetAllDiscomCredits_Success(t *testing.T) {
-	helpers.SetupTestDB(t)
-
-	// Seed some transactions of the credited types
-	database.DB.Create(&models.EnergyCreditTransaction{TransactionType: "energy_credit", CreditAmount: 10})
-	database.DB.Create(&models.EnergyCreditTransaction{TransactionType: "battery_credit", CreditAmount: 5})
-
-	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/discoms/d1/credit", nil)
-	c.Params = gin.Params{{Key: "discom_id", Value: "d1"}}
-
-	handlers.GetAllDiscomCredits(c)
-
-	if w.Code != http.StatusOK {
-		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
-	}
-}
-
 func TestCpoAnalyticsEndpoints_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
 

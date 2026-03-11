@@ -12,192 +12,6 @@
     },
     "basePath": "/api/v1",
     "paths": {
-        "/b2c/credits/earn": {
-            "post": {
-                "description": "Earn ONDC-style credits from a charging session",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Earn credits from a session",
-                "parameters": [
-                    {
-                        "description": "Earn details",
-                        "name": "earn",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.EarnCreditsRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/b2c/credits/sell": {
-            "post": {
-                "description": "Sell energy credits and convert them to monetary value",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Sell credits",
-                "parameters": [
-                    {
-                        "description": "Sell details",
-                        "name": "sell",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SellCreditsRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/b2c/credits/transfer": {
-            "post": {
-                "description": "Transfer energy credits from one account to another (e.g., to family members)",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "b2c"
-                ],
-                "summary": "Transfer credits",
-                "parameters": [
-                    {
-                        "description": "Transfer details",
-                        "name": "transfer",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.TransferCreditsRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/b2c/live-rates": {
             "get": {
                 "description": "Get live charging rates sorted by distance from the given location",
@@ -1304,25 +1118,6 @@
                 }
             }
         },
-        "/credits/fleet-balances": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "All fleet credit balances",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/handlers.FleetBalanceRow"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/discoms/{discom_id}/consumption-records": {
             "get": {
                 "description": "Get a paginated list of aggregated consumption records for a DISCOM.",
@@ -1358,49 +1153,6 @@
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/handlers.PaginatedResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/discoms/{discom_id}/credit": {
-            "get": {
-                "description": "Get aggregated credits tied to ONDC, Battery, and Green for a DISCOM.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "discom"
-                ],
-                "summary": "Get all DISCOM credits",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "DISCOM ID",
-                        "name": "discom_id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "additionalProperties": true
-                            }
                         }
                     },
                     "500": {
@@ -2863,396 +2615,6 @@
                 }
             }
         },
-        "/fleets/{id}/credits/applications": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "List credit applications",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.PaginatedResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/apply": {
-            "post": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Apply credits to recharge",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/balance": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Fleet credit balance and trend",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "default": 30,
-                        "description": "Days for trend",
-                        "name": "days",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/earn": {
-            "post": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Record credits earned",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/earnings": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Fleet credits earnings",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Start (YYYY-MM-DD)",
-                        "name": "start_date",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "End (YYYY-MM-DD)",
-                        "name": "end_date",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/ledger": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Fleet credits ledger",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Transaction type filter",
-                        "name": "type",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "From date",
-                        "name": "from",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "To date",
-                        "name": "to",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.PaginatedResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/ledger/export": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Export ledger CSV",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "From date",
-                        "name": "from",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "To date",
-                        "name": "to",
-                        "in": "query"
-                    }
-                ],
-                "responses": {}
-            }
-        },
-        "/fleets/{id}/credits/market-rate": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Get market rate",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/overview": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Fleet credits overview",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/sell": {
-            "post": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Sell credits",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/sessions": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Fleet session credits",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Vehicle ID",
-                        "name": "vehicle_id",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Station name filter",
-                        "name": "station",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "From date YYYY-MM-DD",
-                        "name": "from",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "To date YYYY-MM-DD",
-                        "name": "to",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.PaginatedResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/transfer": {
-            "post": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "Transfer credits",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/fleets/{id}/credits/transfers": {
-            "get": {
-                "tags": [
-                    "fleet-credits"
-                ],
-                "summary": "List credit transfers",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Fleet ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.PaginatedResponse"
-                        }
-                    }
-                }
-            }
-        },
         "/fleets/{id}/sessions": {
             "get": {
                 "description": "Get a list of charging sessions for a fleet, optionally filtered by status and vehicle",
@@ -4264,9 +3626,9 @@
                 }
             }
         },
-        "/users/{id}/credits": {
+        "/users/{id}/energy-credits/balance": {
             "get": {
-                "description": "Get energy credit account with full transaction history for a user",
+                "description": "Get or create the energy credit account for a user and return the current balance",
                 "consumes": [
                     "application/json"
                 ],
@@ -4274,9 +3636,9 @@
                     "application/json"
                 ],
                 "tags": [
-                    "users"
+                    "energy-credits"
                 ],
-                "summary": "Get user credit account",
+                "summary": "Get user energy credit balance",
                 "parameters": [
                     {
                         "type": "integer",
@@ -4290,7 +3652,251 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.EnergyCreditAccount"
+                            "$ref": "#/definitions/handlers.EnergyCreditBalanceResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}/energy-credits/ledger": {
+            "get": {
+                "description": "Get paginated ledger history for a user's energy credit account with optional filters",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "energy-credits"
+                ],
+                "summary": "Get user energy credit ledger",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number (default 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size (default 20)",
+                        "name": "page_size",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by entry type (credit, debit)",
+                        "name": "entry_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by reason (earn, transfer_in, transfer_out, adjustment)",
+                        "name": "reason",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by energy source ID",
+                        "name": "energy_source_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start date (RFC3339 format)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (RFC3339 format)",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.EnergyCreditLedgerResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}/energy-credits/transfers": {
+            "get": {
+                "description": "Get paginated transfer history where the user is sender or receiver",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "energy-credits"
+                ],
+                "summary": "Get user energy credit transfers",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number (default 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size (default 20)",
+                        "name": "page_size",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by direction (sent, received)",
+                        "name": "direction",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.EnergyCreditTransfersResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Execute an atomic transfer of energy credits between two user accounts",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "energy-credits"
+                ],
+                "summary": "Transfer energy credits",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Sender User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Transfer details",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.CreateTransferRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/models.EnergyCreditTransfer"
                         }
                     },
                     "400": {
@@ -5088,9 +4694,6 @@
         "handlers.B2CProfileResponse": {
             "type": "object",
             "properties": {
-                "credit_account": {
-                    "$ref": "#/definitions/models.EnergyCreditAccount"
-                },
                 "family_members": {
                     "type": "array",
                     "items": {
@@ -5320,49 +4923,66 @@
                 }
             }
         },
-        "handlers.EarnCreditsRequest": {
+        "handlers.CreateTransferRequest": {
             "type": "object",
             "required": [
-                "account_id",
                 "amount",
-                "session_id",
-                "type"
+                "to_user_id"
             ],
             "properties": {
-                "account_id": {
-                    "type": "string"
-                },
                 "amount": {
                     "type": "number"
                 },
-                "session_id": {
+                "description": {
                     "type": "string"
                 },
-                "type": {
-                    "description": "energy_credit, green_credit, battery_credit",
-                    "type": "string",
-                    "enum": [
-                        "energy_credit",
-                        "green_credit",
-                        "battery_credit"
-                    ]
+                "energy_source_id": {
+                    "type": "string"
+                },
+                "to_user_id": {
+                    "type": "integer"
                 }
             }
         },
-        "handlers.FleetBalanceRow": {
+        "handlers.EnergyCreditBalanceResponse": {
             "type": "object",
             "properties": {
-                "available_balance": {
-                    "type": "number"
+                "account_id": {
+                    "type": "integer"
                 },
                 "current_balance": {
                     "type": "number"
                 },
-                "fleet_id": {
-                    "type": "string"
+                "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handlers.EnergyCreditLedgerResponse": {
+            "type": "object",
+            "properties": {
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.EnergyCreditLedgerEntry"
+                    }
                 },
-                "fleet_name": {
-                    "type": "string"
+                "pagination": {
+                    "$ref": "#/definitions/handlers.PaginationMeta"
+                }
+            }
+        },
+        "handlers.EnergyCreditTransfersResponse": {
+            "type": "object",
+            "properties": {
+                "pagination": {
+                    "$ref": "#/definitions/handlers.PaginationMeta"
+                },
+                "transfers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.EnergyCreditTransfer"
+                    }
                 }
             }
         },
@@ -5436,24 +5056,6 @@
                 }
             }
         },
-        "handlers.SellCreditsRequest": {
-            "type": "object",
-            "required": [
-                "account_id",
-                "amount"
-            ],
-            "properties": {
-                "account_id": {
-                    "type": "string"
-                },
-                "amount": {
-                    "type": "number"
-                },
-                "description": {
-                    "type": "string"
-                }
-            }
-        },
         "handlers.SessionDetailResponse": {
             "type": "object",
             "properties": {
@@ -5502,28 +5104,6 @@
                     "type": "number"
                 },
                 "time": {
-                    "type": "string"
-                }
-            }
-        },
-        "handlers.TransferCreditsRequest": {
-            "type": "object",
-            "required": [
-                "amount",
-                "from_account_id",
-                "to_account_id"
-            ],
-            "properties": {
-                "amount": {
-                    "type": "number"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "from_account_id": {
-                    "type": "string"
-                },
-                "to_account_id": {
                     "type": "string"
                 }
             }
@@ -5881,16 +5461,19 @@
         "models.EnergyCreditAccount": {
             "type": "object",
             "properties": {
+                "created_at": {
+                    "type": "string"
+                },
                 "current_balance": {
                     "type": "number"
                 },
                 "id": {
-                    "type": "string"
+                    "type": "integer"
                 },
-                "transactions": {
+                "ledger_entries": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/models.EnergyCreditTransaction"
+                        "$ref": "#/definitions/models.EnergyCreditLedgerEntry"
                     }
                 },
                 "updated_at": {
@@ -5904,39 +5487,94 @@
                 }
             }
         },
-        "models.EnergyCreditTransaction": {
+        "models.EnergyCreditLedgerEntry": {
             "type": "object",
             "properties": {
                 "account": {
                     "$ref": "#/definitions/models.EnergyCreditAccount"
                 },
                 "account_id": {
-                    "type": "string"
+                    "type": "integer"
+                },
+                "amount": {
+                    "type": "number"
+                },
+                "counterparty_account": {
+                    "$ref": "#/definitions/models.EnergyCreditAccount"
                 },
                 "counterparty_account_id": {
-                    "type": "string"
+                    "type": "integer"
                 },
                 "created_at": {
                     "type": "string"
                 },
-                "credit_amount": {
-                    "type": "number"
-                },
                 "description": {
+                    "type": "string"
+                },
+                "energy_source": {
+                    "$ref": "#/definitions/models.EnergySource"
+                },
+                "energy_source_id": {
+                    "type": "string"
+                },
+                "entry_type": {
+                    "description": "credit, debit",
                     "type": "string"
                 },
                 "id": {
                     "type": "integer"
                 },
-                "reference_session": {
-                    "$ref": "#/definitions/models.Session"
-                },
-                "reference_session_id": {
+                "reason": {
+                    "description": "earn, transfer_in, transfer_out, adjustment",
                     "type": "string"
                 },
-                "transaction_type": {
-                    "description": "energy_credit, v2g_credit, battery_credit, green_credit, transfer, sell",
+                "transfer": {
+                    "$ref": "#/definitions/models.EnergyCreditTransfer"
+                },
+                "transfer_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "models.EnergyCreditTransfer": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "completed_at": {
                     "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "energy_source": {
+                    "$ref": "#/definitions/models.EnergySource"
+                },
+                "energy_source_id": {
+                    "type": "string"
+                },
+                "from_account": {
+                    "$ref": "#/definitions/models.EnergyCreditAccount"
+                },
+                "from_account_id": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "status": {
+                    "description": "pending, completed, failed",
+                    "type": "string"
+                },
+                "to_account": {
+                    "$ref": "#/definitions/models.EnergyCreditAccount"
+                },
+                "to_account_id": {
+                    "type": "integer"
                 }
             }
         },
@@ -6487,11 +6125,8 @@
                 "email": {
                     "type": "string"
                 },
-                "energy_credit_accounts": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/models.EnergyCreditAccount"
-                    }
+                "energy_credit_account": {
+                    "$ref": "#/definitions/models.EnergyCreditAccount"
                 },
                 "family_members": {
                     "type": "array",

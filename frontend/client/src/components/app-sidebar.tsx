@@ -75,9 +75,27 @@ const cpoInsightNav = [
   { title: "Revenue", url: "/revenue", icon: Lightning },
 ];
 
+function getInitials(name: string | undefined): string {
+  if (!name) return "??";
+  const parts = name.split(" ").filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function getRoleLabel(role: string): string {
+  switch (role) {
+    case "FLEET_MANAGER": return "Fleet Manager";
+    case "DISCOM_MANAGER": return "DISCOM Manager";
+    case "CPO": return "CPO Manager";
+    default: return role;
+  }
+}
+
 export function AppSidebar() {
   const [location, navigate] = useLocation();
-  const { role, setRole } = useRole();
+  const { role, user, setRole } = useRole();
 
   const currentMainNav = role === "DISCOM_MANAGER" ? discomMainNav : role === "CPO" ? cpoMainNav : mainNav;
   const currentInsightNav = role === "DISCOM_MANAGER" ? discomInsightNav : role === "CPO" ? cpoInsightNav : insightNav;
@@ -166,21 +184,26 @@ export function AppSidebar() {
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <div className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
-              <div className="w-9 h-9 shrink-0 rounded-lg bg-muted flex items-center justify-center">
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {role === "CPO" ? "CPO" : role === "DISCOM_MANAGER" ? "DM" : "FM"}
-                </span>
+            <div className="flex flex-col gap-2 cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
+              <span className="text-micro uppercase tracking-wider text-muted-foreground font-medium group-data-[collapsible=icon]:hidden">
+                {getRoleLabel(role)}
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 shrink-0 rounded-lg bg-muted flex items-center justify-center">
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {getInitials(user?.name)}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
+                  <span className="text-xs font-medium whitespace-nowrap">
+                    {user?.name || "Loading..."}
+                  </span>
+                  <span className="text-micro text-muted-foreground font-display whitespace-nowrap">
+                    {user?.email || "—"}
+                  </span>
+                </div>
+                <CaretUp className="w-4 h-4 text-muted-foreground ml-auto group-data-[collapsible=icon]:hidden" weight="duotone" />
               </div>
-              <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
-                <span className="text-xs font-medium whitespace-nowrap">
-                  {role === "CPO" ? "CPO" : role === "DISCOM_MANAGER" ? "DISCOM Manager" : "Fleet Manager"}
-                </span>
-                <span className="text-micro text-muted-foreground font-display whitespace-nowrap">
-                  {role === "CPO" ? "CPO001" : role === "DISCOM_MANAGER" ? "DISCOM001" : "FLEET001"}
-                </span>
-              </div>
-              <CaretUp className="w-4 h-4 text-muted-foreground ml-auto group-data-[collapsible=icon]:hidden" weight="duotone" />
             </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-[200px]">
@@ -206,7 +229,7 @@ export function AppSidebar() {
                 navigate("/");
               }}
             >
-              CPO
+              CPO Manager
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -46,8 +46,6 @@ func Migrate() {
 		&models.GridPricingChangeLog{},
 		&models.AIRecommendation{},
 		&models.Session{},
-		&models.EnergyCreditAccount{},
-		&models.EnergyCreditTransaction{},
 		&models.DriverComplianceLog{},
 		&models.Alert{},
 		&models.CostDataPoint{},
@@ -59,10 +57,9 @@ func Migrate() {
 		&models.StationRating{},
 		&models.StationIssueReport{},
 		&models.SustainabilityScore{},
-		&models.FleetCreditAccount{},
-		&models.FleetCreditLedgerEntry{},
-		&models.FleetCreditTransfer{},
-		&models.FleetCreditApplication{},
+		&models.EnergyCreditAccount{},
+		&models.EnergyCreditLedgerEntry{},
+		&models.EnergyCreditTransfer{},
 	)
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)

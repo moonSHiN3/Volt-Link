@@ -22,7 +22,7 @@ func Run(db *gorm.DB) {
 	seedOperationalData(db)
 	seedForecastsAndAnalytics(db)
 	seedB2CFeatures(db)
-	seedFleetCredits(db)
+	seedEnergyCreditAccounts(db)
 
 	fmt.Println("Database seeding completed!")
 }
@@ -81,7 +81,7 @@ func seedChargingInfra(db *gorm.DB) {
 	}
 }
 
-// seedOperationalData seeds alerts, usage/cost data, bookings, sessions, AI insights and credits.
+// seedOperationalData seeds alerts, usage/cost data, bookings, sessions, and AI insights.
 func seedOperationalData(db *gorm.DB) {
 	var count int64
 
@@ -109,7 +109,6 @@ func seedOperationalData(db *gorm.DB) {
 
 	seedAIRecommendations(db)
 	seedDriverComplianceLogs(db)
-	seedEnergyCreditAccounts(db)
 
 	db.Model(&models.CPOConsumption{}).Count(&count)
 	if count == 0 {
@@ -149,20 +148,24 @@ func seedB2CFeatures(db *gorm.DB) {
 
 func seedUsers(db *gorm.DB) {
 	users := []models.User{
+		// Primary users (IDs 1-5): one per role
 		{ID: 1, Name: "Rajesh Kumar", Email: "rajesh@voltlink.io", Role: "FLEET_MGR", IsActive: true},
 		{ID: 2, Name: "Priya Sharma", Email: "priya@voltlink.io", Role: "CPO_MGR", IsActive: true},
 		{ID: 3, Name: "Amit Patel", Email: "amit@voltlink.io", Role: "DISCOM_MGR", IsActive: true},
 		{ID: 4, Name: "Suresh Reddy", Email: "suresh@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 5, Name: "Deepa Nair", Email: "deepa@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 6, Name: "Vikram Singh", Email: "vikram@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 7, Name: "Anita Desai", Email: "anita@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 8, Name: "Kiran Joshi", Email: "kiran@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 9, Name: "Meera Gupta", Email: "meera@voltlink.io", Role: "CPO_MGR", IsActive: true},
-		{ID: 10, Name: "Arjun Menon", Email: "arjun@voltlink.io", Role: "FLEET_MGR", IsActive: true},
-		// B2C Customers
-		{ID: 11, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+		{ID: 5, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+		// Additional drivers
+		{ID: 6, Name: "Deepa Nair", Email: "deepa@voltlink.io", Role: "DRIVER", IsActive: true},
+		{ID: 7, Name: "Vikram Singh", Email: "vikram@voltlink.io", Role: "DRIVER", IsActive: true},
+		{ID: 8, Name: "Anita Desai", Email: "anita@voltlink.io", Role: "DRIVER", IsActive: true},
+		{ID: 9, Name: "Kiran Joshi", Email: "kiran@voltlink.io", Role: "DRIVER", IsActive: true},
+		// Additional managers
+		{ID: 10, Name: "Meera Gupta", Email: "meera@voltlink.io", Role: "CPO_MGR", IsActive: true},
+		{ID: 11, Name: "Arjun Menon", Email: "arjun@voltlink.io", Role: "FLEET_MGR", IsActive: true},
+		// Additional B2C Customers
 		{ID: 12, Name: "Sneha Iyer", Email: "sneha@gmail.com", Phone: "+91-9876543211", Role: "B2C_CUSTOMER", V2GEnabled: false, IsActive: true},
 		{ID: 13, Name: "Arun Krishnan", Email: "arun@gmail.com", Phone: "+91-9876543212", Role: "B2C_CUSTOMER", V2GEnabled: true, IsActive: true},
+		// More drivers
 		{ID: 14, Name: "Ravi Shankar", Email: "ravi@voltlink.io", Role: "DRIVER", IsActive: true},
 		{ID: 15, Name: "Lakshmi Iyer", Email: "lakshmi@voltlink.io", Role: "DRIVER", IsActive: true},
 		{ID: 16, Name: "Manoj Tiwari", Email: "manoj@voltlink.io", Role: "DRIVER", IsActive: true},
@@ -994,49 +997,6 @@ func seedDriverComplianceLogs(db *gorm.DB) {
 	}
 }
 
-func seedEnergyCreditAccounts(db *gorm.DB) {
-	accounts := []models.EnergyCreditAccount{
-		{ID: "ECA001", UserID: 4, CurrentBalance: 1250.50},
-		{ID: "ECA002", UserID: 5, CurrentBalance: 890.00},
-		{ID: "ECA003", UserID: 6, CurrentBalance: 2100.75},
-	}
-	for _, a := range accounts {
-		var existing models.EnergyCreditAccount
-		if err := db.First(&existing, "id = ?", a.ID).Error; err != nil {
-			db.Create(&a)
-		} else {
-			db.Model(&existing).Updates(a)
-		}
-	}
-
-	var txCount int64
-	db.Model(&models.EnergyCreditTransaction{}).Count(&txCount)
-	if txCount > 0 {
-		return
-	}
-
-	transactions := []models.EnergyCreditTransaction{
-		{AccountID: "ECA001", ReferenceSessionID: "SES004", CreditAmount: 50.0, TransactionType: "energy_credit"},
-		{AccountID: "ECA002", ReferenceSessionID: "SES005", CreditAmount: 75.0, TransactionType: "energy_credit"},
-		{AccountID: "ECA001", ReferenceSessionID: "SES006", CreditAmount: -30.0, TransactionType: "energy_credit", CounterpartyAccountID: "ECA002"},
-		{AccountID: "ECA003", ReferenceSessionID: "SES002", CreditAmount: 25.0, TransactionType: "battery_credit"},
-		{AccountID: "ECA003", ReferenceSessionID: "SES003", CreditAmount: 15.0, TransactionType: "green_credit"},
-	}
-	for _, t := range transactions {
-		// Verify referenced session exists to avoid FK error
-		if t.ReferenceSessionID != "" {
-			var s models.Session
-			if err := db.First(&s, "id = ?", t.ReferenceSessionID).Error; err != nil {
-				log.Printf("Skipping seed transaction: session %s not found", t.ReferenceSessionID)
-				continue
-			}
-		}
-		if err := db.Create(&t).Error; err != nil {
-			log.Printf("Error seeding energy credit transaction: %v", err)
-		}
-	}
-}
-
 func seedCPOConsumption(db *gorm.DB) {
 	now := time.Now()
 	consumption := []models.CPOConsumption{
@@ -1437,48 +1397,6 @@ func seedB2CSessions(db *gorm.DB) {
 			db.Create(&s)
 		}
 	}
-
-	// B2C energy credit accounts
-	b2cAccounts := []models.EnergyCreditAccount{
-		{ID: "ECA-B2C001", UserID: 11, CurrentBalance: 3250.00},
-		{ID: "ECA-B2C002", UserID: 12, CurrentBalance: 1450.50},
-		{ID: "ECA-B2C003", UserID: 13, CurrentBalance: 2780.25},
-	}
-	for _, a := range b2cAccounts {
-		var ex models.EnergyCreditAccount
-		if err := db.First(&ex, "id = ?", a.ID).Error; err != nil {
-			db.Create(&a)
-		}
-	}
-
-	// B2C credit transactions (reference existing B2C session IDs only)
-	b2cTransactions := []models.EnergyCreditTransaction{
-		{AccountID: "ECA-B2C001", ReferenceSessionID: "B2C-SES001", CreditAmount: 15.0, TransactionType: "energy_credit", Description: "Energy credit from charging session"},
-		{AccountID: "ECA-B2C001", CreditAmount: 10.0, TransactionType: "green_credit", Description: "Green charging bonus - 72% renewable energy"},
-		{AccountID: "ECA-B2C001", CreditAmount: -50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C002", Description: "Transfer to Sneha Iyer (family)"},
-		{AccountID: "ECA-B2C002", CreditAmount: 50.0, TransactionType: "transfer", CounterpartyAccountID: "ECA-B2C001", Description: "Transfer from Rohit Mehta (family)"},
-		{AccountID: "ECA-B2C002", ReferenceSessionID: "B2C-SES002", CreditAmount: 18.0, TransactionType: "energy_credit", Description: "Energy credit from solar charging"},
-		{AccountID: "ECA-B2C003", ReferenceSessionID: "B2C-SES003", CreditAmount: 8.0, TransactionType: "battery_credit", Description: "Battery health credit from optimized charging"},
-		{AccountID: "ECA-B2C003", CreditAmount: -100.0, TransactionType: "sell", Description: "Credits sold - converted to ₹150.00"},
-	}
-	for _, t := range b2cTransactions {
-		// Verify referenced session exists to avoid FK error
-		if t.ReferenceSessionID != "" {
-			var s models.Session
-			if err := db.First(&s, "id = ?", t.ReferenceSessionID).Error; err != nil {
-				log.Printf("Skipping seed B2C transaction: session %s not found", t.ReferenceSessionID)
-				continue
-			}
-			if err := db.Create(&t).Error; err != nil {
-				log.Printf("Error seeding B2C transaction: %v", err)
-			}
-		} else {
-			// Omit ReferenceSessionID so it stays NULL and does not trigger FK
-			if err := db.Omit("ReferenceSessionID").Create(&t).Error; err != nil {
-				log.Printf("Error seeding B2C transaction without session: %v", err)
-			}
-		}
-	}
 }
 
 func seedB2CStationIssueReports(db *gorm.DB) {
@@ -1622,48 +1540,105 @@ func buildVehicleIDMap(db *gorm.DB) map[string]*uint {
 	return result
 }
 
-func seedFleetCredits(db *gorm.DB) {
-	const fleetID = "FLEET001"
-	var acc models.FleetCreditAccount
-	if err := db.FirstOrCreate(&acc, models.FleetCreditAccount{FleetID: fleetID}).Error; err != nil {
-		log.Printf("Fleet credits seed: %v", err)
-		return
-	}
-
+// seedEnergyCreditAccounts creates demo energy credit accounts, ledger entries, and transfers.
+func seedEnergyCreditAccounts(db *gorm.DB) {
 	var count int64
-	db.Model(&models.FleetCreditLedgerEntry{}).Where("fleet_id = ?", fleetID).Count(&count)
+	db.Model(&models.EnergyCreditAccount{}).Count(&count)
 	if count > 0 {
 		return
 	}
 
-	now := time.Now()
-	entries := []models.FleetCreditLedgerEntry{
-		{FleetID: fleetID, OrderID: "EARN-SEED-1", Counterparty: "CPO-Statiq", CreditAmount: 24.5, TransactionType: "earn", ReferenceSessionID: "SES001", Description: "Credits from charging session", CreatedAt: now.Add(-2 * time.Hour)},
-		{FleetID: fleetID, OrderID: "EARN-SEED-2", Counterparty: "CPO-TataPower", CreditAmount: 42.0, TransactionType: "earn", ReferenceSessionID: "SES002", Description: "Credits from charging session", CreatedAt: now.Add(-5 * time.Hour)},
-		{FleetID: fleetID, OrderID: "EARN-SEED-3", Counterparty: "CPO-Ather", CreditAmount: 8.5, TransactionType: "earn", ReferenceSessionID: "SES003", Description: "Credits from charging session", CreatedAt: now.Add(-1 * time.Hour)},
-		{FleetID: fleetID, OrderID: "EARN-SEED-4", Counterparty: "CPO-Statiq", CreditAmount: 25.0, TransactionType: "earn", ReferenceSessionID: "SES004", Description: "Credits from charging session", CreatedAt: now.Add(-48 * time.Hour)},
-		{FleetID: fleetID, OrderID: "EARN-SEED-5", Counterparty: "CPO-TataPower", CreditAmount: 4.5, TransactionType: "earn", ReferenceSessionID: "SES005", Description: "Credits from charging session", CreatedAt: now.Add(-30 * time.Minute)},
+	accounts := []models.EnergyCreditAccount{
+		{UserID: 1, CurrentBalance: 2500.00},  // Fleet Manager
+		{UserID: 2, CurrentBalance: 4500.00},  // CPO Manager
+		{UserID: 3, CurrentBalance: 8750.50},  // Discom Manager
+		{UserID: 4, CurrentBalance: 1250.50},  // Driver
+		{UserID: 5, CurrentBalance: 890.00},   // B2C Customer
+		{UserID: 11, CurrentBalance: 3250.00}, // Family member
+		{UserID: 12, CurrentBalance: 1450.50}, // Family member
+		{UserID: 13, CurrentBalance: 2780.25}, // Family member
 	}
-	for i := range entries {
-		if err := db.Create(&entries[i]).Error; err != nil {
-			log.Printf("Fleet credit ledger entry: %v", err)
-			continue
+
+	for i := range accounts {
+		if err := db.Create(&accounts[i]).Error; err != nil {
+			log.Printf("Error seeding energy credit account for user %d: %v", accounts[i].UserID, err)
 		}
 	}
 
-	var total float64
-	for _, e := range entries {
-		total += e.CreditAmount
-	}
-	db.Model(&acc).Updates(map[string]interface{}{
-		"current_balance":   total,
-		"available_balance": total,
-	})
+	solarID := "ES001"
+	windID := "ES002"
+	gridID := "ES003"
 
-	// Set credits_earned on sessions so session credits API returns data
-	db.Model(&models.Session{}).Where("id = ?", "SES001").Update("credits_earned", 24.5)
-	db.Model(&models.Session{}).Where("id = ?", "SES002").Update("credits_earned", 42.0)
-	db.Model(&models.Session{}).Where("id = ?", "SES003").Update("credits_earned", 8.5)
-	db.Model(&models.Session{}).Where("id = ?", "SES004").Update("credits_earned", 25.0)
-	db.Model(&models.Session{}).Where("id = ?", "SES005").Update("credits_earned", 4.5)
+	now := time.Now()
+
+	ledgerEntries := []models.EnergyCreditLedgerEntry{
+		// Fleet Manager (accounts[0])
+		{AccountID: accounts[0].ID, EntryType: "credit", Amount: 500.0, Reason: "earn", EnergySourceID: &solarID, Description: "Solar charging session credits"},
+		{AccountID: accounts[0].ID, EntryType: "credit", Amount: 1000.0, Reason: "earn", EnergySourceID: &windID, Description: "Wind energy credits"},
+		{AccountID: accounts[0].ID, EntryType: "credit", Amount: 1000.0, Reason: "earn", EnergySourceID: &gridID, Description: "Grid charging credits"},
+		// CPO Manager (accounts[1])
+		{AccountID: accounts[1].ID, EntryType: "credit", Amount: 2000.0, Reason: "earn", EnergySourceID: &solarID, Description: "Solar station generation credits"},
+		{AccountID: accounts[1].ID, EntryType: "credit", Amount: 1500.0, Reason: "earn", EnergySourceID: &windID, Description: "Wind turbine contribution"},
+		{AccountID: accounts[1].ID, EntryType: "credit", Amount: 1000.0, Reason: "earn", EnergySourceID: &gridID, Description: "Grid supply credits"},
+		// Discom Manager (accounts[2])
+		{AccountID: accounts[2].ID, EntryType: "credit", Amount: 3500.0, Reason: "earn", EnergySourceID: &solarID, Description: "Solar power purchase agreement credits"},
+		{AccountID: accounts[2].ID, EntryType: "credit", Amount: 2800.0, Reason: "earn", EnergySourceID: &windID, Description: "Wind farm allocation credits"},
+		{AccountID: accounts[2].ID, EntryType: "credit", Amount: 2000.0, Reason: "earn", EnergySourceID: &gridID, Description: "Grid balancing credits"},
+		{AccountID: accounts[2].ID, EntryType: "debit", Amount: 300.0, Reason: "adjustment", EnergySourceID: &solarID, Description: "REC certificate settlement"},
+		{AccountID: accounts[2].ID, EntryType: "credit", Amount: 750.5, Reason: "earn", EnergySourceID: &solarID, Description: "Renewable energy bonus allocation"},
+		// Driver (accounts[3])
+		{AccountID: accounts[3].ID, EntryType: "credit", Amount: 750.0, Reason: "earn", EnergySourceID: &solarID, Description: "Solar charging session credits"},
+		{AccountID: accounts[3].ID, EntryType: "credit", Amount: 500.5, Reason: "earn", EnergySourceID: &gridID, Description: "Grid charging credits"},
+		// B2C Customer (accounts[4])
+		{AccountID: accounts[4].ID, EntryType: "credit", Amount: 890.0, Reason: "earn", EnergySourceID: &windID, Description: "Wind energy credits"},
+		// Family members (accounts[5], accounts[6], accounts[7])
+		{AccountID: accounts[5].ID, EntryType: "credit", Amount: 2000.0, Reason: "earn", EnergySourceID: &solarID, Description: "Solar panel contribution"},
+		{AccountID: accounts[5].ID, EntryType: "credit", Amount: 1500.0, Reason: "earn", EnergySourceID: &windID, Description: "Wind energy credits"},
+		{AccountID: accounts[6].ID, EntryType: "credit", Amount: 1450.5, Reason: "earn", EnergySourceID: &gridID, Description: "Grid charging credits"},
+		{AccountID: accounts[7].ID, EntryType: "credit", Amount: 2780.25, Reason: "earn", EnergySourceID: &solarID, Description: "Solar charging session credits"},
+	}
+
+	for i := range ledgerEntries {
+		if err := db.Create(&ledgerEntries[i]).Error; err != nil {
+			log.Printf("Error seeding ledger entry: %v", err)
+		}
+	}
+
+	completedAt := now
+	transfers := []models.EnergyCreditTransfer{
+		{FromAccountID: accounts[2].ID, ToAccountID: accounts[1].ID, Amount: 500.0, Status: "completed", EnergySourceID: &solarID, Description: "Solar REC allocation to CPO", CompletedAt: &completedAt},
+		{FromAccountID: accounts[2].ID, ToAccountID: accounts[0].ID, Amount: 200.0, Status: "completed", EnergySourceID: &windID, Description: "Wind credits incentive for fleet", CompletedAt: &completedAt},
+		{FromAccountID: accounts[5].ID, ToAccountID: accounts[6].ID, Amount: 250.0, Status: "completed", EnergySourceID: &solarID, Description: "Family credit share", CompletedAt: &completedAt},
+	}
+
+	for i := range transfers {
+		if err := db.Create(&transfers[i]).Error; err != nil {
+			log.Printf("Error seeding transfer: %v", err)
+			continue
+		}
+
+		debitEntry := models.EnergyCreditLedgerEntry{
+			AccountID:             transfers[i].FromAccountID,
+			EntryType:             "debit",
+			Amount:                transfers[i].Amount,
+			Reason:                "transfer_out",
+			EnergySourceID:        transfers[i].EnergySourceID,
+			CounterpartyAccountID: &transfers[i].ToAccountID,
+			TransferID:            &transfers[i].ID,
+			Description:           transfers[i].Description,
+		}
+		db.Create(&debitEntry)
+
+		creditEntry := models.EnergyCreditLedgerEntry{
+			AccountID:             transfers[i].ToAccountID,
+			EntryType:             "credit",
+			Amount:                transfers[i].Amount,
+			Reason:                "transfer_in",
+			EnergySourceID:        transfers[i].EnergySourceID,
+			CounterpartyAccountID: &transfers[i].FromAccountID,
+			TransferID:            &transfers[i].ID,
+			Description:           transfers[i].Description,
+		}
+		db.Create(&creditEntry)
+	}
 }
