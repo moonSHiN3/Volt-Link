@@ -139,13 +139,11 @@ export default function Analytics() {
               <div className="flex items-end gap-6">
                 <div className="space-y-3 pb-2">
                   {statusData.map((item) => (
-                    <div key={item.name} className="flex items-center gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-2.5 h-2.5 rounded-full ${statusColorMap[item.name] ?? "bg-gray-500"}`}
-                        />
-                        <span className="text-sm text-muted-foreground">{item.name}</span>
-                      </div>
+                    <div key={item.name} className="flex items-center gap-2.5">
+                      <div
+                        className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${statusColorMap[item.name] ?? "bg-gray-500"}`}
+                      />
+                      <span className="text-sm text-muted-foreground w-[90px]">{item.name}</span>
                       <span className="text-sm font-display tabular-nums font-semibold">{item.value}</span>
                     </div>
                   ))}
