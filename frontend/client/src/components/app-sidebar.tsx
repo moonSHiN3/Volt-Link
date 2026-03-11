@@ -181,11 +181,11 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2 transition-all duration-200">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <div className="flex flex-col gap-2 cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
-              <span className="text-micro uppercase tracking-wider text-muted-foreground font-medium group-data-[collapsible=icon]:hidden">
+              <span className="text-micro uppercase tracking-wider text-muted-foreground font-medium transition-all duration-200 overflow-hidden group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:m-0 group-data-[collapsible=icon]:p-0">
                 {getRoleLabel(role)}
               </span>
               <div className="flex items-center gap-3">
@@ -194,7 +194,7 @@ export function AppSidebar() {
                     {getInitials(user?.name)}
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
+                <div className="flex flex-1 flex-col overflow-hidden transition-all duration-200 group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
                   <span className="text-xs font-medium whitespace-nowrap">
                     {user?.name || "Loading..."}
                   </span>
@@ -202,7 +202,7 @@ export function AppSidebar() {
                     {user?.email || "—"}
                   </span>
                 </div>
-                <CaretUp className="w-4 h-4 text-muted-foreground ml-auto group-data-[collapsible=icon]:hidden" weight="duotone" />
+                <CaretUp className="w-4 h-4 text-muted-foreground ml-auto transition-all duration-200 group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0" weight="duotone" />
               </div>
             </div>
           </DropdownMenuTrigger>
