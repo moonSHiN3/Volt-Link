@@ -70,7 +70,7 @@ export default function Charging() {
   return (
     <div>
       <div className="page-container space-y-8">
-        <div className="sticky top-[48px] z-20 -mx-12 px-12 pt-8 pb-4 bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" data-testid="section-charging-header">
+        <div className="sticky top-[48px] z-20 -mx-12 px-12 -mt-8 pt-8 pb-4 bg-neutral-teal-950/80 backdrop-blur-xl border-b border-white/5" data-testid="section-charging-header">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
               <h1 className="text-heading-2xl font-heading" data-testid="text-charging-title">
