@@ -11,7 +11,7 @@ import {
   MapPin,
   CalendarBlank,
 } from "@phosphor-icons/react";
-import { useVehicles, useSessions } from "@/hooks/useApi";
+import { useVehicles, useSessions, useFleetSessions } from "@/hooks/useApi";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Select,
@@ -45,6 +45,14 @@ export default function Charging() {
   const { data: response } = useVehicles('FLEET001', 1, 1000);
   const vehicles = response?.data || [];
   const { data: sessions = [], isLoading } = useSessions();
+
+  const yesterdayFilters = useMemo(() => {
+    const now = new Date();
+    const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const endOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return { startDate: startOfYesterday.toISOString(), endDate: endOfYesterday.toISOString() };
+  }, []);
+  const { data: yesterdaySessions = [], isSuccess: yesterdayLoaded } = useFleetSessions('FLEET001', yesterdayFilters);
 
   const cities = useMemo(() => {
     const citySet = new Set<string>();
@@ -88,6 +96,49 @@ export default function Charging() {
       activeSessions.reduce((acc: number, s: any) => acc + (s.totalCost || s.cost || 0), 0);
     return Math.round(total);
   }, [completedSessions, activeSessions]);
+
+  const filteredYesterdaySessions = useMemo(() => {
+    return yesterdaySessions.filter((s: any) => s.status !== 'active');
+  }, [yesterdaySessions]);
+
+  const prevSessionCount = filteredYesterdaySessions.length;
+
+  const prevTotalEnergy = useMemo(() => {
+    return Math.round(filteredYesterdaySessions.reduce((acc: number, s: any) => acc + (s.kwh || 0), 0));
+  }, [filteredYesterdaySessions]);
+
+  const prevAvgSessionTime = useMemo(() => {
+    const withTime = filteredYesterdaySessions.filter((s: any) => s.startTime && s.endTime);
+    if (withTime.length === 0) return 0;
+    const totalMinutes = withTime.reduce((acc: number, s: any) => {
+      const start = new Date(s.startTime).getTime();
+      const end = new Date(s.endTime).getTime();
+      return acc + (end - start) / 60000;
+    }, 0);
+    return totalMinutes / withTime.length;
+  }, [filteredYesterdaySessions]);
+
+  const avgSessionTimeMinutes = useMemo(() => {
+    const sessionsWithTime = completedSessions.filter((s: any) => s.startTime && s.endTime);
+    if (sessionsWithTime.length === 0) return 0;
+    const totalMinutes = sessionsWithTime.reduce((acc: number, s: any) => {
+      const start = new Date(s.startTime).getTime();
+      const end = new Date(s.endTime).getTime();
+      return acc + (end - start) / 60000;
+    }, 0);
+    return totalMinutes / sessionsWithTime.length;
+  }, [completedSessions]);
+
+  const prevTotalCost = useMemo(() => {
+    return Math.round(filteredYesterdaySessions.reduce((acc: number, s: any) => acc + (s.totalCost || s.cost || 0), 0));
+  }, [filteredYesterdaySessions]);
+
+  function calcComparison(current: number, previous: number): { percent: number; periodLabel: string } | null {
+    if (!yesterdayLoaded) return null;
+    if (previous === 0) return null;
+    const pct = ((current - previous) / previous) * 100;
+    return { percent: pct, periodLabel: "vs yesterday" };
+  }
 
   return (
     <div>
@@ -143,6 +194,7 @@ export default function Charging() {
                   label="Active Sessions"
                   value={String(activeSessions.length || (selectedCity === "all" ? chargingVehicles.length : 0))}
                   icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
+                  comparison={calcComparison(activeSessions.length + completedSessions.length, prevSessionCount)}
                   testId="metric-active-sessions"
                 />
               </div>
@@ -152,6 +204,7 @@ export default function Charging() {
                   value={String(totalEnergyToday)}
                   suffix="kWh"
                   icon={<Lightning weight="duotone" className="w-5 h-5" />}
+                  comparison={calcComparison(totalEnergyToday, prevTotalEnergy)}
                   testId="metric-energy-today"
                 />
               </div>
@@ -160,6 +213,7 @@ export default function Charging() {
                   label="Avg Session Time"
                   value={avgSessionTime}
                   icon={<Timer weight="duotone" className="w-5 h-5" />}
+                  comparison={calcComparison(avgSessionTimeMinutes, prevAvgSessionTime)}
                   testId="metric-avg-session"
                 />
               </div>
@@ -168,6 +222,7 @@ export default function Charging() {
                   label="Total Cost Today"
                   value={`₹${totalCostToday.toLocaleString()}`}
                   icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
+                  comparison={calcComparison(totalCostToday, prevTotalCost)}
                   testId="metric-cost-today"
                 />
               </div>
