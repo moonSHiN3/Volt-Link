@@ -2109,6 +2109,28 @@
   font-family: 'Montserrat', -apple-system, sans-serif !important;
 }
 
+.donut-chart-wrapper {
+  position: relative;
+  overflow: visible;
+}
+
+.donut-chart-wrapper .recharts-wrapper {
+  overflow: visible !important;
+}
+
+.donut-chart-wrapper .recharts-surface {
+  overflow: visible !important;
+}
+
+.donut-chart-wrapper .recharts-tooltip-wrapper {
+  pointer-events: none !important;
+  z-index: 50;
+}
+
+.donut-chart-wrapper .recharts-tooltip-wrapper .voltlink-data-tooltip {
+  translate: 40px -20px;
+}
+
 /* ─── Sidebar Collapsed State Overrides ─── */
 
 /* Group labels: keep height, hide text */

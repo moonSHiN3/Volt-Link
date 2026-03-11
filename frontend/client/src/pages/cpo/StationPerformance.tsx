@@ -347,15 +347,17 @@ export default function StationPerformance() {
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Booking Distribution</h3>
           <p className="text-sm text-muted-foreground mt-2 mb-6">Walk-in vs scheduled session ratio for capacity planning</p>
           <div className="h-64 flex items-center justify-center">
-            <DonutChart
-              className="h-[200px] w-[200px]"
-              data={pieData}
-              category="value"
-              index="name"
-              colors={["emerald", "cyan"]}
-              showLabel={false}
-              customTooltip={createChartTooltip((v) => `${v} bookings`, ["emerald", "cyan"], undefined, 'donut')}
-            />
+            <div className="donut-chart-wrapper">
+              <DonutChart
+                className="h-[200px] w-[200px]"
+                data={pieData}
+                category="value"
+                index="name"
+                colors={["emerald", "cyan"]}
+                showLabel={false}
+                customTooltip={createChartTooltip((v) => `${v} bookings`, ["emerald", "cyan"])}
+              />
+            </div>
             <div className="space-y-4 flex-1">
               {pieData.map((item, idx) => (
                 <div key={item.name} className="flex items-center justify-between gap-2">
