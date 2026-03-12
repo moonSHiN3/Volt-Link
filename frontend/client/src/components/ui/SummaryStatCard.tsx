@@ -17,12 +17,14 @@ interface SummaryStatCardProps {
   icon?: React.ReactNode;
   onClick?: () => void;
   comparison?: MetricComparison | null;
+  invertColor?: boolean;
   testId?: string;
   variant?: 'default' | 'warning';
 }
 
-export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, testId, variant = 'default' }: SummaryStatCardProps) {
-  const isPositive = comparison ? comparison.percent >= 0 : true;
+export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, invertColor = false, testId, variant = 'default' }: SummaryStatCardProps) {
+  const rawPositive = comparison ? comparison.percent >= 0 : true;
+  const isPositive = invertColor ? !rawPositive : rawPositive;
   const showComparison = comparison !== undefined && comparison !== null;
 
   return (

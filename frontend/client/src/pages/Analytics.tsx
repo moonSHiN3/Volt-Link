@@ -112,6 +112,7 @@ export default function Analytics() {
               value={`₹${(totalWeeklyCost / 1000).toFixed(1)}K`}
               icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: -5, periodLabel: "vs last week" }}
+              invertColor
               testId="metric-weekly-cost"
             />
             <SummaryStatCard
