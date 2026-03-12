@@ -284,20 +284,17 @@ export default function CPODashboard() {
           <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
             Station Status
           </h1>
+          <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
+            Monitor station availability, utilization, and network health
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <SealCheck weight="duotone" className="w-4 h-4 text-eco-green-500" />
+          Network uptime {stationOverview.uptimePercent}%
         </div>
       </header>
 
       <section className="mb-10">
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
-          <div>
-            <h2 className="text-xl !font-bold">Station Monitoring</h2>
-            <p className="text-sm text-muted-foreground">Aggregated availability, utilization, and benchmark health</p>
-          </div>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <SealCheck weight="duotone" className="w-4 h-4 text-eco-green-500" />
-            Network uptime {stationOverview.uptimePercent}%
-          </div>
-        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
           <SummaryStatCard
