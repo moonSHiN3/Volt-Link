@@ -73,6 +73,7 @@ func TestGetFleetComplianceLogs_Success(t *testing.T) {
 		UserID:        driver.ID,
 		VehicleID:     &vehicle.ID,
 		EVSEID:        "ev-comp",
+		StationID:     1,
 		ReasonSummary: "Charge now",
 		Type:          "charging",
 		Status:        "accepted",
@@ -164,12 +165,12 @@ func TestGetVehicleActiveSession_ByIDAndPlate(t *testing.T) {
 
 	// Active session for this vehicle
 	session := models.Session{
-		ID:         "SES-ACTV",
-		VehicleID:  vehicle.ID,
-		FleetID:    fleet.ID,
-		UserID:     user.ID,
-		Status:     "active",
-		StartTime:  time.Now().Add(-10 * time.Minute),
+		ID:          "SES-ACTV",
+		VehicleID:   vehicle.ID,
+		FleetID:     fleet.ID,
+		UserID:      user.ID,
+		Status:      "active",
+		StartTime:   time.Now().Add(-10 * time.Minute),
 		StationName: "Test Hub",
 	}
 	if err := database.DB.Create(&session).Error; err != nil {
@@ -194,4 +195,3 @@ func TestGetVehicleActiveSession_ByIDAndPlate(t *testing.T) {
 		t.Fatalf("expected 200 by plate, got %d body=%s", wPlate.Code, wPlate.Body.String())
 	}
 }
-

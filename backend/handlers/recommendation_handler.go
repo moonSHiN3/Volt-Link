@@ -145,7 +145,6 @@ func GetVehicleRecommendations(c *gin.Context) {
 	type RecResponse struct {
 		models.AIRecommendation
 		StationName string `json:"station_name"`
-		StationID   string `json:"station_id"`
 	}
 
 	var response []RecResponse
@@ -155,7 +154,6 @@ func GetVehicleRecommendations(c *gin.Context) {
 			var cpoLoc models.CPOLocation
 			if err := database.DB.First(&cpoLoc, "id = ?", rec.EVSE.LocationID).Error; err == nil {
 				r.StationName = cpoLoc.Name
-				r.StationID = "STN" + rec.EVSE.LocationID
 			}
 		}
 		response = append(response, r)

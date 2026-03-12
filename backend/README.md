@@ -4,14 +4,16 @@ REST API server for the VoltLink EV charging and fleet management platform. The 
 
 ## Tech Stack
 
-| Component | Technology |
-|-----------|------------|
-| Language | Go 1.24 |
-| Web Framework | [Gin](https://github.com/gin-gonic/gin) |
-| ORM | [GORM](https://gorm.io/) |
-| Database | PostgreSQL 16 (prod), SQLite (tests) |
+
+| Component         | Technology                                        |
+| ----------------- | ------------------------------------------------- |
+| Language          | Go 1.24                                           |
+| Web Framework     | [Gin](https://github.com/gin-gonic/gin)           |
+| ORM               | [GORM](https://gorm.io/)                          |
+| Database          | PostgreSQL 16 (prod), SQLite (tests)              |
 | API Documentation | [Swagger/OpenAPI](https://swagger.io/) via swaggo |
-| Hot Reload | [Air](https://github.com/cosmtrek/air) |
+| Hot Reload        | [Air](https://github.com/cosmtrek/air)            |
+
 
 ---
 
@@ -36,6 +38,8 @@ flowchart LR
     ORM --> DB
     Router --> Swagger
 ```
+
+
 
 ### Layered Architecture
 
@@ -63,6 +67,8 @@ flowchart TB
     config --> database
     seed --> database
 ```
+
+
 
 ---
 
@@ -230,24 +236,29 @@ erDiagram
     EnergyCreditTransfer }o--|| EnergyCreditAccount : to_account
 ```
 
+
+
 ---
 
 ## Domain Concepts
 
 ### User Roles
 
-| Role | Description |
-|------|-------------|
-| `driver` | Fleet driver assigned to a vehicle |
-| `admin` | System administrator |
-| `FLEET_MGR` | Fleet manager overseeing vehicles and drivers |
-| `CPO_MGR` | Charge Point Operator manager |
-| `DISCOM_MGR` | Distribution Company manager |
-| `B2C_CUSTOMER` | End consumer using the platform |
+
+| Role           | Description                                   |
+| -------------- | --------------------------------------------- |
+| `driver`       | Fleet driver assigned to a vehicle            |
+| `admin`        | System administrator                          |
+| `FLEET_MGR`    | Fleet manager overseeing vehicles and drivers |
+| `CPO_MGR`      | Charge Point Operator manager                 |
+| `DISCOM_MGR`   | Distribution Company manager                  |
+| `B2C_CUSTOMER` | End consumer using the platform               |
+
 
 ### Domain Areas
 
 #### B2C Customer
+
 - **Bookings**: Reserve charging slots at stations
 - **Sessions**: Track charging/V2G sessions with kWh, cost, carbon savings
 - **Sustainability**: Track and compare sustainability scores on leaderboard
@@ -256,6 +267,7 @@ erDiagram
 - **Station Feedback**: Rate stations and report issues
 
 #### CPO Manager
+
 - **Charging Stations**: Manage CPOLocation entities (stations)
 - **EVSEs & Connectors**: Configure charging equipment and ports
 - **Tariffs**: Set pricing per connector/station
@@ -263,6 +275,7 @@ erDiagram
 - **Demand Forecasting**: View predicted demand at stations
 
 #### DISCOM Manager
+
 - **Grid Locations**: Manage distribution grid points
 - **Grid Tariffs**: Configure grid pricing
 - **Power Generation**: Track power generation records
@@ -270,6 +283,7 @@ erDiagram
 - **Demand Forecasting**: Predict grid demand
 
 #### Fleet Manager
+
 - **Fleets**: Create and manage vehicle fleets
 - **Vehicles**: Assign drivers, track SOC, location, service dates
 - **Alerts**: Monitor fleet alerts
@@ -285,9 +299,10 @@ Base URL: `/api/v1`
 For the complete API documentation with all ~75 endpoints, request/response schemas, and interactive testing:
 
 - **Swagger UI**: `http://localhost:3001/api/v1/swagger/index.html`
-- **OpenAPI Spec**: [`docs/swagger.json`](docs/swagger.json) / [`docs/swagger.yaml`](docs/swagger.yaml)
+- **OpenAPI Spec**: `[docs/swagger.json](docs/swagger.json)` / `[docs/swagger.yaml](docs/swagger.yaml)`
 
 **API domains covered**:
+
 - Users (CRUD, sessions, compliance, family, sustainability, energy credits)
 - Fleets (CRUD, vehicles, analytics, alerts, costs, usage)
 - Vehicles (CRUD, recommendations, active sessions)
@@ -312,30 +327,26 @@ For the complete API documentation with all ~75 endpoints, request/response sche
 ### Local Setup
 
 1. **Clone the repository**
-   ```bash
+  ```bash
    git clone <repository-url>
    cd Volt-Link/backend
-   ```
-
+  ```
 2. **Configure environment**
-   ```bash
+  ```bash
    cp .env.example .env
    # Edit .env with your PostgreSQL connection string
-   ```
-
+  ```
 3. **Install dependencies**
-   ```bash
+  ```bash
    go mod download
-   ```
-
+  ```
 4. **Generate Swagger docs** (if modified)
-   ```bash
+  ```bash
    swag init
    # Or from repo root: make swagger
-   ```
-
+  ```
 5. **Run the server**
-   ```bash
+  ```bash
    # Direct run
    go run main.go
 
@@ -345,12 +356,11 @@ For the complete API documentation with all ~75 endpoints, request/response sche
    # Or from repo root
    make run-backend    # Direct
    make dev-backend    # With Air
-   ```
-
+  ```
 6. **Access the API**
-   - API: `http://localhost:3001/api/v1`
-   - Swagger UI: `http://localhost:3001/api/v1/swagger/index.html`
-   - Health: `http://localhost:3001/api/v1/health`
+  - API: `http://localhost:3001/api/v1`
+  - Swagger UI: `http://localhost:3001/api/v1/swagger/index.html`
+  - Health: `http://localhost:3001/api/v1/health`
 
 ### Docker Compose (Full Stack)
 
@@ -361,11 +371,14 @@ docker compose up --build
 ```
 
 Services:
-| Service | Port | Description |
-|---------|------|-------------|
-| `db` | 5432 | PostgreSQL database |
-| `backend` | 3001 | Go API server |
+
+
+| Service    | Port | Description          |
+| ---------- | ---- | -------------------- |
+| `db`       | 5432 | PostgreSQL database  |
+| `backend`  | 3001 | Go API server        |
 | `frontend` | 8080 | Frontend application |
+
 
 ---
 
@@ -373,12 +386,14 @@ Services:
 
 Environment variables (see `.env.example`):
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `DATABASE_URL` | Yes | - | PostgreSQL connection string (e.g., `postgresql://user:password@localhost:5432/voltlink?sslmode=disable`) |
-| `GO_API_PORT` | No | `3001` | HTTP server port |
-| `NODE_ENV` | No | - | Environment mode (development/production) |
-| `SKIP_GO_START` | No | - | Skip Go server start (used by frontend proxy) |
+
+| Variable        | Required | Default | Description                                                                                               |
+| --------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`  | Yes      | -       | PostgreSQL connection string (e.g., `postgresql://user:password@localhost:5432/voltlink?sslmode=disable`) |
+| `GO_API_PORT`   | No       | `3001`  | HTTP server port                                                                                          |
+| `NODE_ENV`      | No       | -       | Environment mode (development/production)                                                                 |
+| `SKIP_GO_START` | No       | -       | Skip Go server start (used by frontend proxy)                                                             |
+
 
 ---
 
@@ -389,6 +404,7 @@ Environment variables (see `.env.example`):
 The application uses GORM's `AutoMigrate` for schema management. Migrations run automatically on startup.
 
 **Migrated models** (28 total):
+
 - User, Fleet, Vehicle, Booking, Session
 - CPOLocation, CPOConsumption, CPOTariff, CPODemandForecast
 - EVSE, Connector, EnergySource
@@ -400,6 +416,7 @@ The application uses GORM's `AutoMigrate` for schema management. Migrations run 
 - SustainabilityScore, EnergyCreditAccount, EnergyCreditLedgerEntry, EnergyCreditTransfer
 
 **Custom indexes**:
+
 - Partial unique index on `vehicles.driver_id` (WHERE `driver_id IS NOT NULL`) - enforces 1:1 driver-to-vehicle mapping while allowing unassigned vehicles
 
 ### Seeding
@@ -407,6 +424,7 @@ The application uses GORM's `AutoMigrate` for schema management. Migrations run 
 Demo data is seeded automatically on startup via `seed.Run()`. The seeding is idempotent (checks for existing data before inserting).
 
 **Seed phases**:
+
 1. `seedCoreDomain` - Users, energy sources, fleets, vehicles
 2. `seedChargingInfra` - Grid locations/tariffs, CPO locations, EVSEs, connectors
 3. `seedOperationalData` - Alerts, costs, usage, bookings, sessions, recommendations, compliance
@@ -415,6 +433,7 @@ Demo data is seeded automatically on startup via `seed.Run()`. The seeding is id
 6. `seedEnergyCreditAccounts` - Energy credit accounts and initial balances
 
 **Manual commands** (from repo root):
+
 ```bash
 make db-seed   # Run seed only (no table truncation)
 make db-drop   # Drop all tables (destructive)
@@ -433,6 +452,7 @@ make db-drop   # Drop all tables (destructive)
 ### Running Tests
 
 From repository root:
+
 ```bash
 make test                  # Run all backend tests
 make test-coverage         # Generate coverage report (backend/coverage.html)
@@ -440,6 +460,7 @@ make test-coverage-check   # Fail if coverage < 80%
 ```
 
 From backend directory:
+
 ```bash
 go test ./...                           # All packages
 go test ./handlers/... ./tests/...      # Handlers + centralized tests
@@ -479,20 +500,22 @@ See `tests/README.md` for detailed testing conventions.
 
 Run from the repository root:
 
-| Command | Description |
-|---------|-------------|
-| `make swagger` | Generate Swagger documentation |
-| `make build-backend` | Build Go binary (includes swagger generation) |
-| `make run-backend` | Run the API server directly |
-| `make dev-backend` | Run with Air hot-reload |
-| `make dev` | Run full stack development environment |
-| `make db-seed` | Seed database (no truncation) |
-| `make db-drop` | Drop all database tables |
-| `make test` | Run all backend tests |
-| `make test-coverage` | Generate coverage report |
-| `make test-coverage-check` | Enforce 80% coverage threshold |
-| `make clean` | Remove build artifacts |
-| `make help` | Show all available commands |
+
+| Command                    | Description                                   |
+| -------------------------- | --------------------------------------------- |
+| `make swagger`             | Generate Swagger documentation                |
+| `make build-backend`       | Build Go binary (includes swagger generation) |
+| `make run-backend`         | Run the API server directly                   |
+| `make dev-backend`         | Run with Air hot-reload                       |
+| `make dev`                 | Run full stack development environment        |
+| `make db-seed`             | Seed database (no truncation)                 |
+| `make db-drop`             | Drop all database tables                      |
+| `make test`                | Run all backend tests                         |
+| `make test-coverage`       | Generate coverage report                      |
+| `make test-coverage-check` | Enforce 80% coverage threshold                |
+| `make clean`               | Remove build artifacts                        |
+| `make help`                | Show all available commands                   |
+
 
 ---
 
@@ -515,6 +538,7 @@ CMD ["./voltlink-api"]
 ```
 
 Build manually:
+
 ```bash
 cd backend
 docker build -t voltlink-backend .
@@ -533,6 +557,7 @@ services:
 ```
 
 **Environment for production**:
+
 - Set `DATABASE_URL` with production PostgreSQL credentials
 - Configure proper SSL (`sslmode=require` or `sslmode=verify-full`)
 - Set `NODE_ENV=production`
@@ -543,12 +568,15 @@ services:
 
 All list endpoints support pagination via query parameters:
 
-| Parameter | Default | Max | Description |
-|-----------|---------|-----|-------------|
-| `page` | 1 | - | Page number (1-indexed) |
-| `page_size` | 20 | 2000 | Items per page |
+
+| Parameter   | Default | Max  | Description             |
+| ----------- | ------- | ---- | ----------------------- |
+| `page`      | 1       | -    | Page number (1-indexed) |
+| `page_size` | 20      | 2000 | Items per page          |
+
 
 **Response format**:
+
 ```json
 {
   "data": [...],
@@ -562,6 +590,7 @@ All list endpoints support pagination via query parameters:
 ```
 
 **Example**:
+
 ```bash
 curl "http://localhost:3001/api/v1/users?page=2&page_size=50"
 ```
@@ -574,40 +603,48 @@ The current implementation is suitable for development and demonstration. The fo
 
 ### Security
 
-| Gap | Recommendation |
-|-----|----------------|
-| No authentication | Implement JWT or OAuth2 authentication middleware |
-| No authorization | Add role-based access control (RBAC) to protect endpoints |
-| CORS allows all origins (`*`) | Restrict to specific allowed origins |
-| No rate limiting | Add rate limiting middleware to prevent abuse |
-| No input sanitization beyond validation | Add comprehensive input sanitization |
+
+| Gap                                     | Recommendation                                            |
+| --------------------------------------- | --------------------------------------------------------- |
+| No authentication                       | Implement JWT or OAuth2 authentication middleware         |
+| No authorization                        | Add role-based access control (RBAC) to protect endpoints |
+| CORS allows all origins (`*`)           | Restrict to specific allowed origins                      |
+| No rate limiting                        | Add rate limiting middleware to prevent abuse             |
+| No input sanitization beyond validation | Add comprehensive input sanitization                      |
+
 
 ### Database
 
-| Gap | Recommendation |
-|-----|----------------|
-| No versioned migrations | Adopt [golang-migrate](https://github.com/golang-migrate/migrate) or [goose](https://github.com/pressly/goose) for production migrations |
-| AutoMigrate in production | Disable AutoMigrate; use explicit versioned migrations |
-| No connection pooling config | Configure GORM connection pool settings |
+
+| Gap                          | Recommendation                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| No versioned migrations      | Adopt [golang-migrate](https://github.com/golang-migrate/migrate) or [goose](https://github.com/pressly/goose) for production migrations |
+| AutoMigrate in production    | Disable AutoMigrate; use explicit versioned migrations                                                                                   |
+| No connection pooling config | Configure GORM connection pool settings                                                                                                  |
+
 
 ### Infrastructure
 
-| Gap | Recommendation |
-|-----|----------------|
-| No external integrations | Add payment gateways, email services as needed |
-| No background jobs | Add job queue (e.g., [asynq](https://github.com/hibiken/asynq)) for async tasks |
-| No real-time updates | Add WebSocket support if real-time features are needed |
-| No caching layer | Add Redis for caching frequently accessed data |
-| No observability | Add structured logging, metrics (Prometheus), tracing (OpenTelemetry) |
-| No health check depth | Enhance `/health` to check DB connectivity |
+
+| Gap                      | Recommendation                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| No external integrations | Add payment gateways, email services as needed                                  |
+| No background jobs       | Add job queue (e.g., [asynq](https://github.com/hibiken/asynq)) for async tasks |
+| No real-time updates     | Add WebSocket support if real-time features are needed                          |
+| No caching layer         | Add Redis for caching frequently accessed data                                  |
+| No observability         | Add structured logging, metrics (Prometheus), tracing (OpenTelemetry)           |
+| No health check depth    | Enhance `/health` to check DB connectivity                                      |
+
 
 ### Operations
 
-| Gap | Recommendation |
-|-----|----------------|
-| Secrets in environment | Use secrets management (Vault, AWS Secrets Manager) |
-| No graceful shutdown | Implement proper signal handling for zero-downtime deployments |
-| No request ID tracking | Add request ID middleware for debugging |
+
+| Gap                    | Recommendation                                                 |
+| ---------------------- | -------------------------------------------------------------- |
+| Secrets in environment | Use secrets management (Vault, AWS Secrets Manager)            |
+| No graceful shutdown   | Implement proper signal handling for zero-downtime deployments |
+| No request ID tracking | Add request ID middleware for debugging                        |
+
 
 ---
 

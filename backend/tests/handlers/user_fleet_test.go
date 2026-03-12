@@ -686,7 +686,7 @@ func TestGetRecommendation_Success(t *testing.T) {
 	database.DB.Create(&fleet)
 	vehicle := models.Vehicle{FleetID: "f-rec", LicensePlate: "R1", CurrentSoc: 50}
 	database.DB.Create(&vehicle)
-	database.DB.Create(&models.AIRecommendation{ID: "rec1", VehicleID: &vehicle.ID, UserID: user.ID, Type: "charging", Status: "pending"})
+	database.DB.Create(&models.AIRecommendation{ID: "rec1", VehicleID: &vehicle.ID, UserID: user.ID, StationID: 1, Type: "charging", Status: "pending"})
 
 	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/recommendations/rec1", nil)
 	c.Params = gin.Params{{Key: "id", Value: "rec1"}}

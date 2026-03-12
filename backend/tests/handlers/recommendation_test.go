@@ -194,8 +194,8 @@ func TestGetVehicleRecommendations_WithStatusFilter(t *testing.T) {
 
 	// Two recommendations with different statuses; filter should still work.
 	recs := []models.AIRecommendation{
-		{ID: "rec-status-1", UserID: user.ID, VehicleID: &vehicle.ID, EVSEID: "ev1", ReasonSummary: "pending rec", Type: "charging", Status: "pending"},
-		{ID: "rec-status-2", UserID: user.ID, VehicleID: &vehicle.ID, EVSEID: "ev2", ReasonSummary: "accepted rec", Type: "charging", Status: "accepted"},
+		{ID: "rec-status-1", UserID: user.ID, VehicleID: &vehicle.ID, EVSEID: "ev1", StationID: 1, ReasonSummary: "pending rec", Type: "charging", Status: "pending"},
+		{ID: "rec-status-2", UserID: user.ID, VehicleID: &vehicle.ID, EVSEID: "ev2", StationID: 1, ReasonSummary: "accepted rec", Type: "charging", Status: "accepted"},
 	}
 	if err := database.DB.Create(&recs).Error; err != nil {
 		t.Fatalf("failed to create recommendations: %v", err)
@@ -214,4 +214,3 @@ func TestGetVehicleRecommendations_WithStatusFilter(t *testing.T) {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
 	}
 }
-
