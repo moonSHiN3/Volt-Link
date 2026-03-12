@@ -223,7 +223,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
               style={{ backgroundColor: serviceInfo.color || "currentColor" }}
             />
           </span>
-          <span className="card-meta-label">Service</span>
+          <span className="card-meta-label">Recommended Service</span>
           <span
             className="card-meta-value"
             style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
@@ -622,7 +622,7 @@ export default function Fleet() {
                       <SortableHeader label="Range" column="range" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                       <SortableHeader label="Zone" column="zone" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                       <SortableHeader label="Driver" column="driver" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                      <SortableHeader label="Service" column="service" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Recommended Service" column="service" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                       <SortableHeader label="Last Charged" column="lastCharged" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                     </tr>
                   </thead>
