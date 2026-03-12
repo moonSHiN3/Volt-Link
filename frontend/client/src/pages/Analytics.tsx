@@ -5,13 +5,11 @@ import { CostChart } from "@/components/charts/CostChart";
 import { UsageChart } from "@/components/charts/UsageChart";
 import {
   CurrencyInr,
-  PiggyBank,
-  Gauge,
-  Moon,
   SpinnerGap,
   Lightning,
-  ClockCountdown,
-  ChartPieSlice,
+  Heartbeat,
+  Leaf,
+  TrendUp,
 } from "@phosphor-icons/react";
 import { useVehicles, useFleetAnalytics, useCosts, useUsage, useSessions } from "@/hooks/useApi";
 import { DonutChart } from "@tremor/react";
@@ -55,15 +53,22 @@ export default function Analytics() {
   const activeVehicleCount = analytics?.activeVehicles ?? vehicles.filter(v => v.status === 'active').length;
   const totalVehicleCount = analytics?.totalVehicles ?? vehicles.length;
 
-  const avgEfficiency = vehicles.length > 0
-    ? vehicles.reduce((acc, v) => acc + (v.efficiencyKmPerKwh || 0), 0) / vehicles.length
-    : 0;
-
   const completedSessions = sessions.filter((s: any) => s.status === 'completed');
   const offPeakSessions = completedSessions.filter((s: any) => s.gridWindow === 'off-peak');
   const offPeakPercent = completedSessions.length > 0
     ? Math.round((offPeakSessions.length / completedSessions.length) * 100)
     : 0;
+
+  const maintenanceCount = vehicles.filter(v => v.status === 'maintenance' || v.status === 'offline').length;
+  const fleetUptime = totalVehicleCount > 0
+    ? Math.round(((totalVehicleCount - maintenanceCount) / totalVehicleCount) * 100)
+    : 0;
+
+  const totalEnergyKwh = completedSessions.reduce((acc: number, s: any) => acc + (s.energyDeliveredKwh || 0), 0);
+  const co2PerKwhIce = 0.82;
+  const carbonOffset = Math.round(totalEnergyKwh * co2PerKwhIce);
+
+  const gridSavings = Math.round(totalWeeklySavings * (offPeakPercent / 100));
 
   if (vehiclesLoading || analyticsLoading) {
     return (
@@ -88,32 +93,32 @@ export default function Analytics() {
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-6 grid grid-cols-2 gap-4">
             <SummaryStatCard
+              label="Fleet Uptime"
+              value={`${fleetUptime}%`}
+              icon={<Heartbeat weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 2, periodLabel: "vs last week" }}
+              testId="metric-fleet-uptime"
+            />
+            <SummaryStatCard
+              label="Carbon Offset"
+              value={carbonOffset >= 1000 ? `${(carbonOffset / 1000).toFixed(1)}t` : `${carbonOffset}`}
+              suffix={carbonOffset >= 1000 ? "CO₂" : "kg CO₂"}
+              icon={<Leaf weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: 8, periodLabel: "vs last week" }}
+              testId="metric-carbon-offset"
+            />
+            <SummaryStatCard
               label="Weekly Cost"
               value={`₹${(totalWeeklyCost / 1000).toFixed(1)}K`}
               icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
               testId="metric-weekly-cost"
             />
             <SummaryStatCard
-              label="Weekly Savings"
-              value={`₹${(totalWeeklySavings / 1000).toFixed(1)}K`}
-              icon={<PiggyBank weight="duotone" className="w-5 h-5" />}
-              comparison={{ percent: 18, periodLabel: "vs peak" }}
-              testId="metric-weekly-savings"
-            />
-            <SummaryStatCard
-              label="Fleet Efficiency"
-              value={avgEfficiency.toFixed(1)}
-              suffix="km/kWh"
-              icon={<Gauge weight="duotone" className="w-5 h-5" />}
-              comparison={{ percent: 3, periodLabel: "vs last week" }}
-              testId="metric-fleet-efficiency"
-            />
-            <SummaryStatCard
-              label="Off-Peak Charging"
-              value={`${offPeakPercent}%`}
-              icon={<Moon weight="duotone" className="w-5 h-5" />}
-              comparison={{ percent: 12, periodLabel: "vs last week" }}
-              testId="metric-off-peak"
+              label="Grid Savings"
+              value={`₹${(gridSavings / 1000).toFixed(1)}K`}
+              icon={<TrendUp weight="duotone" className="w-5 h-5" />}
+              comparison={{ percent: offPeakPercent, periodLabel: "off-peak sessions" }}
+              testId="metric-grid-savings"
             />
           </div>
 
@@ -132,31 +137,31 @@ export default function Analytics() {
                     <Lightning weight="duotone" className="w-4 h-4 text-eco-green-500" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-eco-green-500 font-heading">Cost Optimization</p>
+                    <p className="text-sm font-semibold text-eco-green-500 font-heading">Grid-Smart Savings</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      Off-peak strategy saved ₹{totalWeeklySavings.toLocaleString()} this week. Projected monthly: ₹{(totalWeeklySavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                      {offPeakPercent}% off-peak sessions saved ₹{gridSavings.toLocaleString()} this week. Projected monthly: ₹{(gridSavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </p>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
-                    <ClockCountdown weight="duotone" className="w-4 h-4 text-cyan-500" />
+                    <Leaf weight="duotone" className="w-4 h-4 text-cyan-500" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-cyan-500 font-heading">Peak Avoidance</p>
+                    <p className="text-sm font-semibold text-cyan-500 font-heading">Sustainability Impact</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {offPeakPercent}% sessions shifted to off-peak this week, up from {Math.max(offPeakPercent - 16, 45)}% last week.
+                      {carbonOffset >= 1000 ? `${(carbonOffset / 1000).toFixed(1)}t` : `${carbonOffset} kg`} CO₂ offset this week. Equivalent to {Math.round(carbonOffset / 21)} trees planted.
                     </p>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-teal-500/10 flex items-center justify-center">
-                    <ChartPieSlice weight="duotone" className="w-4 h-4 text-teal-500" />
+                    <Heartbeat weight="duotone" className="w-4 h-4 text-teal-500" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-teal-500 font-heading">Fleet Utilization</p>
+                    <p className="text-sm font-semibold text-teal-500 font-heading">Fleet Health</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      Utilization at {totalVehicleCount > 0 ? Math.round((activeVehicleCount / totalVehicleCount) * 100) : 0}%. {vehicles.filter(v => v.status === 'maintenance').length} vehicle(s) in maintenance.
+                      {fleetUptime}% uptime — {maintenanceCount} vehicle{maintenanceCount !== 1 ? 's' : ''} in maintenance, {activeVehicleCount} operational.
                     </p>
                   </div>
                 </div>
