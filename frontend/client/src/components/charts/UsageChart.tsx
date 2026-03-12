@@ -69,7 +69,7 @@ function EnergyTooltip({ payload, active, label }: any) {
       <div className="px-3 py-2 space-y-2">
         {renewable && (
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 shrink-0" />
                 <span className="text-sm vdt-muted font-heading">Renewable</span>
@@ -89,7 +89,7 @@ function EnergyTooltip({ payload, active, label }: any) {
           </div>
         )}
         {nonRenewable && (
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
               <span className="text-sm vdt-muted font-heading">Non-Renewable</span>
