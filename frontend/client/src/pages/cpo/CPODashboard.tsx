@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
+import { useLocation } from "wouter";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { AreaChart, BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
@@ -81,6 +82,7 @@ const withinRange = (record: { date: string }, range: DateRangeFilter, reference
 
 export default function CPODashboard() {
   usePageEnter();
+  const [, navigate] = useLocation();
   const [liveTime, setLiveTime] = useState(new Date());
 
   useEffect(() => {
@@ -319,6 +321,7 @@ export default function CPODashboard() {
             value={`${stationOverview.totalStations - stationOverview.offlineStations}/${stationOverview.totalStations}`}
             icon={<Gauge weight="duotone" className="w-5 h-5" />}
             tooltip="Stations currently online and operational out of total stations"
+            onClick={() => navigate("/stations?status=online")}
             testId="metric-online-stations"
           />
           <SummaryStatCard
@@ -326,6 +329,7 @@ export default function CPODashboard() {
             value={String(stationOverview.activeChargers)}
             icon={<PlugCharging weight="duotone" className="w-5 h-5" />}
             tooltip="Charger points currently online and available for use"
+            onClick={() => navigate("/stations?status=online")}
             testId="metric-active-chargers"
           />
           <SummaryStatCard
@@ -333,6 +337,7 @@ export default function CPODashboard() {
             value={`${stationOverview.avgUtilization}%`}
             icon={<ChartLineUp weight="duotone" className="w-5 h-5" />}
             tooltip="Average usage rate across all charger points in the network"
+            onClick={() => navigate("/stations")}
             testId="metric-avg-utilization"
           />
           <SummaryStatCard
@@ -341,6 +346,7 @@ export default function CPODashboard() {
             icon={<WarningCircle weight="duotone" className="w-5 h-5" />}
             variant="warning"
             tooltip="Stations currently offline or undergoing maintenance"
+            onClick={() => navigate("/stations?status=offline")}
             testId="metric-offline-stations"
           />
         </div>

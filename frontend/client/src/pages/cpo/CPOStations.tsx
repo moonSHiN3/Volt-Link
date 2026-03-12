@@ -237,7 +237,14 @@ export default function CPOStations() {
   const [, navigate] = useLocation();
   const { data: apiStations = [] } = useChargingStations();
   const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState<StationFilters>(DEFAULT_STATION_FILTERS);
+  const [filters, setFilters] = useState<StationFilters>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const statusParam = params.get('status');
+    if (statusParam) {
+      return { ...DEFAULT_STATION_FILTERS, statuses: [statusParam] };
+    }
+    return DEFAULT_STATION_FILTERS;
+  });
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [showImportModal, setShowImportModal] = useState(false);
