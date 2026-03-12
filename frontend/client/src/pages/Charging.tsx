@@ -185,6 +185,7 @@ export default function Charging() {
                   value={String(activeSessions.length || (selectedCity === "all" ? chargingVehicles.length : 0))}
                   icon={<BatteryCharging weight="duotone" className="w-5 h-5" />}
                   comparison={calcComparison(todaySessions.length, yesterdaySessions.length)}
+                  tooltip="Number of charging sessions currently in progress"
                   testId="metric-active-sessions"
                 />
               </div>
@@ -195,6 +196,7 @@ export default function Charging() {
                   suffix="kWh"
                   icon={<Lightning weight="duotone" className="w-5 h-5" />}
                   comparison={calcComparison(totalEnergyToday, prevTotalEnergy)}
+                  tooltip="Total energy dispensed across all charging sessions today"
                   testId="metric-energy-today"
                 />
               </div>
@@ -204,6 +206,7 @@ export default function Charging() {
                   value={avgSessionTime}
                   icon={<Timer weight="duotone" className="w-5 h-5" />}
                   comparison={calcComparison(todayAvgTimeMinutes, prevAvgTimeMinutes)}
+                  tooltip="Average duration of a charging session today"
                   testId="metric-avg-session"
                 />
               </div>
@@ -213,6 +216,7 @@ export default function Charging() {
                   value={`₹${totalCostToday.toLocaleString()}`}
                   icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
                   comparison={calcComparison(totalCostToday, prevTotalCost)}
+                  tooltip="Total charging cost incurred across all sessions today"
                   testId="metric-cost-today"
                 />
               </div>

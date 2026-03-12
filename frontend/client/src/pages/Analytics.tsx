@@ -97,6 +97,7 @@ export default function Analytics() {
               value={`${fleetUptime}%`}
               icon={<Pulse weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: 2, periodLabel: "vs last week" }}
+              tooltip="Percentage of fleet vehicles currently operational and not in maintenance"
               testId="metric-fleet-uptime"
             />
             <SummaryStatCard
@@ -105,6 +106,7 @@ export default function Analytics() {
               suffix={carbonOffset >= 1000 ? "CO₂" : "kg CO₂"}
               icon={<Leaf weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: 8, periodLabel: "vs last week" }}
+              tooltip="CO₂ emissions avoided by using EVs instead of internal combustion vehicles"
               testId="metric-carbon-offset"
             />
             <SummaryStatCard
@@ -113,6 +115,7 @@ export default function Analytics() {
               icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: -5, periodLabel: "vs last week" }}
               invertColor
+              tooltip="Total fleet charging expenditure for the current week"
               testId="metric-weekly-cost"
             />
             <SummaryStatCard
@@ -120,6 +123,7 @@ export default function Analytics() {
               value={`₹${(gridSavings / 1000).toFixed(1)}K`}
               icon={<TrendUp weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: offPeakPercent, periodLabel: "off-peak sessions" }}
+              tooltip="Money saved by scheduling charging sessions during off-peak grid hours"
               testId="metric-grid-savings"
             />
           </div>

@@ -4,6 +4,7 @@ import {
   ArrowRight,
 } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 export interface MetricComparison {
   percent: number;
@@ -18,14 +19,24 @@ interface SummaryStatCardProps {
   onClick?: () => void;
   comparison?: MetricComparison | null;
   invertColor?: boolean;
+  tooltip?: string;
   testId?: string;
   variant?: 'default' | 'warning';
 }
 
-export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, invertColor = false, testId, variant = 'default' }: SummaryStatCardProps) {
+export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, invertColor = false, tooltip, testId, variant = 'default' }: SummaryStatCardProps) {
   const isUp = comparison ? comparison.percent >= 0 : true;
   const isGood = invertColor ? !isUp : isUp;
   const showComparison = comparison !== undefined && comparison !== null;
+
+  const iconElement = icon ? (
+    <div className={cn(
+      "status-icon-minimal",
+      variant === 'warning' ? "bg-red-500/10 text-red-500" : "bg-muted/50 text-muted-foreground"
+    )}>
+      {icon}
+    </div>
+  ) : null;
 
   return (
     <div
@@ -36,14 +47,16 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
       <div className="corner-accents" aria-hidden="true" />
       <div className="flex items-center justify-between mb-2">
         <div className="text-sm text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
-        {icon && (
-          <div className={cn(
-            "status-icon-minimal",
-            variant === 'warning' ? "bg-red-500/10 text-red-500" : "bg-muted/50 text-muted-foreground"
-          )}>
-            {icon}
-          </div>
-        )}
+        {iconElement && tooltip ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              {iconElement}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {tooltip}
+            </TooltipContent>
+          </Tooltip>
+        ) : iconElement}
       </div>
       <div className={cn(
         "text-3xl font-bold font-display tabular-nums",

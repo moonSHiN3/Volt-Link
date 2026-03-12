@@ -812,6 +812,7 @@ export default function FleetLogs() {
           icon={<Lightning weight="duotone" className="w-5 h-5" />}
           onClick={() => setChartModal('energy')}
           comparison={calcComparison(totalEnergy, prevTotalEnergy)}
+          tooltip="Total energy consumed across all fleet charging sessions"
           testId="card-total-energy"
         />
         <SummaryStatCard
@@ -821,6 +822,7 @@ export default function FleetLogs() {
           icon={<Gauge weight="duotone" className="w-5 h-5" />}
           onClick={() => setChartModal('efficiency')}
           comparison={calcComparison(avgEfficiency, prevAvgEfficiency)}
+          tooltip="Average distance covered per kWh across the fleet"
           testId="card-avg-efficiency"
         />
         <SummaryStatCard
@@ -829,6 +831,7 @@ export default function FleetLogs() {
           icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
           onClick={() => setChartModal('savings')}
           comparison={calcComparison(totalCost, prevTotalCost)}
+          tooltip="Total charging cost incurred by the fleet"
           testId="card-avg-savings"
         />
         <SummaryStatCard
@@ -837,6 +840,7 @@ export default function FleetLogs() {
           icon={<ChartBar weight="duotone" className="w-5 h-5" />}
           onClick={() => setChartModal('grid')}
           comparison={calcComparison(peakLoad, prevPeakLoad)}
+          tooltip="Peak grid load factor — lower values indicate better load distribution"
           testId="card-grid-load"
         />
       </div>

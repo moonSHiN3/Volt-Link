@@ -109,6 +109,7 @@ export default function Dashboard() {
               value={String(totalVehicles)}
               icon={<PhCar weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: 12, periodLabel: "vs last month" }}
+              tooltip="Total number of vehicles registered in the fleet"
               testId="metric-total-vehicles"
             />
           </div>
@@ -117,6 +118,7 @@ export default function Dashboard() {
               label="Charging Now"
               value={String(chargingVehicles)}
               icon={<Lightning weight="duotone" className="w-5 h-5" />}
+              tooltip="Vehicles currently plugged in and actively charging"
               testId="metric-charging"
             />
           </div>
@@ -126,6 +128,7 @@ export default function Dashboard() {
               value={`₹${(costSavings / 1000).toFixed(1)}K`}
               icon={<TrendDown weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: 23, periodLabel: "this month" }}
+              tooltip="Total savings achieved through smart charging optimisation this month"
               testId="metric-savings"
             />
           </div>
@@ -135,6 +138,7 @@ export default function Dashboard() {
               value={String(lowBatteryCount)}
               icon={<WarningCircle weight="duotone" className="w-5 h-5" />}
               variant={lowBatteryCount > 0 ? "warning" : "default"}
+              tooltip="Vehicles with battery level below 20% that need immediate charging"
               testId="metric-low-battery"
             />
           </div>

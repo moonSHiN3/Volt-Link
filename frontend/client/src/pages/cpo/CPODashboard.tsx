@@ -305,6 +305,7 @@ export default function CPODashboard() {
             value={String(stationOverview.totalStations)}
             icon={<Gauge weight="duotone" className="w-5 h-5" />}
             comparison={{ percent: 4.2, periodLabel: "vs last month" }}
+            tooltip="Total charging stations managed under this CPO network"
             testId="metric-total-stations"
           />
           <SummaryStatCard
@@ -312,6 +313,7 @@ export default function CPODashboard() {
             value={String(stationOverview.activeChargers)}
             icon={<PlugCharging weight="duotone" className="w-5 h-5" />}
             comparison={{ percent: 2.8, periodLabel: "vs last week" }}
+            tooltip="Charger points currently online and available for use"
             testId="metric-active-chargers"
           />
           <SummaryStatCard
@@ -319,6 +321,7 @@ export default function CPODashboard() {
             value={`${stationOverview.avgUtilization}%`}
             icon={<ChartLineUp weight="duotone" className="w-5 h-5" />}
             comparison={{ percent: 1.5, periodLabel: "week over week" }}
+            tooltip="Average usage rate across all charger points in the network"
             testId="metric-avg-utilization"
           />
           <SummaryStatCard
@@ -326,6 +329,7 @@ export default function CPODashboard() {
             value={String(stationOverview.offlineStations)}
             icon={<WarningCircle weight="duotone" className="w-5 h-5" />}
             variant="warning"
+            tooltip="Stations currently offline or undergoing maintenance"
             testId="metric-offline-stations"
           />
         </div>
