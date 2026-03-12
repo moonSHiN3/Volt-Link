@@ -384,8 +384,8 @@
 
   :root .alert-warning,
   .light .alert-warning {
-    background: rgba(249, 115, 22, 0.08);
-    border-color: rgba(249, 115, 22, 0.2);
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.2);
   }
 
   :root .alert-info,
@@ -400,8 +400,8 @@
   }
 
   .dark .alert-warning {
-    background: rgba(249, 115, 22, 0.12);
-    border-color: rgba(249, 115, 22, 0.3);
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.3);
   }
 
   .dark .alert-info {
@@ -993,7 +993,7 @@
   }
 
   .variant-warning .status-icon-minimal {
-    background: rgba(249, 115, 22, 0.12);
+    background: rgba(245, 158, 11, 0.12);
     color: #c2410c;
   }
 
@@ -1037,7 +1037,7 @@
 
   .status-card-gradient.variant-warning {
     background: radial-gradient(circle at top left,
-        rgba(249, 115, 22, 0.06),
+        rgba(245, 158, 11, 0.06),
         rgba(194, 65, 12, 0.03),
         transparent 70%);
     background-color: rgba(255, 255, 255, 0.6);
@@ -1045,7 +1045,7 @@
 
   .status-card-gradient.variant-warning:hover {
     background: radial-gradient(circle at top left,
-        rgba(249, 115, 22, 0.1),
+        rgba(245, 158, 11, 0.1),
         rgba(194, 65, 12, 0.05),
         transparent 70%);
     background-color: rgba(255, 255, 255, 0.8);
@@ -1172,8 +1172,8 @@
   }
 
   .dark .variant-warning .status-icon-minimal {
-    background: rgba(249, 115, 22, 0.15);
-    color: #f97316;
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
   }
 
   .dark .variant-neutral .status-icon-minimal {
@@ -1185,7 +1185,7 @@
   .dark .status-card-gradient.variant-critical::before {
     background: linear-gradient(135deg,
         rgba(239, 68, 68, 0.25) 0%,
-        rgba(249, 115, 22, 0.15) 100%);
+        rgba(245, 158, 11, 0.15) 100%);
     filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.12));
   }
 
@@ -1196,7 +1196,7 @@
   .dark .status-card-gradient.variant-critical {
     background: radial-gradient(circle at top left,
         rgba(239, 68, 68, 0.02),
-        rgba(249, 115, 22, 0.015),
+        rgba(245, 158, 11, 0.015),
         transparent 70%);
     background-color: rgba(4, 12, 16, 0.5);
   }
@@ -1204,7 +1204,7 @@
   .dark .status-card-gradient.variant-critical:hover {
     background: radial-gradient(circle at top left,
         rgba(239, 68, 68, 0.08),
-        rgba(249, 115, 22, 0.04),
+        rgba(245, 158, 11, 0.04),
         transparent 70%);
     background-color: rgba(4, 12, 16, 0.6);
   }
@@ -1222,18 +1222,18 @@
 
   .dark .status-card-gradient.variant-warning::before {
     background: linear-gradient(135deg,
-        rgba(249, 115, 22, 0.15) 0%,
+        rgba(245, 158, 11, 0.15) 0%,
         rgba(234, 179, 8, 0.08) 100%);
-    filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.08));
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.08));
   }
 
   .dark .status-card-gradient.variant-warning:hover::before {
-    filter: drop-shadow(0 0 16px rgba(249, 115, 22, 0.12));
+    filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.12));
   }
 
   .dark .status-card-gradient.variant-warning {
     background: radial-gradient(circle at top left,
-        rgba(249, 115, 22, 0.02),
+        rgba(245, 158, 11, 0.02),
         rgba(234, 179, 8, 0.015),
         transparent 70%);
     background-color: rgba(4, 12, 16, 0.5);
@@ -1241,7 +1241,7 @@
 
   .dark .status-card-gradient.variant-warning:hover {
     background: radial-gradient(circle at top left,
-        rgba(249, 115, 22, 0.08),
+        rgba(245, 158, 11, 0.08),
         rgba(234, 179, 8, 0.04),
         transparent 70%);
     background-color: rgba(4, 12, 16, 0.6);
@@ -1449,9 +1449,9 @@
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    background: rgba(249, 115, 22, 0.15);
-    color: #f97316;
-    border: 1px solid rgba(249, 115, 22, 0.2);
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.2);
   }
 
   .badge-success {
@@ -1507,7 +1507,7 @@
   }
 
   .fleet-vehicle-icon.marker-low {
-    box-shadow: 0 0 6px 2px rgba(249, 115, 22, 0.2);
+    box-shadow: 0 0 6px 2px rgba(245, 158, 11, 0.2);
   }
 
   .fleet-vehicle-icon.marker-charging {
@@ -1853,12 +1853,12 @@
 }
 
 .map-tooltip-glass.soc-warning::before {
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.5) 0%, rgba(234, 179, 8, 0.3) 100%);
-  filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.12));
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.5) 0%, rgba(234, 179, 8, 0.3) 100%);
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.12));
 }
 
 .map-tooltip-glass.soc-critical::before {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.5) 0%, rgba(249, 115, 22, 0.3) 100%);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.5) 0%, rgba(245, 158, 11, 0.3) 100%);
   filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.12));
 }
 
@@ -1873,12 +1873,12 @@
 }
 
 .dark .map-tooltip-glass.soc-warning::before {
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.3) 0%, rgba(234, 179, 8, 0.15) 100%);
-  filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.08));
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(234, 179, 8, 0.15) 100%);
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.08));
 }
 
 .dark .map-tooltip-glass.soc-critical::before {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.4) 0%, rgba(249, 115, 22, 0.2) 100%);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.4) 0%, rgba(245, 158, 11, 0.2) 100%);
   filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.12));
 }
 
@@ -1914,13 +1914,13 @@
 }
 
 .map-tooltip-arrow.soc-warning::after {
-  border-right: 1.5px solid rgba(249, 115, 22, 0.5);
+  border-right: 1.5px solid rgba(245, 158, 11, 0.5);
   border-bottom: 1.5px solid rgba(234, 179, 8, 0.35);
 }
 
 .map-tooltip-arrow.soc-critical::after {
   border-right: 1.5px solid rgba(239, 68, 68, 0.5);
-  border-bottom: 1.5px solid rgba(249, 115, 22, 0.35);
+  border-bottom: 1.5px solid rgba(245, 158, 11, 0.35);
 }
 
 .map-tooltip-arrow.soc-charging::after {
@@ -1934,13 +1934,13 @@
 }
 
 .dark .map-tooltip-arrow.soc-warning::after {
-  border-right: 1.5px solid rgba(249, 115, 22, 0.3);
+  border-right: 1.5px solid rgba(245, 158, 11, 0.3);
   border-bottom: 1.5px solid rgba(234, 179, 8, 0.2);
 }
 
 .dark .map-tooltip-arrow.soc-critical::after {
   border-right: 1.5px solid rgba(239, 68, 68, 0.4);
-  border-bottom: 1.5px solid rgba(249, 115, 22, 0.25);
+  border-bottom: 1.5px solid rgba(245, 158, 11, 0.25);
 }
 
 .dark .map-tooltip-arrow.soc-charging::after {

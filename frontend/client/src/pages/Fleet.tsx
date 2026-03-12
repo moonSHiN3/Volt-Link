@@ -71,7 +71,7 @@ const ITEMS_PER_PAGE = 20;
 
 function getBatteryColor(percentage: number): string {
   if (percentage <= 20) return "#ef4444";
-  if (percentage <= 40) return "#f97316";
+  if (percentage <= 40) return "#f59e0b";
   return "#04eaaa";
 }
 
@@ -128,7 +128,7 @@ function getServiceStatus(vehicle: Vehicle) {
   } else if (daysSince > 90) {
     status = "due-soon";
     label = "Due Soon";
-    color = "#f97316";
+    color = "#f59e0b";
     const dueSoonDate = new Date();
     dueSoonDate.setDate(dueSoonDate.getDate() + (120 - daysSince));
     dueDate = dueSoonDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });

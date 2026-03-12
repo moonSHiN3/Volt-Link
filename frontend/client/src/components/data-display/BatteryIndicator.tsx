@@ -22,7 +22,7 @@ export function BatteryIndicator({
 
   const getGlow = () => {
     if (soc <= 20) return "shadow-[0_0_8px_rgba(255,68,68,0.4)]";
-    if (soc <= 40) return "shadow-[0_0_8px_rgba(249,115,22,0.3)]";
+    if (soc <= 40) return "shadow-[0_0_8px_rgba(245,158,11,0.3)]";
     return "";
   };
 

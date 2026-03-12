@@ -254,13 +254,13 @@ function RangeSlider({ range, onChange, min, max, unit }: RangeSliderProps) {
 
 const BATTERY_STATUS_OPTIONS: { value: BatteryStatus; label: string; color: string }[] = [
   { value: "critical", label: "Critical (≤ 20%)", color: "#ef4444" },
-  { value: "low", label: "Low (21–40%)", color: "#f97316" },
+  { value: "low", label: "Low (21–40%)", color: "#f59e0b" },
   { value: "healthy", label: "Healthy (> 40%)", color: "#04eaaa" },
 ];
 
 const SERVICE_STATUS_OPTIONS: { value: ServiceStatus; label: string; color: string }[] = [
   { value: "up-to-date", label: "Up to Date", color: "#04eaaa" },
-  { value: "due-soon", label: "Due Soon", color: "#f97316" },
+  { value: "due-soon", label: "Due Soon", color: "#f59e0b" },
   { value: "overdue", label: "Overdue", color: "#ef4444" },
 ];
 

@@ -144,7 +144,7 @@ const TREMOR_COLOR_MAP: Record<string, string> = {
   blue: "#3b82f6",
   green: "#22c55e",
   red: "#ef4444",
-  orange: "#f97316",
+  orange: "#f59e0b",
   yellow: "#eab308",
   indigo: "#6366f1",
   purple: "#a855f7",

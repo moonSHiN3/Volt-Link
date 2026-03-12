@@ -28,13 +28,13 @@ export function ChargingSessionItem({
     percentage <= 20
       ? "text-[#ef4444]"
       : percentage <= 40
-        ? "text-[#f97316]"
+        ? "text-[#f59e0b]"
         : "text-[#04eaaa]";
   const barGradient =
     percentage <= 20
       ? "linear-gradient(90deg, #b91c1c, #ef4444)"
       : percentage <= 40
-        ? "linear-gradient(90deg, #c2410c, #f97316)"
+        ? "linear-gradient(90deg, #b45309, #f59e0b)"
         : undefined;
 
   useEffect(() => {

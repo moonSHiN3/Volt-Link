@@ -52,7 +52,7 @@ function getRatingColor(rating: number): string {
 
 function getRatingColorHex(rating: number): string {
   if (rating >= 4.0) return "#04eaaa";
-  if (rating >= 3.0) return "#f97316";
+  if (rating >= 3.0) return "#f59e0b";
   return "#ef4444";
 }
 
@@ -171,13 +171,13 @@ function SortableHeader({ label, column, activeColumn, direction, onSort }: {
 
 const RATING_TIER_OPTIONS: { value: RatingTier; label: string; color: string }[] = [
   { value: "high", label: "High (4.0+)", color: "#04eaaa" },
-  { value: "average", label: "Average (3.0–3.9)", color: "#f97316" },
+  { value: "average", label: "Average (3.0–3.9)", color: "#f59e0b" },
   { value: "low", label: "Low (< 3.0)", color: "#ef4444" },
 ];
 
 const STATUS_OPTIONS: { value: string; label: string; color: string }[] = [
   { value: "active", label: "Active", color: "#04eaaa" },
-  { value: "on_break", label: "On Break", color: "#f97316" },
+  { value: "on_break", label: "On Break", color: "#f59e0b" },
   { value: "off_duty", label: "Off Duty", color: "#7A8D9A" },
 ];
 

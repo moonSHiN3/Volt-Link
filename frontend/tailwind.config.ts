@@ -206,7 +206,7 @@ export default {
           dark: "#028c66",
         },
         "volt-warning": {
-          DEFAULT: "#f97316",
+          DEFAULT: "#f59e0b",
         },
         status: {
           online: "rgb(4 234 170)",
