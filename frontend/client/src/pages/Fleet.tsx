@@ -527,7 +527,7 @@ export default function Fleet() {
 
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
-            <div className="relative w-64">
+            <div className="relative w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <input
                 type="search"
