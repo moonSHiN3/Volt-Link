@@ -7,9 +7,15 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Car as PhCar, SpinnerGap as PhSpinner } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -66,6 +72,9 @@ function FieldLabel({ children, required }: { children: React.ReactNode; require
 const fieldClass =
   "w-full h-10 px-3 rounded-md text-sm outline-none transition-all bg-[rgba(242,245,247,0.06)] text-[#E5EAED] border border-[rgba(242,245,247,0.08)] placeholder:text-[#7A8D9A] focus:bg-[rgba(242,245,247,0.1)] focus:border-[rgba(4,234,170,0.4)] focus:shadow-[0_0_0_3px_rgba(4,234,170,0.08)]";
 
+const triggerClass =
+  "h-10 rounded-md bg-[rgba(242,245,247,0.06)] border-[rgba(242,245,247,0.08)] text-[#E5EAED] data-[placeholder]:text-[#7A8D9A] focus:bg-[rgba(242,245,247,0.1)] focus:border-[rgba(4,234,170,0.4)] focus:ring-[3px] focus:ring-[rgba(4,234,170,0.08)]";
+
 function FieldInput({
   value,
   onChange,
@@ -88,43 +97,6 @@ function FieldInput({
       className={fieldClass}
       data-testid={testId}
     />
-  );
-}
-
-function FieldSelect({
-  value,
-  onChange,
-  options,
-  placeholder,
-  testId,
-  label,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  options: string[];
-  placeholder: string;
-  testId: string;
-  label: string;
-}) {
-  return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label={label}
-      className={cn(
-        fieldClass,
-        "appearance-none cursor-pointer",
-        !value && "!text-[#7A8D9A]"
-      )}
-      data-testid={testId}
-    >
-      <option value="">{placeholder}</option>
-      {options.map((opt) => (
-        <option key={opt} value={opt}>
-          {opt}
-        </option>
-      ))}
-    </select>
   );
 }
 
@@ -238,26 +210,34 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <FieldLabel required>Make</FieldLabel>
-              <FieldSelect
-                value={form.make}
-                onChange={(v) => updateField("make", v)}
-                options={MAKES}
-                placeholder="Select manufacturer"
-                testId="select-make"
-                label="Make"
-              />
+              <Select value={form.make || undefined} onValueChange={(v) => updateField("make", v)}>
+                <SelectTrigger className={triggerClass} data-testid="select-make">
+                  <SelectValue placeholder="Select manufacturer" />
+                </SelectTrigger>
+                <SelectContent data-testid="dropdown-make-options">
+                  {MAKES.map((m) => (
+                    <SelectItem key={m} value={m}>{m}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.make && <p className="text-xs text-red-400 mt-1">{errors.make}</p>}
             </div>
             <div>
               <FieldLabel required>Model</FieldLabel>
-              <FieldSelect
-                value={form.model}
-                onChange={(v) => updateField("model", v)}
-                options={availableModels}
-                placeholder={form.make ? "Select model" : "Select make first"}
-                testId="select-model"
-                label="Model"
-              />
+              <Select
+                value={form.model || undefined}
+                onValueChange={(v) => updateField("model", v)}
+                disabled={!form.make}
+              >
+                <SelectTrigger className={triggerClass} data-testid="select-model">
+                  <SelectValue placeholder={form.make ? "Select model" : "Select make first"} />
+                </SelectTrigger>
+                <SelectContent data-testid="dropdown-model-options">
+                  {availableModels.map((m) => (
+                    <SelectItem key={m} value={m}>{m}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.model && <p className="text-xs text-red-400 mt-1">{errors.model}</p>}
             </div>
           </div>
@@ -294,14 +274,16 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <FieldLabel required>City</FieldLabel>
-              <FieldSelect
-                value={form.city}
-                onChange={(v) => updateField("city", v)}
-                options={CITIES}
-                placeholder="Select city"
-                testId="select-city"
-                label="City"
-              />
+              <Select value={form.city || undefined} onValueChange={(v) => updateField("city", v)}>
+                <SelectTrigger className={triggerClass} data-testid="select-city">
+                  <SelectValue placeholder="Select city" />
+                </SelectTrigger>
+                <SelectContent data-testid="dropdown-city-options">
+                  {CITIES.map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.city && <p className="text-xs text-red-400 mt-1">{errors.city}</p>}
             </div>
             <div>
@@ -318,14 +300,16 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
 
           <div>
             <FieldLabel>Vehicle Type</FieldLabel>
-            <FieldSelect
-              value={form.type}
-              onChange={(v) => updateField("type", v)}
-              options={VEHICLE_TYPES}
-              placeholder="Select type (optional)"
-              testId="select-type"
-              label="Vehicle Type"
-            />
+            <Select value={form.type || undefined} onValueChange={(v) => updateField("type", v)}>
+              <SelectTrigger className={triggerClass} data-testid="select-type">
+                <SelectValue placeholder="Select type (optional)" />
+              </SelectTrigger>
+              <SelectContent data-testid="dropdown-type-options">
+                {VEHICLE_TYPES.map((t) => (
+                  <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
