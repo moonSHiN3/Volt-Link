@@ -282,7 +282,7 @@ export default function CPODashboard() {
       <header className="flex items-start justify-between mb-8 gap-4 flex-wrap">
         <div>
           <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
-            Charging Station Status
+            Station Status
           </h1>
         </div>
       </header>
