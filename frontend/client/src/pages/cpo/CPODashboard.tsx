@@ -390,6 +390,62 @@ export default function CPODashboard() {
           </div>
         </div>
 
+        <div className="space-y-5 mb-6">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <h2 className="text-xl !font-bold flex items-baseline gap-2" data-testid="text-activity-title">
+              Activity
+              <span className="text-sm text-muted-foreground font-heading font-normal">
+                ({liveStatuses.length})
+              </span>
+            </h2>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="w-2 h-2 rounded-full bg-eco-green-500 animate-pulse" />
+              Live polling every 5s
+            </div>
+          </div>
+
+          <div className="card-with-corners overflow-hidden" data-testid="table-live-status">
+            <div className="corner-accents" aria-hidden="true" />
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Charger</TableHead>
+                  <TableHead>Station</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Energy Drawn</TableHead>
+                  <TableHead>Session Duration</TableHead>
+                  <TableHead>Queue</TableHead>
+                  <TableHead>Health</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {liveStatuses.map((charger) => (
+                  <TableRow key={charger.id}>
+                    <TableCell className="font-semibold">{charger.id}</TableCell>
+                    <TableCell>{charger.station}</TableCell>
+                    <TableCell>
+                      <Badge className={cn("text-xs", STATUS_STYLES[charger.status])}>
+                        {charger.status.toUpperCase()}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-display tabular-nums">{charger.energyDrawn.toFixed(1)} kWh</TableCell>
+                    <TableCell className="font-display tabular-nums">{charger.sessionDuration}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <span className="font-display tabular-nums">{charger.queueLength}</span>
+                        <Progress value={Math.min(100, charger.queueLength * 20)} className="h-2 w-24" />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={cn("text-xs", HEALTH_STYLES[charger.health])}>{charger.health}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="card-with-corners p-6 lg:col-span-2" data-testid="chart-availability">
             <div className="corner-accents" aria-hidden="true" />
@@ -420,60 +476,6 @@ export default function CPODashboard() {
               ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="mb-10">
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
-          <div>
-            <h2 className="text-xl !font-bold">Live Status</h2>
-            <p className="text-sm text-muted-foreground">Real-time charger activity, queues, and health indicators</p>
-          </div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <div className="w-2 h-2 rounded-full bg-eco-green-500 animate-pulse" />
-            Live polling every 5s
-          </div>
-        </div>
-
-        <div className="card-with-corners overflow-hidden" data-testid="table-live-status">
-          <div className="corner-accents" aria-hidden="true" />
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Charger</TableHead>
-                <TableHead>Station</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Energy Drawn</TableHead>
-                <TableHead>Session Duration</TableHead>
-                <TableHead>Queue</TableHead>
-                <TableHead>Health</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {liveStatuses.map((charger) => (
-                <TableRow key={charger.id}>
-                  <TableCell className="font-semibold">{charger.id}</TableCell>
-                  <TableCell>{charger.station}</TableCell>
-                  <TableCell>
-                    <Badge className={cn("text-xs", STATUS_STYLES[charger.status])}>
-                      {charger.status.toUpperCase()}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="font-display tabular-nums">{charger.energyDrawn.toFixed(1)} kWh</TableCell>
-                  <TableCell className="font-display tabular-nums">{charger.sessionDuration}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <span className="font-display tabular-nums">{charger.queueLength}</span>
-                      <Progress value={Math.min(100, charger.queueLength * 20)} className="h-2 w-24" />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={cn("text-xs", HEALTH_STYLES[charger.health])}>{charger.health}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
         </div>
       </section>
 
