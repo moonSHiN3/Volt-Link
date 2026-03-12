@@ -1,0 +1,354 @@
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Car as PhCar, SpinnerGap as PhSpinner } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface AddVehicleForm {
+  licensePlate: string;
+  make: string;
+  model: string;
+  batteryCapacityKwh: string;
+  efficiencyKmPerKwh: string;
+  city: string;
+  zone: string;
+  type: string;
+}
+
+const INITIAL_FORM: AddVehicleForm = {
+  licensePlate: "",
+  make: "",
+  model: "",
+  batteryCapacityKwh: "",
+  efficiencyKmPerKwh: "",
+  city: "",
+  zone: "",
+  type: "",
+};
+
+const MAKES = ["Tata", "MG", "Hyundai", "Mahindra", "BYD"];
+
+const MODELS_BY_MAKE: Record<string, string[]> = {
+  Tata: ["Nexon EV Max", "Tigor EV", "Punch EV", "Tiago EV"],
+  MG: ["ZS EV", "Comet EV"],
+  Hyundai: ["Kona Electric", "Ioniq 5"],
+  Mahindra: ["XUV400"],
+  BYD: ["e6", "Atto 3", "Seal"],
+};
+
+const CITIES = ["Bangalore", "Delhi", "Mumbai", "Hyderabad", "Pune", "Chennai"];
+
+const VEHICLE_TYPES = ["compact", "standard", "long-range", "pro", "performance"];
+
+interface AddVehicleModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
+  return (
+    <label className="text-sm font-semibold text-muted-foreground tracking-[0.02em] mb-1.5 block">
+      {children}
+      {required && <span className="text-eco-green-500 ml-0.5">*</span>}
+    </label>
+  );
+}
+
+function FieldInput({
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  testId,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  type?: string;
+  testId: string;
+}) {
+  return (
+    <input
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      className="search-input w-full h-10 text-sm"
+      data-testid={testId}
+    />
+  );
+}
+
+function FieldSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+  testId,
+  label,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+  placeholder: string;
+  testId: string;
+  label: string;
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
+      className={cn(
+        "search-input w-full h-10 text-sm appearance-none cursor-pointer",
+        !value && "text-muted-foreground"
+      )}
+      data-testid={testId}
+    >
+      <option value="">{placeholder}</option>
+      {options.map((opt) => (
+        <option key={opt} value={opt}>
+          {opt}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
+  const [form, setForm] = useState<AddVehicleForm>(INITIAL_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<keyof AddVehicleForm, string>>>({});
+  const { toast } = useToast();
+
+  const updateField = (field: keyof AddVehicleForm, value: string) => {
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === "make") {
+        next.model = "";
+      }
+      return next;
+    });
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
+  const validate = (): boolean => {
+    const errs: Partial<Record<keyof AddVehicleForm, string>> = {};
+    if (!form.licensePlate.trim()) errs.licensePlate = "Required";
+    if (!form.make) errs.make = "Required";
+    if (!form.model) errs.model = "Required";
+    if (!form.batteryCapacityKwh || Number(form.batteryCapacityKwh) <= 0)
+      errs.batteryCapacityKwh = "Must be greater than 0";
+    if (!form.efficiencyKmPerKwh || Number(form.efficiencyKmPerKwh) <= 0)
+      errs.efficiencyKmPerKwh = "Must be greater than 0";
+    if (!form.city) errs.city = "Required";
+    if (!form.zone.trim()) errs.zone = "Required";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (!validate()) return;
+    setSubmitting(true);
+    try {
+      await apiRequest("POST", "/api/v1/vehicles", {
+        fleet_id: "FLEET001",
+        license_plate: form.licensePlate.trim(),
+        make: form.make,
+        model: form.model,
+        battery_capacity_kwh: Number(form.batteryCapacityKwh),
+        efficiency_km_per_kwh: Number(form.efficiencyKmPerKwh),
+        current_soc: 100,
+        status: "active",
+        is_available: true,
+        type: form.type || "standard",
+        city: form.city,
+        zone: form.zone.trim(),
+        latitude: 0,
+        longitude: 0,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/v1/fleets"] });
+      toast({ title: "Vehicle added", description: `${form.licensePlate} has been added to the fleet.` });
+      setForm(INITIAL_FORM);
+      setErrors({});
+      onOpenChange(false);
+    } catch (err: any) {
+      toast({ title: "Failed to add vehicle", description: err.message, variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setForm(INITIAL_FORM);
+      setErrors({});
+    }
+    onOpenChange(nextOpen);
+  };
+
+  const availableModels = form.make ? MODELS_BY_MAKE[form.make] || [] : [];
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-[560px] p-0 gap-0" data-testid="modal-add-vehicle">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold font-heading">
+            <PhCar weight="duotone" className="w-5 h-5 text-eco-green-500" />
+            Add Vehicle
+          </DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground mt-2">
+            Manually add a new vehicle to your fleet.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="px-6 py-5 space-y-4 max-h-[60vh] overflow-y-auto">
+          <div>
+            <FieldLabel required>License Plate</FieldLabel>
+            <FieldInput
+              value={form.licensePlate}
+              onChange={(v) => updateField("licensePlate", v)}
+              placeholder="e.g. KA01AB1234"
+              testId="input-license-plate"
+            />
+            {errors.licensePlate && (
+              <p className="text-xs text-red-400 mt-1">{errors.licensePlate}</p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <FieldLabel required>Make</FieldLabel>
+              <FieldSelect
+                value={form.make}
+                onChange={(v) => updateField("make", v)}
+                options={MAKES}
+                placeholder="Select manufacturer"
+                testId="select-make"
+                label="Make"
+              />
+              {errors.make && <p className="text-xs text-red-400 mt-1">{errors.make}</p>}
+            </div>
+            <div>
+              <FieldLabel required>Model</FieldLabel>
+              <FieldSelect
+                value={form.model}
+                onChange={(v) => updateField("model", v)}
+                options={availableModels}
+                placeholder={form.make ? "Select model" : "Select make first"}
+                testId="select-model"
+                label="Model"
+              />
+              {errors.model && <p className="text-xs text-red-400 mt-1">{errors.model}</p>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <FieldLabel required>Battery Capacity (kWh)</FieldLabel>
+              <FieldInput
+                value={form.batteryCapacityKwh}
+                onChange={(v) => updateField("batteryCapacityKwh", v)}
+                placeholder="e.g. 40.5"
+                type="number"
+                testId="input-battery-capacity"
+              />
+              {errors.batteryCapacityKwh && (
+                <p className="text-xs text-red-400 mt-1">{errors.batteryCapacityKwh}</p>
+              )}
+            </div>
+            <div>
+              <FieldLabel required>Efficiency (km/kWh)</FieldLabel>
+              <FieldInput
+                value={form.efficiencyKmPerKwh}
+                onChange={(v) => updateField("efficiencyKmPerKwh", v)}
+                placeholder="e.g. 7.5"
+                type="number"
+                testId="input-efficiency"
+              />
+              {errors.efficiencyKmPerKwh && (
+                <p className="text-xs text-red-400 mt-1">{errors.efficiencyKmPerKwh}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <FieldLabel required>City</FieldLabel>
+              <FieldSelect
+                value={form.city}
+                onChange={(v) => updateField("city", v)}
+                options={CITIES}
+                placeholder="Select city"
+                testId="select-city"
+                label="City"
+              />
+              {errors.city && <p className="text-xs text-red-400 mt-1">{errors.city}</p>}
+            </div>
+            <div>
+              <FieldLabel required>Zone</FieldLabel>
+              <FieldInput
+                value={form.zone}
+                onChange={(v) => updateField("zone", v)}
+                placeholder="e.g. Koramangala South"
+                testId="input-zone"
+              />
+              {errors.zone && <p className="text-xs text-red-400 mt-1">{errors.zone}</p>}
+            </div>
+          </div>
+
+          <div>
+            <FieldLabel>Vehicle Type</FieldLabel>
+            <FieldSelect
+              value={form.type}
+              onChange={(v) => updateField("type", v)}
+              options={VEHICLE_TYPES}
+              placeholder="Select type (optional)"
+              testId="select-type"
+              label="Vehicle Type"
+            />
+          </div>
+        </div>
+
+        <DialogFooter className="px-6 py-4 border-t border-neutral-teal-800/50 flex-row gap-3 sm:justify-between">
+          <Button
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+            data-testid="button-cancel-add"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={submitting}
+            data-testid="button-submit-add-vehicle"
+          >
+            {submitting ? (
+              <>
+                <PhSpinner weight="bold" className="w-4 h-4 animate-spin" />
+                Adding...
+              </>
+            ) : (
+              "Add Vehicle"
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

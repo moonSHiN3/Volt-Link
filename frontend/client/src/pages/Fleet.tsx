@@ -12,6 +12,8 @@ import {
   DEFAULT_FILTERS,
   type FleetFilters,
 } from "@/components/fleet/FleetFilterModal";
+import { AddVehicleModal } from "@/components/fleet/AddVehicleModal";
+import { ImportVehiclesModal } from "@/components/fleet/ImportVehiclesModal";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -434,6 +436,8 @@ export default function Fleet() {
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [fleetFilters, setFleetFilters] = useState<FleetFilters>(getInitialFilters);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [addVehicleOpen, setAddVehicleOpen] = useState(false);
+  const [importVehiclesOpen, setImportVehiclesOpen] = useState(false);
   const { data: response } = useVehicles('FLEET001', currentPage, ITEMS_PER_PAGE);
   const { data: allResponse } = useVehicles('FLEET001', 1, 200);
 
@@ -496,11 +500,11 @@ export default function Fleet() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" data-testid="button-import">
+          <Button variant="outline" onClick={() => setImportVehiclesOpen(true)} data-testid="button-import">
             <UploadSimple className="w-4 h-4" weight="bold" />
             Import
           </Button>
-          <Button data-testid="button-add-vehicle">
+          <Button onClick={() => setAddVehicleOpen(true)} data-testid="button-add-vehicle">
             <PhPlus className="w-4 h-4" weight="bold" />
             Add Vehicle
           </Button>
@@ -680,6 +684,8 @@ export default function Fleet() {
         filters={fleetFilters}
         onApply={setFleetFilters}
       />
+      <AddVehicleModal open={addVehicleOpen} onOpenChange={setAddVehicleOpen} />
+      <ImportVehiclesModal open={importVehiclesOpen} onOpenChange={setImportVehiclesOpen} />
     </div>
   );
 }
