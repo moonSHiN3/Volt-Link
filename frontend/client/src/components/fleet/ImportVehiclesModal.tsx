@@ -198,16 +198,20 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
       }
     }
 
-    setImportResult({ success, failed });
     setSubmitting(false);
     queryClient.invalidateQueries({ queryKey: ["/api/v1/fleets"] });
 
-    if (success > 0) {
-      toast({
-        title: "Import complete",
-        description: `${success} vehicle${success !== 1 ? "s" : ""} imported successfully${failed > 0 ? `, ${failed} failed` : ""}.`,
-      });
-    }
+    const totalImported = success;
+    const totalFailed = failed;
+
+    handleOpenChange(false);
+
+    toast({
+      title: `${totalImported} imported`,
+      description: totalFailed > 0
+        ? `${totalFailed} vehicle${totalFailed !== 1 ? "s" : ""} failed to import.`
+        : `${totalImported} vehicle${totalImported !== 1 ? "s" : ""} added to your fleet.`,
+    });
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
