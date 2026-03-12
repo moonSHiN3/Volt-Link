@@ -56,7 +56,7 @@ export function DataTooltip({
                 <span
                   className={cn(
                     "text-sm font-semibold font-heading",
-                    change.positive ? "text-[#04eaaa]" : "text-[#ff4444]",
+                    change.positive ? "text-[#04eaaa]" : "text-[#f87171]",
                   )}
                 >
                   {change.positive ? "+" : ""}{change.value}
@@ -143,7 +143,7 @@ const TREMOR_COLOR_MAP: Record<string, string> = {
   rose: "#f43f5e",
   blue: "#3b82f6",
   green: "#22c55e",
-  red: "#ef4444",
+  red: "#f87171",
   orange: "#f97316",
   yellow: "#eab308",
   indigo: "#6366f1",

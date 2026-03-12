@@ -1163,7 +1163,7 @@
   /* Dark mode icon backgrounds */
   .dark .variant-critical .status-icon-minimal {
     background: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
+    color: #f87171;
   }
 
   .dark .variant-success .status-icon-minimal {
@@ -1436,7 +1436,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     background: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
+    color: #f87171;
     border: 1px solid rgba(239, 68, 68, 0.2);
   }
 

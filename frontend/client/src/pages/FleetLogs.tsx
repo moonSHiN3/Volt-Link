@@ -177,7 +177,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
               </TooltipTrigger>
               <TooltipContent side="top" className="voltlink-data-tooltip min-w-[200px] !p-0 !rounded-sm">
                 <div className="px-3 pt-2.5 pb-2.5">
-                  <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: '#ff4444' }}>Decline Reason</span>
+                  <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: '#f87171' }}>Decline Reason</span>
                   <div className="vdt-divider pt-2.5 mt-2.5">
                     <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
                       <span className="vdt-muted text-sm pr-6">Reason</span>

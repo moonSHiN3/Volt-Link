@@ -253,7 +253,7 @@ function RangeSlider({ range, onChange, min, max, unit }: RangeSliderProps) {
 }
 
 const BATTERY_STATUS_OPTIONS: { value: BatteryStatus; label: string; color: string }[] = [
-  { value: "critical", label: "Critical (≤ 20%)", color: "#ff4444" },
+  { value: "critical", label: "Critical (≤ 20%)", color: "#f87171" },
   { value: "low", label: "Low (21–40%)", color: "#f97316" },
   { value: "healthy", label: "Healthy (> 40%)", color: "#04eaaa" },
 ];
@@ -261,7 +261,7 @@ const BATTERY_STATUS_OPTIONS: { value: BatteryStatus; label: string; color: stri
 const SERVICE_STATUS_OPTIONS: { value: ServiceStatus; label: string; color: string }[] = [
   { value: "up-to-date", label: "Up to Date", color: "#04eaaa" },
   { value: "due-soon", label: "Due Soon", color: "#f97316" },
-  { value: "overdue", label: "Overdue", color: "#ff4444" },
+  { value: "overdue", label: "Overdue", color: "#f87171" },
 ];
 
 interface FleetFilterModalProps {

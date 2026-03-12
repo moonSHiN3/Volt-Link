@@ -70,7 +70,7 @@ function searchVehicles(vehicles: Vehicle[], searchQuery: string): Vehicle[] {
 const ITEMS_PER_PAGE = 20;
 
 function getBatteryColor(percentage: number): string {
-  if (percentage <= 20) return "#ff4444";
+  if (percentage <= 20) return "#f87171";
   if (percentage <= 40) return "#f97316";
   return "#04eaaa";
 }
@@ -116,7 +116,7 @@ function getServiceStatus(vehicle: Vehicle) {
   if (vehicle.status === "maintenance") {
     status = "overdue";
     label = "Overdue";
-    color = "#ff4444";
+    color = "#f87171";
     const overdueDate = new Date();
     overdueDate.setDate(overdueDate.getDate() - (daysSince - 90));
     dueDate = overdueDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
