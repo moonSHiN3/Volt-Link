@@ -663,9 +663,9 @@ export default function Fleet() {
       ) : (
         <div className="text-center py-16" data-testid="inactive-tab-empty">
           <PhCar className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" weight="duotone" />
-          <h3 className="text-xl font-bold mb-2">No inactive vehicles</h3>
+          <h3 className="text-xl font-bold mb-2">No decommissioned vehicles</h3>
           <p className="text-muted-foreground">
-            All vehicles are currently active in the fleet
+            All vehicles are currently in the fleet
           </p>
         </div>
       )}
