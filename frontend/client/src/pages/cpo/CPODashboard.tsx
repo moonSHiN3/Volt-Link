@@ -17,6 +17,7 @@ import {
   ArrowsDownUp,
   Leaf,
   SealCheck,
+  CalendarBlank,
 } from "@phosphor-icons/react";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { cn } from "@/lib/utils";
@@ -288,9 +289,25 @@ export default function CPODashboard() {
             Monitor station availability, utilization, and network health
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <SealCheck weight="duotone" className="w-4 h-4 text-eco-green-500" />
-          Network uptime {stationOverview.uptimePercent}%
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+            <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm font-heading text-foreground">
+              {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+            <Clock weight="duotone" className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm font-heading text-foreground">
+              {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+            <SealCheck weight="duotone" className="w-4 h-4 text-eco-green-500" />
+            <span className="text-sm font-heading text-foreground">
+              Uptime {stationOverview.uptimePercent}%
+            </span>
+          </div>
         </div>
       </header>
 
