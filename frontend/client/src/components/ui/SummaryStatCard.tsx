@@ -52,7 +52,7 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
             <TooltipTrigger asChild>
               {iconElement}
             </TooltipTrigger>
-            <TooltipContent side="bottom">
+            <TooltipContent side="top" className="max-w-[220px] text-center">
               {tooltip}
             </TooltipContent>
           </Tooltip>
