@@ -207,6 +207,7 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
     handleOpenChange(false);
 
     toast({
+      variant: totalFailed > 0 && totalImported === 0 ? "destructive" : "success",
       title: (
         <span className="flex items-center gap-2 text-eco-green-400 font-semibold">
           <PhCheckCircle weight="duotone" className="w-5 h-5" />
