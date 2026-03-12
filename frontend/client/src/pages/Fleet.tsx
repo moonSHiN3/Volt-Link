@@ -676,7 +676,7 @@ export default function Fleet() {
         filters={fleetFilters}
         onApply={setFleetFilters}
       />
-      <AddVehicleModal open={addVehicleOpen} onOpenChange={setAddVehicleOpen} />
+      <AddVehicleModal open={addVehicleOpen} onOpenChange={setAddVehicleOpen} existingPlates={allVehicles.map((v) => v.licensePlate || "")} />
       <ImportVehiclesModal open={importVehiclesOpen} onOpenChange={setImportVehiclesOpen} />
     </div>
   );

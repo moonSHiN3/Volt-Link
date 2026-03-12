@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Car as PhCar, SpinnerGap as PhSpinner } from "@phosphor-icons/react";
+import { Car as PhCar, SpinnerGap as PhSpinner, Warning as PhWarning } from "@phosphor-icons/react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -55,9 +55,17 @@ const CITIES = ["Bangalore", "Delhi", "Mumbai", "Hyderabad", "Pune", "Chennai"];
 
 const VEHICLE_TYPES = ["compact", "standard", "long-range", "pro", "performance"];
 
+const LICENSE_PLATE_REGEX = /^[A-Z]{2}\d{2}[A-Z]{1,3}\d{1,4}$/;
+
+const BATTERY_MIN = 10;
+const BATTERY_MAX = 200;
+const EFFICIENCY_MIN = 3;
+const EFFICIENCY_MAX = 15;
+
 interface AddVehicleModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  existingPlates?: string[];
 }
 
 function FieldLabel({ children, required, htmlFor }: { children: React.ReactNode; required?: boolean; htmlFor?: string }) {
@@ -73,6 +81,9 @@ function FieldLabel({ children, required, htmlFor }: { children: React.ReactNode
 const fieldClass =
   "w-full h-10 px-3 rounded-md text-sm outline-none transition-all bg-[rgba(242,245,247,0.06)] text-[#E5EAED] border border-[rgba(242,245,247,0.08)] placeholder:text-[#7A8D9A] focus:bg-[rgba(242,245,247,0.1)] focus:border-[rgba(4,234,170,0.4)] focus:shadow-[0_0_0_3px_rgba(4,234,170,0.08)]";
 
+const fieldErrorClass =
+  "w-full h-10 px-3 rounded-md text-sm outline-none transition-all bg-[rgba(242,245,247,0.06)] text-[#E5EAED] border border-red-500/40 placeholder:text-[#7A8D9A] focus:bg-[rgba(242,245,247,0.1)] focus:border-red-500/60 focus:shadow-[0_0_0_3px_rgba(239,68,68,0.08)]";
+
 const triggerClass =
   "h-10 rounded-md bg-[rgba(242,245,247,0.06)] border-[rgba(242,245,247,0.08)] text-[#E5EAED] data-[placeholder]:text-[#7A8D9A] focus:bg-[rgba(242,245,247,0.1)] focus:border-[rgba(4,234,170,0.4)] focus:ring-[3px] focus:ring-[rgba(4,234,170,0.08)]";
 
@@ -84,6 +95,9 @@ function FieldInput({
   type = "text",
   testId,
   ariaLabel,
+  hasError,
+  hint,
+  maxLength,
 }: {
   id?: string;
   value: string;
@@ -92,32 +106,50 @@ function FieldInput({
   type?: string;
   testId: string;
   ariaLabel?: string;
+  hasError?: boolean;
+  hint?: string;
+  maxLength?: number;
 }) {
   return (
-    <input
-      id={id}
-      type={type}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className={fieldClass}
-      data-testid={testId}
-      aria-label={ariaLabel}
-    />
+    <div>
+      <input
+        id={id}
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={hasError ? fieldErrorClass : fieldClass}
+        data-testid={testId}
+        aria-label={ariaLabel}
+        aria-invalid={hasError}
+        maxLength={maxLength}
+      />
+      {hint && !hasError && (
+        <p className="text-xs text-muted-foreground mt-1">{hint}</p>
+      )}
+    </div>
   );
 }
 
-export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
+export function AddVehicleModal({ open, onOpenChange, existingPlates = [] }: AddVehicleModalProps) {
   const [form, setForm] = useState<AddVehicleForm>(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof AddVehicleForm, string>>>({});
   const { toast } = useToast();
+
+  const existingPlatesSet = useMemo(
+    () => new Set(existingPlates.map((p) => p.toUpperCase().replace(/\s+/g, ""))),
+    [existingPlates]
+  );
 
   const updateField = (field: keyof AddVehicleForm, value: string) => {
     setForm((prev) => {
       const next = { ...prev, [field]: value };
       if (field === "make") {
         next.model = "";
+      }
+      if (field === "licensePlate") {
+        next.licensePlate = value.toUpperCase().replace(/\s+/g, "");
       }
       return next;
     });
@@ -132,15 +164,36 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
 
   const validate = (): boolean => {
     const errs: Partial<Record<keyof AddVehicleForm, string>> = {};
-    if (!form.licensePlate.trim()) errs.licensePlate = "Required";
-    if (!form.make) errs.make = "Required";
-    if (!form.model) errs.model = "Required";
-    if (!form.batteryCapacityKwh || Number(form.batteryCapacityKwh) <= 0)
-      errs.batteryCapacityKwh = "Must be greater than 0";
-    if (!form.efficiencyKmPerKwh || Number(form.efficiencyKmPerKwh) <= 0)
-      errs.efficiencyKmPerKwh = "Must be greater than 0";
-    if (!form.city) errs.city = "Required";
-    if (!form.zone.trim()) errs.zone = "Required";
+    const plate = form.licensePlate.trim().toUpperCase().replace(/\s+/g, "");
+
+    if (!plate) {
+      errs.licensePlate = "License plate is required";
+    } else if (!LICENSE_PLATE_REGEX.test(plate)) {
+      errs.licensePlate = "Invalid format — use e.g. KA01AB1234";
+    } else if (existingPlatesSet.has(plate)) {
+      errs.licensePlate = "This license plate already exists in the fleet";
+    }
+
+    if (!form.make) errs.make = "Manufacturer is required";
+    if (!form.model) errs.model = "Model is required";
+
+    const capacity = Number(form.batteryCapacityKwh);
+    if (!form.batteryCapacityKwh) {
+      errs.batteryCapacityKwh = "Battery capacity is required";
+    } else if (isNaN(capacity) || capacity < BATTERY_MIN || capacity > BATTERY_MAX) {
+      errs.batteryCapacityKwh = `Must be between ${BATTERY_MIN}–${BATTERY_MAX} kWh`;
+    }
+
+    const efficiency = Number(form.efficiencyKmPerKwh);
+    if (!form.efficiencyKmPerKwh) {
+      errs.efficiencyKmPerKwh = "Efficiency is required";
+    } else if (isNaN(efficiency) || efficiency < EFFICIENCY_MIN || efficiency > EFFICIENCY_MAX) {
+      errs.efficiencyKmPerKwh = `Must be between ${EFFICIENCY_MIN}–${EFFICIENCY_MAX} km/kWh`;
+    }
+
+    if (!form.city) errs.city = "City is required";
+    if (!form.zone.trim()) errs.zone = "Zone is required";
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -171,7 +224,12 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
       setErrors({});
       onOpenChange(false);
     } catch (err: any) {
-      toast({ title: "Failed to add vehicle", description: err.message, variant: "destructive" });
+      const msg = err.message || "Something went wrong";
+      if (msg.toLowerCase().includes("duplicate") || msg.toLowerCase().includes("unique")) {
+        setErrors((prev) => ({ ...prev, licensePlate: "This license plate already exists in the fleet" }));
+      } else {
+        toast({ title: "Failed to add vehicle", description: msg, variant: "destructive" });
+      }
     } finally {
       setSubmitting(false);
     }
@@ -186,6 +244,7 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
   };
 
   const availableModels = form.make ? MODELS_BY_MAKE[form.make] || [] : [];
+  const errorCount = Object.keys(errors).length;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -200,6 +259,13 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
           </DialogDescription>
         </DialogHeader>
 
+        {errorCount > 0 && (
+          <div className="mx-6 mt-4 flex items-center gap-2 px-3 py-2.5 rounded-md bg-red-500/8 border border-red-500/20" role="alert" data-testid="validation-summary">
+            <PhWarning weight="duotone" className="w-4 h-4 text-red-500 shrink-0" />
+            <span className="text-sm text-red-500">Please fix {errorCount} {errorCount === 1 ? "error" : "errors"} below</span>
+          </div>
+        )}
+
         <div className="px-6 py-5 space-y-4 max-h-[60vh] overflow-y-auto">
           <div>
             <FieldLabel required htmlFor="field-license-plate">License Plate</FieldLabel>
@@ -209,9 +275,12 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
               onChange={(v) => updateField("licensePlate", v)}
               placeholder="e.g. KA01AB1234"
               testId="input-license-plate"
+              hasError={!!errors.licensePlate}
+              hint="Indian format: 2 letters, 2 digits, 1–3 letters, 1–4 digits"
+              maxLength={13}
             />
             {errors.licensePlate && (
-              <p className="text-xs text-red-400 mt-1" role="alert">{errors.licensePlate}</p>
+              <p className="text-xs text-red-500 mt-1" role="alert" data-testid="error-license-plate">{errors.licensePlate}</p>
             )}
           </div>
 
@@ -228,7 +297,7 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                   ))}
                 </SelectContent>
               </Select>
-              {errors.make && <p className="text-xs text-red-400 mt-1" role="alert">{errors.make}</p>}
+              {errors.make && <p className="text-xs text-red-500 mt-1" role="alert">{errors.make}</p>}
             </div>
             <div>
               <FieldLabel required htmlFor="field-model">Model</FieldLabel>
@@ -246,7 +315,7 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                   ))}
                 </SelectContent>
               </Select>
-              {errors.model && <p className="text-xs text-red-400 mt-1" role="alert">{errors.model}</p>}
+              {errors.model && <p className="text-xs text-red-500 mt-1" role="alert">{errors.model}</p>}
             </div>
           </div>
 
@@ -260,9 +329,11 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                 placeholder="e.g. 40.5"
                 type="number"
                 testId="input-battery-capacity"
+                hasError={!!errors.batteryCapacityKwh}
+                hint={`Range: ${BATTERY_MIN}–${BATTERY_MAX} kWh`}
               />
               {errors.batteryCapacityKwh && (
-                <p className="text-xs text-red-400 mt-1" role="alert">{errors.batteryCapacityKwh}</p>
+                <p className="text-xs text-red-500 mt-1" role="alert">{errors.batteryCapacityKwh}</p>
               )}
             </div>
             <div>
@@ -274,9 +345,11 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                 placeholder="e.g. 7.5"
                 type="number"
                 testId="input-efficiency"
+                hasError={!!errors.efficiencyKmPerKwh}
+                hint={`Range: ${EFFICIENCY_MIN}–${EFFICIENCY_MAX} km/kWh`}
               />
               {errors.efficiencyKmPerKwh && (
-                <p className="text-xs text-red-400 mt-1" role="alert">{errors.efficiencyKmPerKwh}</p>
+                <p className="text-xs text-red-500 mt-1" role="alert">{errors.efficiencyKmPerKwh}</p>
               )}
             </div>
           </div>
@@ -294,7 +367,7 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                   ))}
                 </SelectContent>
               </Select>
-              {errors.city && <p className="text-xs text-red-400 mt-1" role="alert">{errors.city}</p>}
+              {errors.city && <p className="text-xs text-red-500 mt-1" role="alert">{errors.city}</p>}
             </div>
             <div>
               <FieldLabel required htmlFor="field-zone">Zone</FieldLabel>
@@ -304,8 +377,9 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                 onChange={(v) => updateField("zone", v)}
                 placeholder="e.g. Koramangala South"
                 testId="input-zone"
+                hasError={!!errors.zone}
               />
-              {errors.zone && <p className="text-xs text-red-400 mt-1" role="alert">{errors.zone}</p>}
+              {errors.zone && <p className="text-xs text-red-500 mt-1" role="alert">{errors.zone}</p>}
             </div>
           </div>
 
