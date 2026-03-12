@@ -17,9 +17,10 @@ const RANGE_MULTIPLIERS: Record<TimeRange, number> = { "7d": 1, "30d": 3.8, "90d
 
 interface EnergySourceData {
   hour: string;
-  Solar: number;
-  Wind: number;
+  Renewable: number;
   "Non-Renewable": number;
+  _solar: number;
+  _wind: number;
 }
 
 function generateEnergySourceData(baseData: UsageDataPoint[], range: TimeRange): EnergySourceData[] {
@@ -35,19 +36,70 @@ function generateEnergySourceData(baseData: UsageDataPoint[], range: TimeRange):
     const isSunny = hourNum >= 6 && hourNum <= 18;
     const solarPct = isSunny ? 0.25 + ((i * 11 + seed) % 15) / 100 : 0.05 + ((i * 3 + seed) % 5) / 100;
     const windPct = 0.12 + ((i * 7 + seed) % 12) / 100;
-    const renewablePct = Math.min(solarPct + windPct, 0.55);
 
     const solar = Math.round(totalKwh * solarPct);
     const wind = Math.round(totalKwh * windPct);
-    const nonRenewable = Math.max(totalKwh - solar - wind, 0);
+    const renewable = solar + wind;
+    const nonRenewable = Math.max(totalKwh - renewable, 0);
 
     return {
       hour: point.hour,
-      Solar: solar,
-      Wind: wind,
+      Renewable: renewable,
       "Non-Renewable": nonRenewable,
+      _solar: solar,
+      _wind: wind,
     };
   });
+}
+
+function EnergyTooltip({ payload, active, label }: any) {
+  if (!active || !payload || payload.length === 0) return null;
+
+  const dataPoint = payload[0]?.payload;
+  const renewable = payload.find((p: any) => p.dataKey === "Renewable");
+  const nonRenewable = payload.find((p: any) => p.dataKey === "Non-Renewable");
+  const solar = dataPoint?._solar ?? 0;
+  const wind = dataPoint?._wind ?? 0;
+
+  return (
+    <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+      <div className="px-3 py-2 border-b vdt-divider">
+        <p className="text-sm font-semibold vdt-emphasis font-heading">{label}</p>
+      </div>
+      <div className="px-3 py-2 space-y-2">
+        {renewable && (
+          <div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-eco-green-500 shrink-0" />
+                <span className="text-sm vdt-muted font-heading">Renewable</span>
+              </div>
+              <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{renewable.value} kWh</span>
+            </div>
+            <div className="ml-[18px] mt-1 space-y-0.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs vdt-muted font-heading">Solar</span>
+                <span className="text-xs vdt-value font-heading tabular-nums">{solar} kWh</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs vdt-muted font-heading">Wind</span>
+                <span className="text-xs vdt-value font-heading tabular-nums">{wind} kWh</span>
+              </div>
+            </div>
+          </div>
+        )}
+        {nonRenewable && (
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
+              <span className="text-sm vdt-muted font-heading">Non-Renewable</span>
+            </div>
+            <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{nonRenewable.value} kWh</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 interface UsageChartProps {
@@ -57,10 +109,6 @@ interface UsageChartProps {
 export function UsageChart({ data }: UsageChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>("7d");
-  const tooltip = useMemo(
-    () => createChartTooltip((v) => `${v} kWh`, ["emerald", "cyan", "slate"]),
-    []
-  );
 
   const chartData = useMemo(
     () => generateEnergySourceData(data, timeRange),
@@ -104,12 +152,11 @@ export function UsageChart({ data }: UsageChartProps) {
           className="h-full"
           data={chartData}
           index="hour"
-          categories={["Solar", "Wind", "Non-Renewable"]}
-          colors={["emerald", "cyan", "slate"]}
+          categories={["Renewable", "Non-Renewable"]}
+          colors={["emerald", "slate"]}
           valueFormatter={(v) => `${v} kWh`}
           showAnimation={true}
-          stack={true}
-          customTooltip={tooltip}
+          customTooltip={EnergyTooltip}
         />
       </div>
     </div>
