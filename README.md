@@ -113,52 +113,6 @@ From the repo root, run `make test` to execute all backend unit tests. Use `make
 
 The QA workflow (`.github/workflows/qa.yml`) runs `make test-coverage-check` in the `backend-tests` job whenever backend code changes and **fails the build if coverage over this surface area drops below 80%**.
 
-## Production Considerations
-
-### 1. Hardening
-- Use environment variables for all secrets (`DATABASE_URL`, `SESSION_SECRET`).
-- Enable HTTPS at the load balancer level.
-- Set `NODE_ENV=production`.
-
-### 2. Scalability
-- The Go backend is stateless and can be scaled horizontally.
-- Use a managed database service (e.g., AWS RDS, Supabase) for production.
-- Implement Redis for session management in a multi-node setup.
-
-### 3. Monitoring & Logging
-- The application uses structured logging.
-- Integrate with Prometheus/Grafana or ELK stack for production observability.
-
-## Feature Implementation Guide
-
-Follow these steps to add a new feature that requires data from the backend:
-
-### 1. Backend: Data Model
-- Define your new data structure in a Go file within `backend/models/`.
-- Ensure you add proper GORM and JSON tags.
-- Register the model in `backend/database/database.go` inside the `AutoMigrate` function.
-
-### 2. Backend: Data Seeding (Optional)
-- Open `backend/seed/seed.go`.
-- Create a new `seedYourFeature` function to populate initial data.
-- Call this function within the `Run` function, preferably wrapped in a check to see if the table is empty.
-
-### 3. Backend: Logic & API
-- Create a handler in `backend/handlers/` (e.g., `your_feature_handler.go`).
-- Implement the retrieval or processing logic using `database.DB`.
-- Register your new endpoint in `backend/routes/routes.go`.
-
-### 4. Frontend: Type Definition
-- Add the TypeScript interface for your new model in `frontend/client/src/shared/types.ts`.
-
-### 5. Frontend: TanStack Query Hook
-- Open `frontend/client/src/hooks/useApi.ts`.
-- Create a new hook (e.g., `useYourFeature`) that uses `useQuery` to fetch data from your new API endpoint.
-
-### 6. Frontend: UI Implementation
-- Use your new hook in a component or page.
-- Handle `isLoading` and `error` states for a smooth user experience.
-
 ## API Documentation
 
 The API is fully documented using Swagger. When the platform is running, visit the `/api/v1/swagger/index.html` endpoint to explore and test the available APIs.
