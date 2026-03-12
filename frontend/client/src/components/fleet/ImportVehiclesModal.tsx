@@ -231,7 +231,7 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
               className="text-eco-green-500 hover:text-eco-green-400 gap-1.5 h-8"
               data-testid="button-download-template"
             >
-              <PhDownload weight="duotone" className="w-4 h-4" />
+              <PhDownload weight="regular" className="w-4 h-4" />
               Template
             </Button>
           </div>
@@ -248,7 +248,7 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
               onDrop={handleDrop}
               data-testid="dropzone-csv"
             >
-              <PhUpload weight="duotone" className="w-8 h-8 text-muted-foreground" />
+              <PhUpload weight="regular" className="w-8 h-8 text-muted-foreground" />
               <p className="text-sm text-muted-foreground text-center">
                 Drop your CSV file here, or <span className="text-eco-green-500 font-medium">browse</span>
               </p>
