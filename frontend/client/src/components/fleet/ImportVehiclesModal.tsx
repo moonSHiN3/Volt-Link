@@ -17,6 +17,7 @@ import {
   DownloadSimple as PhDownload,
   X as PhX,
   Trash as PhTrash,
+  Car as PhCar,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -209,7 +210,7 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[560px] p-0 gap-0" data-testid="modal-import-vehicles">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
-          <PhUpload weight="duotone" className="w-8 h-8 text-muted-foreground mb-3" />
+          <PhCar weight="duotone" className="w-8 h-8 text-muted-foreground mb-3" />
           <DialogTitle className="text-base font-semibold font-heading">
             Import Vehicles
           </DialogTitle>
