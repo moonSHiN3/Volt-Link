@@ -315,12 +315,12 @@ export default function CPODashboard() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
           <SummaryStatCard
-            label="Total Stations"
-            value={String(stationOverview.totalStations)}
+            label="Online Stations"
+            value={`${stationOverview.totalStations - stationOverview.offlineStations}/${stationOverview.totalStations}`}
             icon={<Gauge weight="duotone" className="w-5 h-5" />}
             comparison={{ percent: 4.2, periodLabel: "vs last month" }}
-            tooltip="Total charging stations managed under this CPO network"
-            testId="metric-total-stations"
+            tooltip="Stations currently online and operational out of total stations"
+            testId="metric-online-stations"
           />
           <SummaryStatCard
             label="Active Chargers"
