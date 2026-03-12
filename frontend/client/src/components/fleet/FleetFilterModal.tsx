@@ -355,7 +355,7 @@ export function FleetFilterModal({
             Filter Vehicles
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground mt-2">
-            Narrow down the fleet list by status, manufacturer, model, or battery level.
+            Narrow down the fleet list by charge status, manufacturer, model, or service.
           </DialogDescription>
         </DialogHeader>
 
@@ -492,7 +492,7 @@ export function FleetFilterModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
+          <div className="grid grid-cols-[160px_1fr]">
             <div className="pl-6 pr-4 py-4 flex items-start">
               <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Model</span>
             </div>
@@ -506,6 +506,7 @@ export function FleetFilterModal({
             </div>
           </div>
 
+          {/* Battery Health filter — hidden until battery health data is displayed in card/table views
           <div className="grid grid-cols-[160px_1fr]">
             <div className="pl-6 pr-4 py-4 flex items-start">
               <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Battery Health</span>
@@ -521,6 +522,7 @@ export function FleetFilterModal({
               />
             </div>
           </div>
+          */}
         </div>
 
         <div className="px-6 py-4 border-t border-neutral-teal-800/50 flex items-center justify-between">
