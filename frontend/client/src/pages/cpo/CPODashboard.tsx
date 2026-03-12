@@ -41,37 +41,27 @@ import { useChargingStations, useCpoDashboardAnalytics } from "@/hooks/useApi";
 type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days";
 type BookingFilter = "all" | "Fleet" | "B2C";
 type SortKey = "date" | "durationMins" | "energyKwh" | "revenue";
-type ActivitySortColumn = "id" | "station" | "status" | "energyDrawn" | "sessionDuration" | "queueLength" | "health";
+type ActivitySortColumn = "station" | "location" | "status" | "bookings";
 type ActivitySortDirection = "asc" | "desc";
 
-interface LiveCharger {
+interface LiveStation {
   id: string;
   station: string;
-  status: "active" | "idle" | "error";
-  energyDrawn: number;
-  sessionDuration: string;
-  sessionMinutes: number;
-  queueLength: number;
-  health: "Good" | "Warning" | "Critical";
+  location: string;
+  status: "online" | "offline" | "maintenance";
+  bookings: number;
 }
 
-function sortActivity(items: LiveCharger[], column: ActivitySortColumn, direction: ActivitySortDirection): LiveCharger[] {
+function sortActivity(items: LiveStation[], column: ActivitySortColumn, direction: ActivitySortDirection): LiveStation[] {
   const sorted = [...items];
   const dir = direction === "asc" ? 1 : -1;
   sorted.sort((a, b) => {
     let cmp = 0;
     switch (column) {
-      case "id": cmp = a.id.localeCompare(b.id); break;
       case "station": cmp = a.station.localeCompare(b.station); break;
+      case "location": cmp = a.location.localeCompare(b.location); break;
       case "status": cmp = a.status.localeCompare(b.status); break;
-      case "energyDrawn": cmp = a.energyDrawn - b.energyDrawn; break;
-      case "sessionDuration": cmp = a.sessionMinutes - b.sessionMinutes; break;
-      case "queueLength": cmp = a.queueLength - b.queueLength; break;
-      case "health": {
-        const order = { Good: 0, Warning: 1, Critical: 2 };
-        cmp = order[a.health] - order[b.health];
-        break;
-      }
+      case "bookings": cmp = a.bookings - b.bookings; break;
     }
     return cmp * dir;
   });
@@ -121,16 +111,10 @@ const BOOKING_OPTIONS: { value: BookingFilter; label: string }[] = [
   { value: "B2C", label: "Consumer (B2C)" },
 ];
 
-const STATUS_STYLES: Record<string, string> = {
-  active: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
-  idle: "bg-muted text-muted-foreground border-transparent",
-  error: "bg-red-500/10 text-red-500 border-transparent",
-};
-
-const HEALTH_STYLES: Record<string, string> = {
-  Good: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
-  Warning: "bg-yellow-500/15 text-yellow-500 border-transparent",
-  Critical: "bg-red-500/10 text-red-500 border-transparent",
+const STATION_STATUS_STYLES: Record<string, string> = {
+  online: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
+  offline: "bg-red-500/10 text-red-500 border-transparent",
+  maintenance: "bg-amber-500/15 text-amber-500 border-transparent",
 };
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString("en-IN")}`;
@@ -171,7 +155,7 @@ export default function CPODashboard() {
   const [showDateMenu, setShowDateMenu] = useState(false);
   const [showRegionMenu, setShowRegionMenu] = useState(false);
   const [showBookingMenu, setShowBookingMenu] = useState(false);
-  const [liveStatuses, setLiveStatuses] = useState<LiveCharger[]>([]);
+  const [liveStatuses, setLiveStatuses] = useState<LiveStation[]>([]);
   const [activitySortColumn, setActivitySortColumn] = useState<ActivitySortColumn | null>(null);
   const [activitySortDirection, setActivitySortDirection] = useState<ActivitySortDirection>("asc");
 
@@ -196,25 +180,18 @@ export default function CPODashboard() {
 
   useEffect(() => {
     if (!stations.length) return;
-    const base: LiveCharger[] = stations.slice(0, Math.min(6, stations.length)).map((station, index) => {
-      const utilization =
-        station.totalChargers && station.availableChargers !== undefined
-          ? Math.round(((station.totalChargers - station.availableChargers) / station.totalChargers) * 100)
-          : 0;
-      const status: "active" | "idle" | "error" =
-        utilization === 0 ? "idle" : utilization > 80 ? "active" : "active";
-      const health: "Good" | "Warning" | "Critical" =
-        utilization > 90 ? "Warning" : utilization === 0 ? "Good" : "Good";
-      const mins = 20 + index * 5;
+    const base: LiveStation[] = stations.map((station) => {
+      const total = station.totalChargers ?? 0;
+      const available = station.availableChargers ?? 0;
+      const status: "online" | "offline" | "maintenance" =
+        total === 0 ? "offline" : available === 0 ? "maintenance" : "online";
+      const bookings = Math.max(0, total - available);
       return {
-        id: `CH-${String(index + 1).padStart(4, "0")}`,
+        id: String(station.id),
         station: station.name,
+        location: station.location?.city || "Unknown",
         status,
-        energyDrawn: 10 + index * 3,
-        sessionDuration: `${mins} min`,
-        sessionMinutes: mins,
-        queueLength: Math.max(0, index - 2),
-        health,
+        bookings,
       };
     });
     setLiveStatuses(base);
@@ -474,7 +451,7 @@ export default function CPODashboard() {
         <div className="space-y-5 mb-6">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <h2 className="text-xl !font-bold flex items-baseline gap-2" data-testid="text-activity-title">
-              Activity
+              Live Activity
               <span className="text-sm text-muted-foreground font-heading font-normal">
                 ({liveStatuses.length})
               </span>
@@ -490,36 +467,23 @@ export default function CPODashboard() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border/50">
-                    <ActivitySortableHeader label="Charger" column="id" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                     <ActivitySortableHeader label="Station" column="station" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="Location" column="location" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                     <ActivitySortableHeader label="Status" column="status" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
-                    <ActivitySortableHeader label="Energy Drawn" column="energyDrawn" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
-                    <ActivitySortableHeader label="Duration" column="sessionDuration" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
-                    <ActivitySortableHeader label="Queue" column="queueLength" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
-                    <ActivitySortableHeader label="Health" column="health" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="Bookings" column="bookings" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedLiveStatuses.map((charger) => (
-                    <tr key={charger.id} className="border-b border-border/30 hover:bg-muted/30 transition-colors">
-                      <td className="p-4 font-semibold">{charger.id}</td>
-                      <td className="p-4">{charger.station}</td>
+                  {sortedLiveStatuses.map((row) => (
+                    <tr key={row.id} className="border-b border-border/30 hover:bg-muted/30 transition-colors">
+                      <td className="p-4 font-semibold">{row.station}</td>
+                      <td className="p-4 text-muted-foreground">{row.location}</td>
                       <td className="p-4">
-                        <Badge className={cn("text-xs", STATUS_STYLES[charger.status])}>
-                          {charger.status.toUpperCase()}
+                        <Badge className={cn("text-xs", STATION_STATUS_STYLES[row.status])}>
+                          {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
                         </Badge>
                       </td>
-                      <td className="p-4 font-display tabular-nums">{charger.energyDrawn.toFixed(1)} kWh</td>
-                      <td className="p-4 font-display tabular-nums">{charger.sessionDuration}</td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <span className="font-display tabular-nums">{charger.queueLength}</span>
-                          <Progress value={Math.min(100, charger.queueLength * 20)} className="h-2 w-24" />
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <Badge className={cn("text-xs", HEALTH_STYLES[charger.health])}>{charger.health}</Badge>
-                      </td>
+                      <td className="p-4 font-display tabular-nums">{row.bookings}</td>
                     </tr>
                   ))}
                 </tbody>
