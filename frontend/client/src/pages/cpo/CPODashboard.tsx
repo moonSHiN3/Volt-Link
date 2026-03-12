@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { AreaChart, BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
@@ -81,6 +81,13 @@ const withinRange = (record: { date: string }, range: DateRangeFilter, reference
 
 export default function CPODashboard() {
   usePageEnter();
+  const [liveTime, setLiveTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setLiveTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const { data: stations = [] } = useChargingStations();
   const { data: analytics } = useCpoDashboardAnalytics();
   const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
@@ -292,13 +299,13 @@ export default function CPODashboard() {
           <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
             <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-heading text-foreground">
-              {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+              {liveTime.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
           </div>
           <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
             <Clock weight="duotone" className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-heading text-foreground">
-              {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}
+              {liveTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
             </span>
           </div>
         </div>
