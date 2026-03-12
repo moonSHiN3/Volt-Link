@@ -206,7 +206,7 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[560px] p-0 gap-0" data-testid="modal-add-vehicle">
+      <DialogContent className="sm:max-w-[680px] p-0 gap-0" data-testid="modal-add-vehicle">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
           <PhCar weight="duotone" className="w-8 h-8 text-muted-foreground mb-3" />
           <DialogTitle className="text-base font-semibold font-heading">
