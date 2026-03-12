@@ -329,6 +329,7 @@ export default function CPOStations() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 data-testid="input-search-stations"
+                aria-label="Search stations"
               />
             </div>
 

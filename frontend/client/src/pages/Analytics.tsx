@@ -119,7 +119,7 @@ export default function Analytics() {
 
           <div className="col-span-6">
             <div className="card-with-corners p-5 h-full" data-testid="card-key-insights">
-              <div className="corner-accents" />
+              <div className="corner-accents" aria-hidden="true" />
               <div className="mb-4">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights</h3>
                 <p className="text-sm text-muted-foreground mt-1.5 font-heading">
@@ -171,7 +171,7 @@ export default function Analytics() {
           </div>
           <div className="card-span-6">
             <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-fleet-status">
-              <div className="corner-accents" />
+              <div className="corner-accents" aria-hidden="true" />
               <div className="mb-6">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Fleet Status Distribution</h3>
                 <p className="text-sm text-muted-foreground mt-2 font-heading">

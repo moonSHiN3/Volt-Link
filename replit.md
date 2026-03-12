@@ -17,7 +17,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 ## User Preferences
 - Dark-only theme (no light mode)
 - Swedish minimalism design approach
-- WCAG 2.2 AA accessibility compliance
+- WCAG 2.1 AA accessibility compliance (enforced across all components)
 - Keyboard navigation support
 - Phosphor icons (duotone weight) as the standard icon library
 - Button interaction style: `bg-muted text-muted-foreground hover:text-foreground` for subtle icon buttons

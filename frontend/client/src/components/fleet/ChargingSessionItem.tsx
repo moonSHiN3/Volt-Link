@@ -196,6 +196,7 @@ export function ChargingSessionItem({
                     height="100%"
                     viewBox="0 0 80 8"
                     preserveAspectRatio="none"
+                    aria-hidden="true"
                   >
                     <path
                       d="M0,4 Q5,0 10,4 Q15,8 20,4 Q25,0 30,4 Q35,8 40,4 Q45,0 50,4 Q55,8 60,4 Q65,0 70,4 Q75,8 80,4"

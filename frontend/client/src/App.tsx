@@ -121,12 +121,15 @@ function App() {
           <TooltipProvider>
             <SidebarProvider style={sidebarStyle as React.CSSProperties}>
               <div className="flex h-screen w-full">
+                <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[200] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-eco-green-500 focus:text-neutral-teal-950 focus:rounded-md focus:font-semibold focus:text-sm">
+                  Skip to main content
+                </a>
                 <AppSidebar />
-                <div id="main-scroll-area" className="flex flex-col flex-1 min-w-0 overflow-y-auto">
-                  <header className="page-header flex items-center justify-between gap-2 px-6 py-3">
+                <div id="main-scroll-area" className="flex flex-col flex-1 min-w-0 overflow-y-auto" role="region" aria-label="Main content area">
+                  <header className="page-header flex items-center justify-between gap-2 px-6 py-3" role="banner">
                     <div className="flex items-center gap-3">
-                      <SidebarTrigger data-testid="button-sidebar-toggle" />
-                      <div className="hidden sm:flex items-center gap-2 text-muted-foreground">
+                      <SidebarTrigger data-testid="button-sidebar-toggle" aria-label="Toggle sidebar navigation" />
+                      <div className="hidden sm:flex items-center gap-2 text-muted-foreground" aria-hidden="true">
                         <Zap className="w-3 h-3 text-eco-green-500" />
                         <span className="text-micro font-medium uppercase tracking-[0.2em]">
                           Grid-Aware Intelligence
@@ -134,14 +137,14 @@ function App() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Button variant="ghost" size="icon" className="relative rounded-xl" data-testid="button-notifications">
-                        <Bell className="w-4 h-4 text-muted-foreground" />
-                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-volt-warning-red rounded-full" />
+                      <Button variant="ghost" size="icon" className="relative rounded-xl" data-testid="button-notifications" aria-label="Notifications">
+                        <Bell className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-volt-warning-red rounded-full" aria-label="New notifications available" />
                       </Button>
                     </div>
                   </header>
                   <ScrollToTop />
-                  <main className="flex-1">
+                  <main id="main-content" className="flex-1" role="main">
                     <Router />
                   </main>
                 </div>

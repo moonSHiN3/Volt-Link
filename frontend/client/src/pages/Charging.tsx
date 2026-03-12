@@ -228,7 +228,7 @@ export default function Charging() {
                 </h2>
 
                 <div className="card-with-corners p-6">
-                  <div className="corner-accents" />
+                  <div className="corner-accents" aria-hidden="true" />
                   <div className="space-y-4">
                     {activeSessions.length > 0 ? (
                       activeSessions.map((session: any, idx: number) => (
@@ -259,7 +259,7 @@ export default function Charging() {
                 </h2>
 
                 <div className="card-with-corners p-6">
-                  <div className="corner-accents" />
+                  <div className="corner-accents" aria-hidden="true" />
                   <div className="space-y-4">
                     {completedSessions.length > 0 ? (
                       completedSessions.map((session: any, idx: number) => (

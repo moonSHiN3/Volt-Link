@@ -326,6 +326,7 @@ export default function Drivers() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 data-testid="input-search-drivers"
+                aria-label="Search drivers"
               />
             </div>
 

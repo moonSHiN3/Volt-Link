@@ -64,7 +64,7 @@ export function CostChart({ data }: CostChartProps) {
 
   return (
     <div ref={chartRef} className="card-with-corners p-6" data-testid="chart-cost">
-      <div className="corner-accents" />
+      <div className="corner-accents" aria-hidden="true" />
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Charging Cost Analysis</h3>

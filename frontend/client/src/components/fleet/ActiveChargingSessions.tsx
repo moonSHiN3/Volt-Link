@@ -38,7 +38,7 @@ export function ActiveChargingSessions() {
       </div>
 
       <div className="card-with-corners p-6">
-        <div className="corner-accents" />
+        <div className="corner-accents" aria-hidden="true" />
         <div className="space-y-4">
           {activeSessions.length > 0 ? (
             activeSessions

@@ -101,13 +101,13 @@ export function AppSidebar() {
   const currentInsightNav = role === "DISCOM_MANAGER" ? discomInsightNav : role === "CPO" ? cpoInsightNav : insightNav;
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" aria-label="Main navigation">
       <SidebarHeader className="p-5">
-        <Link href="/" className="flex items-center gap-3 group-data-[collapsible=icon]:invisible">
+        <Link href="/" className="flex items-center gap-3 group-data-[collapsible=icon]:invisible" aria-label="VoltLink home">
           <img src="/favicon.png" alt="VoltLink" className="h-8 shrink-0 object-contain" data-testid="text-brand-name" />
         </Link>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent role="navigation" aria-label="Primary navigation">
         <SidebarGroup>
           <SidebarGroupLabel className="text-micro uppercase tracking-widest text-muted-foreground">
             Navigation
@@ -121,8 +121,8 @@ export function AppSidebar() {
                     isActive={location === item.url}
                     tooltip={item.title}
                   >
-                    <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                      <item.icon className="w-5 h-5" weight="duotone" />
+                    <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`} aria-current={location === item.url ? "page" : undefined}>
+                      <item.icon className="w-5 h-5" weight="duotone" aria-hidden="true" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -147,8 +147,8 @@ export function AppSidebar() {
                       isActive={location === item.url}
                       tooltip={item.title}
                     >
-                      <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                        <item.icon className="w-5 h-5" weight="duotone" />
+                      <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`} aria-current={location === item.url ? "page" : undefined}>
+                        <item.icon className="w-5 h-5" weight="duotone" aria-hidden="true" />
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -170,8 +170,8 @@ export function AppSidebar() {
                     isActive={location === item.url}
                     tooltip={item.title}
                   >
-                    <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}>
-                      <item.icon className="w-5 h-5" weight="duotone" />
+                    <Link href={item.url} data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`} aria-current={location === item.url ? "page" : undefined}>
+                      <item.icon className="w-5 h-5" weight="duotone" aria-hidden="true" />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>

@@ -332,7 +332,7 @@ export default function CPODashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="card-with-corners p-6 lg:col-span-2" data-testid="chart-availability">
-            <div className="corner-accents" />
+            <div className="corner-accents" aria-hidden="true" />
             <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Regional Availability Benchmarks</h3>
             <p className="text-sm text-muted-foreground mt-2 mb-6">Availability vs utilization by region — spot coverage gaps</p>
             <BarChart
@@ -347,7 +347,7 @@ export default function CPODashboard() {
             />
           </div>
           <div className="card-with-corners p-6" data-testid="benchmarks-panel">
-            <div className="corner-accents" />
+            <div className="corner-accents" aria-hidden="true" />
             <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Operational Benchmarks</h3>
             <p className="text-sm text-muted-foreground mt-2 mb-6">Key performance indicators across your station network</p>
             <div className="space-y-5">
@@ -376,7 +376,7 @@ export default function CPODashboard() {
         </div>
 
         <div className="card-with-corners overflow-hidden" data-testid="table-live-status">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <Table>
             <TableHeader>
               <TableRow>
@@ -442,7 +442,7 @@ export default function CPODashboard() {
                   <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
                   <div className="absolute top-full mt-2 right-0 w-52 z-[1000]">
                     <div className="card-with-corners p-2">
-                      <div className="corner-accents" />
+                      <div className="corner-accents" aria-hidden="true" />
                       {DATE_OPTIONS.map((option) => (
                         <button
                           key={option.value}
@@ -478,7 +478,7 @@ export default function CPODashboard() {
                   <div className="fixed inset-0 z-[999]" onClick={() => setShowRegionMenu(false)} />
                   <div className="absolute top-full mt-2 right-0 w-48 z-[1000]">
                     <div className="card-with-corners p-2">
-                      <div className="corner-accents" />
+                      <div className="corner-accents" aria-hidden="true" />
                       {regions.map((option) => (
                         <button
                           key={option}
@@ -502,7 +502,7 @@ export default function CPODashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="card-with-corners p-6" data-testid="chart-utilization">
-            <div className="corner-accents" />
+            <div className="corner-accents" aria-hidden="true" />
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization Trend</h3>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -523,7 +523,7 @@ export default function CPODashboard() {
             />
           </div>
           <div className="card-with-corners p-6" data-testid="chart-revenue">
-            <div className="corner-accents" />
+            <div className="corner-accents" aria-hidden="true" />
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Trend</h3>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -562,6 +562,7 @@ export default function CPODashboard() {
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 data-testid="input-search-bookings"
+                aria-label="Search bookings"
               />
             </div>
             <div className="relative">
@@ -581,7 +582,7 @@ export default function CPODashboard() {
                   <div className="fixed inset-0 z-[999]" onClick={() => setShowBookingMenu(false)} />
                   <div className="absolute top-full mt-2 right-0 w-48 z-[1000]">
                     <div className="card-with-corners p-2">
-                      <div className="corner-accents" />
+                      <div className="corner-accents" aria-hidden="true" />
                       {BOOKING_OPTIONS.map((option) => (
                         <button
                           key={option.value}
@@ -621,7 +622,7 @@ export default function CPODashboard() {
         </div>
 
         <div className="card-with-corners overflow-hidden" data-testid="table-bookings">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <Table>
             <TableHeader>
               <TableRow>
@@ -716,7 +717,7 @@ export default function CPODashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="card-with-corners p-6" data-testid="green-credits-summary">
-            <div className="corner-accents" />
+            <div className="corner-accents" aria-hidden="true" />
             <div className="flex items-center justify-between mb-4">
               <div className="w-10 h-10 rounded-lg bg-eco-green-500/15 flex items-center justify-center">
                 <Leaf weight="duotone" className="w-5 h-5 text-eco-green-500" />
@@ -740,7 +741,7 @@ export default function CPODashboard() {
           </div>
 
           <div className="card-with-corners p-6 lg:col-span-2" data-testid="green-credits-chart">
-            <div className="corner-accents" />
+            <div className="corner-accents" aria-hidden="true" />
             <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Credits Trend</h3>
             <p className="text-sm text-muted-foreground mt-2 mb-6">Monthly green credit accrual from renewable energy usage</p>
             <BarChart
@@ -776,7 +777,7 @@ function SegmentCard({
 }) {
   return (
     <div className="card-with-corners p-6" data-testid={`segment-${title.toLowerCase().replace(/\s+/g, "-")}`}>
-      <div className="corner-accents" />
+      <div className="corner-accents" aria-hidden="true" />
       <div className="flex items-center justify-between mb-4">
         <div className="text-sm font-semibold">{title}</div>
         <div className={cn("text-xs px-2 py-1 rounded-full", accent)}>

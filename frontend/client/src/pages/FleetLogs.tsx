@@ -646,7 +646,7 @@ export default function FleetLogs() {
                 <div className="fixed inset-0 z-[999]" onClick={() => setShowExportMenu(false)} />
                 <div className="absolute top-full right-0 mt-2 w-48 z-[1000]">
                   <div className="card-with-corners p-2">
-                    <div className="corner-accents" />
+                    <div className="corner-accents" aria-hidden="true" />
                     <button
                       className="action-menu-item"
                       onClick={() => {
@@ -711,7 +711,7 @@ export default function FleetLogs() {
                 <div className="absolute top-full right-0 mt-2 z-[1000]">
                   {!showCalendar ? (
                     <div className="card-with-corners p-2 w-48">
-                      <div className="corner-accents" />
+                      <div className="corner-accents" aria-hidden="true" />
                       {PRESET_OPTIONS.map(opt => (
                         <button
                           key={opt.value}
@@ -735,7 +735,7 @@ export default function FleetLogs() {
                     </div>
                   ) : (
                     <div className="card-with-corners p-0 w-auto">
-                      <div className="corner-accents" />
+                      <div className="corner-accents" aria-hidden="true" />
                       <div className="px-4 pt-3 pb-2 flex items-center justify-between border-b border-border/30">
                         <span className="text-sm font-semibold font-heading">Select Date Range</span>
                         <button
@@ -868,6 +868,7 @@ export default function FleetLogs() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             data-testid="input-search-logs"
+            aria-label={activeTab === 'charging' ? 'Search charging logs' : 'Search maintenance logs'}
           />
         </div>
       </div>

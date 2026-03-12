@@ -69,6 +69,7 @@ export default function Stations() {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
               data-testid="input-search-stations"
+              aria-label="Search stations"
             />
           </div>
           <Select value={gridFilter} onValueChange={setGridFilter}>

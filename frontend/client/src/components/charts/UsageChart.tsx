@@ -55,7 +55,7 @@ export function UsageChart({ data }: UsageChartProps) {
 
   return (
     <div ref={chartRef} className="card-with-corners p-6" data-testid="chart-usage">
-      <div className="corner-accents" />
+      <div className="corner-accents" aria-hidden="true" />
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Energy Usage Pattern</h3>

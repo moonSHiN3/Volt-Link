@@ -60,11 +60,12 @@ interface AddVehicleModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
+function FieldLabel({ children, required, htmlFor }: { children: React.ReactNode; required?: boolean; htmlFor?: string }) {
   return (
-    <label className="text-sm font-semibold text-muted-foreground tracking-[0.02em] mb-1.5 block">
+    <label htmlFor={htmlFor} className="text-sm font-semibold text-muted-foreground tracking-[0.02em] mb-1.5 block">
       {children}
-      {required && <span className="text-eco-green-500 ml-0.5">*</span>}
+      {required && <span className="text-eco-green-500 ml-0.5" aria-hidden="true">*</span>}
+      {required && <span className="sr-only">(required)</span>}
     </label>
   );
 }
@@ -76,26 +77,32 @@ const triggerClass =
   "h-10 rounded-md bg-[rgba(242,245,247,0.06)] border-[rgba(242,245,247,0.08)] text-[#E5EAED] data-[placeholder]:text-[#7A8D9A] focus:bg-[rgba(242,245,247,0.1)] focus:border-[rgba(4,234,170,0.4)] focus:ring-[3px] focus:ring-[rgba(4,234,170,0.08)]";
 
 function FieldInput({
+  id,
   value,
   onChange,
   placeholder,
   type = "text",
   testId,
+  ariaLabel,
 }: {
+  id?: string;
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
   type?: string;
   testId: string;
+  ariaLabel?: string;
 }) {
   return (
     <input
+      id={id}
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       className={fieldClass}
       data-testid={testId}
+      aria-label={ariaLabel}
     />
   );
 }
@@ -195,23 +202,24 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
 
         <div className="px-6 py-5 space-y-4 max-h-[60vh] overflow-y-auto">
           <div>
-            <FieldLabel required>License Plate</FieldLabel>
+            <FieldLabel required htmlFor="field-license-plate">License Plate</FieldLabel>
             <FieldInput
+              id="field-license-plate"
               value={form.licensePlate}
               onChange={(v) => updateField("licensePlate", v)}
               placeholder="e.g. KA01AB1234"
               testId="input-license-plate"
             />
             {errors.licensePlate && (
-              <p className="text-xs text-red-400 mt-1">{errors.licensePlate}</p>
+              <p className="text-xs text-red-400 mt-1" role="alert">{errors.licensePlate}</p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <FieldLabel required>Make</FieldLabel>
+              <FieldLabel required htmlFor="field-make">Make</FieldLabel>
               <Select value={form.make || undefined} onValueChange={(v) => updateField("make", v)}>
-                <SelectTrigger className={triggerClass} data-testid="select-make">
+                <SelectTrigger className={triggerClass} data-testid="select-make" id="field-make" aria-label="Select vehicle manufacturer">
                   <SelectValue placeholder="Select manufacturer" />
                 </SelectTrigger>
                 <SelectContent data-testid="dropdown-make-options">
@@ -220,16 +228,16 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                   ))}
                 </SelectContent>
               </Select>
-              {errors.make && <p className="text-xs text-red-400 mt-1">{errors.make}</p>}
+              {errors.make && <p className="text-xs text-red-400 mt-1" role="alert">{errors.make}</p>}
             </div>
             <div>
-              <FieldLabel required>Model</FieldLabel>
+              <FieldLabel required htmlFor="field-model">Model</FieldLabel>
               <Select
                 value={form.model || undefined}
                 onValueChange={(v) => updateField("model", v)}
                 disabled={!form.make}
               >
-                <SelectTrigger className={triggerClass} data-testid="select-model">
+                <SelectTrigger className={triggerClass} data-testid="select-model" id="field-model" aria-label="Select vehicle model">
                   <SelectValue placeholder={form.make ? "Select model" : "Select make first"} />
                 </SelectTrigger>
                 <SelectContent data-testid="dropdown-model-options">
@@ -238,14 +246,15 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                   ))}
                 </SelectContent>
               </Select>
-              {errors.model && <p className="text-xs text-red-400 mt-1">{errors.model}</p>}
+              {errors.model && <p className="text-xs text-red-400 mt-1" role="alert">{errors.model}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <FieldLabel required>Battery Capacity (kWh)</FieldLabel>
+              <FieldLabel required htmlFor="field-battery-capacity">Battery Capacity (kWh)</FieldLabel>
               <FieldInput
+                id="field-battery-capacity"
                 value={form.batteryCapacityKwh}
                 onChange={(v) => updateField("batteryCapacityKwh", v)}
                 placeholder="e.g. 40.5"
@@ -253,12 +262,13 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                 testId="input-battery-capacity"
               />
               {errors.batteryCapacityKwh && (
-                <p className="text-xs text-red-400 mt-1">{errors.batteryCapacityKwh}</p>
+                <p className="text-xs text-red-400 mt-1" role="alert">{errors.batteryCapacityKwh}</p>
               )}
             </div>
             <div>
-              <FieldLabel required>Efficiency (km/kWh)</FieldLabel>
+              <FieldLabel required htmlFor="field-efficiency">Efficiency (km/kWh)</FieldLabel>
               <FieldInput
+                id="field-efficiency"
                 value={form.efficiencyKmPerKwh}
                 onChange={(v) => updateField("efficiencyKmPerKwh", v)}
                 placeholder="e.g. 7.5"
@@ -266,16 +276,16 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                 testId="input-efficiency"
               />
               {errors.efficiencyKmPerKwh && (
-                <p className="text-xs text-red-400 mt-1">{errors.efficiencyKmPerKwh}</p>
+                <p className="text-xs text-red-400 mt-1" role="alert">{errors.efficiencyKmPerKwh}</p>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <FieldLabel required>City</FieldLabel>
+              <FieldLabel required htmlFor="field-city">City</FieldLabel>
               <Select value={form.city || undefined} onValueChange={(v) => updateField("city", v)}>
-                <SelectTrigger className={triggerClass} data-testid="select-city">
+                <SelectTrigger className={triggerClass} data-testid="select-city" id="field-city" aria-label="Select city">
                   <SelectValue placeholder="Select city" />
                 </SelectTrigger>
                 <SelectContent data-testid="dropdown-city-options">
@@ -284,24 +294,25 @@ export function AddVehicleModal({ open, onOpenChange }: AddVehicleModalProps) {
                   ))}
                 </SelectContent>
               </Select>
-              {errors.city && <p className="text-xs text-red-400 mt-1">{errors.city}</p>}
+              {errors.city && <p className="text-xs text-red-400 mt-1" role="alert">{errors.city}</p>}
             </div>
             <div>
-              <FieldLabel required>Zone</FieldLabel>
+              <FieldLabel required htmlFor="field-zone">Zone</FieldLabel>
               <FieldInput
+                id="field-zone"
                 value={form.zone}
                 onChange={(v) => updateField("zone", v)}
                 placeholder="e.g. Koramangala South"
                 testId="input-zone"
               />
-              {errors.zone && <p className="text-xs text-red-400 mt-1">{errors.zone}</p>}
+              {errors.zone && <p className="text-xs text-red-400 mt-1" role="alert">{errors.zone}</p>}
             </div>
           </div>
 
           <div>
-            <FieldLabel>Vehicle Type</FieldLabel>
+            <FieldLabel htmlFor="field-type">Vehicle Type</FieldLabel>
             <Select value={form.type || undefined} onValueChange={(v) => updateField("type", v)}>
-              <SelectTrigger className={triggerClass} data-testid="select-type">
+              <SelectTrigger className={triggerClass} data-testid="select-type" id="field-type" aria-label="Select vehicle type">
                 <SelectValue placeholder="Select type (optional)" />
               </SelectTrigger>
               <SelectContent data-testid="dropdown-type-options">

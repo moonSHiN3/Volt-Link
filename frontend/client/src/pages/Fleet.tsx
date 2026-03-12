@@ -540,6 +540,7 @@ export default function Fleet() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 data-testid="input-search-vehicles"
+                aria-label="Search vehicles by number plate or zone"
               />
             </div>
 
@@ -552,10 +553,11 @@ export default function Fleet() {
                 hasActiveFilters(fleetFilters) && "border-eco-green-500/50 text-eco-green-500"
               )}
               data-testid="button-fleet-filters"
+              aria-label={hasActiveFilters(fleetFilters) ? "Filters (active)" : "Filters"}
             >
-              <PhFaders weight="duotone" className="h-4 w-4" />
+              <PhFaders weight="duotone" className="h-4 w-4" aria-hidden="true" />
               {hasActiveFilters(fleetFilters) && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500" />
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-eco-green-500" aria-hidden="true" />
               )}
             </Button>
           </div>

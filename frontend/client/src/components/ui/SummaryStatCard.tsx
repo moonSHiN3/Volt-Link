@@ -31,7 +31,7 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
       onClick={onClick}
       data-testid={testId}
     >
-      <div className="corner-accents" />
+      <div className="corner-accents" aria-hidden="true" />
       <div className="flex items-center justify-between mb-2">
         <div className="text-sm text-muted-foreground uppercase tracking-wide font-heading">{label}</div>
         {icon && (

@@ -28,7 +28,7 @@ export function StationStatus() {
 
   return (
     <div className="card-with-corners p-6" data-testid="section-station-status">
-      <div className="corner-accents" />
+      <div className="corner-accents" aria-hidden="true" />
 
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-base font-bold flex items-center gap-2">

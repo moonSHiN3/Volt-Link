@@ -42,7 +42,7 @@ interface StatCardProps {
 function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: StatCardProps) {
   return (
     <div className="card-with-corners p-6" data-testid={`stat-${label.toLowerCase().replace(/[\s.]+/g, "-")}`}>
-      <div className="corner-accents" />
+      <div className="corner-accents" aria-hidden="true" />
       <div className="flex items-start justify-between mb-4">
         <div className="text-xs text-muted-foreground uppercase tracking-wide">{label}</div>
         <div className="w-10 h-10 rounded-lg bg-muted/60 flex items-center justify-center">
@@ -231,7 +231,7 @@ export default function RevenueUtilization() {
               <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
               <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
                 <div className="card-with-corners p-2">
-                  <div className="corner-accents" />
+                  <div className="corner-accents" aria-hidden="true" />
                   {DATE_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
@@ -264,7 +264,7 @@ export default function RevenueUtilization() {
               <div className="fixed inset-0 z-[999]" onClick={() => setShowStationMenu(false)} />
               <div className="absolute top-full left-0 right-0 mt-2 z-[1000] max-h-64 overflow-y-auto">
                 <div className="card-with-corners p-2">
-                  <div className="corner-accents" />
+                  <div className="corner-accents" aria-hidden="true" />
                   {stationNames.map((name) => (
                     <button
                       key={name}
@@ -313,7 +313,7 @@ export default function RevenueUtilization() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="card-with-corners p-6" data-testid="chart-revenue-trend">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Trend</h3>
           <p className="text-sm text-muted-foreground mt-2 mb-6">Daily revenue progression across all stations</p>
           <AreaChart
@@ -330,7 +330,7 @@ export default function RevenueUtilization() {
         </div>
 
         <div className="card-with-corners p-6" data-testid="chart-top-stations">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
           <p className="text-sm text-muted-foreground mt-2 mb-6">Highest-earning stations ranked by total revenue</p>
           <div className="space-y-4">
@@ -359,7 +359,7 @@ export default function RevenueUtilization() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="card-with-corners p-6" data-testid="chart-utilization">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization by Station</h3>
           <p className="text-sm text-muted-foreground mt-2 mb-6">Charger uptime percentage per station — identify underperformers</p>
           <BarChart
@@ -375,7 +375,7 @@ export default function RevenueUtilization() {
         </div>
 
         <div className="card-with-corners p-6" data-testid="section-peak-offpeak">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Usage</h3>
           <p className="text-sm text-muted-foreground mt-2 mb-6">Session and revenue split between peak and off-peak windows</p>
           <div className="space-y-6">
@@ -433,7 +433,7 @@ export default function RevenueUtilization() {
       </div>
 
       <div className="card-with-corners mb-8" data-testid="section-grid-pricing">
-        <div className="corner-accents" />
+        <div className="corner-accents" aria-hidden="true" />
         <div className="p-6 border-b border-border/30">
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Grid Pricing Intelligence</h3>
           <p className="text-sm text-muted-foreground mt-2">

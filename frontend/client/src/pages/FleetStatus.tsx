@@ -349,13 +349,15 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
               })}
             </div>
           </div>
-          <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" />
+          <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" role="img" aria-label="Live fleet map showing vehicle locations" />
           {tooltipData && <MapTooltip data={tooltipData} />}
           <div className="absolute top-3 right-3 z-[1000]">
-            <div className="tab-group tab-group-glass">
+            <div className="tab-group tab-group-glass" role="tablist" aria-label="Filter vehicles by status">
               {(["all", "healthy", "low", "critical", "charging"] as const).map((f) => (
                 <button
                   key={f}
+                  role="tab"
+                  aria-selected={mapFilter === f}
                   className={cn("tab-button", mapFilter === f && "active")}
                   onClick={() => setMapFilter(f)}
                   data-testid={`button-map-filter-${f}`}

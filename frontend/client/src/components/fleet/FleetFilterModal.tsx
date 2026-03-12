@@ -151,6 +151,8 @@ function ChecklistGroup({ label, options, selected, onChange }: ChecklistGroupPr
           <button
             key={opt.value}
             type="button"
+            role="checkbox"
+            aria-checked={isChecked}
             onClick={() => toggle(opt.value)}
             className={cn(
               "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
@@ -227,6 +229,10 @@ function RangeSlider({ range, onChange, min, max, unit }: RangeSliderProps) {
           onChange={handleMinChange}
           className="range-thumb absolute w-full"
           data-testid="slider-soc-min"
+          aria-label="Minimum battery level"
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={range[0]}
         />
         <input
           type="range"
@@ -236,6 +242,10 @@ function RangeSlider({ range, onChange, min, max, unit }: RangeSliderProps) {
           onChange={handleMaxChange}
           className="range-thumb absolute w-full"
           data-testid="slider-soc-max"
+          aria-label="Maximum battery level"
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={range[1]}
         />
       </div>
     </div>
