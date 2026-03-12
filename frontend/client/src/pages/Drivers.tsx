@@ -653,7 +653,7 @@ function DriverFilterBody({
                     </div>
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: opt.color }} />
                     <span className="flex-1 text-left">{opt.label}</span>
-                    <span className="font-display tabular-nums text-xs text-muted-foreground">{statusCounts[opt.value] || 0}</span>
+                    <span className="font-display tabular-nums text-sm text-muted-foreground">{statusCounts[opt.value] || 0}</span>
                   </button>
                 );
               })}
@@ -688,7 +688,7 @@ function DriverFilterBody({
                     </div>
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: opt.color }} />
                     <span className="flex-1 text-left">{opt.label}</span>
-                    <span className="font-display tabular-nums text-xs text-muted-foreground">{ratingTierCounts[opt.value] || 0}</span>
+                    <span className="font-display tabular-nums text-sm text-muted-foreground">{ratingTierCounts[opt.value] || 0}</span>
                   </button>
                 );
               })}
@@ -722,7 +722,7 @@ function DriverFilterBody({
                       {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
                     </div>
                     <span className="flex-1 text-left">{opt.value}</span>
-                    <span className="font-display tabular-nums text-xs text-muted-foreground">{opt.count}</span>
+                    <span className="font-display tabular-nums text-sm text-muted-foreground">{opt.count}</span>
                   </button>
                 );
               })}

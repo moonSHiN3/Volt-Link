@@ -173,7 +173,7 @@ function ChecklistGroup({ label, options, selected, onChange }: ChecklistGroupPr
               {isChecked && <PhCheck weight="bold" className="w-3 h-3 text-neutral-teal-950" />}
             </div>
             <span className="flex-1 text-left">{opt.value}</span>
-            <span className="font-display tabular-nums text-xs text-muted-foreground">{opt.count}</span>
+            <span className="font-display tabular-nums text-sm text-muted-foreground">{opt.count}</span>
           </button>
         );
       })}
@@ -403,7 +403,7 @@ export function FleetFilterModal({
                         style={{ backgroundColor: opt.color }}
                       />
                       <span className="flex-1 text-left">{opt.label}</span>
-                      <span className="font-display tabular-nums text-xs text-muted-foreground">
+                      <span className="font-display tabular-nums text-sm text-muted-foreground">
                         {statusCounts[opt.value]}
                       </span>
                     </button>
@@ -456,7 +456,7 @@ export function FleetFilterModal({
                         style={{ backgroundColor: opt.color }}
                       />
                       <span className="flex-1 text-left">{opt.label}</span>
-                      <span className="font-display tabular-nums text-xs text-muted-foreground">
+                      <span className="font-display tabular-nums text-sm text-muted-foreground">
                         {serviceCounts[opt.value]}
                       </span>
                     </button>
