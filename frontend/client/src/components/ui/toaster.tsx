@@ -18,7 +18,7 @@ export function Toaster() {
             <div className="grid gap-1 w-full">
               {title && <ToastTitle>{title}</ToastTitle>}
               {description && (
-                <ToastDescription>{description}</ToastDescription>
+                <ToastDescription className="pl-7">{description}</ToastDescription>
               )}
             </div>
             {action}
