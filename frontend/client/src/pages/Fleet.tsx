@@ -260,8 +260,8 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
                 )}
               </div>
               <div className="vdt-divider pt-2 mt-2 flex items-center gap-1.5">
-                <PhSparkle weight="duotone" className="w-3.5 h-3.5 text-eco-teal-500 shrink-0" />
-                <span className="text-sm text-eco-teal-500/80 font-medium tracking-wide">Recommended by Smart AI Engine</span>
+                <PhSparkle weight="duotone" className="w-3.5 h-3.5 text-eco-green-500 shrink-0" />
+                <span className="text-sm text-eco-green-500/80 font-semibold tracking-wide">Recommended by Smart AI Engine</span>
               </div>
             </div>
           </TooltipContent>
@@ -364,8 +364,8 @@ function VehicleListRow({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () =
                   )}
                 </div>
                 <div className="vdt-divider pt-2 mt-2 flex items-center gap-1.5">
-                  <PhSparkle weight="duotone" className="w-3.5 h-3.5 text-eco-teal-500 shrink-0" />
-                  <span className="text-sm text-eco-teal-500/80 font-medium tracking-wide">Recommended by Smart AI Engine</span>
+                  <PhSparkle weight="duotone" className="w-3.5 h-3.5 text-eco-green-500 shrink-0" />
+                  <span className="text-sm text-eco-green-500/80 font-semibold tracking-wide">Recommended by Smart AI Engine</span>
                 </div>
               </div>
             </TooltipContent>
