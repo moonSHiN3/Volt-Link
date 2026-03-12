@@ -438,12 +438,9 @@ export default function Fleet() {
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [addVehicleOpen, setAddVehicleOpen] = useState(false);
   const [importVehiclesOpen, setImportVehiclesOpen] = useState(false);
-  const { data: response } = useVehicles('FLEET001', currentPage, ITEMS_PER_PAGE);
   const { data: allResponse } = useVehicles('FLEET001', 1, 200);
 
-  const mockVehiclesExtended = response?.data || [];
   const allVehicles = allResponse?.data || [];
-  const pagination = response?.pagination;
 
   const handleSort = useCallback((col: SortColumn) => {
     if (sortColumn === col) {
@@ -459,26 +456,19 @@ export default function Fleet() {
     }
   }, [sortColumn, sortDirection]);
 
-  const hasFilters = hasActiveFilters(fleetFilters) || searchQuery.trim().length > 0;
-
   const filteredVehicles = useMemo(() => {
-    const source = hasFilters ? allVehicles : mockVehiclesExtended;
-    let filtered = searchVehicles(source, searchQuery);
+    let filtered = searchVehicles(allVehicles, searchQuery);
     filtered = applyFleetFilters(filtered, fleetFilters);
     if (sortColumn) {
       return sortVehicles(filtered, sortColumn, sortDirection);
     }
     return filtered;
-  }, [mockVehiclesExtended, allVehicles, searchQuery, fleetFilters, sortColumn, sortDirection, hasFilters]);
+  }, [allVehicles, searchQuery, fleetFilters, sortColumn, sortDirection]);
 
   const filterPills = useMemo(() => getActiveFilterPills(fleetFilters), [fleetFilters]);
 
-  const totalPages = hasFilters
-    ? Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE)
-    : Math.max(pagination?.totalPages ?? 1, Math.ceil((pagination?.total ?? 0) / ITEMS_PER_PAGE));
-  const paginatedVehicles = hasFilters
-    ? filteredVehicles.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
-    : filteredVehicles;
+  const totalPages = Math.max(1, Math.ceil(filteredVehicles.length / ITEMS_PER_PAGE));
+  const paginatedVehicles = filteredVehicles.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -518,7 +508,7 @@ export default function Fleet() {
             onClick={() => setActiveTab("active")}
             data-testid="tab-active"
           >
-            <span className="inline-flex items-center gap-1">Active <span className="font-display tabular-nums">({pagination?.total || allVehicles.length})</span></span>
+            <span className="inline-flex items-center gap-1">Active <span className="font-display tabular-nums">({allVehicles.length})</span></span>
           </button>
           <button
             className={cn("tab-button", activeTab === "inactive" && "active")}
