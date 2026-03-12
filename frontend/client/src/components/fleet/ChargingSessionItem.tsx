@@ -26,13 +26,13 @@ export function ChargingSessionItem({
   const isActive = session.status === "active";
   const statusColor =
     percentage <= 20
-      ? "text-[#f87171]"
+      ? "text-[#ef4444]"
       : percentage <= 40
         ? "text-[#f97316]"
         : "text-[#04eaaa]";
   const barGradient =
     percentage <= 20
-      ? "linear-gradient(90deg, #b91c1c, #f87171)"
+      ? "linear-gradient(90deg, #b91c1c, #ef4444)"
       : percentage <= 40
         ? "linear-gradient(90deg, #c2410c, #f97316)"
         : undefined;

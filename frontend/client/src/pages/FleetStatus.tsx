@@ -59,7 +59,7 @@ interface MapTooltipData {
 
 function MapTooltip({ data }: { data: MapTooltipData }) {
   const isCharging = data.status === "charging";
-  const socColor = isCharging ? "#10a6de" : data.soc <= 20 ? "#f87171" : data.soc <= 40 ? "#f97316" : "#04eaaa";
+  const socColor = isCharging ? "#10a6de" : data.soc <= 20 ? "#ef4444" : data.soc <= 40 ? "#f97316" : "#04eaaa";
   const socBg = isCharging ? "rgba(16,166,222,0.15)" : data.soc <= 20 ? "rgba(255,68,68,0.15)" : data.soc <= 40 ? "rgba(249,115,22,0.15)" : "rgba(4,234,170,0.15)";
   const socVariant = isCharging ? "soc-charging" : data.soc <= 20 ? "soc-critical" : data.soc <= 40 ? "soc-warning" : "soc-healthy";
 

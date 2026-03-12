@@ -104,14 +104,14 @@ function removeStationFilterPill(filters: StationFilters, field: keyof StationFi
 
 const STATUS_FILTER_OPTIONS: { value: string; label: string; color: string }[] = [
   { value: 'online', label: 'Online', color: '#04eaaa' },
-  { value: 'offline', label: 'Offline', color: '#f87171' },
+  { value: 'offline', label: 'Offline', color: '#ef4444' },
   { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
 ];
 
 const RATING_TIER_OPTIONS: { value: RatingTier; label: string; color: string }[] = [
   { value: 'excellent', label: 'Excellent (≥ 4.0)', color: '#04eaaa' },
   { value: 'good', label: 'Good (3.0–3.9)', color: '#f97316' },
-  { value: 'poor', label: 'Poor (< 3.0)', color: '#f87171' },
+  { value: 'poor', label: 'Poor (< 3.0)', color: '#ef4444' },
 ];
 
 const TYPE_FILTER_OPTIONS: { value: string; label: string }[] = [
@@ -128,7 +128,7 @@ function getRatingColor(rating: number): string {
 function getRatingColorHex(rating: number): string {
   if (rating >= 4.0) return '#04eaaa';
   if (rating >= 3.0) return '#f97316';
-  return '#f87171';
+  return '#ef4444';
 }
 
 type SortColumn = 'name' | 'status' | 'city' | 'points' | 'available' | 'rating';
