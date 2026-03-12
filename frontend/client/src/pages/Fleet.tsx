@@ -435,7 +435,7 @@ export default function Fleet() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [activeTab, setActiveTab] = useState<"active" | "inactive">("active");
   const [currentPage, setCurrentPage] = useState(1);
-  const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
+  const [sortColumn, setSortColumn] = useState<SortColumn | null>("battery");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [fleetFilters, setFleetFilters] = useState<FleetFilters>(getInitialFilters);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
