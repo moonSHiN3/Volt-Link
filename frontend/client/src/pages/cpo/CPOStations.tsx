@@ -653,7 +653,7 @@ function StationFilterBody({
     <>
       <div>
         <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
-          <div className="px-5 py-4 flex items-start">
+          <div className="pl-6 pr-4 py-4 flex items-start">
             <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Status</span>
           </div>
           <div className="px-4 py-3">
@@ -688,7 +688,7 @@ function StationFilterBody({
         </div>
 
         <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
-          <div className="px-5 py-4 flex items-start">
+          <div className="pl-6 pr-4 py-4 flex items-start">
             <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Rating</span>
           </div>
           <div className="px-4 py-3">
@@ -723,7 +723,7 @@ function StationFilterBody({
         </div>
 
         <div className="grid grid-cols-[160px_1fr] border-b border-neutral-teal-800/30">
-          <div className="px-5 py-4 flex items-start">
+          <div className="pl-6 pr-4 py-4 flex items-start">
             <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">City</span>
           </div>
           <div className="px-4 py-3 max-h-[176px] overflow-y-auto scrollbar-thin">
@@ -757,7 +757,7 @@ function StationFilterBody({
         </div>
 
         <div className="grid grid-cols-[160px_1fr]">
-          <div className="px-5 py-4 flex items-start">
+          <div className="pl-6 pr-4 py-4 flex items-start">
             <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em] pt-1.5">Type</span>
           </div>
           <div className="px-4 py-3">
