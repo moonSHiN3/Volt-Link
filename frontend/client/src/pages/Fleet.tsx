@@ -60,13 +60,8 @@ function searchVehicles(vehicles: Vehicle[], searchQuery: string): Vehicle[] {
   if (!searchQuery.trim()) return vehicles;
   const query = searchQuery.toLowerCase();
   return vehicles.filter(v =>
-    String(v.id).toLowerCase().includes(query) ||
-    (v.vehicleIdentifier || '').toLowerCase().includes(query) ||
     (v.licensePlate || '').toLowerCase().includes(query) ||
-    (v.make || '').toLowerCase().includes(query) ||
-    (v.model || '').toLowerCase().includes(query) ||
-    (v.zone || '').toLowerCase().includes(query) ||
-    (v.driver?.name || '').toLowerCase().includes(query)
+    (v.zone || '').toLowerCase().includes(query)
   );
 }
 
@@ -536,7 +531,7 @@ export default function Fleet() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <input
                 type="search"
-                placeholder="Search vehicles..."
+                placeholder="Search by Number Plate or Zone..."
                 className="search-input w-full h-10 text-sm"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
