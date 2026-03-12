@@ -191,7 +191,7 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
         </span>
       </div>
       <div className="flex items-baseline justify-between mb-4 pb-4 border-b border-border/50">
-        <span className="text-sm text-neutral-teal-300">Battery</span>
+        <span className="text-sm text-neutral-teal-300">Charge Status</span>
         <span
           className={cn(
             "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border",
@@ -657,7 +657,7 @@ export default function Fleet() {
                   <thead>
                     <tr className="border-b border-border/50">
                       <SortableHeader label="Vehicle" column="vehicle" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
-                      <SortableHeader label="Battery" column="battery" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
+                      <SortableHeader label="Charge Status" column="battery" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                       <SortableHeader label="Range" column="range" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                       <SortableHeader label="Zone" column="zone" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
                       <SortableHeader label="Driver" column="driver" activeColumn={sortColumn} direction={sortDirection} onSort={handleSort} />
