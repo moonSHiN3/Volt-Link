@@ -7,7 +7,7 @@ import {
   CurrencyInr,
   SpinnerGap,
   Lightning,
-  Heartbeat,
+  ArrowsClockwise,
   Leaf,
   TrendUp,
 } from "@phosphor-icons/react";
@@ -95,7 +95,7 @@ export default function Analytics() {
             <SummaryStatCard
               label="Fleet Uptime"
               value={`${fleetUptime}%`}
-              icon={<Heartbeat weight="duotone" className="w-5 h-5" />}
+              icon={<ArrowsClockwise weight="duotone" className="w-5 h-5" />}
               comparison={{ percent: 2, periodLabel: "vs last week" }}
               testId="metric-fleet-uptime"
             />
@@ -156,7 +156,7 @@ export default function Analytics() {
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-teal-500/10 flex items-center justify-center">
-                    <Heartbeat weight="duotone" className="w-4 h-4 text-teal-500" />
+                    <ArrowsClockwise weight="duotone" className="w-4 h-4 text-teal-500" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-teal-500 font-heading">Fleet Health</p>
