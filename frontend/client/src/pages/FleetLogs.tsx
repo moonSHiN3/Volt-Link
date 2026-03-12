@@ -66,7 +66,7 @@ function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus
   const styles: Record<DriverComplianceLog['complianceStatus'], string> = {
     compliant: 'bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/30',
     pending: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
-    non_compliant: 'bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/30',
+    non_compliant: 'bg-rose-400/15 text-rose-400 border-rose-400/30',
   };
   const labels: Record<DriverComplianceLog['complianceStatus'], string> = {
     compliant: 'Accepted',
@@ -177,7 +177,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
               </TooltipTrigger>
               <TooltipContent side="top" className="voltlink-data-tooltip min-w-[200px] !p-0 !rounded-sm">
                 <div className="px-3 pt-2.5 pb-2.5">
-                  <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: '#f87171' }}>Decline Reason</span>
+                  <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: '#fb7185' }}>Decline Reason</span>
                   <div className="vdt-divider pt-2.5 mt-2.5">
                     <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
                       <span className="vdt-muted text-sm pr-6">Reason</span>
