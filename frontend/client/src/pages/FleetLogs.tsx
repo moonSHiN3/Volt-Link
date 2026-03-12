@@ -65,7 +65,7 @@ type ChartModal = 'energy' | 'efficiency' | 'savings' | 'grid' | null;
 function StatusBadge({ status }: { status: DriverComplianceLog['complianceStatus'] }) {
   const styles: Record<DriverComplianceLog['complianceStatus'], string> = {
     compliant: 'bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/30',
-    pending: 'bg-volt-warning/15 text-volt-warning border-volt-warning/30',
+    pending: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
     non_compliant: 'bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/30',
   };
   const labels: Record<DriverComplianceLog['complianceStatus'], string> = {
