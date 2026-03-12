@@ -114,15 +114,34 @@ interface ImportVehiclesModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+function isValidCSVFile(f: File): boolean {
+  return f.name.toLowerCase().endsWith(".csv") || f.type === "text/csv";
+}
+
+function getFileExtension(name: string): string {
+  const parts = name.split(".");
+  return parts.length > 1 ? `.${parts[parts.length - 1]}` : "unknown";
+}
+
 export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalProps) {
   const [file, setFile] = useState<File | null>(null);
   const [parseResult, setParseResult] = useState<ParseResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [importResult, setImportResult] = useState<{ success: number; failed: number } | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleFileSelect = async (selectedFile: File) => {
+    setFileError(null);
+    if (!isValidCSVFile(selectedFile)) {
+      const ext = getFileExtension(selectedFile.name);
+      setFileError(`Invalid file type (${ext}). Only .csv files are supported.`);
+      setFile(null);
+      setParseResult(null);
+      return;
+    }
     setFile(selectedFile);
     setImportResult(null);
     const text = await selectedFile.text();
@@ -132,8 +151,9 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
+    setIsDragOver(false);
     const droppedFile = e.dataTransfer.files[0];
-    if (droppedFile && (droppedFile.name.endsWith(".csv") || droppedFile.type === "text/csv")) {
+    if (droppedFile) {
       handleFileSelect(droppedFile);
     }
   };
@@ -195,6 +215,8 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
       setFile(null);
       setParseResult(null);
       setImportResult(null);
+      setFileError(null);
+      setIsDragOver(false);
     }
     onOpenChange(nextOpen);
   };
@@ -203,6 +225,7 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
     setFile(null);
     setParseResult(null);
     setImportResult(null);
+    setFileError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -237,33 +260,51 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
           </div>
 
           {!file ? (
-            <div
-              className={cn(
-                "border-2 border-dashed border-neutral-teal-700 rounded-xl p-8",
-                "flex flex-col items-center justify-center gap-3 cursor-pointer",
-                "hover:border-eco-green-500/50 hover:bg-eco-green-500/5 transition-colors"
-              )}
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
-              data-testid="dropzone-csv"
-            >
-              <PhUpload weight="regular" className="w-8 h-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground text-center">
-                Drop your CSV file here, or <span className="text-eco-green-500 font-medium">browse</span>
-              </p>
-              <p className="text-xs text-muted-foreground/60">Only .csv files are supported</p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv,text/csv"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleFileSelect(f);
-                }}
+            <div>
+              <div
+                className={cn(
+                  "border-2 border-dashed rounded-xl p-8",
+                  "flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors",
+                  fileError
+                    ? "border-red-400/60 bg-red-400/5"
+                    : isDragOver
+                      ? "border-eco-green-500/60 bg-eco-green-500/5"
+                      : "border-neutral-teal-700 hover:border-eco-green-500/50 hover:bg-eco-green-500/5"
+                )}
+                onClick={() => { setFileError(null); fileInputRef.current?.click(); }}
+                onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleDrop}
+                data-testid="dropzone-csv"
+              >
+                {fileError ? (
+                  <PhWarning weight="duotone" className="w-8 h-8 text-red-400" />
+                ) : (
+                  <PhUpload weight="regular" className="w-8 h-8 text-muted-foreground" />
+                )}
+                <p className="text-sm text-muted-foreground text-center">
+                  Drop your CSV file here, or <span className="text-eco-green-500 font-medium">browse</span>
+                </p>
+                <p className="text-xs text-muted-foreground/60">Only .csv files are supported</p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleFileSelect(f);
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                  }}
                 data-testid="input-csv-file"
               />
+              </div>
+              {fileError && (
+                <div className="flex items-center gap-2 mt-3 px-1" data-testid="file-error">
+                  <PhWarning weight="duotone" className="w-4 h-4 text-red-400 shrink-0" />
+                  <p className="text-sm text-red-400">{fileError}</p>
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-3">
