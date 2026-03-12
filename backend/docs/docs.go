@@ -3057,17 +3057,14 @@ const docTemplate = `{
         },
         "/sessions/{id}/start": {
             "patch": {
-                "description": "Update mutable fields of a session (currently status only). Use /sessions/{id}/stop for lifecycle completion.",
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "Start a session by setting status to \"active\" and updating start_time. Use /sessions/{id}/stop for lifecycle completion.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "sessions"
                 ],
-                "summary": "Start/update a session",
+                "summary": "Start a session",
                 "parameters": [
                     {
                         "type": "string",
@@ -3075,15 +3072,6 @@ const docTemplate = `{
                         "name": "id",
                         "in": "path",
                         "required": true
-                    },
-                    {
-                        "description": "Session fields to update",
-                        "name": "session",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.UpdateSessionRequest"
-                        }
                     }
                 ],
                 "responses": {
@@ -4293,6 +4281,15 @@ const docTemplate = `{
                             }
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -4402,6 +4399,15 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -4812,9 +4818,6 @@ const docTemplate = `{
                     "description": "CHARGING, defaults to CHARGING",
                     "type": "string"
                 },
-                "start_soc": {
-                    "type": "integer"
-                },
                 "user_id": {
                     "type": "integer"
                 },
@@ -4918,9 +4921,6 @@ const docTemplate = `{
                 "connector_id": {
                     "type": "string"
                 },
-                "current_soc": {
-                    "type": "integer"
-                },
                 "elapsed_seconds": {
                     "type": "integer"
                 },
@@ -5001,14 +5001,6 @@ const docTemplate = `{
                 }
             }
         },
-        "handlers.UpdateSessionRequest": {
-            "type": "object",
-            "properties": {
-                "status": {
-                    "type": "string"
-                }
-            }
-        },
         "models.AIRecommendation": {
             "type": "object",
             "properties": {
@@ -5039,14 +5031,14 @@ const docTemplate = `{
                 "reason_summary": {
                     "type": "string"
                 },
+                "slot": {
+                    "type": "string"
+                },
                 "status": {
                     "type": "string"
                 },
                 "type": {
                     "type": "string"
-                },
-                "user": {
-                    "$ref": "#/definitions/models.User"
                 },
                 "user_id": {
                     "type": "integer"
@@ -5813,9 +5805,6 @@ const docTemplate = `{
                     "description": "ONDC credits from CPO for this session",
                     "type": "number"
                 },
-                "current_soc": {
-                    "type": "integer"
-                },
                 "end_time": {
                     "type": "string"
                 },
@@ -5834,9 +5823,6 @@ const docTemplate = `{
                 "session_type": {
                     "description": "CHARGING or V2G",
                     "type": "string"
-                },
-                "start_soc": {
-                    "type": "integer"
                 },
                 "start_time": {
                     "type": "string"
@@ -6061,11 +6047,8 @@ const docTemplate = `{
                 "updated_at": {
                     "type": "string"
                 },
-                "vehicles": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/models.Vehicle"
-                    }
+                "vehicle": {
+                    "$ref": "#/definitions/models.Vehicle"
                 }
             }
         },
@@ -6094,6 +6077,7 @@ const docTemplate = `{
                     "$ref": "#/definitions/models.User"
                 },
                 "driver_id": {
+                    "description": "1-1 mapping enforced via partial unique index (idx_vehicles_driver_id_unique)",
                     "type": "integer"
                 },
                 "efficiency_km_per_kwh": {

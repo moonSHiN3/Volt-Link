@@ -30,7 +30,7 @@ func TestGetSession_ReturnsDetailWithElapsedAndIsLive(t *testing.T) {
 	session := models.Session{
 		ID: "SES-TEST-1", BookingID: "", ConnectorID: "con-sess", UserID: user.ID, FleetID: "f-sess",
 		VehicleID: vehicle.ID, StartTime: startTime, EndTime: nil,
-		Kwh: 5.0, TotalCost: 60, StationName: "Test Hub", StartSoc: 20, CurrentSoc: 45,
+		Kwh: 5.0, TotalCost: 60, StationName: "Test Hub",
 		ChargingRateKw: 50, EstimatedCompletion: "15 min", SessionType: "CHARGING", Status: "active",
 	}
 	database.DB.Create(&session)
@@ -147,7 +147,7 @@ func TestStopSession_Success(t *testing.T) {
 	database.DB.Create(&models.Connector{ID: "con-stop", EVSEID: "ev-stop", ConnectorType: "CCS", PowerKw: 50})
 	session := models.Session{
 		ID: "SES-STOP-1", ConnectorID: "con-stop", UserID: user.ID, FleetID: "f-stop", VehicleID: vehicle.ID,
-		StartTime: time.Now().Add(-30 * time.Minute), Status: "active", StartSoc: 20, ChargingRateKw: 50,
+		StartTime: time.Now().Add(-30 * time.Minute), Status: "active", ChargingRateKw: 50,
 	}
 	database.DB.Create(&session)
 
@@ -173,53 +173,58 @@ func TestStopSession_NotFound(t *testing.T) {
 	}
 }
 
-func TestUpdateSession_Success(t *testing.T) {
+func TestStartSessionByID_Success(t *testing.T) {
 	helpers.SetupTestDB(t)
-	user := models.User{Name: "u-upd", Email: "u-upd@test", Role: "driver"}
+	user := models.User{Name: "u-start", Email: "u-start@test", Role: "driver"}
 	database.DB.Create(&user)
-	fleet := models.Fleet{ID: "f-upd", FleetManagerID: user.ID, Name: "f1"}
+	fleet := models.Fleet{ID: "f-start", FleetManagerID: user.ID, Name: "f1"}
 	database.DB.Create(&fleet)
-	vehicle := models.Vehicle{FleetID: "f-upd", LicensePlate: "LP-UPD", CurrentSoc: 50}
+	vehicle := models.Vehicle{FleetID: "f-start", LicensePlate: "LP-START", CurrentSoc: 50}
 	database.DB.Create(&vehicle)
-	database.DB.Create(&models.Connector{ID: "con-upd", EVSEID: "ev-upd", ConnectorType: "CCS"})
-	session := models.Session{ID: "SES-UPD-1", ConnectorID: "con-upd", UserID: user.ID, FleetID: "f-upd", VehicleID: vehicle.ID, StartTime: time.Now(), Status: "active"}
+	database.DB.Create(&models.Connector{ID: "con-start", EVSEID: "ev-start", ConnectorType: "CCS"})
+	session := models.Session{ID: "SES-START-1", ConnectorID: "con-start", UserID: user.ID, FleetID: "f-start", VehicleID: vehicle.ID, Status: "pending"}
 	database.DB.Create(&session)
 
-	body := []byte(`{"status": "completed"}`)
-	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-1/start", body)
-	c.Params = gin.Params{{Key: "id", Value: "SES-UPD-1"}}
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-START-1/start", nil)
+	c.Params = gin.Params{{Key: "id", Value: "SES-START-1"}}
 
-	handlers.UpdateSession(c)
+	handlers.StartSessionByID(c)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
 	}
+
+	var resp handlers.SessionDetailResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("failed to unmarshal response: %v", err)
+	}
+	if resp.Status != "active" {
+		t.Errorf("expected status 'active', got '%s'", resp.Status)
+	}
 }
 
-func TestUpdateSession_NoFieldsToUpdate(t *testing.T) {
+func TestStartSessionByID_AlreadyActive(t *testing.T) {
 	helpers.SetupTestDB(t)
-	user := models.User{Name: "u-upd-none", Email: "u-upd-none@test", Role: "driver"}
+	user := models.User{Name: "u-start-active", Email: "u-start-active@test", Role: "driver"}
 	database.DB.Create(&user)
-	fleet := models.Fleet{ID: "f-upd-none", FleetManagerID: user.ID, Name: "f1"}
+	fleet := models.Fleet{ID: "f-start-active", FleetManagerID: user.ID, Name: "f1"}
 	database.DB.Create(&fleet)
-	vehicle := models.Vehicle{FleetID: "f-upd-none", LicensePlate: "LP-UPD-NONE", CurrentSoc: 50}
+	vehicle := models.Vehicle{FleetID: "f-start-active", LicensePlate: "LP-START-ACTIVE", CurrentSoc: 50}
 	database.DB.Create(&vehicle)
-	database.DB.Create(&models.Connector{ID: "con-upd-none", EVSEID: "ev-upd-none", ConnectorType: "CCS"})
+	database.DB.Create(&models.Connector{ID: "con-start-active", EVSEID: "ev-start-active", ConnectorType: "CCS"})
 	session := models.Session{
-		ID: "SES-UPD-NONE", ConnectorID: "con-upd-none", UserID: user.ID, FleetID: "f-upd-none",
+		ID: "SES-START-ACTIVE", ConnectorID: "con-start-active", UserID: user.ID, FleetID: "f-start-active",
 		VehicleID: vehicle.ID, StartTime: time.Now(), Status: "active",
 	}
 	database.DB.Create(&session)
 
-	// Empty JSON object → no fields set on UpdateSessionRequest
-	body := []byte(`{}`)
-	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-NONE/start", body)
-	c.Params = gin.Params{{Key: "id", Value: "SES-UPD-NONE"}}
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-START-ACTIVE/start", nil)
+	c.Params = gin.Params{{Key: "id", Value: "SES-START-ACTIVE"}}
 
-	handlers.UpdateSession(c)
+	handlers.StartSessionByID(c)
 
 	if w.Code != http.StatusBadRequest {
-		t.Fatalf("expected 400 when no fields to update, got %d body=%s", w.Code, w.Body.String())
+		t.Fatalf("expected 400 when session already active, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 
@@ -271,7 +276,7 @@ func TestStopSession_NotActive(t *testing.T) {
 	database.DB.Create(&models.Connector{ID: "con-stop-inactive", EVSEID: "ev-stop-inactive", ConnectorType: "CCS", PowerKw: 50})
 	session := models.Session{
 		ID: "SES-STOP-INACTIVE", ConnectorID: "con-stop-inactive", UserID: user.ID, FleetID: "f-stop-inactive", VehicleID: vehicle.ID,
-		StartTime: time.Now().Add(-30 * time.Minute), Status: "completed", StartSoc: 20, ChargingRateKw: 50,
+		StartTime: time.Now().Add(-30 * time.Minute), Status: "completed", ChargingRateKw: 50,
 	}
 	database.DB.Create(&session)
 
@@ -308,7 +313,7 @@ func TestStopSession_WithEnergySourceAndCredits(t *testing.T) {
 
 	session := models.Session{
 		ID: "SES-STOP-CREDITS", ConnectorID: "con-stop-credits", UserID: user.ID, FleetID: "f-stop-credits", VehicleID: vehicle.ID,
-		StartTime: time.Now().Add(-30 * time.Minute), Status: "active", StartSoc: 30, ChargingRateKw: 50,
+		StartTime: time.Now().Add(-30 * time.Minute), Status: "active", ChargingRateKw: 50,
 	}
 	database.DB.Create(&session)
 
@@ -330,43 +335,41 @@ func TestStopSession_WithEnergySourceAndCredits(t *testing.T) {
 	}
 }
 
-func TestUpdateSession_NotFound(t *testing.T) {
+func TestStartSessionByID_NotFound(t *testing.T) {
 	helpers.SetupTestDB(t)
 
-	body := []byte(`{"status": "completed"}`)
-	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/nonexistent/start", body)
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/nonexistent/start", nil)
 	c.Params = gin.Params{{Key: "id", Value: "nonexistent"}}
 
-	handlers.UpdateSession(c)
+	handlers.StartSessionByID(c)
 
 	if w.Code != http.StatusNotFound {
 		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 
-func TestUpdateSession_BadRequest(t *testing.T) {
+func TestStartSessionByID_AlreadyCompleted(t *testing.T) {
 	helpers.SetupTestDB(t)
-	user := models.User{Name: "u-upd-bad", Email: "u-upd-bad@test", Role: "driver"}
+	user := models.User{Name: "u-start-done", Email: "u-start-done@test", Role: "driver"}
 	database.DB.Create(&user)
-	fleet := models.Fleet{ID: "f-upd-bad", FleetManagerID: user.ID, Name: "f1"}
+	fleet := models.Fleet{ID: "f-start-done", FleetManagerID: user.ID, Name: "f1"}
 	database.DB.Create(&fleet)
-	vehicle := models.Vehicle{FleetID: "f-upd-bad", LicensePlate: "LP-UPD-BAD", CurrentSoc: 50}
+	vehicle := models.Vehicle{FleetID: "f-start-done", LicensePlate: "LP-START-DONE", CurrentSoc: 50}
 	database.DB.Create(&vehicle)
-	database.DB.Create(&models.Connector{ID: "con-upd-bad", EVSEID: "ev-upd-bad", ConnectorType: "CCS"})
+	database.DB.Create(&models.Connector{ID: "con-start-done", EVSEID: "ev-start-done", ConnectorType: "CCS"})
 	session := models.Session{
-		ID: "SES-UPD-BAD", ConnectorID: "con-upd-bad", UserID: user.ID, FleetID: "f-upd-bad",
-		VehicleID: vehicle.ID, StartTime: time.Now(), Status: "active",
+		ID: "SES-START-DONE", ConnectorID: "con-start-done", UserID: user.ID, FleetID: "f-start-done",
+		VehicleID: vehicle.ID, StartTime: time.Now(), Status: "completed",
 	}
 	database.DB.Create(&session)
 
-	body := []byte(`{invalid json`)
-	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-UPD-BAD/start", body)
-	c.Params = gin.Params{{Key: "id", Value: "SES-UPD-BAD"}}
+	c, w := helpers.NewGinTestContext(http.MethodPatch, "/api/v1/sessions/SES-START-DONE/start", nil)
+	c.Params = gin.Params{{Key: "id", Value: "SES-START-DONE"}}
 
-	handlers.UpdateSession(c)
+	handlers.StartSessionByID(c)
 
 	if w.Code != http.StatusBadRequest {
-		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+		t.Fatalf("expected 400 when session already completed, got %d body=%s", w.Code, w.Body.String())
 	}
 }
 

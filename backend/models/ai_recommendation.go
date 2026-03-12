@@ -7,6 +7,7 @@ type AIRecommendation struct {
         UserID               int64     `json:"user_id" gorm:"not null"`
         VehicleID            *uint     `json:"vehicle_id,omitempty"`
         EVSEID               string    `json:"evse_id" gorm:"type:text"`
+        Slot                 string    `json:"slot" gorm:"type:text"`
         ReasonSummary        string    `json:"reason_summary" gorm:"type:text"`
         CreatedAt            time.Time `json:"created_at" gorm:"autoCreateTime"`
         Type                 string    `json:"type" gorm:"type:text"`
@@ -16,7 +17,6 @@ type AIRecommendation struct {
         PredictedWaitTime    float64   `json:"predicted_wait_time" gorm:"type:numeric"`
         PredictedRevenueLoss float64   `json:"predicted_revenue_loss" gorm:"type:numeric"`
 
-        User    User     `json:"user,omitempty" gorm:"foreignKey:UserID"`
         Vehicle *Vehicle `json:"vehicle,omitempty" gorm:"foreignKey:VehicleID"`
         EVSE    *EVSE    `json:"evse,omitempty" gorm:"foreignKey:EVSEID"`
 }

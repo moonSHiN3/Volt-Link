@@ -64,5 +64,22 @@ func Migrate() {
 	if err != nil {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}
+
+	createCustomIndexes()
+
 	fmt.Println("Database migration completed successfully")
+}
+
+func createCustomIndexes() {
+	// Create partial unique index on driver_id to enforce 1-1 user-vehicle mapping.
+	// This allows multiple vehicles with NULL driver_id (unassigned vehicles)
+	// but only one vehicle per assigned driver.
+	result := DB.Exec(`
+		CREATE UNIQUE INDEX IF NOT EXISTS idx_vehicles_driver_id_unique
+		ON vehicles (driver_id)
+		WHERE driver_id IS NOT NULL
+	`)
+	if result.Error != nil {
+		log.Printf("Warning: Failed to create driver_id unique index: %v", result.Error)
+	}
 }

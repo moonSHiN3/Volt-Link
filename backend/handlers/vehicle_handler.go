@@ -76,6 +76,7 @@ func GetVehicle(c *gin.Context) {
 // @Param vehicle body models.Vehicle true "Vehicle object"
 // @Success 201 {object} models.Vehicle
 // @Failure 400 {object} map[string]string
+// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /vehicles [post]
 func CreateVehicle(c *gin.Context) {
@@ -83,6 +84,13 @@ func CreateVehicle(c *gin.Context) {
 	if err := c.ShouldBindJSON(&vehicle); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+
+	if vehicle.DriverID != nil {
+		if err := checkDriverNotAssigned(0, *vehicle.DriverID); err != nil {
+			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	if err := database.DB.Create(&vehicle).Error; err != nil {
@@ -103,6 +111,7 @@ func CreateVehicle(c *gin.Context) {
 // @Success 200 {object} models.Vehicle
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
+// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /vehicles/{id} [put]
 func UpdateVehicle(c *gin.Context) {
@@ -122,6 +131,13 @@ func UpdateVehicle(c *gin.Context) {
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+
+	if input.DriverID != nil {
+		if err := checkDriverNotAssigned(vehicle.ID, *input.DriverID); err != nil {
+			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	database.DB.Model(&vehicle).Updates(input)
@@ -274,6 +290,21 @@ func GetVehicleActiveSession(c *gin.Context) {
 	resp.LicensePlate = vehicle.LicensePlate
 
 	c.JSON(http.StatusOK, resp)
+}
+
+// checkDriverNotAssigned verifies that the given driver is not already assigned to another vehicle.
+// excludeVehicleID allows excluding the current vehicle when updating (pass 0 for create).
+func checkDriverNotAssigned(excludeVehicleID uint, driverID int64) error {
+	var existingVehicle models.Vehicle
+	query := database.DB.Where("driver_id = ?", driverID)
+	if excludeVehicleID > 0 {
+		query = query.Where("id != ?", excludeVehicleID)
+	}
+
+	if err := query.First(&existingVehicle).Error; err == nil {
+		return fmt.Errorf("driver is already assigned to vehicle %s (ID: %d)", existingVehicle.LicensePlate, existingVehicle.ID)
+	}
+	return nil
 }
 
 func formatRelativeTime(t time.Time) string {

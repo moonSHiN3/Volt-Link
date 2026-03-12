@@ -104,7 +104,7 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/sessions", handlers.GetSessions)
 		v1.GET("/sessions/:id", handlers.GetSession)
 		v1.POST("/sessions", handlers.CreateSession)
-		v1.PATCH("/sessions/:id/start", handlers.UpdateSession)
+		v1.PATCH("/sessions/:id/start", handlers.StartSessionByID)
 		v1.PATCH("/sessions/:id/stop", handlers.StopSession)
 
 		v1.GET("/energy-sources", handlers.GetEnergySources)

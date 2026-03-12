@@ -14,8 +14,6 @@ type Session struct {
 	TotalCost           float64    `json:"total_cost" gorm:"type:numeric"`
 	StationName         string     `json:"station_name" gorm:"type:text"`
 	VehicleID           uint       `json:"vehicle_id"`
-	StartSoc            int        `json:"start_soc" gorm:"type:integer"`
-	CurrentSoc          int        `json:"current_soc" gorm:"type:integer"`
 	ChargingRateKw      float64    `json:"charging_rate_kw" gorm:"type:numeric"`
 	EstimatedCompletion string     `json:"estimated_completion" gorm:"type:text"`
 	SessionType         string     `json:"session_type" gorm:"type:text;default:'CHARGING'"` // CHARGING or V2G

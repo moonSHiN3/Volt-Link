@@ -129,8 +129,6 @@ definitions:
       session_type:
         description: CHARGING, defaults to CHARGING
         type: string
-      start_soc:
-        type: integer
       user_id:
         type: integer
       vehicle_id:
@@ -202,8 +200,6 @@ definitions:
     properties:
       connector_id:
         type: string
-      current_soc:
-        type: integer
       elapsed_seconds:
         type: integer
       estimated_completion:
@@ -256,11 +252,6 @@ definitions:
       status:
         type: string
     type: object
-  handlers.UpdateSessionRequest:
-    properties:
-      status:
-        type: string
-    type: object
   models.AIRecommendation:
     properties:
       created_at:
@@ -281,12 +272,12 @@ definitions:
         type: number
       reason_summary:
         type: string
+      slot:
+        type: string
       status:
         type: string
       type:
         type: string
-      user:
-        $ref: '#/definitions/models.User'
       user_id:
         type: integer
       vehicle:
@@ -791,8 +782,6 @@ definitions:
       credits_earned:
         description: ONDC credits from CPO for this session
         type: number
-      current_soc:
-        type: integer
       end_time:
         type: string
       estimated_completion:
@@ -806,8 +795,6 @@ definitions:
       session_type:
         description: CHARGING or V2G
         type: string
-      start_soc:
-        type: integer
       start_time:
         type: string
       station_name:
@@ -954,10 +941,8 @@ definitions:
         $ref: '#/definitions/models.SustainabilityScore'
       updated_at:
         type: string
-      vehicles:
-        items:
-          $ref: '#/definitions/models.Vehicle'
-        type: array
+      vehicle:
+        $ref: '#/definitions/models.Vehicle'
     required:
     - email
     - name
@@ -980,6 +965,7 @@ definitions:
       driver:
         $ref: '#/definitions/models.User'
       driver_id:
+        description: 1-1 mapping enforced via partial unique index (idx_vehicles_driver_id_unique)
         type: integer
       efficiency_km_per_kwh:
         type: number
@@ -3080,22 +3066,14 @@ paths:
       - sessions
   /sessions/{id}/start:
     patch:
-      consumes:
-      - application/json
-      description: Update mutable fields of a session (currently status only). Use
-        /sessions/{id}/stop for lifecycle completion.
+      description: Start a session by setting status to "active" and updating start_time.
+        Use /sessions/{id}/stop for lifecycle completion.
       parameters:
       - description: Session ID
         in: path
         name: id
         required: true
         type: string
-      - description: Session fields to update
-        in: body
-        name: session
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.UpdateSessionRequest'
       produces:
       - application/json
       responses:
@@ -3121,7 +3099,7 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Start/update a session
+      summary: Start a session
       tags:
       - sessions
   /sessions/{id}/stop:
@@ -3903,6 +3881,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
         "500":
           description: Internal Server Error
           schema:
@@ -4004,6 +3988,12 @@ paths:
             type: object
         "404":
           description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string

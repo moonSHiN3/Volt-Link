@@ -21,12 +21,8 @@ type CreateSessionRequest struct {
 	VehicleID   uint   `json:"vehicle_id" binding:"required"`
 	UserID      int64  `json:"user_id" binding:"required"`
 	SessionType string `json:"session_type"` // CHARGING, defaults to CHARGING
-	StartSoc    int    `json:"start_soc"`
 }
 
-type UpdateSessionRequest struct {
-	Status *string `json:"status"`
-}
 
 // SessionDetailResponse is the minimal session payload for the user: charging stats,
 // status, and a small amount of contextual information for the UI.
@@ -36,7 +32,6 @@ type SessionDetailResponse struct {
 	ConnectorID         string  `json:"connector_id"`
 	Status              string  `json:"status"`
 	IsLive              bool    `json:"is_live"`
-	CurrentSoc          int     `json:"current_soc"`
 	Kwh                 float64 `json:"kwh"`
 	TotalCost           float64 `json:"total_cost"`
 	ElapsedSeconds      int64   `json:"elapsed_seconds"`
@@ -57,7 +52,6 @@ func ToSessionDetailResponse(s *models.Session) SessionDetailResponse {
 		ConnectorID:         s.ConnectorID,
 		Status:              s.Status,
 		IsLive:              s.Status == "active",
-		CurrentSoc:          s.CurrentSoc,
 		Kwh:                 s.Kwh,
 		TotalCost:           s.TotalCost,
 		ElapsedSeconds:      elapsed,
@@ -120,11 +114,6 @@ func CreateSession(c *gin.Context) {
 		sessionType = "CHARGING"
 	}
 
-	startSoc := req.StartSoc
-	if startSoc == 0 {
-		startSoc = int(vehicle.CurrentSoc)
-	}
-
 	// Derive fleet_id from the vehicle
 	fleetID := ""
 	if vehicle.FleetID != "" {
@@ -142,8 +131,6 @@ func CreateSession(c *gin.Context) {
 		Kwh:                 0,
 		TotalCost:           0,
 		StationName:         stationName,
-		StartSoc:            startSoc,
-		CurrentSoc:          startSoc,
 		ChargingRateKw:      connector.PowerKw,
 		EstimatedCompletion: "Calculating...",
 		SessionType:         sessionType,
@@ -321,16 +308,6 @@ func StopSession(c *gin.Context) {
 	}
 	creditsEarned = math.Round(creditsEarned*100) / 100
 
-	// Estimate final SOC (charging: add SOC)
-	finalSoc := session.StartSoc
-	if session.Vehicle != nil && session.Vehicle.BatteryCapacityKwh > 0 {
-		socGain := int((kwh / session.Vehicle.BatteryCapacityKwh) * 100)
-		finalSoc = session.StartSoc + socGain
-		if finalSoc > 100 {
-			finalSoc = 100
-		}
-	}
-
 	database.DB.Model(&session).Updates(map[string]interface{}{
 		"status":          "completed",
 		"end_time":        now,
@@ -338,7 +315,6 @@ func StopSession(c *gin.Context) {
 		"total_cost":      totalCost,
 		"carbon_saved_kg": carbonSaved,
 		"credits_earned":  creditsEarned,
-		"current_soc":     finalSoc,
 	})
 
 	// Award energy credits and update sustainability score
@@ -358,20 +334,18 @@ func StopSession(c *gin.Context) {
 	c.JSON(http.StatusOK, ToSessionDetailResponse(&session))
 }
 
-// UpdateSession godoc
-// @Summary Start/update a session
-// @Description Update mutable fields of a session (currently status only). Use /sessions/{id}/stop for lifecycle completion.
+// StartSession godoc
+// @Summary Start a session
+// @Description Start a session by setting status to "active" and updating start_time. Use /sessions/{id}/stop for lifecycle completion.
 // @Tags sessions
-// @Accept json
 // @Produce json
 // @Param id path string true "Session ID"
-// @Param session body UpdateSessionRequest true "Session fields to update"
 // @Success 200 {object} handlers.SessionDetailResponse
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /sessions/{id}/start [patch]
-func UpdateSession(c *gin.Context) {
+func StartSessionByID(c *gin.Context) {
 	id := c.Param("id")
 
 	var session models.Session
@@ -384,20 +358,19 @@ func UpdateSession(c *gin.Context) {
 		return
 	}
 
-	var req UpdateSessionRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	if session.Status == "active" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Session is already active"})
 		return
 	}
 
-	updates := map[string]interface{}{}
-	if req.Status != nil {
-		updates["status"] = *req.Status
+	if session.Status == "completed" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Session is already completed"})
+		return
 	}
 
-	if len(updates) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "no fields to update"})
-		return
+	updates := map[string]interface{}{
+		"status":     "active",
+		"start_time": time.Now(),
 	}
 
 	if err := database.DB.Model(&session).Updates(updates).Error; err != nil {
