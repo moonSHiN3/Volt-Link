@@ -336,8 +336,8 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
                         <span className="font-display tabular-nums">{city.charging}</span>
                       </span>
                       {city.critical > 0 && (
-                        <span className="flex items-center gap-1.5 text-red-400 text-sm">
-                          <span className="w-6 h-6 rounded-full bg-red-400/15 flex items-center justify-center shrink-0">
+                        <span className="flex items-center gap-1.5 text-red-500 text-sm">
+                          <span className="w-6 h-6 rounded-full bg-red-500/15 flex items-center justify-center shrink-0">
                             <PhBatteryWarning weight="duotone" className="w-3.5 h-3.5" />
                           </span>
                           <span className="font-display tabular-nums">{city.critical}</span>
