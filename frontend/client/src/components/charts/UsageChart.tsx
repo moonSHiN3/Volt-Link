@@ -1,9 +1,9 @@
 import { useEffect, useRef, useMemo, useState } from "react";
 import { BarChart } from "@tremor/react";
-import { createChartTooltip } from "@/components/ui/data-tooltip";
 import gsap from "gsap";
 import type { UsageDataPoint } from "@/shared/types";
 import { cn } from "@/lib/utils";
+import { Sun, Wind } from "@phosphor-icons/react";
 
 const TIME_OPTIONS = [
   { value: "7d", label: "7D" },
@@ -76,14 +76,20 @@ function EnergyTooltip({ payload, active, label }: any) {
               </div>
               <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{renewable.value} kWh</span>
             </div>
-            <div className="ml-[18px] mt-1 space-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs vdt-muted font-heading">Solar</span>
-                <span className="text-xs vdt-value font-heading tabular-nums">{solar} kWh</span>
+            <div className="ml-[18px] mt-1.5 space-y-1">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-sm vdt-muted font-heading">Solar</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">{solar} kWh</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs vdt-muted font-heading">Wind</span>
-                <span className="text-xs vdt-value font-heading tabular-nums">{wind} kWh</span>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="text-sm vdt-muted font-heading">Wind</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">{wind} kWh</span>
               </div>
             </div>
           </div>
@@ -91,7 +97,7 @@ function EnergyTooltip({ payload, active, label }: any) {
         {nonRenewable && (
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" />
               <span className="text-sm vdt-muted font-heading">Non-Renewable</span>
             </div>
             <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{nonRenewable.value} kWh</span>
@@ -153,7 +159,7 @@ export function UsageChart({ data }: UsageChartProps) {
           data={chartData}
           index="hour"
           categories={["Renewable", "Non-Renewable"]}
-          colors={["emerald", "slate"]}
+          colors={["emerald", "cyan"]}
           valueFormatter={(v) => `${v} kWh`}
           showAnimation={true}
           customTooltip={EnergyTooltip}
