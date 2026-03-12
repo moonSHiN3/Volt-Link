@@ -22,6 +22,7 @@ import {
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
   Table,
@@ -315,40 +316,78 @@ export default function CPODashboard() {
 
       <section className="mb-10">
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
-          <SummaryStatCard
-            label="Online Stations"
-            value={`${stationOverview.totalStations - stationOverview.offlineStations}/${stationOverview.totalStations}`}
-            icon={<Gauge weight="duotone" className="w-5 h-5" />}
-            tooltip="Stations currently online and operational out of total stations"
-            onClick={() => navigate("/stations?status=online")}
-            testId="metric-online-stations"
-          />
-          <SummaryStatCard
-            label="Active Chargers"
-            value={String(stationOverview.activeChargers)}
-            icon={<PlugCharging weight="duotone" className="w-5 h-5" />}
-            tooltip="Charger points currently online and available for use"
-            onClick={() => navigate("/stations?status=online")}
-            testId="metric-active-chargers"
-          />
-          <SummaryStatCard
-            label="Avg Utilization"
-            value={`${stationOverview.avgUtilization}%`}
-            icon={<ChartLineUp weight="duotone" className="w-5 h-5" />}
-            tooltip="Average usage rate across all charger points in the network"
-            onClick={() => navigate("/stations")}
-            testId="metric-avg-utilization"
-          />
-          <SummaryStatCard
-            label="Offline Stations"
-            value={String(stationOverview.offlineStations)}
-            icon={<WarningCircle weight="duotone" className="w-5 h-5" />}
-            variant="warning"
-            tooltip="Stations currently offline or undergoing maintenance"
-            onClick={() => navigate("/stations?status=offline")}
-            testId="metric-offline-stations"
-          />
+        <div className="status-cards-grid mb-6">
+          <div className="status-card-gradient variant-success" data-testid="card-status-online">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Online Stations</div>
+              <div className="status-icon-minimal">
+                <Gauge className="w-5 h-5" weight="duotone" />
+              </div>
+            </div>
+            <div className="status-value" data-testid="text-online-stations">{stationOverview.totalStations - stationOverview.offlineStations}/{stationOverview.totalStations}</div>
+            <Button
+              variant="link"
+              onClick={() => navigate("/stations?status=online")}
+              className="status-action p-0 h-auto no-underline justify-start"
+              data-testid="link-view-online-stations"
+            >
+              View →
+            </Button>
+          </div>
+
+          <div className="status-card-gradient variant-success" data-testid="card-status-chargers">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Active Chargers</div>
+              <div className="status-icon-minimal">
+                <PlugCharging className="w-5 h-5" weight="duotone" />
+              </div>
+            </div>
+            <div className="status-value" data-testid="text-active-chargers">{stationOverview.activeChargers}</div>
+            <Button
+              variant="link"
+              onClick={() => navigate("/stations?status=online")}
+              className="status-action p-0 h-auto no-underline justify-start"
+              data-testid="link-view-active-chargers"
+            >
+              View →
+            </Button>
+          </div>
+
+          <div className="status-card-gradient variant-neutral" data-testid="card-status-utilization">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Avg. Utilization</div>
+              <div className="status-icon-minimal">
+                <ChartLineUp className="w-5 h-5" weight="duotone" />
+              </div>
+            </div>
+            <div className="status-value" data-testid="text-avg-utilization">{stationOverview.avgUtilization}%</div>
+            <Button
+              variant="link"
+              onClick={() => navigate("/stations")}
+              className="status-action p-0 h-auto no-underline justify-start"
+              data-testid="link-view-utilization"
+            >
+              View →
+            </Button>
+          </div>
+
+          <div className="status-card-gradient variant-critical" data-testid="card-status-offline">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Offline Stations</div>
+              <div className="status-icon-minimal">
+                <WarningCircle className="w-5 h-5" weight="duotone" />
+              </div>
+            </div>
+            <div className="status-value" data-testid="text-offline-stations">{stationOverview.offlineStations}</div>
+            <Button
+              variant="link"
+              onClick={() => navigate("/stations?status=offline")}
+              className="status-action p-0 h-auto no-underline justify-start"
+              data-testid="link-view-offline-stations"
+            >
+              View →
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
