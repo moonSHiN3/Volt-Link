@@ -66,7 +66,7 @@ const discomInsightNav = [
 ];
 
 const cpoMainNav = [
-  { title: "Station Status", url: "/", icon: SquaresFour },
+  { title: "Station Status", url: "/", icon: Gauge },
   { title: "Stations", url: "/stations", icon: MapPin },
 ];
 
