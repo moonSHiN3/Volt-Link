@@ -15,17 +15,37 @@ type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 
 const RANGE_MULTIPLIERS: Record<TimeRange, number> = { "7d": 1, "30d": 3.8, "90d": 11.5 };
 
-function generateUsageData(baseData: UsageDataPoint[], range: TimeRange): UsageDataPoint[] {
+interface EnergySourceData {
+  hour: string;
+  Solar: number;
+  Wind: number;
+  "Non-Renewable": number;
+}
+
+function generateEnergySourceData(baseData: UsageDataPoint[], range: TimeRange): EnergySourceData[] {
   if (baseData.length === 0) return [];
   const multiplier = RANGE_MULTIPLIERS[range];
   const seed = range === "7d" ? 0 : range === "30d" ? 17 : 41;
 
   return baseData.map((point, i) => {
     const variance = 0.85 + ((i * 13 + seed) % 30) / 100;
+    const totalKwh = Math.round(point.kwh * multiplier * variance);
+
+    const hourNum = parseInt(point.hour) || i;
+    const isSunny = hourNum >= 6 && hourNum <= 18;
+    const solarPct = isSunny ? 0.25 + ((i * 11 + seed) % 15) / 100 : 0.05 + ((i * 3 + seed) % 5) / 100;
+    const windPct = 0.12 + ((i * 7 + seed) % 12) / 100;
+    const renewablePct = Math.min(solarPct + windPct, 0.55);
+
+    const solar = Math.round(totalKwh * solarPct);
+    const wind = Math.round(totalKwh * windPct);
+    const nonRenewable = Math.max(totalKwh - solar - wind, 0);
+
     return {
-      ...point,
-      kwh: Math.round(point.kwh * multiplier * variance),
-      vehicles: Math.round(point.vehicles * (0.9 + ((i * 7 + seed) % 20) / 100)),
+      hour: point.hour,
+      Solar: solar,
+      Wind: wind,
+      "Non-Renewable": nonRenewable,
     };
   });
 }
@@ -37,10 +57,13 @@ interface UsageChartProps {
 export function UsageChart({ data }: UsageChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>("7d");
-  const tooltip = useMemo(() => createChartTooltip((v) => `${v} kWh`, ["cyan"]), []);
+  const tooltip = useMemo(
+    () => createChartTooltip((v) => `${v} kWh`, ["emerald", "cyan", "slate"]),
+    []
+  );
 
   const chartData = useMemo(
-    () => generateUsageData(data, timeRange),
+    () => generateEnergySourceData(data, timeRange),
     [data, timeRange]
   );
 
@@ -60,7 +83,7 @@ export function UsageChart({ data }: UsageChartProps) {
         <div>
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Energy Usage Pattern</h3>
           <p className="text-sm text-muted-foreground mt-2 font-heading">
-            Hourly consumption profile for off-peak shift planning
+            Renewable vs non-renewable energy consumption by hour
           </p>
         </div>
         <div className="flex items-center gap-1" data-testid="filter-usage-timerange">
@@ -81,10 +104,11 @@ export function UsageChart({ data }: UsageChartProps) {
           className="h-full"
           data={chartData}
           index="hour"
-          categories={["kwh"]}
-          colors={["cyan"]}
+          categories={["Solar", "Wind", "Non-Renewable"]}
+          colors={["emerald", "cyan", "slate"]}
           valueFormatter={(v) => `${v} kWh`}
           showAnimation={true}
+          stack={true}
           customTooltip={tooltip}
         />
       </div>

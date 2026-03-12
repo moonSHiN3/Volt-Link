@@ -158,6 +158,9 @@ export interface UsageDataPoint {
   hour: string;
   kwh: number;
   vehicles: number;
+  solar?: number;
+  wind?: number;
+  nonRenewable?: number;
 }
 
 export interface Alert {
