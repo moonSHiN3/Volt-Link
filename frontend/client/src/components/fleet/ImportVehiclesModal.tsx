@@ -207,7 +207,12 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
     handleOpenChange(false);
 
     toast({
-      title: `${totalImported} imported`,
+      title: (
+        <span className="flex items-center gap-2 text-eco-green-400 font-semibold">
+          <PhCheckCircle weight="duotone" className="w-5 h-5" />
+          {totalImported} imported
+        </span>
+      ),
       description: totalFailed > 0
         ? `${totalFailed} vehicle${totalFailed !== 1 ? "s" : ""} failed to import.`
         : `${totalImported} vehicle${totalImported !== 1 ? "s" : ""} added to your fleet.`,
