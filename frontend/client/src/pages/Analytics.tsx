@@ -108,7 +108,7 @@ export default function Analytics() {
               testId="metric-carbon-offset"
             />
             <SummaryStatCard
-              label="Weekly Cost"
+              label="Weekly Charging Cost"
               value={`₹${(totalWeeklyCost / 1000).toFixed(1)}K`}
               icon={<CurrencyInr weight="duotone" className="w-5 h-5" />}
               testId="metric-weekly-cost"
