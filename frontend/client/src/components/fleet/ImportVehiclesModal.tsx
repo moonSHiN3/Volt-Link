@@ -209,8 +209,8 @@ export function ImportVehiclesModal({ open, onOpenChange }: ImportVehiclesModalP
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[560px] p-0 gap-0" data-testid="modal-import-vehicles">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
-          <DialogTitle className="flex items-center gap-2 text-base font-semibold font-heading">
-            <PhUpload weight="duotone" className="w-5 h-5 text-eco-green-500" />
+          <PhUpload weight="duotone" className="w-8 h-8 text-muted-foreground mb-3" />
+          <DialogTitle className="text-base font-semibold font-heading">
             Import Vehicles
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground mt-2">
