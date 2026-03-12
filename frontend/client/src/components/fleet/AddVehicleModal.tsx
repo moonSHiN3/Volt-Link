@@ -63,6 +63,9 @@ function FieldLabel({ children, required }: { children: React.ReactNode; require
   );
 }
 
+const fieldClass =
+  "w-full h-10 px-3 rounded-md text-sm outline-none transition-all bg-[rgba(242,245,247,0.06)] text-[#E5EAED] border border-[rgba(242,245,247,0.08)] placeholder:text-[#7A8D9A] focus:bg-[rgba(242,245,247,0.1)] focus:border-[rgba(4,234,170,0.4)] focus:shadow-[0_0_0_3px_rgba(4,234,170,0.08)]";
+
 function FieldInput({
   value,
   onChange,
@@ -82,7 +85,7 @@ function FieldInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="search-input w-full h-10 text-sm"
+      className={fieldClass}
       data-testid={testId}
     />
   );
@@ -109,8 +112,9 @@ function FieldSelect({
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
       className={cn(
-        "search-input w-full h-10 text-sm appearance-none cursor-pointer",
-        !value && "text-muted-foreground"
+        fieldClass,
+        "appearance-none cursor-pointer",
+        !value && "!text-[#7A8D9A]"
       )}
       data-testid={testId}
     >
