@@ -208,7 +208,7 @@ function LogTableRow({ log }: { log: DriverComplianceLog }) {
 
       <td className="p-4">
         {potentialLoss > 0 ? (
-          <span className="font-semibold text-sm tabular-nums text-volt-warning-red">
+          <span className="font-semibold text-sm tabular-nums text-red-500">
             ₹{potentialLoss.toFixed(2)}
           </span>
         ) : (

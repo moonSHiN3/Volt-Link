@@ -139,7 +139,7 @@ function App() {
                     <div className="flex items-center gap-3">
                       <Button variant="ghost" size="icon" className="relative rounded-xl" data-testid="button-notifications" aria-label="Notifications">
                         <Bell className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-volt-warning-red rounded-full" aria-label="New notifications available" />
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" aria-label="New notifications available" />
                       </Button>
                     </div>
                   </header>

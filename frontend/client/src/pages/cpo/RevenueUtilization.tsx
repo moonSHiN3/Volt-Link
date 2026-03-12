@@ -54,7 +54,7 @@ function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: Sta
         <div
           className={cn(
             "flex items-center gap-1 text-sm font-semibold",
-            trend > 0 ? "text-eco-green-500" : trend < 0 ? "text-volt-warning-red" : "text-muted-foreground"
+            trend > 0 ? "text-eco-green-500" : trend < 0 ? "text-red-500" : "text-muted-foreground"
           )}
         >
           {trend > 0 ? (

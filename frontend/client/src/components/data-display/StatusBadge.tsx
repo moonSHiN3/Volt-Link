@@ -26,7 +26,7 @@ const statusConfig: Record<StatusType, { label: string; className: string }> = {
   },
   peak: {
     label: "Peak",
-    className: "bg-volt-warning-red/15 text-volt-warning-red dark:bg-volt-warning-red/20 dark:text-volt-warning-red border-transparent",
+    className: "bg-red-500/10 text-red-500 dark:bg-red-500/10 dark:text-red-500 border-transparent",
   },
   "off-peak": {
     label: "Off-Peak",
@@ -56,7 +56,7 @@ export function StatusBadge({ status, className, testId }: StatusBadgeProps) {
           status === "idle" && "bg-muted-foreground",
           status === "completed" && "bg-muted-foreground",
           status === "maintenance" && "bg-volt-warning",
-          status === "peak" && "bg-volt-warning-red",
+          status === "peak" && "bg-red-500",
           status === "off-peak" && "bg-eco-green-500"
         )}
       />

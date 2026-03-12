@@ -114,7 +114,7 @@ export default function DiscomRates() {
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-right font-medium">₹{row.base_price_per_kwh?.toFixed(2)}</TableCell>
-                                            <TableCell className="text-right text-volt-warning-red font-bold">
+                                            <TableCell className="text-right text-red-500 font-bold">
                                                 {row.peak_price_per_kwh ? `₹${row.peak_price_per_kwh.toFixed(2)}` : "-"}
                                             </TableCell>
                                             <TableCell className="text-center text-muted-foreground">
@@ -142,9 +142,9 @@ export default function DiscomRates() {
                 ))}
             </div>
 
-            <Card className="bg-volt-warning-red/10 border-volt-warning-red/20">
+            <Card className="bg-red-500/10 border-red-500/20">
                 <CardContent className="flex items-center gap-4 p-4 text-sm">
-                    <ShieldAlert className="h-8 w-8 text-volt-warning-red shrink-0" />
+                    <ShieldAlert className="h-8 w-8 text-red-500 shrink-0" />
                     <p className="text-muted-foreground">
                         <strong className="text-foreground">Notice:</strong> Individual source pricing directly models CPO consumption and drives automated ToD (Time-of-Day) rates exposed across your mapped zones.
                     </p>

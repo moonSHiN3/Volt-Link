@@ -82,7 +82,7 @@ function getStatusBadge(vehicle: Vehicle) {
 }
 
 const badgeStyles = {
-  critical: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20",
+  critical: "bg-red-500/10 text-red-500 border-red-500/25",
   low: "bg-volt-warning/15 text-volt-warning border-volt-warning/20",
   healthy: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
 };

@@ -53,13 +53,13 @@ const BOOKING_OPTIONS: { value: BookingFilter; label: string }[] = [
 const STATUS_STYLES: Record<string, string> = {
   active: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
   idle: "bg-muted text-muted-foreground border-transparent",
-  error: "bg-volt-warning-red/15 text-volt-warning-red border-transparent",
+  error: "bg-red-500/10 text-red-500 border-transparent",
 };
 
 const HEALTH_STYLES: Record<string, string> = {
   Good: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
   Warning: "bg-yellow-500/15 text-yellow-500 border-transparent",
-  Critical: "bg-volt-warning-red/15 text-volt-warning-red border-transparent",
+  Critical: "bg-red-500/10 text-red-500 border-transparent",
 };
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString("en-IN")}`;

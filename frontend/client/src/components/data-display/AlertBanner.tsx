@@ -11,8 +11,8 @@ interface AlertBannerProps {
 const alertStyles = {
   critical: {
     container: "alert-critical animate-pulse-border",
-    icon: "text-volt-warning-red",
-    titleColor: "text-volt-warning-red",
+    icon: "text-red-500",
+    titleColor: "text-red-500",
     IconComponent: XCircle,
   },
   warning: {

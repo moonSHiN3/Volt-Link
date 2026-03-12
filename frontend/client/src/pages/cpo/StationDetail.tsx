@@ -106,7 +106,7 @@ const statusConfig = {
   },
   offline: {
     label: "Offline",
-    badgeClass: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/30",
+    badgeClass: "bg-red-500/10 text-red-500 border-red-500/25",
   },
   maintenance: {
     label: "Maintenance",
@@ -142,9 +142,9 @@ function ChargingPointCard({ connector }: { connector: StationConnector }) {
     offline: {
       Icon: WarningCircle,
       label: "Offline",
-      color: "text-volt-warning-red",
-      bgColor: "bg-volt-warning-red/15",
-      borderColor: "border-volt-warning-red/30",
+      color: "text-red-500",
+      bgColor: "bg-red-500/10",
+      borderColor: "border-red-500/25",
     },
   };
 

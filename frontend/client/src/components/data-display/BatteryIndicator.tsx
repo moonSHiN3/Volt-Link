@@ -14,7 +14,7 @@ export function BatteryIndicator({
   className,
 }: BatteryIndicatorProps) {
   const getColor = () => {
-    if (soc <= 20) return "bg-volt-warning-red";
+    if (soc <= 20) return "bg-red-500";
     if (soc <= 40) return "bg-volt-warning";
     if (soc <= 70) return "bg-eco-green-500";
     return "bg-eco-green-500";
@@ -53,7 +53,7 @@ export function BatteryIndicator({
         <span
           className={cn(
             "text-xs font-display font-medium tabular-nums",
-            soc <= 20 ? "text-volt-warning-red" : "text-muted-foreground"
+            soc <= 20 ? "text-red-500" : "text-muted-foreground"
           )}
         >
           {soc}%

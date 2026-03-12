@@ -38,7 +38,7 @@ const ITEMS_PER_PAGE = 20;
 
 const statusBadgeConfig: Record<string, { label: string; className: string }> = {
   online: { label: 'Online', className: 'bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20' },
-  offline: { label: 'Offline', className: 'bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20' },
+  offline: { label: 'Offline', className: 'bg-red-500/10 text-red-500 border-red-500/25' },
   maintenance: { label: 'Maintenance', className: 'bg-volt-warning/15 text-volt-warning border-volt-warning/20' },
 };
 
@@ -122,7 +122,7 @@ const TYPE_FILTER_OPTIONS: { value: string; label: string }[] = [
 function getRatingColor(rating: number): string {
   if (rating >= 4.0) return 'text-eco-green-500';
   if (rating >= 3.0) return 'text-volt-warning';
-  return 'text-volt-warning-red';
+  return 'text-red-500';
 }
 
 function getRatingColorHex(rating: number): string {

@@ -198,14 +198,14 @@ export default function Dashboard() {
             {lowBatteryVehicles.length > 0 && (
               <Card className="p-6 rounded-lg">
                 <div className="flex items-center gap-2.5 mb-5">
-                  <Battery weight="duotone" className="w-4 h-4 text-volt-warning-red" />
+                  <Battery weight="duotone" className="w-4 h-4 text-red-500" />
                   <h2 className="text-xl !font-bold">Low Battery</h2>
                 </div>
                 <div className="space-y-3">
                   {lowBatteryVehicles.map((v) => (
                     <div
                       key={v.id}
-                      className="flex items-center justify-between gap-2 p-4 rounded-lg bg-volt-warning-red/5 border border-volt-warning-red/10"
+                      className="flex items-center justify-between gap-2 p-4 rounded-lg bg-red-500/5 border border-red-500/10"
                       data-testid={`low-battery-${v.id}`}
                     >
                       <div>

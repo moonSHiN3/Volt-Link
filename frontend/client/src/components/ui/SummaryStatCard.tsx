@@ -37,7 +37,7 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
         {icon && (
           <div className={cn(
             "status-icon-minimal",
-            variant === 'warning' ? "bg-volt-warning-red/15 text-volt-warning-red" : "bg-muted/50 text-muted-foreground"
+            variant === 'warning' ? "bg-red-500/10 text-red-500" : "bg-muted/50 text-muted-foreground"
           )}>
             {icon}
           </div>
@@ -45,7 +45,7 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
       </div>
       <div className={cn(
         "text-3xl font-bold font-display tabular-nums",
-        variant === 'warning' && "text-volt-warning-red"
+        variant === 'warning' && "text-red-500"
       )}>
         {value}
         {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}

@@ -64,7 +64,7 @@ function PricingCard({
         <div className="text-2xl font-bold font-display tabular-nums">₹{newPrice.toFixed(2)}</div>
         <div className="text-sm text-muted-foreground line-through font-display tabular-nums">₹{oldPrice.toFixed(2)}</div>
       </div>
-      <div className={cn("text-sm font-semibold", isIncrease ? "text-volt-warning-red" : "text-eco-green-500")}>
+      <div className={cn("text-sm font-semibold", isIncrease ? "text-red-500" : "text-eco-green-500")}>
         {isIncrease ? <TrendingUp className="w-3 h-3 inline mr-1" /> : <TrendingDown className="w-3 h-3 inline mr-1" />}
         {isIncrease ? "+" : ""}
         {change.toFixed(1)}% change

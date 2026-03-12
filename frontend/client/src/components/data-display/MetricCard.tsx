@@ -70,9 +70,9 @@ export function MetricCard({
       <div className="flex items-center gap-2.5 mb-4">
         <div className={cn(
           "w-8 h-8 rounded-lg flex items-center justify-center",
-          variant === "warning" ? "bg-volt-warning-red/10" : "bg-muted"
+          variant === "warning" ? "bg-red-500/10" : "bg-muted"
         )}>
-          <Icon className={cn("w-4 h-4", variant === "warning" ? "text-volt-warning-red" : iconColor)} weight="duotone" />
+          <Icon className={cn("w-4 h-4", variant === "warning" ? "text-red-500" : iconColor)} weight="duotone" />
         </div>
         <span className="text-micro font-semibold uppercase tracking-[0.15em] text-muted-foreground">
           {title}
@@ -83,7 +83,7 @@ export function MetricCard({
           ref={valueRef}
           className={cn(
             "text-3xl font-bold tracking-tight block",
-            variant === "warning" && "text-volt-warning-red"
+            variant === "warning" && "text-red-500"
           )}
           data-testid={testId ? `${testId}-value` : undefined}
         >
@@ -93,7 +93,7 @@ export function MetricCard({
           <span
             className={cn(
               "text-sm font-medium",
-              trend.value >= 0 ? "text-eco-green-500" : "text-volt-warning-red"
+              trend.value >= 0 ? "text-eco-green-500" : "text-red-500"
             )}
           >
             {trend.value >= 0 ? "+" : ""}

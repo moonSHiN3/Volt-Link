@@ -47,7 +47,7 @@ const driverStatusConfig: Record<string, { label: string; className: string }> =
 function getRatingColor(rating: number): string {
   if (rating >= 4.0) return "text-eco-green-500";
   if (rating >= 3.0) return "text-volt-warning";
-  return "text-volt-warning-red";
+  return "text-red-500";
 }
 
 function getRatingColorHex(rating: number): string {

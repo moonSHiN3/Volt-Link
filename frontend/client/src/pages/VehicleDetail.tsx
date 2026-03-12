@@ -38,9 +38,9 @@ type TabType = "details" | "maintenance" | "logs" | "documents";
 function getBatteryColors(status: ExtendedVehicle["battery"]["status"]) {
   if (status === "critical") {
     return {
-      value: "text-volt-warning-red",
-      bar: "from-volt-warning-red to-volt-warning",
-      badge: "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/30",
+      value: "text-red-500",
+      bar: "from-red-500 to-volt-warning",
+      badge: "bg-red-500/10 text-red-500 border-red-500/25",
       label: "CRITICAL",
     };
   }
@@ -61,7 +61,7 @@ function getBatteryColors(status: ExtendedVehicle["battery"]["status"]) {
 }
 
 function getBadgeStyles(status: ExtendedVehicle["battery"]["status"]) {
-  if (status === "critical") return "bg-volt-warning-red/15 text-volt-warning-red border-volt-warning-red/20";
+  if (status === "critical") return "bg-red-500/10 text-red-500 border-red-500/25";
   if (status === "low") return "bg-volt-warning/15 text-volt-warning border-volt-warning/20";
   return "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20";
 }
@@ -127,7 +127,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
         <div
           className={cn(
             "flex items-center gap-1 text-sm font-semibold",
-            comparison > 0 ? "text-eco-green-500" : comparison < 0 ? "text-volt-warning-red" : "text-muted-foreground"
+            comparison > 0 ? "text-eco-green-500" : comparison < 0 ? "text-red-500" : "text-muted-foreground"
           )}
         >
           {comparison > 0 ? (
@@ -152,7 +152,7 @@ function StatCard({ label, value, comparison, comparisonLabel, badge, subtitle }
               ? "bg-eco-green-500/15 text-eco-green-500"
               : badge.color === "orange"
                 ? "bg-volt-warning/15 text-volt-warning"
-                : "bg-volt-warning-red/15 text-volt-warning-red"
+                : "bg-red-500/10 text-red-500"
           )}
         >
           {badge.text}

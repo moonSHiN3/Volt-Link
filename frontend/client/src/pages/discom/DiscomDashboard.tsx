@@ -167,10 +167,10 @@ export default function DiscomDashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-volt-warning-red/50 transition-colors">
+                <Card className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-red-500/25 transition-colors">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Consumption</CardTitle>
-                        <Activity className="h-4 w-4 text-volt-warning-red" />
+                        <Activity className="h-4 w-4 text-red-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold font-display tabular-nums">{dashboardData?.total_consumption_kw?.toFixed(2) || "0.00"} kW</div>
