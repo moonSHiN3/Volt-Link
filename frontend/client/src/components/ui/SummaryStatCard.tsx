@@ -23,8 +23,8 @@ interface SummaryStatCardProps {
 }
 
 export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, invertColor = false, testId, variant = 'default' }: SummaryStatCardProps) {
-  const rawPositive = comparison ? comparison.percent >= 0 : true;
-  const isPositive = invertColor ? !rawPositive : rawPositive;
+  const isUp = comparison ? comparison.percent >= 0 : true;
+  const isGood = invertColor ? !isUp : isUp;
   const showComparison = comparison !== undefined && comparison !== null;
 
   return (
@@ -56,12 +56,12 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
         <div>
           {showComparison && (
             <div className="flex items-center gap-1.5">
-              {isPositive ? (
-                <PhArrowUp weight="duotone" className="w-4 h-4 text-eco-green-500" />
+              {isUp ? (
+                <PhArrowUp weight="duotone" className={cn("w-4 h-4", isGood ? "text-eco-green-500" : "text-volt-warning")} />
               ) : (
-                <PhArrowDown weight="duotone" className="w-4 h-4 text-volt-warning" />
+                <PhArrowDown weight="duotone" className={cn("w-4 h-4", isGood ? "text-eco-green-500" : "text-volt-warning")} />
               )}
-              <span className={cn("text-sm font-heading font-semibold", isPositive ? "text-eco-green-500" : "text-volt-warning")}>
+              <span className={cn("text-sm font-heading font-semibold", isGood ? "text-eco-green-500" : "text-volt-warning")}>
                 {Math.abs(comparison.percent).toFixed(0)}%
               </span>
               <span className="text-sm text-muted-foreground font-heading">
