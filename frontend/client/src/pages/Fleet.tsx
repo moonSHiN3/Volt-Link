@@ -564,7 +564,7 @@ export default function Fleet() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <input
                 type="search"
-                placeholder="Search by Number Plate or Zone..."
+                placeholder="Search by Number Plate or Driver"
                 className="search-input w-full h-10 text-sm"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
