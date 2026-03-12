@@ -16,7 +16,6 @@ import {
   TrendUp,
   ArrowsDownUp,
   Leaf,
-  SealCheck,
   CalendarBlank,
 } from "@phosphor-icons/react";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
@@ -300,12 +299,6 @@ export default function CPODashboard() {
             <Clock weight="duotone" className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-heading text-foreground">
               {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
-            <SealCheck weight="duotone" className="w-4 h-4 text-eco-green-500" />
-            <span className="text-sm font-heading text-foreground">
-              Uptime {stationOverview.uptimePercent}%
             </span>
           </div>
         </div>
