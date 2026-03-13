@@ -24,8 +24,14 @@ const TIME_OPTIONS = [
 type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 const DAY_COUNTS: Record<TimeRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
-const BAR_COLORS = ["emerald", "cyan", "teal", "amber", "slate"] as const;
-const OTHERS_COLOR = "slate";
+const BAR_COLORS = [
+  "bg-emerald-500",
+  "bg-cyan-500",
+  "bg-teal-500",
+  "bg-amber-500",
+  "bg-slate-500",
+] as const;
+const OTHERS_COLOR = "bg-slate-400";
 
 function deterministicRandom(seed: number) {
   const x = Math.sin(seed) * 10000;
