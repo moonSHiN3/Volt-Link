@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import {
   ArrowsClockwise,
   ChartLineUp,
@@ -11,6 +11,7 @@ import {
   Leaf,
   CalendarBlank,
   CaretDown,
+  Table as PhTable,
 } from "@phosphor-icons/react";
 import { AreaChart, DonutChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
@@ -33,52 +34,6 @@ const BOOKING_OPTIONS: { value: BookingTypeFilter; label: string }[] = [
   { value: "b2c", label: "Consumer (B2C)" },
 ];
 
-interface StatCardProps {
-  icon: typeof Lightning;
-  label: string;
-  value: string;
-  trend?: number;
-  trendLabel?: string;
-  subtitle?: string;
-}
-
-function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: StatCardProps) {
-  return (
-    <div className="card-with-corners p-6" data-testid={`stat-${label.toLowerCase().replace(/[\s.]+/g, "-")}`}>
-      <div className="corner-accents" />
-      <div className="flex items-start justify-between mb-4">
-        <div className="text-xs text-muted-foreground uppercase tracking-wide">{label}</div>
-        <div className="w-10 h-10 rounded-lg bg-muted/60 flex items-center justify-center">
-          <Icon className="w-5 h-5 text-muted-foreground" weight="duotone" />
-        </div>
-      </div>
-      <div className="text-3xl font-bold font-display tabular-nums mb-2">{value}</div>
-      {trend !== undefined && trendLabel && (
-        <div
-          className={cn(
-            "flex items-center gap-1 text-sm font-semibold",
-            trend > 0 ? "text-eco-green-500" : trend < 0 ? "text-red-500" : "text-muted-foreground"
-          )}
-        >
-          {trend > 0 ? (
-            <TrendingUp className="w-4 h-4" />
-          ) : trend < 0 ? (
-            <TrendingDown className="w-4 h-4" />
-          ) : (
-            <Minus className="w-4 h-4" />
-          )}
-          <span className="font-display tabular-nums">
-            {trend > 0 ? "+" : ""}
-            {trend}%
-          </span>
-          <span className="text-muted-foreground ml-1">{trendLabel}</span>
-        </div>
-      )}
-      {subtitle && <div className="text-sm text-muted-foreground">{subtitle}</div>}
-    </div>
-  );
-}
-
 export default function StationPerformance() {
   usePageEnter();
   const { data: stations = [] } = useChargingStations();
@@ -97,8 +52,6 @@ export default function StationPerformance() {
   }, [stations]);
 
   const filteredData = useMemo(() => {
-    // For the first backend-backed version we keep filtering client-side
-    // using the same semantics as the previous mock helpers.
     const base = analytics;
     if (!base) {
       return {
@@ -111,9 +64,6 @@ export default function StationPerformance() {
     if (dateRange === "today") {
       historical = historical.slice(0, 1);
     }
-
-    // Station-level and booking-type filters are not yet backed by
-    // station IDs, so we keep them no-op while preserving the hook API.
 
     return {
       trafficData: base.trafficData,
@@ -203,7 +153,7 @@ export default function StationPerformance() {
               <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
               <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
                 <div className="card-with-corners p-2">
-                  <div className="corner-accents" />
+                  <div className="corner-accents" aria-hidden="true" />
                   {DATE_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
@@ -242,7 +192,7 @@ export default function StationPerformance() {
               <div className="fixed inset-0 z-[999]" onClick={() => setShowStationMenu(false)} />
               <div className="absolute top-full left-0 right-0 mt-2 z-[1000] max-h-64 overflow-y-auto">
                 <div className="card-with-corners p-2">
-                  <div className="corner-accents" />
+                  <div className="corner-accents" aria-hidden="true" />
                   {stationNames.map((name) => (
                     <button
                       key={name}
@@ -281,7 +231,7 @@ export default function StationPerformance() {
               <div className="fixed inset-0 z-[999]" onClick={() => setShowBookingMenu(false)} />
               <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
                 <div className="card-with-corners p-2">
-                  <div className="corner-accents" />
+                  <div className="corner-accents" aria-hidden="true" />
                   {BOOKING_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
@@ -303,31 +253,45 @@ export default function StationPerformance() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <StatCard
-          icon={PhUsers}
+        <SummaryStatCard
           label="Total Sessions"
           value={stats.totalSessions.toLocaleString()}
-          trend={stats.sessionsTrend}
-          trendLabel="vs previous period"
+          icon={<PhUsers className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: stats.sessionsTrend, periodLabel: "vs previous period" }}
+          tooltip="Total charging sessions across all stations in the selected period"
+          testId="stat-total-sessions"
         />
-        <StatCard
-          icon={Lightning}
+        <SummaryStatCard
           label="Energy Dispensed"
-          value={`${stats.energyDispensed.toLocaleString()} kWh`}
-          trend={stats.energyTrend}
-          trendLabel="vs previous period"
+          value={stats.energyDispensed.toLocaleString()}
+          suffix="kWh"
+          icon={<Lightning className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: stats.energyTrend, periodLabel: "vs previous period" }}
+          tooltip="Total energy delivered to vehicles across the charging network"
+          testId="stat-energy-dispensed"
         />
-        <StatCard
-          icon={Leaf}
+        <SummaryStatCard
+          label="Avg. Utilization"
+          value={`${stats.avgUtilization}%`}
+          icon={<ChartLineUp className="w-5 h-5" weight="duotone" />}
+          subtitle="Across all stations"
+          tooltip="Average charger uptime percentage across all stations"
+          testId="stat-avg-utilization"
+        />
+        <SummaryStatCard
           label="Green Credits"
           value={stats.greenCredits.toLocaleString()}
-          subtitle={`Carbon offset (kg CO₂)`}
+          suffix="kg CO₂"
+          icon={<Leaf className="w-5 h-5" weight="duotone" />}
+          subtitle="Carbon offset"
+          tooltip="Total carbon emissions avoided through EV charging vs fossil fuel"
+          testId="stat-green-credits"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="card-with-corners p-6" data-testid="chart-traffic-inflow">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Real-Time Traffic Inflow</h3>
           <p className="text-sm text-muted-foreground mt-2 mb-6">Hourly session volume to identify congestion and idle periods</p>
           <AreaChart
@@ -343,9 +307,9 @@ export default function StationPerformance() {
         </div>
 
         <div className="card-with-corners p-6" data-testid="chart-booking-distribution">
-          <div className="corner-accents" />
+          <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Booking Distribution</h3>
-          <p className="text-sm text-muted-foreground mt-2 mb-6">Walk-in vs scheduled session ratio for capacity planning</p>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Fleet vs consumer booking split for capacity planning</p>
           <div className="h-64 flex items-center justify-center">
             <DonutChart
               className="h-[200px] w-[200px]"
@@ -354,7 +318,7 @@ export default function StationPerformance() {
               index="name"
               colors={["emerald", "cyan"]}
               showLabel={false}
-              customTooltip={createChartTooltip((v) => `${v} bookings`, ["emerald", "cyan"], undefined, { x: 40, y: -20 })}
+              customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"], undefined, { x: 40, y: -20 })}
             />
             <div className="space-y-4 flex-1">
               {pieData.map((item, idx) => (
@@ -372,45 +336,54 @@ export default function StationPerformance() {
       </div>
 
       <div className="card-with-corners mb-8" data-testid="table-historical-trends">
-        <div className="corner-accents" />
+        <div className="corner-accents" aria-hidden="true" />
         <div className="p-6 border-b border-border/30">
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Historical Trends</h3>
           <p className="text-sm text-muted-foreground mt-2">Weekly performance snapshot — sessions, energy, and utilization</p>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border/30">
-                <th className="text-left p-4 text-overline">Date</th>
-                <th className="text-right p-4 text-overline">Sessions</th>
-                <th className="text-right p-4 text-overline">Energy (kWh)</th>
-                <th className="text-right p-4 text-overline">Avg. Utilization</th>
-                <th className="text-right p-4 text-overline">Peak Hour</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredData.historicalTrends.map((trend, index) => (
-                <tr key={index} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                  <td className="p-4">
-                    <span className="text-sm font-semibold">{trend.date}</span>
-                  </td>
-                  <td className="p-4 text-right">
-                    <span className="font-semibold font-display tabular-nums">{trend.sessions}</span>
-                  </td>
-                  <td className="p-4 text-right">
-                    <span className="font-semibold font-display tabular-nums">{trend.energy.toFixed(1)}</span>
-                  </td>
-                  <td className="p-4 text-right">
-                    <span className="font-semibold font-display tabular-nums">{trend.utilization}%</span>
-                  </td>
-                  <td className="p-4 text-right">
-                    <span className="text-sm text-muted-foreground">{trend.peakHour}</span>
-                  </td>
+        {filteredData.historicalTrends.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border/30">
+                  <th className="text-left p-4 text-overline">Date</th>
+                  <th className="text-right p-4 text-overline">Sessions</th>
+                  <th className="text-right p-4 text-overline">Energy (kWh)</th>
+                  <th className="text-right p-4 text-overline">Avg. Utilization</th>
+                  <th className="text-right p-4 text-overline">Peak Hour</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {filteredData.historicalTrends.map((trend, index) => (
+                  <tr key={index} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
+                    <td className="p-4">
+                      <span className="text-sm font-semibold">{trend.date}</span>
+                    </td>
+                    <td className="p-4 text-right">
+                      <span className="font-semibold font-display tabular-nums">{trend.sessions}</span>
+                    </td>
+                    <td className="p-4 text-right">
+                      <span className="font-semibold font-display tabular-nums">{trend.energy.toFixed(1)}</span>
+                    </td>
+                    <td className="p-4 text-right">
+                      <span className="font-semibold font-display tabular-nums">{trend.utilization}%</span>
+                    </td>
+                    <td className="p-4 text-right">
+                      <span className="text-sm text-muted-foreground">{trend.peakHour}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+            <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center mb-4">
+              <PhTable className="w-6 h-6 text-muted-foreground" weight="duotone" />
+            </div>
+            <p className="text-sm text-muted-foreground">No historical data available for the selected filters</p>
+          </div>
+        )}
       </div>
 
     </div>

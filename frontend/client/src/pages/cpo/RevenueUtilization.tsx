@@ -3,7 +3,7 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import {
   ArrowsClockwise,
   ChartLineUp,
@@ -29,52 +29,6 @@ const DATE_OPTIONS: { value: DateRangeFilter; label: string }[] = [
   { value: "last-6-months", label: "Last 6 Months" },
   { value: "this-year", label: "This Year" },
 ];
-
-interface StatCardProps {
-  icon: typeof Lightning;
-  label: string;
-  value: string;
-  trend?: number;
-  trendLabel?: string;
-  subtitle?: string;
-}
-
-function StatCard({ icon: Icon, label, value, trend, trendLabel, subtitle }: StatCardProps) {
-  return (
-    <div className="card-with-corners p-6" data-testid={`stat-${label.toLowerCase().replace(/[\s.]+/g, "-")}`}>
-      <div className="corner-accents" aria-hidden="true" />
-      <div className="flex items-start justify-between mb-4">
-        <div className="text-xs text-muted-foreground uppercase tracking-wide">{label}</div>
-        <div className="w-10 h-10 rounded-lg bg-muted/60 flex items-center justify-center">
-          <Icon className="w-5 h-5 text-muted-foreground" weight="duotone" />
-        </div>
-      </div>
-      <div className="text-3xl font-bold font-display tabular-nums mb-2">{value}</div>
-      {trend !== undefined && trendLabel && (
-        <div
-          className={cn(
-            "flex items-center gap-1 text-sm font-semibold",
-            trend > 0 ? "text-eco-green-500" : trend < 0 ? "text-red-500" : "text-muted-foreground"
-          )}
-        >
-          {trend > 0 ? (
-            <TrendingUp className="w-4 h-4" />
-          ) : trend < 0 ? (
-            <TrendingDown className="w-4 h-4" />
-          ) : (
-            <Minus className="w-4 h-4" />
-          )}
-          <span className="font-display tabular-nums">
-            {trend > 0 ? "+" : ""}
-            {trend}%
-          </span>
-          <span className="text-muted-foreground ml-1">{trendLabel}</span>
-        </div>
-      )}
-      {subtitle && <div className="text-sm text-muted-foreground">{subtitle}</div>}
-    </div>
-  );
-}
 
 export default function RevenueUtilization() {
   usePageEnter();
@@ -283,31 +237,38 @@ export default function RevenueUtilization() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <StatCard
-          icon={CurrencyInr}
+        <SummaryStatCard
           label="Total Revenue"
           value={`₹${stats.totalRevenue.toLocaleString("en-IN")}`}
-          trend={stats.revenueTrend}
-          trendLabel="vs previous period"
+          icon={<CurrencyInr className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: stats.revenueTrend, periodLabel: "vs previous period" }}
+          tooltip="Total revenue earned across all charging stations"
+          testId="stat-total-revenue"
         />
-        <StatCard
-          icon={Pulse}
+        <SummaryStatCard
           label="Avg. Utilization"
           value={`${stats.avgUtilization}%`}
+          icon={<Pulse className="w-5 h-5" weight="duotone" />}
           subtitle="Across all stations"
+          tooltip="Average charger utilization rate across the network"
+          testId="stat-avg-utilization"
         />
-        <StatCard
-          icon={Lightning}
+        <SummaryStatCard
           label="Energy Sold"
-          value={`${stats.energySold.toLocaleString("en-IN")} kWh`}
-          trend={stats.energyTrend}
-          trendLabel="vs previous period"
+          value={stats.energySold.toLocaleString("en-IN")}
+          suffix="kWh"
+          icon={<Lightning className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: stats.energyTrend, periodLabel: "vs previous period" }}
+          tooltip="Total energy dispensed across all stations in the period"
+          testId="stat-energy-sold"
         />
-        <StatCard
-          icon={ChartLineUp}
+        <SummaryStatCard
           label="Avg. Rate"
           value={`₹${stats.avgRate}/kWh`}
+          icon={<ChartLineUp className="w-5 h-5" weight="duotone" />}
           subtitle="Weighted average"
+          tooltip="Weighted average charging rate per kWh across all sessions"
+          testId="stat-avg-rate"
         />
       </div>
 

@@ -15,6 +15,7 @@ interface SummaryStatCardProps {
   label: string;
   value: string;
   suffix?: string;
+  subtitle?: string;
   icon?: React.ReactNode;
   onClick?: () => void;
   comparison?: MetricComparison | null;
@@ -24,7 +25,7 @@ interface SummaryStatCardProps {
   variant?: 'default' | 'warning';
 }
 
-export function SummaryStatCard({ label, value, suffix, icon, onClick, comparison, invertColor = false, tooltip, testId, variant = 'default' }: SummaryStatCardProps) {
+export function SummaryStatCard({ label, value, suffix, subtitle, icon, onClick, comparison, invertColor = false, tooltip, testId, variant = 'default' }: SummaryStatCardProps) {
   const isUp = comparison ? comparison.percent >= 0 : true;
   const isGood = invertColor ? !isUp : isUp;
   const showComparison = comparison !== undefined && comparison !== null;
@@ -67,7 +68,7 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
       </div>
       <div className="mt-2 h-5 flex items-center justify-between">
         <div>
-          {showComparison && (
+          {showComparison ? (
             <div className="flex items-center gap-1.5">
               {isUp ? (
                 <PhArrowUp weight="duotone" className={cn("w-4 h-4", isGood ? "text-eco-green-500" : "text-volt-warning")} />
@@ -81,7 +82,9 @@ export function SummaryStatCard({ label, value, suffix, icon, onClick, compariso
                 {comparison.periodLabel}
               </span>
             </div>
-          )}
+          ) : subtitle ? (
+            <span className="text-sm text-muted-foreground font-heading">{subtitle}</span>
+          ) : null}
         </div>
         {onClick && (
           <ArrowRight weight="bold" className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
