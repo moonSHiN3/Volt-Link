@@ -118,7 +118,7 @@ function ActivitySortableHeader({ label, column, activeColumn, direction, onSort
   const isActive = activeColumn === column;
   return (
     <th
-      className="text-left p-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors group"
+      className="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors group"
       onClick={() => onSort(column)}
       data-testid={`sort-activity-${column}`}
     >
@@ -551,7 +551,7 @@ export default function CPODashboard() {
                         </div>
                       </td>
                       <td className="p-4">
-                        <Badge className={cn("text-sm", STATION_STATUS_STYLES[row.status])}>
+                        <Badge className={cn("text-xs", STATION_STATUS_STYLES[row.status])}>
                           {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
                         </Badge>
                       </td>
