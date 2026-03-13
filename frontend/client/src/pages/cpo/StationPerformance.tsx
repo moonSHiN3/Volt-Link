@@ -126,131 +126,109 @@ export default function StationPerformance() {
             Real-time traffic, booking analytics, and performance insights
           </p>
         </div>
-        <Button onClick={handleRefresh} disabled={isLoading} data-testid="button-refresh">
-          <ArrowsClockwise className={cn("w-4 h-4", isLoading && "animate-spin")} weight="bold" />
-          Refresh
-        </Button>
-      </header>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="relative">
-          <button
-            className="w-full search-input h-10 text-left flex items-center justify-between cursor-pointer"
-            onClick={() => {
-              closeAllMenus();
-              setShowDateMenu((v) => !v);
-            }}
-            data-testid="filter-date-range"
-          >
-            <span className="text-sm flex items-center gap-2">
-              <CalendarBlank className="w-4 h-4 text-muted-foreground" weight="duotone" />
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Button
+              variant="outline"
+              onClick={() => { closeAllMenus(); setShowDateMenu((v) => !v); }}
+              data-testid="filter-date-range"
+            >
+              <CalendarBlank className="w-4 h-4" weight="duotone" />
               {DATE_OPTIONS.find((o) => o.value === dateRange)?.label}
-            </span>
-            <CaretDown className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
-          </button>
-          {showDateMenu && (
-            <>
-              <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
-              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
-                <div className="card-with-corners p-2">
-                  <div className="corner-accents" aria-hidden="true" />
-                  {DATE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.value}
-                      className={cn("action-menu-item", dateRange === opt.value && "bg-muted")}
-                      onClick={() => {
-                        setDateRange(opt.value);
-                        setShowDateMenu(false);
-                      }}
-                      data-testid={`filter-date-${opt.value}`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+              <CaretDown className="w-3.5 h-3.5" weight="bold" />
+            </Button>
+            {showDateMenu && (
+              <>
+                <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
+                <div className="absolute top-full right-0 mt-2 z-[1000]">
+                  <div className="card-with-corners p-2 w-48">
+                    <div className="corner-accents" aria-hidden="true" />
+                    {DATE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        className={cn("action-menu-item", dateRange === opt.value && "bg-muted")}
+                        onClick={() => { setDateRange(opt.value); setShowDateMenu(false); }}
+                        data-testid={`filter-date-${opt.value}`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
 
-        <div className="relative">
-          <button
-            className="w-full search-input h-10 text-left flex items-center justify-between cursor-pointer"
-            onClick={() => {
-              closeAllMenus();
-              setShowStationMenu((v) => !v);
-            }}
-            data-testid="filter-station"
-          >
-            <span className="text-sm truncate">
-              {selectedStation === "all" ? "All Stations" : selectedStation}
-            </span>
-            <CaretDown className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
-          </button>
-          {showStationMenu && (
-            <>
-              <div className="fixed inset-0 z-[999]" onClick={() => setShowStationMenu(false)} />
-              <div className="absolute top-full left-0 right-0 mt-2 z-[1000] max-h-64 overflow-y-auto">
-                <div className="card-with-corners p-2">
-                  <div className="corner-accents" aria-hidden="true" />
-                  {stationNames.map((name) => (
-                    <button
-                      key={name}
-                      className={cn("action-menu-item", selectedStation === name && "bg-muted")}
-                      onClick={() => {
-                        setSelectedStation(name);
-                        setShowStationMenu(false);
-                      }}
-                      data-testid={`filter-station-${name === "all" ? "all" : name.replace(/\s+/g, "-").toLowerCase()}`}
-                    >
-                      {name === "all" ? "All Stations" : name}
-                    </button>
-                  ))}
+          <div className="relative">
+            <Button
+              variant="outline"
+              onClick={() => { closeAllMenus(); setShowStationMenu((v) => !v); }}
+              data-testid="filter-station"
+            >
+              <span className="max-w-[160px] truncate">
+                {selectedStation === "all" ? "All Stations" : selectedStation}
+              </span>
+              <CaretDown className="w-3.5 h-3.5" weight="bold" />
+            </Button>
+            {showStationMenu && (
+              <>
+                <div className="fixed inset-0 z-[999]" onClick={() => setShowStationMenu(false)} />
+                <div className="absolute top-full right-0 mt-2 z-[1000] max-h-64 overflow-y-auto">
+                  <div className="card-with-corners p-2 w-56">
+                    <div className="corner-accents" aria-hidden="true" />
+                    {stationNames.map((name) => (
+                      <button
+                        key={name}
+                        className={cn("action-menu-item", selectedStation === name && "bg-muted")}
+                        onClick={() => { setSelectedStation(name); setShowStationMenu(false); }}
+                        data-testid={`filter-station-${name === "all" ? "all" : name.replace(/\s+/g, "-").toLowerCase()}`}
+                      >
+                        {name === "all" ? "All Stations" : name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
 
-        <div className="relative">
-          <button
-            className="w-full search-input h-10 text-left flex items-center justify-between cursor-pointer"
-            onClick={() => {
-              closeAllMenus();
-              setShowBookingMenu((v) => !v);
-            }}
-            data-testid="filter-booking-type"
-          >
-            <span className="text-sm">
+          <div className="relative">
+            <Button
+              variant="outline"
+              onClick={() => { closeAllMenus(); setShowBookingMenu((v) => !v); }}
+              data-testid="filter-booking-type"
+            >
               {BOOKING_OPTIONS.find((o) => o.value === bookingType)?.label}
-            </span>
-            <CaretDown className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
-          </button>
-          {showBookingMenu && (
-            <>
-              <div className="fixed inset-0 z-[999]" onClick={() => setShowBookingMenu(false)} />
-              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
-                <div className="card-with-corners p-2">
-                  <div className="corner-accents" aria-hidden="true" />
-                  {BOOKING_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.value}
-                      className={cn("action-menu-item", bookingType === opt.value && "bg-muted")}
-                      onClick={() => {
-                        setBookingType(opt.value);
-                        setShowBookingMenu(false);
-                      }}
-                      data-testid={`filter-booking-${opt.value}`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+              <CaretDown className="w-3.5 h-3.5" weight="bold" />
+            </Button>
+            {showBookingMenu && (
+              <>
+                <div className="fixed inset-0 z-[999]" onClick={() => setShowBookingMenu(false)} />
+                <div className="absolute top-full right-0 mt-2 z-[1000]">
+                  <div className="card-with-corners p-2 w-48">
+                    <div className="corner-accents" aria-hidden="true" />
+                    {BOOKING_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        className={cn("action-menu-item", bookingType === opt.value && "bg-muted")}
+                        onClick={() => { setBookingType(opt.value); setShowBookingMenu(false); }}
+                        data-testid={`filter-booking-${opt.value}`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
+
+          <Button onClick={handleRefresh} disabled={isLoading} data-testid="button-refresh">
+            <ArrowsClockwise className={cn("w-4 h-4", isLoading && "animate-spin")} weight="bold" />
+            Refresh
+          </Button>
         </div>
-      </div>
+      </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <SummaryStatCard
