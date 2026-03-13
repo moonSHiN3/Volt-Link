@@ -42,7 +42,7 @@ import { MapPin as PhMapPin } from "@phosphor-icons/react";
 type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days";
 type BookingFilter = "all" | "Fleet" | "B2C";
 type SortKey = "date" | "durationMins" | "energyKwh" | "revenue";
-type ActivitySortColumn = "station" | "city" | "status" | "sessions" | "utilization" | "revenue";
+type ActivitySortColumn = "station" | "city" | "status" | "chargersInUse" | "bookings" | "utilization" | "revenue";
 type ActivitySortDirection = "asc" | "desc";
 
 interface StationRow {
@@ -50,13 +50,17 @@ interface StationRow {
   name: string;
   city: string;
   status: "online" | "offline" | "maintenance";
-  activeSessions: number;
+  chargersInUse: number;
   totalChargers: number;
+  bookingsToday: number;
   utilization: number;
   revenueToday: number;
 }
 
-function buildStationRows(stations: ChargingStation[]): StationRow[] {
+function buildStationRows(
+  stations: ChargingStation[],
+  bookingCountsByStation: Record<string, number>,
+): StationRow[] {
   return stations.map((station, index) => {
     const total = station.totalChargers ?? 0;
     const available = station.availableChargers ?? 0;
@@ -71,8 +75,9 @@ function buildStationRows(stations: ChargingStation[]): StationRow[] {
       name: station.name,
       city: station.city || "Unknown",
       status,
-      activeSessions: occupied,
+      chargersInUse: occupied,
       totalChargers: total,
+      bookingsToday: (bookingCountsByStation && bookingCountsByStation[station.name]) || 0,
       utilization,
       revenueToday,
     };
@@ -92,7 +97,8 @@ function sortStationRows(items: StationRow[], column: ActivitySortColumn, direct
         cmp = order[a.status] - order[b.status];
         break;
       }
-      case "sessions": cmp = a.activeSessions - b.activeSessions; break;
+      case "chargersInUse": cmp = a.chargersInUse - b.chargersInUse; break;
+      case "bookings": cmp = a.bookingsToday - b.bookingsToday; break;
       case "utilization": cmp = a.utilization - b.utilization; break;
       case "revenue": cmp = a.revenueToday - b.revenueToday; break;
     }
@@ -205,7 +211,19 @@ export default function CPODashboard() {
     }
   };
 
-  const stationRows = useMemo(() => buildStationRows(stations), [stations]);
+  const bookingCountsByStation = useMemo(() => {
+    const records = analytics?.bookingRecords || [];
+    const refDate = getReferenceDate(records);
+    const counts: Record<string, number> = {};
+    for (const record of records) {
+      if (withinRange(record, "today", refDate)) {
+        counts[record.station] = (counts[record.station] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [analytics?.bookingRecords]);
+
+  const stationRows = useMemo(() => buildStationRows(stations, bookingCountsByStation), [stations, bookingCountsByStation]);
 
   const sortedStationRows = useMemo(() => {
     if (!activitySortColumn) return stationRows;
@@ -487,7 +505,8 @@ export default function CPODashboard() {
                     <ActivitySortableHeader label="Station" column="station" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                     <ActivitySortableHeader label="City" column="city" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                     <ActivitySortableHeader label="Status" column="status" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
-                    <ActivitySortableHeader label="Active Sessions" column="sessions" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="Chargers in Use" column="chargersInUse" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="Bookings" column="bookings" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                     <ActivitySortableHeader label="Utilization" column="utilization" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                     <ActivitySortableHeader label="Revenue Today" column="revenue" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                   </tr>
@@ -515,8 +534,11 @@ export default function CPODashboard() {
                         </Badge>
                       </td>
                       <td className="p-4">
-                        <span className="font-semibold text-sm tabular-nums">{row.activeSessions}</span>
+                        <span className="font-semibold text-sm tabular-nums">{row.chargersInUse}</span>
                         <span className="text-muted-foreground text-sm">/{row.totalChargers}</span>
+                      </td>
+                      <td className="p-4">
+                        <span className="font-semibold text-sm tabular-nums">{row.bookingsToday}</span>
                       </td>
                       <td className="p-4">
                         <div className="flex items-center gap-3">
