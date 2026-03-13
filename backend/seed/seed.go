@@ -675,75 +675,9 @@ func seedSessions(db *gorm.DB) {
 		}
 	}
 
-	oneHourAgo := -1 * time.Hour
-	twoHoursAgo := -2 * time.Hour
-	thirtyMinAgo := -30 * time.Minute
-	fortyEightHoursAgo := -48 * time.Hour
-	fortySixHoursAgo := -46 * time.Hour
-	twentyMinAgo := -20 * time.Minute
-	fifteenMinAgo := -15 * time.Minute
-	nineDaysAgo := -9 * 24 * time.Hour
-	nineDaysMinusOneHour := -(9*24 - 1) * time.Hour
-	elevenDaysAgo := -11 * 24 * time.Hour
-	elevenDaysMinusOneHour := -(11*24 - 1) * time.Hour
-	fiveDaysAgo := -5 * 24 * time.Hour
-	fiveDaysMinusOneHour := -(5*24 - 1) * time.Hour
-	thirteenDaysAgo := -13 * 24 * time.Hour
-	thirteenDaysMinusOneHour := -(13*24 - 1) * time.Hour
-
 	// For the very first session (active, user 4), bind to the demo vehicle if we have one,
 	// otherwise keep the original VH002 mapping.
-	if demoVehicleID != nil {
-		s := &models.Session{
-			ID:                  "SES001",
-			BookingID:           "BK001",
-			ConnectorID:         "CON004",
-			UserID:              4,
-			FleetID:             "FLEET001",
-			VehicleID:           *demoVehicleID,
-			StationName:         "Statiq Koramangala Hub",
-			EstimatedCompletion: "25 min",
-			SessionType:         "CHARGING",
-			Status:              "active",
-			ChargingRateKw:      7.4,
-			Kwh:                 18.5,
-			TotalCost:           180.0,
-			CarbonSavedKg:       0,
-		}
-		s.StartTime = now.Add(oneHourAgo)
-		sessions = append(sessions, *s)
-	} else if s := newSession("SES001", "BK001", "VH002", "CON004", "FLEET001", "Statiq Koramangala Hub", "25 min", "CHARGING", "active", 4, &oneHourAgo, nil, 7.4, 18.5, 180.0, 0); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES002", "BK002", "VH004", "CON008", "FLEET001", "Tata Power HSR Layout", "Complete", "CHARGING", "completed", 5, &twoHoursAgo, &fifteenMinAgo, 0, 42.0, 420.0, 0); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES003", "BK003", "VH003", "CON011", "FLEET001", "Ather Grid Indiranagar", "45 min", "CHARGING", "active", 6, &thirtyMinAgo, nil, 22.0, 5.2, 85.0, 0); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES004", "", "VH001", "CON006", "FLEET001", "Statiq Koramangala Hub", "Finished", "CHARGING", "completed", 4, &fortyEightHoursAgo, &fortySixHoursAgo, 0, 25.0, 200.0, 0); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES005", "BK005", "VH006", "CON006", "FLEET001", "Tata Power MG Road", "55 min", "CHARGING", "active", 4, &twentyMinAgo, nil, 50.0, 3.8, 45.0, 0); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES006", "BK006", "VH007", "CON009", "FLEET001", "ChargeZone Whitefield", "40 min", "CHARGING", "active", 5, &fifteenMinAgo, nil, 22.0, 6.1, 72.0, 0); s != nil {
-		sessions = append(sessions, *s)
-	}
-
-	// Additional history for VH001 — spread across current and prior 7-day windows
-	if s := newSession("SES-VH001-H1", "", "VH001", "CON001", "FLEET001", "Statiq Koramangala Hub", "", "CHARGING", "completed", 4, &nineDaysAgo, &nineDaysMinusOneHour, 0, 25.5, 306.0, 5.1); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES-VH001-H2", "", "VH001", "CON006", "FLEET001", "Tata Power HSR Layout", "", "CHARGING", "completed", 4, &elevenDaysAgo, &elevenDaysMinusOneHour, 0, 18.2, 218.4, 3.6); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES-VH001-H3", "", "VH001", "CON009", "FLEET001", "ChargeZone Whitefield", "", "CHARGING", "completed", 4, &fiveDaysAgo, &fiveDaysMinusOneHour, 0, 22.0, 264.0, 4.4); s != nil {
-		sessions = append(sessions, *s)
-	}
-	if s := newSession("SES-VH001-H4", "", "VH001", "CON001", "FLEET001", "Statiq Koramangala Hub", "", "CHARGING", "completed", 4, &thirteenDaysAgo, &thirteenDaysMinusOneHour, 0, 12.8, 153.6, 2.5); s != nil {
-		sessions = append(sessions, *s)
-	}
+	// Additional history for other vehicles removed per request for User 4 and 5
 
 	// Historical sessions spread across last 30 days for chart data
 	type histEntry struct {
@@ -941,6 +875,10 @@ func seedSessions(db *gorm.DB) {
 	}
 
 	for _, h := range histSessions {
+		// Filter out User 4 and 5 as requested
+		if h.userID == 4 || h.userID == 5 {
+			continue
+		}
 		startOff := -time.Duration(h.daysAgo*24) * time.Hour
 		hour := int(h.daysAgo*7)%18 + 5
 		startOff += time.Duration(hour) * time.Hour
@@ -964,59 +902,7 @@ func seedSessions(db *gorm.DB) {
 		}
 	}
 
-	// Ensure there is a demo active session for the demo user vehicle (if available),
-	// falling back to vehicle ID 9 for backward compatibility so that
-	// /vehicles/{id}/session returns a realistic payload in seeded databases.
-	if demoVehicleID != nil {
-		var existingActive models.Session
-		if err := silentDB(db).Where("vehicle_id = ? AND status = ?", *demoVehicleID, "active").
-			First(&existingActive).Error; err == gorm.ErrRecordNotFound {
-			demoStart := -40 * time.Minute
-			demo := models.Session{
-				ID:                  "SES-DEMOVEH-DEMO",
-				ConnectorID:         "CON001",
-				UserID:              4,
-				FleetID:             "FLEET001",
-				VehicleID:           *demoVehicleID,
-				StartTime:           now.Add(demoStart),
-				Kwh:                 14.5,
-				TotalCost:           174.0,
-				StationName:         "Statiq Koramangala Hub",
-				ChargingRateKw:      50.0,
-				EstimatedCompletion: "20 min",
-				SessionType:         "CHARGING",
-				Status:              "active",
-				CarbonSavedKg:       2.9,
-			}
-			db.Omit("BookingID").Create(&demo)
-		}
-	} else {
-		var veh9 models.Vehicle
-		if err := silentDB(db).First(&veh9, "id = ?", 9).Error; err == nil {
-			var existingActive models.Session
-			if err := silentDB(db).Where("vehicle_id = ? AND status = ?", veh9.ID, "active").
-				First(&existingActive).Error; err == gorm.ErrRecordNotFound {
-				demoStart := -40 * time.Minute
-				demo := models.Session{
-					ID:                  "SES-VEH9-DEMO",
-					ConnectorID:         "CON001",
-					UserID:              4,
-					FleetID:             veh9.FleetID,
-					VehicleID:           veh9.ID,
-					StartTime:           now.Add(demoStart),
-					Kwh:                 14.5,
-					TotalCost:           174.0,
-					StationName:         "Statiq Koramangala Hub",
-					ChargingRateKw:      50.0,
-					EstimatedCompletion: "20 min",
-					SessionType:         "CHARGING",
-					Status:              "active",
-					CarbonSavedKg:       2.9,
-				}
-				db.Omit("BookingID").Create(&demo)
-			}
-		}
-	}
+	// Active session seeding for User 4/5 removed per request
 }
 
 func seedAIRecommendations(db *gorm.DB) {
@@ -1580,25 +1466,6 @@ func seedB2CSessions(db *gorm.DB) {
 	// B2C charging sessions (with valid booking references)
 	// User 5 (Rohit Mehta) owns KA04TN2045
 	var b2cSessions []models.Session
-	if id, ok := getB2CVehicleID("KA04TN2045"); ok {
-		b2cSessions = append(b2cSessions, models.Session{
-			ID:                  "B2C-SES001",
-			BookingID:           "BK-B2C-001",
-			ConnectorID:         "CON001",
-			UserID:              5,
-			VehicleID:           id,
-			StartTime:           now.Add(-24 * time.Hour),
-			EndTime:             timePtr(now.Add(-22 * time.Hour)),
-			Kwh:                 28.0,
-			TotalCost:           336.0,
-			StationName:         "Statiq Koramangala Hub",
-			ChargingRateKw:      0,
-			EstimatedCompletion: "Complete",
-			SessionType:         "CHARGING",
-			Status:              "completed",
-			CarbonSavedKg:       5.6,
-		})
-	}
 	if id, ok := getB2CVehicleID("DE02MG3344"); ok {
 		b2cSessions = append(b2cSessions, models.Session{
 			ID:                  "B2C-SES002",
@@ -1618,81 +1485,7 @@ func seedB2CSessions(db *gorm.DB) {
 			CarbonSavedKg:       7.0,
 		})
 	}
-	if id, ok := getB2CVehicleID("WB05HI7788"); ok {
-		b2cSessions = append(b2cSessions, models.Session{
-			ID:                  "B2C-SES003",
-			BookingID:           "BK-B2C-003",
-			ConnectorID:         "CON009",
-			UserID:              13,
-			VehicleID:           id,
-			StartTime:           now.Add(-30 * time.Minute),
-			Kwh:                 8.0,
-			TotalCost:           112.0,
-			StationName:         "ChargeZone Whitefield",
-			ChargingRateKw:      50.0,
-			EstimatedCompletion: "30 min",
-			SessionType:         "CHARGING",
-			Status:              "active",
-			CarbonSavedKg:       1.6,
-		})
-	}
-	if id, ok := getB2CVehicleID("KA04TN2045"); ok {
-		b2cSessions = append(b2cSessions, models.Session{
-			ID:                  "B2C-SES004",
-			BookingID:           "BK-B2C-004",
-			ConnectorID:         "CON001",
-			UserID:              5,
-			VehicleID:           id,
-			StartTime:           now.Add(-40 * time.Minute),
-			Kwh:                 14.5,
-			TotalCost:           174.0,
-			StationName:         "Statiq Koramangala Hub",
-			ChargingRateKw:      50.0,
-			EstimatedCompletion: "20 min",
-			SessionType:         "CHARGING",
-			Status:              "active",
-			CarbonSavedKg:       2.9,
-		})
-	}
-	// Additional historical sessions for user 5
-	if id, ok := getB2CVehicleID("KA04TN2045"); ok {
-		b2cSessions = append(b2cSessions,
-			models.Session{
-				ID:                  "B2C-SES005",
-				BookingID:           "BK-B2C-005",
-				ConnectorID:         "CON004",
-				UserID:              5,
-				VehicleID:           id,
-				StartTime:           now.Add(-71 * time.Hour),
-				EndTime:             timePtr(now.Add(-69 * time.Hour)),
-				Kwh:                 32.5,
-				TotalCost:           292.50,
-				StationName:         "Ather Grid Indiranagar",
-				ChargingRateKw:      0,
-				EstimatedCompletion: "Complete",
-				SessionType:         "CHARGING",
-				Status:              "completed",
-				CarbonSavedKg:       6.5,
-			},
-			models.Session{
-				ID:                  "B2C-SES006",
-				BookingID:           "BK-B2C-006",
-				ConnectorID:         "CON006",
-				UserID:              5,
-				VehicleID:           id,
-				StartTime:           now.Add(-119 * time.Hour),
-				EndTime:             timePtr(now.Add(-117 * time.Hour)),
-				Kwh:                 25.0,
-				TotalCost:           200.0,
-				StationName:         "Tata Power HSR Layout",
-				ChargingRateKw:      0,
-				EstimatedCompletion: "Complete",
-				SessionType:         "CHARGING",
-				Status:              "completed",
-				CarbonSavedKg:       5.0,
-			},
-		)
-	}
+	// History for user 5 removed
 	for _, s := range b2cSessions {
 		var ex models.Session
 		if err := silentDB(db).First(&ex, "id = ?", s.ID).Error; err != nil {
