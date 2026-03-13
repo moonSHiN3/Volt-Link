@@ -53,10 +53,6 @@ export default function StationPerformance() {
     return Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
   }, [historicalTrends]);
 
-  const avgEnergy = useMemo(() => {
-    if (!historicalTrends.length) return 0;
-    return Math.round(historicalTrends.reduce((a, t) => a + t.energy, 0) / historicalTrends.length);
-  }, [historicalTrends]);
 
   return (
     <div>
@@ -112,9 +108,9 @@ export default function StationPerformance() {
             <div className="card-with-corners p-5 h-full" data-testid="card-key-insights">
               <div className="corner-accents" aria-hidden="true" />
               <div className="mb-4">
-                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights</h3>
+                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights This Week</h3>
                 <p className="text-sm text-muted-foreground mt-1.5 font-heading">
-                  Actionable intelligence from station performance data
+                  Weekly highlights from station performance data
                 </p>
               </div>
               <div className="space-y-3">
@@ -125,7 +121,7 @@ export default function StationPerformance() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-eco-green-500 font-heading">Network Utilization</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {utilization.thisWeek}% average utilization across {stations.length} stations this week. {utilization.thisWeek >= 70 ? "Operating above target — consider capacity expansion." : "Room for improvement — review underperforming locations."}
+                      {utilization.thisWeek}% avg. utilization across {stations.length} stations, {weeklyPercent(utilization.thisWeek, utilization.lastWeek) >= 0 ? "up" : "down"} {Math.abs(weeklyPercent(utilization.thisWeek, utilization.lastWeek))}% from last week. {utilization.thisWeek >= 70 ? "Operating above target — consider capacity expansion." : "Room for improvement — review underperforming locations."}
                     </p>
                   </div>
                 </div>
@@ -136,7 +132,7 @@ export default function StationPerformance() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-cyan-500 font-heading">Energy Output</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {avgEnergy.toLocaleString()} kWh avg. daily output. {credits.thisWeek.toLocaleString()} kg CO₂ offset this week — equivalent to {Math.round(credits.thisWeek / 21)} trees planted.
+                      {energy.thisWeek.toLocaleString()} kWh dispensed this week, {weeklyPercent(energy.thisWeek, energy.lastWeek) >= 0 ? "up" : "down"} {Math.abs(weeklyPercent(energy.thisWeek, energy.lastWeek))}% from last week. {credits.thisWeek.toLocaleString()} kg CO₂ offset — equivalent to {Math.round(credits.thisWeek / 21)} trees planted.
                     </p>
                   </div>
                 </div>
@@ -147,7 +143,7 @@ export default function StationPerformance() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-teal-500 font-heading">Peak Demand</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      Most frequent peak hour: {peakHours}. {sessions.thisWeek.toLocaleString()} sessions processed this week.
+                      {sessions.thisWeek.toLocaleString()} sessions this week, {weeklyPercent(sessions.thisWeek, sessions.lastWeek) >= 0 ? "up" : "down"} {Math.abs(weeklyPercent(sessions.thisWeek, sessions.lastWeek))}% from last week. Most frequent peak hour: {peakHours}.
                     </p>
                   </div>
                 </div>

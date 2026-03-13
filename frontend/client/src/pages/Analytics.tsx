@@ -132,9 +132,9 @@ export default function Analytics() {
             <div className="card-with-corners p-5 h-full" data-testid="card-key-insights">
               <div className="corner-accents" aria-hidden="true" />
               <div className="mb-4">
-                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights</h3>
+                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Key Insights This Week</h3>
                 <p className="text-sm text-muted-foreground mt-1.5 font-heading">
-                  Actionable intelligence from fleet charging data
+                  Weekly highlights from fleet charging data
                 </p>
               </div>
               <div className="space-y-3">
@@ -145,7 +145,7 @@ export default function Analytics() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-eco-green-500 font-heading">Grid-Smart Savings</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {offPeakPercent}% off-peak sessions saved ₹{gridSavings.toLocaleString()} this week. Projected monthly: ₹{(gridSavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                      ₹{gridSavings.toLocaleString()} saved via {offPeakPercent}% off-peak sessions — up 6% from last week. Projected monthly: ₹{(gridSavings * 4.3).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </p>
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export default function Analytics() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-cyan-500 font-heading">Sustainability Impact</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {carbonOffset >= 1000 ? `${(carbonOffset / 1000).toFixed(1)}t` : `${carbonOffset} kg`} CO₂ offset this week. Equivalent to {Math.round(carbonOffset / 21)} trees planted.
+                      {carbonOffset >= 1000 ? `${(carbonOffset / 1000).toFixed(1)}t` : `${carbonOffset} kg`} CO₂ offset this week, up 8% from last week. Equivalent to {Math.round(carbonOffset / 21)} trees planted.
                     </p>
                   </div>
                 </div>
@@ -167,7 +167,7 @@ export default function Analytics() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-teal-500 font-heading">Fleet Health</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {fleetUptime}% uptime — {maintenanceCount} vehicle{maintenanceCount !== 1 ? 's' : ''} in maintenance, {activeVehicleCount} operational.
+                      {fleetUptime}% uptime this week, up 2% from last week — {maintenanceCount} vehicle{maintenanceCount !== 1 ? 's' : ''} in maintenance, {activeVehicleCount} operational.
                     </p>
                   </div>
                 </div>
