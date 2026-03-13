@@ -349,3 +349,15 @@ func TestDeleteBooking_ById(t *testing.T) {
 	}
 }
 
+func TestDeleteBooking_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodDelete, "/api/v1/bookings/nonexistent-booking", nil)
+	c.Params = gin.Params{{Key: "id", Value: "nonexistent-booking"}}
+
+	handlers.DeleteBooking(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
+	}
+}
