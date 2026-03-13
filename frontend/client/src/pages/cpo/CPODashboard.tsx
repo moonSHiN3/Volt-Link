@@ -208,6 +208,7 @@ export default function CPODashboard() {
       return {
         totalStations: 0,
         activeChargers: 0,
+        totalChargers: 0,
         avgUtilization: 0,
         uptimePercent: 0,
         offlineStations: 0,
@@ -226,6 +227,7 @@ export default function CPODashboard() {
     return {
       totalStations,
       activeChargers,
+      totalChargers,
       avgUtilization,
       uptimePercent,
       offlineStations,
@@ -395,12 +397,12 @@ export default function CPODashboard() {
 
           <div className="status-card-gradient variant-success" data-testid="card-status-chargers">
             <div className="flex items-center justify-between">
-              <div className="status-label">Active Chargers</div>
+              <div className="status-label">Available Chargers</div>
               <div className="status-icon-minimal">
                 <PlugCharging className="w-5 h-5" weight="duotone" />
               </div>
             </div>
-            <div className="status-value" data-testid="text-active-chargers">{stationOverview.activeChargers}</div>
+            <div className="status-value" data-testid="text-available-chargers">{stationOverview.activeChargers}/{stationOverview.totalChargers}</div>
             <Button
               variant="link"
               onClick={() => navigate("/stations?status=online")}
