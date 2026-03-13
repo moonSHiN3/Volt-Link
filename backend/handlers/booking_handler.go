@@ -259,7 +259,18 @@ func UpdateBooking(c *gin.Context) {
 // @Router /bookings/{id} [delete]
 func DeleteBooking(c *gin.Context) {
 	id := c.Param("id")
-	if err := database.DB.Delete(&models.Booking{}, "id = ?", id).Error; err != nil {
+
+	var booking models.Booking
+	if err := database.DB.First(&booking, "id = ?", id).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Booking not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	if err := database.DB.Delete(&booking).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
