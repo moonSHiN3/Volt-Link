@@ -513,7 +513,7 @@ export default function CPODashboard() {
                 ({stationRows.length})
               </span>
             </h2>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <div className="w-2 h-2 rounded-full bg-eco-green-500 animate-pulse" />
               Refreshes every 30 min
             </div>
