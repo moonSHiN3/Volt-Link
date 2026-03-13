@@ -309,11 +309,31 @@ export default function CPODashboard() {
     const totalChargers = stations.reduce((sum, station) => sum + (station.totalChargers ?? 0), 0);
     const availableChargers = stations.reduce((sum, station) => sum + (station.availableChargers ?? 0), 0);
     const activeChargers = availableChargers;
-    const usedChargers = Math.max(0, totalChargers - availableChargers);
-    const avgUtilization = totalChargers ? Math.round((usedChargers / totalChargers) * 100) : 0;
     const offlineStations = stations.filter((station) => (station.totalChargers ?? 0) === 0).length;
     const uptimePercent =
       totalStations ? Math.round(((totalStations - offlineStations) / totalStations) * 1000) / 10 : 0;
+
+    const records = analytics?.bookingRecords || [];
+    let avgUtilization = 0;
+    if (totalChargers > 0 && records.length > 0) {
+      const refDate = getReferenceDate(records);
+      const dayStart = new Date(refDate);
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(refDate);
+      dayEnd.setHours(23, 59, 59, 999);
+
+      let totalUsedMins = 0;
+      for (const record of records) {
+        const t = new Date(record.date).getTime();
+        if (t >= dayStart.getTime() && t <= dayEnd.getTime()) {
+          totalUsedMins += record.durationMins;
+        }
+      }
+
+      const hoursInDay = 24;
+      const totalAvailableMins = totalChargers * hoursInDay * 60;
+      avgUtilization = Math.min(100, Math.round((totalUsedMins / totalAvailableMins) * 100));
+    }
 
     return {
       totalStations,
@@ -323,7 +343,7 @@ export default function CPODashboard() {
       uptimePercent,
       offlineStations,
     };
-  }, [stations]);
+  }, [stations, analytics?.bookingRecords]);
 
   const availabilityByRegion = useMemo(() => {
     const grouped = new Map<string, { available: number; total: number; count: number }>();
