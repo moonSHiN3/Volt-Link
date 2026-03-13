@@ -122,7 +122,7 @@ export default function Analytics() {
               label="Grid Savings"
               value={`₹${(gridSavings / 1000).toFixed(1)}K`}
               icon={<TrendUp weight="duotone" className="w-5 h-5" />}
-              comparison={{ percent: offPeakPercent, periodLabel: "off-peak sessions" }}
+              comparison={{ percent: 6, periodLabel: "vs last week" }}
               tooltip="Money saved by scheduling charging sessions during off-peak grid hours"
               testId="metric-grid-savings"
             />
