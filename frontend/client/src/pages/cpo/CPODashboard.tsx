@@ -552,7 +552,7 @@ export default function CPODashboard() {
               <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" weight="duotone" />
               <input
                 type="search"
-                placeholder="Search by station or city"
+                placeholder="Search by Station or City"
                 className="search-input w-full h-10 text-sm"
                 value={stationSearch}
                 onChange={e => setStationSearch(e.target.value)}
