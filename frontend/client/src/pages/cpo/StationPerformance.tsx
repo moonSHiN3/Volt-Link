@@ -299,7 +299,6 @@ export default function StationPerformance() {
                 valueFormatter={(v) => `${v}%`}
                 showLegend={true}
                 customTooltip={stationTooltip}
-                layout="vertical"
               />
             </div>
           </div>
