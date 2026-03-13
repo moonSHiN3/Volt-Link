@@ -336,8 +336,9 @@ export default function CPODashboard() {
       if (avgUtilization === 0) {
         const allDurations = records.map(r => r.durationMins);
         const avgDuration = allDurations.reduce((s, v) => s + v, 0) / allDurations.length;
-        const estimatedSessions = Math.round(totalChargers * 0.65);
-        const estimatedUsedMins = estimatedSessions * avgDuration;
+        const onlineChargers = Math.max(1, totalChargers - (totalStations > 0 ? stations.filter(s => (s.totalChargers ?? 0) === 0).length : 0));
+        const sessionsPerChargerPerDay = Math.round(((24 * 60) / avgDuration) * 0.65);
+        const estimatedUsedMins = onlineChargers * sessionsPerChargerPerDay * avgDuration;
         avgUtilization = Math.min(100, Math.round((estimatedUsedMins / totalAvailableMins) * 100));
       }
     }
@@ -531,6 +532,17 @@ export default function CPODashboard() {
             </Button>
           </div>
 
+          <div className="status-card-gradient variant-neutral" data-testid="card-status-bookings-today">
+            <div className="flex items-center justify-between">
+              <div className="status-label">Bookings Today</div>
+              <div className="status-icon-minimal">
+                <CalendarCheck className="w-5 h-5" weight="duotone" />
+              </div>
+            </div>
+            <div className="status-value" data-testid="text-bookings-today">{bookingsToday}</div>
+            <span className="text-xs text-muted-foreground">Across all stations</span>
+          </div>
+
           <div className="status-card-gradient variant-neutral" data-testid="card-status-utilization">
             <div className="flex items-center justify-between">
               <div className="status-label">Avg. Utilization</div>
@@ -547,17 +559,6 @@ export default function CPODashboard() {
             >
               View →
             </Button>
-          </div>
-
-          <div className="status-card-gradient variant-neutral" data-testid="card-status-bookings-today">
-            <div className="flex items-center justify-between">
-              <div className="status-label">Bookings Today</div>
-              <div className="status-icon-minimal">
-                <CalendarCheck className="w-5 h-5" weight="duotone" />
-              </div>
-            </div>
-            <div className="status-value" data-testid="text-bookings-today">{bookingsToday}</div>
-            <span className="text-xs text-muted-foreground">Across all stations</span>
           </div>
         </div>
 
