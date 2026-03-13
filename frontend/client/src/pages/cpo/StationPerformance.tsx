@@ -10,7 +10,7 @@ import {
   Clock,
   Table as PhTable,
 } from "@phosphor-icons/react";
-import { AreaChart, BarChart } from "@tremor/react";
+import { AreaChart, BarList } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
@@ -24,14 +24,8 @@ const TIME_OPTIONS = [
 type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 const DAY_COUNTS: Record<TimeRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
-const BAR_COLORS = [
-  "bg-emerald-500",
-  "bg-cyan-500",
-  "bg-teal-500",
-  "bg-amber-500",
-  "bg-slate-500",
-] as const;
-const OTHERS_COLOR = "bg-slate-400";
+const BAR_COLORS = ["emerald", "cyan", "teal", "amber", "slate"] as const;
+const OTHERS_COLOR = "gray";
 
 function deterministicRandom(seed: number) {
   const x = Math.sin(seed) * 10000;
@@ -75,7 +69,7 @@ export default function StationPerformance() {
   }, [analytics, trendRange]);
 
   const stationUtilResult = useMemo(() => {
-    if (!stations.length) return { chartData: [] as Record<string, any>[], categories: [] as string[], colors: [] as string[], othersNames: [] as string[] };
+    if (!stations.length) return { barData: [] as { name: string; value: number; color: string }[], othersNames: [] as string[] };
 
     const days = DAY_COUNTS[stationRange];
     const withUtil = stations.map((s, i) => {
@@ -93,20 +87,18 @@ export default function StationPerformance() {
       ? Math.round(rest.reduce((a, r) => a + r.utilization, 0) / rest.length)
       : 0;
 
-    const categories = [
-      ...top5.map((s) => s.name),
-      ...(rest.length > 0 ? ["Others"] : []),
+    const barData = [
+      ...top5.map((s, i) => ({
+        name: s.name,
+        value: s.utilization,
+        color: BAR_COLORS[i] as string,
+      })),
+      ...(rest.length > 0
+        ? [{ name: `Others (${rest.length} stations)`, value: othersUtil, color: OTHERS_COLOR }]
+        : []),
     ];
-    const colors = [
-      ...top5.map((_, i) => BAR_COLORS[i]),
-      ...(rest.length > 0 ? [OTHERS_COLOR] : []),
-    ] as string[];
 
-    const row: Record<string, any> = { group: "Stations" };
-    top5.forEach((s) => { row[s.name] = s.utilization; });
-    if (rest.length > 0) row["Others"] = othersUtil;
-
-    return { chartData: [row], categories, colors, othersNames: rest.map((r) => r.name) };
+    return { barData, othersNames: rest.map((r) => r.name) };
   }, [stations, stationRange]);
 
   const historicalTrends = analytics?.historicalTrends || [];
@@ -119,28 +111,6 @@ export default function StationPerformance() {
     return Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
   }, [historicalTrends]);
 
-  const othersTooltipLabel = useMemo(() => {
-    const names = stationUtilResult.othersNames;
-    if (names.length === 0) return "";
-    return names.length <= 5
-      ? names.join(", ")
-      : names.slice(0, 4).join(", ") + ` +${names.length - 4} more`;
-  }, [stationUtilResult.othersNames]);
-
-  const stationTooltip = useMemo(
-    () =>
-      createChartTooltip(
-        (v, payload) => {
-          const cat = payload?.dataKey || payload?.name || "";
-          if (cat === "Others" && othersTooltipLabel) {
-            return `${v}% avg. (${othersTooltipLabel})`;
-          }
-          return `${v}%`;
-        },
-        stationUtilResult.colors
-      ),
-    [stationUtilResult.colors, othersTooltipLabel]
-  );
 
   return (
     <div>
@@ -296,15 +266,11 @@ export default function StationPerformance() {
                   ))}
                 </div>
               </div>
-              <BarChart
-                className="h-72"
-                data={stationUtilResult.chartData}
-                index="group"
-                categories={stationUtilResult.categories}
-                colors={stationUtilResult.colors}
+              <BarList
+                data={stationUtilResult.barData}
                 valueFormatter={(v) => `${v}%`}
-                showLegend={true}
-                customTooltip={stationTooltip}
+                showAnimation={true}
+                sortOrder="none"
               />
             </div>
           </div>
