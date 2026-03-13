@@ -19,26 +19,13 @@ export default function StationPerformance() {
   const { data: stations = [] } = useChargingStations();
   const { data: analytics } = useCpoPerformanceAnalytics();
 
-  const stats = useMemo(() => {
-    if (!analytics) {
-      return {
-        totalSessions: 0,
-        energyDispensed: 0,
-        avgUtilization: 0,
-        greenCredits: 0,
-        sessionsTrend: 0,
-        energyTrend: 0,
-      };
-    }
-    return {
-      totalSessions: analytics.totalSessions,
-      energyDispensed: analytics.energyDispensed,
-      avgUtilization: analytics.avgUtilization,
-      greenCredits: analytics.greenCredits,
-      sessionsTrend: analytics.sessionsTrend,
-      energyTrend: analytics.energyTrend,
-    };
-  }, [analytics]);
+  const weeklyPercent = (thisWeek: number, lastWeek: number) =>
+    lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
+
+  const sessions = analytics?.totalSessions ?? { thisWeek: 0, lastWeek: 0 };
+  const energy = analytics?.energyDispensed ?? { thisWeek: 0, lastWeek: 0 };
+  const utilization = analytics?.avgUtilization ?? { thisWeek: 0, lastWeek: 0 };
+  const credits = analytics?.greenCredits ?? { thisWeek: 0, lastWeek: 0 };
 
   const utilizationTrendData = useMemo(() => {
     if (!analytics?.historicalTrends) return [];
@@ -87,36 +74,36 @@ export default function StationPerformance() {
           <div className="col-span-6 grid grid-cols-2 gap-4">
             <SummaryStatCard
               label="Total Sessions"
-              value={stats.totalSessions.toLocaleString()}
+              value={sessions.thisWeek.toLocaleString()}
               icon={<PhUsers className="w-5 h-5" weight="duotone" />}
-              comparison={{ percent: stats.sessionsTrend, periodLabel: "vs previous period" }}
-              tooltip="Total charging sessions across all stations"
+              comparison={{ percent: weeklyPercent(sessions.thisWeek, sessions.lastWeek), periodLabel: "vs last week" }}
+              tooltip="Total charging sessions across all stations this week"
               testId="stat-total-sessions"
             />
             <SummaryStatCard
               label="Energy Dispensed"
-              value={stats.energyDispensed.toLocaleString()}
+              value={energy.thisWeek.toLocaleString()}
               suffix="kWh"
               icon={<Lightning className="w-5 h-5" weight="duotone" />}
-              comparison={{ percent: stats.energyTrend, periodLabel: "vs previous period" }}
-              tooltip="Total energy delivered to vehicles across the charging network"
+              comparison={{ percent: weeklyPercent(energy.thisWeek, energy.lastWeek), periodLabel: "vs last week" }}
+              tooltip="Total energy delivered to vehicles this week"
               testId="stat-energy-dispensed"
             />
             <SummaryStatCard
               label="Avg. Utilization"
-              value={`${stats.avgUtilization}%`}
+              value={`${utilization.thisWeek}%`}
               icon={<ChartLineUp className="w-5 h-5" weight="duotone" />}
-              subtitle="Across all stations"
-              tooltip="Average charger uptime percentage across all stations"
+              comparison={{ percent: weeklyPercent(utilization.thisWeek, utilization.lastWeek), periodLabel: "vs last week" }}
+              tooltip="Average charger uptime percentage this week"
               testId="stat-avg-utilization"
             />
             <SummaryStatCard
               label="Green Credits"
-              value={stats.greenCredits.toLocaleString()}
+              value={credits.thisWeek.toLocaleString()}
               suffix="kg CO₂"
               icon={<Leaf className="w-5 h-5" weight="duotone" />}
-              subtitle="Carbon offset"
-              tooltip="Total carbon emissions avoided through EV charging vs fossil fuel"
+              comparison={{ percent: weeklyPercent(credits.thisWeek, credits.lastWeek), periodLabel: "vs last week" }}
+              tooltip="Carbon emissions avoided through EV charging this week"
               testId="stat-green-credits"
             />
           </div>
@@ -138,7 +125,7 @@ export default function StationPerformance() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-eco-green-500 font-heading">Network Utilization</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {stats.avgUtilization}% average utilization across {stations.length} stations. {stats.avgUtilization >= 70 ? "Operating above target — consider capacity expansion." : "Room for improvement — review underperforming locations."}
+                      {utilization.thisWeek}% average utilization across {stations.length} stations this week. {utilization.thisWeek >= 70 ? "Operating above target — consider capacity expansion." : "Room for improvement — review underperforming locations."}
                     </p>
                   </div>
                 </div>
@@ -149,7 +136,7 @@ export default function StationPerformance() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-cyan-500 font-heading">Energy Output</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      {avgEnergy.toLocaleString()} kWh avg. daily output. {stats.greenCredits.toLocaleString()} kg CO₂ offset — equivalent to {Math.round(stats.greenCredits / 21)} trees planted.
+                      {avgEnergy.toLocaleString()} kWh avg. daily output. {credits.thisWeek.toLocaleString()} kg CO₂ offset this week — equivalent to {Math.round(credits.thisWeek / 21)} trees planted.
                     </p>
                   </div>
                 </div>
@@ -160,7 +147,7 @@ export default function StationPerformance() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-teal-500 font-heading">Peak Demand</p>
                     <p className="text-base text-muted-foreground mt-1 leading-relaxed">
-                      Most frequent peak hour: {peakHours}. {stats.totalSessions.toLocaleString()} total sessions processed this period.
+                      Most frequent peak hour: {peakHours}. {sessions.thisWeek.toLocaleString()} sessions processed this week.
                     </p>
                   </div>
                 </div>
