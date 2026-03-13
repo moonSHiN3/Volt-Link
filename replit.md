@@ -4,8 +4,9 @@
 VoltLink is a B2B grid-aware EV charging decision intelligence platform designed for an investor demo. It features a dark-only UI with Swedish minimalism design, glassmorphism effects, GSAP animations, and comprehensive fleet management dashboards. Light mode has been removed; the map uses a light tile theme by default for contrast. The platform's core purpose is to optimize EV charging decisions by integrating grid awareness and providing intelligence to Charge Point Operators (CPO), Fleet Managers, and Distribution Companies (DISCOM).
 
 Key capabilities include:
-- **CPO Revenue & Utilization**: Insights into station performance, revenue trends, utilization, and grid pricing intelligence with AI recommendations.
-- **CPO Station Performance**: Tracking total sessions, energy dispensed, utilization, and green credits.
+- **CPO Station Performance**: Operational performance — utilization trends, energy dispensed, sessions, green credits, utilization by station, and historical trends.
+- **CPO Revenue & Cost**: Financial analytics — total revenue, revenue per session, energy sold, avg rate, revenue trend, top stations by revenue, peak vs off-peak, grid pricing intelligence, and AI pricing recommendations.
+- **CPO Bookings**: Booking volume, distribution (Fleet vs Consumer), conversion rate, cancellations, demand forecasts.
 - **CPO Station Management**: Overview and detailed views of charging stations, including status, charging points, and amenities.
 - **CPO Pricing Management**: Bulk and per-station pricing configuration with DISCOM rate integration, guardrails, real-time preview, and CSV upload.
 - **Fleet Management**: Tracking and managing vehicle fleets, including detailed vehicle information, logs, and charging recommendations.
@@ -74,7 +75,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Analytics & Insights (`/analytics`)**: Cost analysis, usage patterns, and fleet performance insights.
 - **Alert Management (`/alerts`)**: System alerts with filtering and status management.
 - **App Settings (`/settings`)**: Configuration options for the application.
-- **CPO Tenant**: Dedicated pages for CPO operations, including station performance, revenue, utilization, and detailed station views.
+- **CPO Tenant**: Dedicated pages for CPO operations — Station Status dashboard, Station Management, three Insights pages (Performance, Revenue & Cost, Bookings), and Pricing Management.
 - **Fleet Logs (`/fleet/logs`)**: Tracking AI recommendation outcomes with detailed logs, filters, and export options.
 
 ### Design System

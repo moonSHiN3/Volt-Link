@@ -35,6 +35,7 @@ import StationDetail from "@/pages/cpo/StationDetail";
 import StationPerformance from "@/pages/cpo/StationPerformance";
 import RevenueUtilization from "@/pages/cpo/RevenueUtilization";
 import PricingManagement from "@/pages/cpo/PricingManagement";
+import Bookings from "@/pages/cpo/Bookings";
 
 import { Button } from "@/components/ui/button";
 import { Bell, Zap } from "lucide-react";
@@ -58,6 +59,7 @@ function Router() {
         <Route path="/stations" component={CPOStations} />
         <Route path="/performance" component={StationPerformance} />
         <Route path="/revenue" component={RevenueUtilization} />
+        <Route path="/bookings" component={Bookings} />
         <Route path="/pricing" component={PricingManagement} />
         <Route path="/" component={CPODashboard} />
         <Route path="/settings" component={Settings} />

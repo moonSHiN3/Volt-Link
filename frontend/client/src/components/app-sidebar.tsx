@@ -14,6 +14,7 @@ import {
   CurrencyCircleDollar,
   CaretUp,
   Coins,
+  CalendarCheck,
 } from "@phosphor-icons/react";
 import { useLocation, Link } from "wouter";
 import {
@@ -73,6 +74,7 @@ const cpoMainNav = [
 const cpoInsightNav = [
   { title: "Performance", url: "/performance", icon: ChartBar },
   { title: "Revenue", url: "/revenue", icon: Lightning },
+  { title: "Bookings", url: "/bookings", icon: CalendarCheck },
 ];
 
 function getInitials(name: string | undefined): string {

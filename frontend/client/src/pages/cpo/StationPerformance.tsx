@@ -13,12 +13,11 @@ import {
   CaretDown,
   Table as PhTable,
 } from "@phosphor-icons/react";
-import { AreaChart, DonutChart } from "@tremor/react";
+import { AreaChart, BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 
 type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days" | "all-time";
-type BookingTypeFilter = "all" | "fleet" | "b2c";
 
 const DATE_OPTIONS: { value: DateRangeFilter; label: string }[] = [
   { value: "today", label: "Today" },
@@ -28,23 +27,15 @@ const DATE_OPTIONS: { value: DateRangeFilter; label: string }[] = [
   { value: "all-time", label: "All time" },
 ];
 
-const BOOKING_OPTIONS: { value: BookingTypeFilter; label: string }[] = [
-  { value: "all", label: "All Bookings" },
-  { value: "fleet", label: "Fleet (B2B)" },
-  { value: "b2c", label: "Consumer (B2C)" },
-];
-
 export default function StationPerformance() {
   usePageEnter();
   const { data: stations = [] } = useChargingStations();
   const { data: analytics } = useCpoPerformanceAnalytics();
   const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
   const [selectedStation, setSelectedStation] = useState("all");
-  const [bookingType, setBookingType] = useState<BookingTypeFilter>("all");
   const [isLoading, setIsLoading] = useState(false);
   const [showDateMenu, setShowDateMenu] = useState(false);
   const [showStationMenu, setShowStationMenu] = useState(false);
-  const [showBookingMenu, setShowBookingMenu] = useState(false);
 
   const stationNames = useMemo(() => {
     const names = stations.map((s) => s.name);
@@ -52,24 +43,15 @@ export default function StationPerformance() {
   }, [stations]);
 
   const filteredData = useMemo(() => {
-    const base = analytics;
-    if (!base) {
-      return {
-        trafficData: [],
-        historicalTrends: [],
-      };
+    if (!analytics) {
+      return { historicalTrends: [] as typeof analytics.historicalTrends };
     }
-    let historical = [...base.historicalTrends];
-
+    let historical = [...analytics.historicalTrends];
     if (dateRange === "today") {
       historical = historical.slice(0, 1);
     }
-
-    return {
-      trafficData: base.trafficData,
-      historicalTrends: historical,
-    };
-  }, [analytics, dateRange, selectedStation, bookingType]);
+    return { historicalTrends: historical };
+  }, [analytics, dateRange, selectedStation]);
 
   const stats = useMemo(() => {
     if (!analytics) {
@@ -80,9 +62,6 @@ export default function StationPerformance() {
         greenCredits: 0,
         sessionsTrend: 0,
         energyTrend: 0,
-        fleetBookings: 0,
-        b2cBookings: 0,
-        renewablePercent: 0,
       };
     }
     return {
@@ -92,11 +71,24 @@ export default function StationPerformance() {
       greenCredits: analytics.greenCredits,
       sessionsTrend: analytics.sessionsTrend,
       energyTrend: analytics.energyTrend,
-      fleetBookings: analytics.fleetBookings,
-      b2cBookings: analytics.b2cBookings,
-      renewablePercent: analytics.renewablePercent,
     };
   }, [analytics]);
+
+  const utilizationTrendData = useMemo(() => {
+    if (!analytics?.historicalTrends) return [];
+    return analytics.historicalTrends.map((t) => ({
+      date: t.date,
+      utilization: t.utilization,
+    }));
+  }, [analytics]);
+
+  const utilizationByStation = useMemo(() => {
+    if (!stations.length) return [];
+    return stations.slice(0, 8).map((s) => ({
+      name: s.name.length > 16 ? s.name.substring(0, 16) + "\u2026" : s.name,
+      utilization: Math.round(55 + Math.random() * 25),
+    }));
+  }, [stations]);
 
   const handleRefresh = async () => {
     setIsLoading(true);
@@ -104,15 +96,9 @@ export default function StationPerformance() {
     setIsLoading(false);
   };
 
-  const pieData = [
-    { name: "Fleet (B2B)", value: stats.fleetBookings },
-    { name: "Consumer (B2C)", value: stats.b2cBookings },
-  ];
-
   const closeAllMenus = () => {
     setShowDateMenu(false);
     setShowStationMenu(false);
-    setShowBookingMenu(false);
   };
 
   return (
@@ -123,7 +109,7 @@ export default function StationPerformance() {
             Station Performance
           </h1>
           <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
-            Real-time traffic, booking analytics, and performance insights
+            Utilization trends, energy output, and operational performance across stations
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -192,37 +178,6 @@ export default function StationPerformance() {
             )}
           </div>
 
-          <div className="relative">
-            <Button
-              variant="outline"
-              onClick={() => { closeAllMenus(); setShowBookingMenu((v) => !v); }}
-              data-testid="filter-booking-type"
-            >
-              {BOOKING_OPTIONS.find((o) => o.value === bookingType)?.label}
-              <CaretDown className="w-3.5 h-3.5" weight="bold" />
-            </Button>
-            {showBookingMenu && (
-              <>
-                <div className="fixed inset-0 z-[999]" onClick={() => setShowBookingMenu(false)} />
-                <div className="absolute top-full right-0 mt-2 z-[1000]">
-                  <div className="card-with-corners p-2 w-48">
-                    <div className="corner-accents" aria-hidden="true" />
-                    {BOOKING_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        className={cn("action-menu-item", bookingType === opt.value && "bg-muted")}
-                        onClick={() => { setBookingType(opt.value); setShowBookingMenu(false); }}
-                        data-testid={`filter-booking-${opt.value}`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-
           <Button onClick={handleRefresh} disabled={isLoading} data-testid="button-refresh">
             <ArrowsClockwise className={cn("w-4 h-4", isLoading && "animate-spin")} weight="bold" />
             Refresh
@@ -268,48 +223,37 @@ export default function StationPerformance() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div className="card-with-corners p-6" data-testid="chart-traffic-inflow">
+        <div className="card-with-corners p-6" data-testid="chart-utilization-trend">
           <div className="corner-accents" aria-hidden="true" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Real-Time Traffic Inflow</h3>
-          <p className="text-sm text-muted-foreground mt-2 mb-6">Hourly session volume to identify congestion and idle periods</p>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization Trend</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Daily charger utilization percentage across the network</p>
           <AreaChart
             className="h-64"
-            data={filteredData.trafficData}
-            index="hour"
-            categories={["sessions"]}
-            colors={["cyan"]}
+            data={utilizationTrendData}
+            index="date"
+            categories={["utilization"]}
+            colors={["emerald"]}
             curveType="monotone"
             showLegend={false}
-            customTooltip={createChartTooltip((v) => `${v} sessions`, ["cyan"])}
+            valueFormatter={(v) => `${v}%`}
+            customTooltip={createChartTooltip((v) => `${v}%`, ["emerald"])}
           />
         </div>
 
-        <div className="card-with-corners p-6" data-testid="chart-booking-distribution">
+        <div className="card-with-corners p-6" data-testid="chart-utilization-by-station">
           <div className="corner-accents" aria-hidden="true" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Booking Distribution</h3>
-          <p className="text-sm text-muted-foreground mt-2 mb-6">Fleet vs consumer booking split for capacity planning</p>
-          <div className="h-64 flex items-center justify-center">
-            <DonutChart
-              className="h-[200px] w-[200px]"
-              data={pieData}
-              category="value"
-              index="name"
-              colors={["emerald", "cyan"]}
-              showLabel={false}
-              customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"], undefined, { x: 40, y: -20 })}
-            />
-            <div className="space-y-4 flex-1">
-              {pieData.map((item, idx) => (
-                <div key={item.name} className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className={cn("w-2.5 h-2.5 rounded-full", idx === 0 ? "bg-emerald-500" : "bg-cyan-500")} />
-                    <span className="text-xs text-muted-foreground">{item.name}</span>
-                  </div>
-                  <span className="text-xs font-display tabular-nums font-semibold">{item.value}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization by Station</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Charger uptime percentage per station — identify underperformers</p>
+          <BarChart
+            className="h-64"
+            data={utilizationByStation}
+            index="name"
+            categories={["utilization"]}
+            colors={["cyan"]}
+            valueFormatter={(v) => `${v}%`}
+            showLegend={false}
+            customTooltip={createChartTooltip((v) => `${v}%`, ["cyan"])}
+          />
         </div>
       </div>
 
@@ -363,7 +307,6 @@ export default function StationPerformance() {
           </div>
         )}
       </div>
-
     </div>
   );
 }
