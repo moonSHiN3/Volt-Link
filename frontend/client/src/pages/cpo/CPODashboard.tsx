@@ -184,6 +184,9 @@ export default function CPODashboard() {
     return () => clearInterval(timer);
   }, []);
 
+  const [stationSearch, setStationSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'online' | 'offline' | 'maintenance'>('all');
+
   const queryClient = useQueryClient();
   const { data: stations = [] } = useChargingStations();
   const { data: analytics } = useCpoDashboardAnalytics();
@@ -247,10 +250,22 @@ export default function CPODashboard() {
 
   const stationRows = useMemo(() => buildStationRows(stations, bookingCountsByStation), [stations, bookingCountsByStation]);
 
+  const filteredStationRows = useMemo(() => {
+    let rows = stationRows;
+    if (statusFilter !== 'all') {
+      rows = rows.filter(r => r.status === statusFilter);
+    }
+    if (stationSearch.trim()) {
+      const q = stationSearch.toLowerCase();
+      rows = rows.filter(r => r.name.toLowerCase().includes(q) || r.city.toLowerCase().includes(q));
+    }
+    return rows;
+  }, [stationRows, statusFilter, stationSearch]);
+
   const sortedStationRows = useMemo(() => {
-    if (!activitySortColumn) return stationRows;
-    return sortStationRows(stationRows, activitySortColumn, activitySortDirection);
-  }, [stationRows, activitySortColumn, activitySortDirection]);
+    if (!activitySortColumn) return filteredStationRows;
+    return sortStationRows(filteredStationRows, activitySortColumn, activitySortDirection);
+  }, [filteredStationRows, activitySortColumn, activitySortDirection]);
 
   const referenceDate = useMemo(
     () => getReferenceDate(analytics?.bookingRecords || []),
@@ -510,12 +525,40 @@ export default function CPODashboard() {
             <h2 className="text-xl !font-bold flex items-baseline gap-2" data-testid="text-activity-title">
               Live Activity
               <span className="text-sm text-muted-foreground font-heading font-normal">
-                ({stationRows.length})
+                ({filteredStationRows.length})
               </span>
             </h2>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <div className="w-2 h-2 rounded-full bg-eco-green-500 animate-pulse" />
               Refreshes every 30 min
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="tab-group">
+              {(['all', 'online', 'offline', 'maintenance'] as const).map((status) => (
+                <button
+                  key={status}
+                  className={cn("tab-button", statusFilter === status && "active")}
+                  onClick={() => setStatusFilter(status)}
+                  data-testid={`tab-status-${status}`}
+                >
+                  {status === 'all' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-[22rem]">
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" weight="duotone" />
+              <input
+                type="search"
+                placeholder="Search by station or city"
+                className="search-input w-full h-10 text-sm"
+                value={stationSearch}
+                onChange={e => setStationSearch(e.target.value)}
+                data-testid="input-search-stations"
+                aria-label="Search stations by name or city"
+              />
             </div>
           </div>
 
@@ -534,7 +577,19 @@ export default function CPODashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedStationRows.map((row) => (
+                  {sortedStationRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="p-16 text-center">
+                        <MagnifyingGlass className="w-10 h-10 mx-auto mb-4 text-muted-foreground opacity-40" weight="duotone" />
+                        <h3 className="text-lg font-bold mb-2">No Stations Found</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {stationSearch
+                            ? `No stations match "${stationSearch}"`
+                            : `No ${statusFilter} stations available`}
+                        </p>
+                      </td>
+                    </tr>
+                  ) : sortedStationRows.map((row) => (
                     <tr
                       key={row.id}
                       className="border-b border-border/30 hover:bg-muted/30 transition-colors cursor-pointer"
