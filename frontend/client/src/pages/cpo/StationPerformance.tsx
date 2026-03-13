@@ -11,7 +11,7 @@ import {
   Table as PhTable,
 } from "@phosphor-icons/react";
 import { AreaChart } from "@tremor/react";
-import { createChartTooltip } from "@/components/ui/data-tooltip";
+import { createChartTooltip, DataTooltipSimple } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 
@@ -25,13 +25,13 @@ type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 const DAY_COUNTS: Record<TimeRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
 const BAR_COLORS = [
-  { bg: "bg-emerald-500", label: "emerald" },
-  { bg: "bg-cyan-500", label: "cyan" },
-  { bg: "bg-teal-500", label: "teal" },
-  { bg: "bg-amber-500", label: "amber" },
-  { bg: "bg-slate-500", label: "slate" },
+  { bg: "bg-emerald-500", hex: "#04eaaa" },
+  { bg: "bg-cyan-500", hex: "#10a6de" },
+  { bg: "bg-teal-500", hex: "#207071" },
+  { bg: "bg-amber-500", hex: "#f59e0b" },
+  { bg: "bg-slate-500", hex: "#5A6D7A" },
 ] as const;
-const OTHERS_COLOR = { bg: "bg-slate-400", label: "others" };
+const OTHERS_COLOR = { bg: "bg-slate-400", hex: "#7A8D9A" };
 
 function deterministicRandom(seed: number) {
   const x = Math.sin(seed) * 10000;
@@ -75,7 +75,7 @@ export default function StationPerformance() {
   }, [analytics, trendRange]);
 
   const stationUtilResult = useMemo(() => {
-    if (!stations.length) return { barData: [] as { name: string; value: number; bgClass: string }[], othersNames: [] as string[] };
+    if (!stations.length) return { barData: [] as { name: string; value: number; bgClass: string; hex: string }[], othersNames: [] as string[] };
 
     const days = DAY_COUNTS[stationRange];
     const withUtil = stations.map((s, i) => {
@@ -98,9 +98,10 @@ export default function StationPerformance() {
         name: s.name,
         value: s.utilization,
         bgClass: BAR_COLORS[i].bg,
+        hex: BAR_COLORS[i].hex,
       })),
       ...(rest.length > 0
-        ? [{ name: `Others (${rest.length} stations)`, value: othersUtil, bgClass: OTHERS_COLOR.bg }]
+        ? [{ name: `Others (${rest.length} stations)`, value: othersUtil, bgClass: OTHERS_COLOR.bg, hex: OTHERS_COLOR.hex }]
         : []),
     ];
 
@@ -274,7 +275,7 @@ export default function StationPerformance() {
               </div>
               <div className="space-y-3">
                 {stationUtilResult.barData.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-4">
+                  <div key={idx} className="group/bar relative flex items-center gap-4">
                     <div className="flex-1 h-8 rounded bg-muted/30 overflow-hidden">
                       <div
                         className={cn("h-full rounded transition-all duration-700", item.bgClass)}
@@ -282,6 +283,14 @@ export default function StationPerformance() {
                       />
                     </div>
                     <span className="text-sm font-semibold tabular-nums w-12 text-right shrink-0">{item.value}%</span>
+                    <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 group-hover/bar:opacity-100 transition-opacity pointer-events-none z-10">
+                      <DataTooltipSimple
+                        label={item.name}
+                        value={`${item.value}%`}
+                        unit="utilization"
+                        color={item.hex}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
