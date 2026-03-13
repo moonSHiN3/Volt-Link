@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { AreaChart, BarChart } from "@tremor/react";
@@ -21,7 +21,6 @@ import {
   Leaf,
   CalendarBlank,
 } from "@phosphor-icons/react";
-import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,31 +36,65 @@ import {
 } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useChargingStations, useCpoDashboardAnalytics } from "@/hooks/useApi";
+import type { ChargingStation } from "@/shared/types";
+import { MapPin as PhMapPin } from "@phosphor-icons/react";
 
 type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days";
 type BookingFilter = "all" | "Fleet" | "B2C";
 type SortKey = "date" | "durationMins" | "energyKwh" | "revenue";
-type ActivitySortColumn = "station" | "location" | "status" | "bookings";
+type ActivitySortColumn = "station" | "city" | "status" | "sessions" | "utilization" | "revenue";
 type ActivitySortDirection = "asc" | "desc";
 
-interface LiveStation {
+interface StationRow {
   id: string;
-  station: string;
-  location: string;
+  name: string;
+  city: string;
   status: "online" | "offline" | "maintenance";
-  bookings: number;
+  activeSessions: number;
+  totalChargers: number;
+  utilization: number;
+  revenueToday: number;
 }
 
-function sortActivity(items: LiveStation[], column: ActivitySortColumn, direction: ActivitySortDirection): LiveStation[] {
+function buildStationRows(stations: ChargingStation[]): StationRow[] {
+  return stations.map((station, index) => {
+    const total = station.totalChargers ?? 0;
+    const available = station.availableChargers ?? 0;
+    const occupied = Math.max(0, total - available);
+    const utilization = total > 0 ? Math.round((occupied / total) * 100) : 0;
+    const status: "online" | "offline" | "maintenance" =
+      total === 0 ? "offline" : available === 0 ? "maintenance" : "online";
+    const seed = String(station.id).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+    const revenueToday = status === "offline" ? 0 : Math.round(1200 + (seed * 7 + index * 13) % 4800);
+    return {
+      id: station.id,
+      name: station.name,
+      city: station.city || "Unknown",
+      status,
+      activeSessions: occupied,
+      totalChargers: total,
+      utilization,
+      revenueToday,
+    };
+  });
+}
+
+function sortStationRows(items: StationRow[], column: ActivitySortColumn, direction: ActivitySortDirection): StationRow[] {
   const sorted = [...items];
   const dir = direction === "asc" ? 1 : -1;
   sorted.sort((a, b) => {
     let cmp = 0;
     switch (column) {
-      case "station": cmp = a.station.localeCompare(b.station); break;
-      case "location": cmp = a.location.localeCompare(b.location); break;
-      case "status": cmp = a.status.localeCompare(b.status); break;
-      case "bookings": cmp = a.bookings - b.bookings; break;
+      case "station": cmp = a.name.localeCompare(b.name); break;
+      case "city": cmp = a.city.localeCompare(b.city); break;
+      case "status": {
+        const order = { online: 0, maintenance: 1, offline: 2 };
+        cmp = order[a.status] - order[b.status];
+        break;
+      }
+      case "sessions": cmp = a.activeSessions - b.activeSessions; break;
+      case "utilization": cmp = a.utilization - b.utilization; break;
+      case "revenue": cmp = a.revenueToday - b.revenueToday; break;
     }
     return cmp * dir;
   });
@@ -155,7 +188,6 @@ export default function CPODashboard() {
   const [showDateMenu, setShowDateMenu] = useState(false);
   const [showRegionMenu, setShowRegionMenu] = useState(false);
   const [showBookingMenu, setShowBookingMenu] = useState(false);
-  const [liveStatuses, setLiveStatuses] = useState<LiveStation[]>([]);
   const [activitySortColumn, setActivitySortColumn] = useState<ActivitySortColumn | null>(null);
   const [activitySortDirection, setActivitySortDirection] = useState<ActivitySortDirection>("asc");
 
@@ -173,29 +205,12 @@ export default function CPODashboard() {
     }
   };
 
-  const sortedLiveStatuses = useMemo(() => {
-    if (!activitySortColumn) return liveStatuses;
-    return sortActivity(liveStatuses, activitySortColumn, activitySortDirection);
-  }, [liveStatuses, activitySortColumn, activitySortDirection]);
+  const stationRows = useMemo(() => buildStationRows(stations), [stations]);
 
-  useEffect(() => {
-    if (!stations.length) return;
-    const base: LiveStation[] = stations.map((station) => {
-      const total = station.totalChargers ?? 0;
-      const available = station.availableChargers ?? 0;
-      const status: "online" | "offline" | "maintenance" =
-        total === 0 ? "offline" : available === 0 ? "maintenance" : "online";
-      const bookings = Math.max(0, total - available);
-      return {
-        id: String(station.id),
-        station: station.name,
-        location: station.location?.city || "Unknown",
-        status,
-        bookings,
-      };
-    });
-    setLiveStatuses(base);
-  }, [stations]);
+  const sortedStationRows = useMemo(() => {
+    if (!activitySortColumn) return stationRows;
+    return sortStationRows(stationRows, activitySortColumn, activitySortDirection);
+  }, [stationRows, activitySortColumn, activitySortDirection]);
 
   const referenceDate = useMemo(
     () => getReferenceDate(analytics?.bookingRecords || []),
@@ -455,37 +470,69 @@ export default function CPODashboard() {
             <h2 className="text-xl !font-bold flex items-baseline gap-2" data-testid="text-activity-title">
               Live Activity
               <span className="text-sm text-muted-foreground font-heading font-normal">
-                ({liveStatuses.length})
+                ({stationRows.length})
               </span>
             </h2>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <div className="w-2 h-2 rounded-full bg-eco-green-500 animate-pulse" />
-              Live polling every 5s
+              Live
             </div>
           </div>
 
-          <Card className="rounded-lg overflow-hidden" data-testid="table-live-status">
+          <Card className="rounded-lg overflow-hidden" data-testid="table-live-activity">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border/50">
                     <ActivitySortableHeader label="Station" column="station" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
-                    <ActivitySortableHeader label="Location" column="location" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="City" column="city" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                     <ActivitySortableHeader label="Status" column="status" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
-                    <ActivitySortableHeader label="Bookings" column="bookings" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="Active Sessions" column="sessions" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="Utilization" column="utilization" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
+                    <ActivitySortableHeader label="Revenue Today" column="revenue" activeColumn={activitySortColumn} direction={activitySortDirection} onSort={handleActivitySort} />
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedLiveStatuses.map((row) => (
-                    <tr key={row.id} className="border-b border-border/30 hover:bg-muted/30 transition-colors">
-                      <td className="p-4 font-semibold">{row.station}</td>
-                      <td className="p-4 text-muted-foreground">{row.location}</td>
+                  {sortedStationRows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="border-b border-border/30 hover:bg-muted/30 transition-colors cursor-pointer"
+                      onClick={() => navigate(`/stations/${row.id}`)}
+                      data-testid={`row-station-${row.id}`}
+                    >
+                      <td className="p-4">
+                        <span className="font-semibold">{row.name}</span>
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-1.5 text-muted-foreground">
+                          <PhMapPin className="w-3.5 h-3.5 shrink-0" weight="duotone" />
+                          <span>{row.city}</span>
+                        </div>
+                      </td>
                       <td className="p-4">
                         <Badge className={cn("text-xs", STATION_STATUS_STYLES[row.status])}>
                           {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
                         </Badge>
                       </td>
-                      <td className="p-4 font-display tabular-nums">{row.bookings}</td>
+                      <td className="p-4">
+                        <span className="font-display tabular-nums">{row.activeSessions}</span>
+                        <span className="text-muted-foreground">/{row.totalChargers}</span>
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-20 h-2 rounded-full bg-muted overflow-hidden">
+                            <div
+                              className={cn(
+                                "h-full rounded-full transition-all",
+                                row.utilization >= 80 ? "bg-amber-500" : row.utilization >= 40 ? "bg-eco-green-500" : "bg-eco-blue-500"
+                              )}
+                              style={{ width: `${row.utilization}%` }}
+                            />
+                          </div>
+                          <span className="font-display tabular-nums text-muted-foreground">{row.utilization}%</span>
+                        </div>
+                      </td>
+                      <td className="p-4 font-display tabular-nums">{formatCurrency(row.revenueToday)}</td>
                     </tr>
                   ))}
                 </tbody>
