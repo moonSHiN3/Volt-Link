@@ -515,8 +515,8 @@ export default function CPODashboard() {
                         </Badge>
                       </td>
                       <td className="p-4">
-                        <span className="font-display tabular-nums">{row.activeSessions}</span>
-                        <span className="text-muted-foreground">/{row.totalChargers}</span>
+                        <span className="font-semibold text-sm tabular-nums">{row.activeSessions}</span>
+                        <span className="text-muted-foreground text-sm">/{row.totalChargers}</span>
                       </td>
                       <td className="p-4">
                         <div className="flex items-center gap-3">
@@ -529,10 +529,10 @@ export default function CPODashboard() {
                               style={{ width: `${row.utilization}%` }}
                             />
                           </div>
-                          <span className="font-display tabular-nums text-muted-foreground">{row.utilization}%</span>
+                          <span className="text-sm tabular-nums text-muted-foreground">{row.utilization}%</span>
                         </div>
                       </td>
-                      <td className="p-4 font-display tabular-nums">{formatCurrency(row.revenueToday)}</td>
+                      <td className="p-4 font-semibold text-sm tabular-nums">{formatCurrency(row.revenueToday)}</td>
                     </tr>
                   ))}
                 </tbody>
