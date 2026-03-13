@@ -63,6 +63,22 @@ func TestGetAllStationRatings_EmptyAggregates(t *testing.T) {
 	}
 }
 
+func TestCreateStationRating_BadRequest(t *testing.T) {
+	helpers.SetupTestDB(t)
+	loc := seedStationForFeedback(t)
+
+	// Missing user_id and rating
+	body := []byte(`{"comment": "Incomplete"}`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/charging-stations/id/ratings", body)
+	c.Params = gin.Params{{Key: "id", Value: strconv.FormatInt(loc.ID, 10)}}
+
+	handlers.CreateStationRating(c)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
 func TestReportStationIssue_AndGetStationIssues(t *testing.T) {
 	helpers.SetupTestDB(t)
 	loc := seedStationForFeedback(t)
@@ -115,4 +131,3 @@ func TestGetAllStationForecastPoints_Defaults(t *testing.T) {
 		t.Fatalf("expected 200, got %d body=%s", w.Code, w.Body.String())
 	}
 }
-

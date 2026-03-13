@@ -140,6 +140,27 @@ func TestCreateVehicle_BadRequest(t *testing.T) {
 	}
 }
 
+func TestCreateVehicle_DriverAlreadyAssigned(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	user := models.User{Name: "busy-driver", Email: "busy@test.com", Role: "driver"}
+	database.DB.Create(&user)
+
+	// First vehicle for this driver
+	v1 := models.Vehicle{FleetID: "f1", LicensePlate: "LP-1", DriverID: &user.ID}
+	database.DB.Create(&v1)
+
+	// Try to create second vehicle for same driver
+	body := []byte(`{"fleet_id": "f2", "license_plate": "LP-2", "driver_id": ` + strconv.FormatInt(user.ID, 10) + `}`)
+	c, w := helpers.NewGinTestContext(http.MethodPost, "/api/v1/vehicles", body)
+
+	handlers.CreateVehicle(c)
+
+	if w.Code != http.StatusConflict {
+		t.Fatalf("expected 409, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
 func TestUpdateVehicle_WithData(t *testing.T) {
 	helpers.SetupTestDB(t)
 

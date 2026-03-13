@@ -48,6 +48,19 @@ func TestCreateRecommendation_Success(t *testing.T) {
 	}
 }
 
+func TestGetRecommendation_NotFound(t *testing.T) {
+	helpers.SetupTestDB(t)
+
+	c, w := helpers.NewGinTestContext(http.MethodGet, "/api/v1/recommendations/rec-missing", nil)
+	c.Params = gin.Params{{Key: "id", Value: "rec-missing"}}
+
+	handlers.GetRecommendation(c)
+
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("expected 404, got %d body=%s", w.Code, w.Body.String())
+	}
+}
+
 func TestCreateRecommendation_BadRequest(t *testing.T) {
 	helpers.SetupTestDB(t)
 
