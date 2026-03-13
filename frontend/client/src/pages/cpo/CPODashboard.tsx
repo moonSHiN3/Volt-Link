@@ -112,9 +112,9 @@ const BOOKING_OPTIONS: { value: BookingFilter; label: string }[] = [
 ];
 
 const STATION_STATUS_STYLES: Record<string, string> = {
-  online: "bg-eco-green-500/15 text-eco-green-500 border-transparent",
-  offline: "bg-red-500/10 text-red-500 border-transparent",
-  maintenance: "bg-amber-500/15 text-amber-500 border-transparent",
+  online: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
+  offline: "bg-red-500/10 text-red-500 border-red-500/25",
+  maintenance: "bg-amber-500/15 text-amber-500 border-amber-500/20",
 };
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString("en-IN")}`;
