@@ -10,7 +10,7 @@ import {
   Clock,
   Table as PhTable,
 } from "@phosphor-icons/react";
-import { AreaChart, BarList } from "@tremor/react";
+import { AreaChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
@@ -24,8 +24,14 @@ const TIME_OPTIONS = [
 type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 const DAY_COUNTS: Record<TimeRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
-const BAR_COLORS = ["emerald", "cyan", "teal", "amber", "slate"] as const;
-const OTHERS_COLOR = "gray";
+const BAR_COLORS = [
+  { bg: "bg-emerald-500", label: "emerald" },
+  { bg: "bg-cyan-500", label: "cyan" },
+  { bg: "bg-teal-500", label: "teal" },
+  { bg: "bg-amber-500", label: "amber" },
+  { bg: "bg-slate-500", label: "slate" },
+] as const;
+const OTHERS_COLOR = { bg: "bg-slate-400", label: "others" };
 
 function deterministicRandom(seed: number) {
   const x = Math.sin(seed) * 10000;
@@ -69,7 +75,7 @@ export default function StationPerformance() {
   }, [analytics, trendRange]);
 
   const stationUtilResult = useMemo(() => {
-    if (!stations.length) return { barData: [] as { name: string; value: number; color: string }[], othersNames: [] as string[] };
+    if (!stations.length) return { barData: [] as { name: string; value: number; bgClass: string }[], othersNames: [] as string[] };
 
     const days = DAY_COUNTS[stationRange];
     const withUtil = stations.map((s, i) => {
@@ -91,10 +97,10 @@ export default function StationPerformance() {
       ...top5.map((s, i) => ({
         name: s.name,
         value: s.utilization,
-        color: BAR_COLORS[i] as string,
+        bgClass: BAR_COLORS[i].bg,
       })),
       ...(rest.length > 0
-        ? [{ name: `Others (${rest.length} stations)`, value: othersUtil, color: OTHERS_COLOR }]
+        ? [{ name: `Others (${rest.length} stations)`, value: othersUtil, bgClass: OTHERS_COLOR.bg }]
         : []),
     ];
 
@@ -266,12 +272,27 @@ export default function StationPerformance() {
                   ))}
                 </div>
               </div>
-              <BarList
-                data={stationUtilResult.barData}
-                valueFormatter={(v) => `${v}%`}
-                showAnimation={true}
-                sortOrder="none"
-              />
+              <div className="space-y-3">
+                {stationUtilResult.barData.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-4">
+                    <div className="flex-1 h-8 rounded bg-muted/30 overflow-hidden">
+                      <div
+                        className={cn("h-full rounded transition-all duration-700", item.bgClass)}
+                        style={{ width: `${Math.max(item.value, 2)}%` }}
+                      />
+                    </div>
+                    <span className="text-sm font-semibold tabular-nums w-12 text-right shrink-0">{item.value}%</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5 pt-4 border-t border-border/20">
+                {stationUtilResult.barData.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className={cn("w-3 h-3 rounded-sm shrink-0", item.bgClass)} />
+                    <span className="text-xs text-muted-foreground">{item.name}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
