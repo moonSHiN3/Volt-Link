@@ -23,7 +23,6 @@ type CreateSessionRequest struct {
 	SessionType string `json:"session_type"` // CHARGING, defaults to CHARGING
 }
 
-
 // SessionDetailResponse is the minimal session payload for the user: charging stats,
 // status, and a small amount of contextual information for the UI.
 type SessionDetailResponse struct {
@@ -141,6 +140,11 @@ func CreateSession(c *gin.Context) {
 	if err := database.DB.Create(&session).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
+	}
+
+	// Synchronize booking status if linked
+	if req.BookingID != "" {
+		database.DB.Model(&models.Booking{}).Where("id = ?", req.BookingID).Update("status", "active")
 	}
 
 	c.JSON(http.StatusCreated, ToSessionDetailResponse(&session))
@@ -317,6 +321,11 @@ func StopSession(c *gin.Context) {
 		"credits_earned":  creditsEarned,
 	})
 
+	// Synchronize linked booking status to completed
+	if session.BookingID != "" {
+		database.DB.Model(&models.Booking{}).Where("id = ?", session.BookingID).Update("status", "completed")
+	}
+
 	// Award energy credits and update sustainability score
 	if energySourceID != "" && kwh > 0 {
 		if err := EarnCreditsAndUpdateSustainability(database.DB, session.UserID, creditsEarned, kwh, energySourceID); err != nil {
@@ -376,6 +385,11 @@ func StartSessionByID(c *gin.Context) {
 	if err := database.DB.Model(&session).Updates(updates).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
+	}
+
+	// Synchronize booking status if linked
+	if session.BookingID != "" {
+		database.DB.Model(&models.Booking{}).Where("id = ?", session.BookingID).Update("status", "active")
 	}
 
 	// Reload updated session row and return a slim detail response.
