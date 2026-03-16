@@ -443,18 +443,24 @@ export default function RevenueUtilization() {
               </div>
               <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
-                  <DonutChart
-                    className="h-[260px] w-[260px]"
-                    data={[
-                      { name: "Peak", value: peakStats.peakRevenue, sessions: peakStats.peakSessions, rate: peakStats.peakRate, window: "6 PM – 10 PM" },
-                      { name: "Off-Peak", value: peakStats.offPeakRevenue, sessions: peakStats.offPeakSessions, rate: peakStats.offPeakRate, window: "10 PM – 6 AM" },
-                    ]}
-                    category="value"
-                    index="name"
-                    colors={["emerald", "red"]}
-                    showLabel={false}
-                    customTooltip={PeakTooltip}
-                  />
+                  <div className="relative">
+                    <DonutChart
+                      className="h-[260px] w-[260px]"
+                      data={[
+                        { name: "Peak", value: peakStats.peakRevenue, sessions: peakStats.peakSessions, rate: peakStats.peakRate, window: "6 PM – 10 PM" },
+                        { name: "Off-Peak", value: peakStats.offPeakRevenue, sessions: peakStats.offPeakSessions, rate: peakStats.offPeakRate, window: "10 PM – 6 AM" },
+                      ]}
+                      category="value"
+                      index="name"
+                      colors={["emerald", "red"]}
+                      showLabel={false}
+                      customTooltip={PeakTooltip}
+                    />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <span className="text-2xl font-bold font-display tabular-nums">₹{((peakStats.peakRevenue + peakStats.offPeakRevenue) / 1000).toFixed(0)}K</span>
+                      <span className="text-xs text-muted-foreground font-heading">Total Revenue</span>
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-4 pb-2 ml-auto">
                   <div className="flex items-center justify-between gap-6">

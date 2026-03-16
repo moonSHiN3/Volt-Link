@@ -197,18 +197,24 @@ export default function Analytics() {
               </div>
               <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
-                  <DonutChart
-                    data={statusData}
-                    category="value"
-                    index="name"
-                    colors={activeColors}
-                    showAnimation={true}
-                    animationDuration={1200}
-                    showTooltip={true}
-                    showLabel={false}
-                    className="h-[260px] w-[260px]"
-                    customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
-                  />
+                  <div className="relative">
+                    <DonutChart
+                      data={statusData}
+                      category="value"
+                      index="name"
+                      colors={activeColors}
+                      showAnimation={true}
+                      animationDuration={1200}
+                      showTooltip={true}
+                      showLabel={false}
+                      className="h-[260px] w-[260px]"
+                      customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
+                    />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <span className="text-2xl font-bold font-display tabular-nums">{statusData.reduce((s, d) => s + d.value, 0)}</span>
+                      <span className="text-xs text-muted-foreground font-heading">Vehicles</span>
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-4 pb-2 w-[180px] ml-auto">
                   {statusData.map((item) => (
