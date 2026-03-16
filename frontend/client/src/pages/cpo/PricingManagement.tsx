@@ -18,8 +18,9 @@ import {
   UsersThree,
 } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
-import { useCpoPricingBase } from "@/hooks/useApi";
+import { useCpoPricingBase, useCpoBookingsAnalytics } from "@/hooks/useApi";
 import { calculateNewPricing } from "@/shared/pricing-utils";
+import { CalendarBlank } from "@phosphor-icons/react";
 
 type PricingMode = "bulk" | "per-station";
 
@@ -120,6 +121,8 @@ export default function PricingManagement() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { data: pricingBase } = useCpoPricingBase();
+  const { data: bookingsAnalytics } = useCpoBookingsAnalytics();
+  const demandForecast = bookingsAnalytics?.demandForecast ?? [];
 
   const [pricingMode, setPricingMode] = useState<PricingMode>("bulk");
   const [showPreview, setShowPreview] = useState(false);
@@ -444,6 +447,58 @@ export default function PricingManagement() {
           </div>
         </div>
       )}
+
+      <div className="card-with-corners mt-8" data-testid="section-demand-forecast">
+        <div className="corner-accents" aria-hidden="true" />
+        <div className="p-6 border-b border-border/30">
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Demand Forecast</h3>
+          <p className="text-sm text-muted-foreground mt-2">Predicted booking demand for the next 7 days — use to time pricing changes</p>
+        </div>
+        {demandForecast.length > 0 ? (
+          <div className="p-6">
+            <div className="space-y-2">
+              {demandForecast.map((forecast, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-3 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors"
+                  data-testid={`row-forecast-${index}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <CalendarBlank className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                    <div className="text-sm font-semibold font-display tabular-nums min-w-[56px]">{forecast.date}</div>
+                    <div className="text-xs text-muted-foreground">{forecast.day}</div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <div className="text-sm font-semibold font-display tabular-nums">{forecast.sessions}</div>
+                      <div className="text-xs text-muted-foreground">sessions</div>
+                    </div>
+                    <div
+                      className={cn(
+                        "px-2 py-1 rounded text-xs font-semibold min-w-[56px] text-center",
+                        forecast.demand === "High"
+                          ? "bg-red-500/15 text-red-500"
+                          : forecast.demand === "Medium"
+                            ? "bg-yellow-500/15 text-yellow-500"
+                            : "bg-eco-green-500/15 text-eco-green-500"
+                      )}
+                    >
+                      {forecast.demand}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+            <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center mb-4">
+              <CalendarBlank className="w-6 h-6 text-muted-foreground" weight="duotone" />
+            </div>
+            <p className="text-sm text-muted-foreground">No forecast data available</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
