@@ -11,7 +11,7 @@ import {
   Moon,
   TrendUp,
 } from "@phosphor-icons/react";
-import { AreaChart } from "@tremor/react";
+import { AreaChart, DonutChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoRevenueAnalytics } from "@/hooks/useApi";
 
@@ -301,6 +301,104 @@ export default function RevenueUtilization() {
             </div>
           </div>
 
+          <div className="card-span-6">
+            <div className="card-with-corners p-6 h-full" data-testid="chart-top-stations">
+              <div className="corner-accents" aria-hidden="true" />
+              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
+              <p className="text-sm text-muted-foreground mt-2 mb-6">Highest-earning stations ranked by total revenue</p>
+              <div className="space-y-4">
+                {topStationsData.map((station, index) => (
+                  <div key={index}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-semibold font-heading">{station.name}</span>
+                      <span className="text-sm text-muted-foreground font-display tabular-nums">
+                        ₹{station.revenue.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <div className="relative h-3 bg-muted/40 rounded-full overflow-hidden">
+                      <div
+                        className="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${(station.revenue / maxStationRevenue) * 100}%`,
+                          background: "linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="card-span-6">
+            <div className="card-with-corners p-6 h-full" data-testid="section-peak-offpeak">
+              <div className="corner-accents" aria-hidden="true" />
+              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Revenue</h3>
+              <p className="text-sm text-muted-foreground mt-2 mb-6">Revenue split between peak and off-peak windows</p>
+              <div className="flex items-center gap-6">
+                <DonutChart
+                  className="h-[180px] w-[180px] shrink-0"
+                  data={[
+                    { name: "Peak", value: stats.peakRevenue },
+                    { name: "Off-Peak", value: stats.offPeakRevenue },
+                  ]}
+                  category="value"
+                  index="name"
+                  colors={["amber", "cyan"]}
+                  showLabel={false}
+                  customTooltip={createChartTooltip((v) => `₹${v.toLocaleString("en-IN")}`, ["amber", "cyan"], undefined, { x: 40, y: -20 })}
+                />
+                <div className="flex-1 space-y-5">
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                      <Sun className="w-4 h-4 text-amber-500" weight="duotone" />
+                      <span className="text-sm font-semibold font-heading">Peak Hours</span>
+                      <span className="text-xs text-muted-foreground ml-auto">6 PM – 10 PM</span>
+                    </div>
+                    <div className="space-y-1.5 pl-5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Sessions</span>
+                        <span className="font-semibold font-display tabular-nums">{stats.peakSessions}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Revenue</span>
+                        <span className="font-semibold font-display tabular-nums">₹{stats.peakRevenue.toLocaleString("en-IN")}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Avg. Rate</span>
+                        <span className="font-semibold font-display tabular-nums">₹{stats.peakRate}/kWh</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="h-px bg-border/30" />
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
+                      <Moon className="w-4 h-4 text-cyan-500" weight="duotone" />
+                      <span className="text-sm font-semibold font-heading">Off-Peak Hours</span>
+                      <span className="text-xs text-muted-foreground ml-auto">10 PM – 6 AM</span>
+                    </div>
+                    <div className="space-y-1.5 pl-5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Sessions</span>
+                        <span className="font-semibold font-display tabular-nums">{stats.offPeakSessions}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Revenue</span>
+                        <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRevenue.toLocaleString("en-IN")}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Avg. Rate</span>
+                        <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRate}/kWh</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="card-span-12">
             <div className="card-with-corners p-6 h-full" data-testid="chart-regional-station-revenue">
               <div className="corner-accents" aria-hidden="true" />
@@ -367,94 +465,6 @@ export default function RevenueUtilization() {
                   <p className="text-sm text-muted-foreground">No station data available</p>
                 </div>
               )}
-            </div>
-          </div>
-
-          <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full" data-testid="chart-top-stations">
-              <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
-              <p className="text-sm text-muted-foreground mt-2 mb-6">Highest-earning stations ranked by total revenue</p>
-              <div className="space-y-4">
-                {topStationsData.map((station, index) => (
-                  <div key={index}>
-                    <div className="flex items-center justify-between text-sm mb-2">
-                      <span className="font-semibold">{station.name}</span>
-                      <span className="text-muted-foreground font-display tabular-nums">
-                        ₹{station.revenue.toLocaleString("en-IN")}
-                      </span>
-                    </div>
-                    <div className="relative h-3 bg-muted/40 rounded-full overflow-hidden">
-                      <div
-                        className="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${(station.revenue / maxStationRevenue) * 100}%`,
-                          background: "linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%)",
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full" data-testid="section-peak-offpeak">
-              <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Revenue</h3>
-              <p className="text-sm text-muted-foreground mt-2 mb-6">Revenue and rate comparison between peak and off-peak windows</p>
-              <div className="space-y-6">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <Sun className="w-5 h-5 text-orange-500" weight="duotone" />
-                      <span className="font-semibold text-sm">Peak Hours</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">6 PM – 10 PM</span>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Sessions</span>
-                      <span className="font-semibold font-display tabular-nums">{stats.peakSessions}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Revenue</span>
-                      <span className="font-semibold font-display tabular-nums">₹{stats.peakRevenue.toLocaleString("en-IN")}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Avg. Rate</span>
-                      <span className="font-semibold font-display tabular-nums">₹{stats.peakRate}/kWh</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="h-px bg-border/30" />
-
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <Moon className="w-5 h-5 text-eco-blue-500" weight="duotone" />
-                      <span className="font-semibold text-sm">Off-Peak Hours</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">10 PM – 6 AM</span>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Sessions</span>
-                      <span className="font-semibold font-display tabular-nums">{stats.offPeakSessions}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Revenue</span>
-                      <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRevenue.toLocaleString("en-IN")}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Avg. Rate</span>
-                      <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRate}/kWh</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
