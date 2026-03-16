@@ -630,7 +630,7 @@ export default function PricingManagement() {
                 <div className={cn(
                   "w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0",
                   isActive
-                    ? "bg-gradient-to-r from-eco-green-500 to-eco-blue-500 text-neutral-teal-950"
+                    ? "bg-eco-green-500 text-neutral-teal-950"
                     : isComplete
                       ? "bg-eco-green-500/20 text-eco-green-500"
                       : "bg-muted/30 text-muted-foreground"
