@@ -326,7 +326,7 @@ export default function RevenueUtilization() {
           <div className="card-span-6">
             <div className="card-with-corners p-6 h-full" data-testid="chart-top-stations">
               <div className="corner-accents" aria-hidden="true" />
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-start justify-between mb-8">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
                   <p className="text-sm text-muted-foreground mt-2">Highest-earning stations ranked by total revenue</p>
@@ -362,7 +362,7 @@ export default function RevenueUtilization() {
           <div className="card-span-6">
             <div className="card-with-corners p-6 h-full" data-testid="section-peak-offpeak">
               <div className="corner-accents" aria-hidden="true" />
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-start justify-between mb-8">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Revenue</h3>
                   <p className="text-sm text-muted-foreground mt-2">Revenue split between peak and off-peak windows</p>
