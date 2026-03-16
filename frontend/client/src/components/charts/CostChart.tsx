@@ -49,7 +49,12 @@ export function CostChart({ data }: CostChartProps) {
   const tooltip = useMemo(() => createChartTooltip((v) => `₹${v}`, ["emerald", "slate"]), []);
 
   const chartData = useMemo(
-    () => generateCostSeries(data, DAY_COUNTS[timeRange]),
+    () => generateCostSeries(data, DAY_COUNTS[timeRange]).map((d) => ({
+      date: d.date,
+      Actual: d.actual,
+      predicted: d.predicted,
+      savings: d.savings,
+    })),
     [data, timeRange]
   );
 
@@ -90,7 +95,7 @@ export function CostChart({ data }: CostChartProps) {
           className="h-full"
           data={chartData}
           index="date"
-          categories={["actual", "predicted"]}
+          categories={["Actual", "predicted"]}
           colors={["emerald", "slate"]}
           curveType="natural"
           valueFormatter={(v) => `₹${v}`}
