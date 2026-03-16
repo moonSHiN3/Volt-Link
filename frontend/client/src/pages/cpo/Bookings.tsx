@@ -60,13 +60,14 @@ export default function Bookings() {
   const pieData = useMemo(() => {
     if (!analytics) return [{ name: "Fleet (B2B)", value: 0 }, { name: "Consumer (B2C)", value: 0 }];
     const days = DAY_COUNTS[distributionRange];
+    const total = totalBookings.thisWeek * (days / 7);
     const fleetDrift = deterministicRandom(days * 3 + 11);
-    const fleetVal = Math.round(fleetShare.thisWeek + (fleetDrift - 0.5) * 4);
+    const fleetPct = (fleetShare.thisWeek + (fleetDrift - 0.5) * 4) / 100;
     return [
-      { name: "Fleet (B2B)", value: fleetVal },
-      { name: "Consumer (B2C)", value: 100 - fleetVal },
+      { name: "Fleet (B2B)", value: Math.round(total * fleetPct) },
+      { name: "Consumer (B2C)", value: Math.round(total * (1 - fleetPct)) },
     ];
-  }, [analytics, distributionRange, fleetShare]);
+  }, [analytics, distributionRange, fleetShare, totalBookings]);
 
   const FLEET_ENTRIES = [
     { name: "GreenCab Logistics", base: 32, color: "#04eaaa" },
@@ -187,7 +188,7 @@ export default function Bookings() {
                       colors={["emerald", "cyan"]}
                       showLabel={false}
                       showAnimation={true}
-                      customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"], undefined, { x: 40, y: -20 })}
+                      customTooltip={createChartTooltip((v) => `${v.toLocaleString("en-IN")} bookings`, ["emerald", "cyan"], undefined, { x: 40, y: -20 })}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{(totalBookings.thisWeek / 1000).toFixed(1)}K</span>
@@ -202,7 +203,7 @@ export default function Bookings() {
                         <div className={cn("w-2.5 h-2.5 rounded-full", idx === 0 ? "bg-emerald-500" : "bg-cyan-500")} />
                         <span className="text-sm text-muted-foreground">{item.name}</span>
                       </div>
-                      <span className="text-sm font-heading tabular-nums font-semibold">{item.value}%</span>
+                      <span className="text-sm font-heading tabular-nums font-semibold">{item.value.toLocaleString("en-IN")}</span>
                     </div>
                   ))}
                 </div>
