@@ -176,7 +176,7 @@ export default function Bookings() {
                 </div>
                 <TimeRangeFilter value={distributionRange} onChange={setDistributionRange} variant="dropdown" testId="filter-distribution" />
               </div>
-              <div className="flex gap-8">
+              <div className="flex gap-14">
                 <div className="flex flex-col items-center gap-4 flex-shrink-0">
                   <div className="relative">
                     <DonutChart
