@@ -52,7 +52,7 @@ export function CostChart({ data }: CostChartProps) {
     () => generateCostSeries(data, DAY_COUNTS[timeRange]).map((d) => ({
       date: d.date,
       Actual: d.actual,
-      predicted: d.predicted,
+      Predicted: d.predicted,
       savings: d.savings,
     })),
     [data, timeRange]
@@ -95,7 +95,7 @@ export function CostChart({ data }: CostChartProps) {
           className="h-full"
           data={chartData}
           index="date"
-          categories={["Actual", "predicted"]}
+          categories={["Actual", "Predicted"]}
           colors={["emerald", "slate"]}
           curveType="natural"
           valueFormatter={(v) => `₹${v}`}
