@@ -1,17 +1,9 @@
 import { useEffect, useRef, useMemo, useState } from "react";
 import { AreaChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
+import { TimeRangeFilter, type TimeRange } from "@/components/ui/time-range-filter";
 import gsap from "gsap";
 import type { CostDataPoint } from "@/shared/types";
-import { cn } from "@/lib/utils";
-
-const TIME_OPTIONS = [
-  { value: "7d", label: "7D" },
-  { value: "30d", label: "30D" },
-  { value: "90d", label: "90D" },
-] as const;
-
-type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 
 const DAY_COUNTS: Record<TimeRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
@@ -77,18 +69,7 @@ export function CostChart({ data }: CostChartProps) {
             Track spend against AI forecasts to spot billing anomalies
           </p>
         </div>
-        <div className="flex items-center gap-1" data-testid="filter-cost-timerange">
-          {TIME_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              className={cn("tab-button", timeRange === opt.value && "active")}
-              onClick={() => setTimeRange(opt.value)}
-              data-testid={`filter-cost-${opt.value}`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        <TimeRangeFilter value={timeRange} onChange={setTimeRange} variant="dropdown" testId="filter-cost-timerange" />
       </div>
       <div className="h-[300px]">
         <AreaChart
