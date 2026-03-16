@@ -298,7 +298,7 @@ export default function StationPerformance() {
                 {stationUtilResult.barData.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2">
                     <span className={cn("w-3 h-3 rounded-sm shrink-0", item.bgClass)} />
-                    <span className="text-xs text-muted-foreground">{item.name}</span>
+                    <span className="text-sm text-muted-foreground">{item.name}</span>
                   </div>
                 ))}
               </div>
