@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
@@ -33,6 +34,62 @@ const BAR_COLORS = [
 function deterministicRandom(seed: number) {
   const x = Math.sin(seed) * 10000;
   return x - Math.floor(x);
+}
+
+const PEAK_COLORS: Record<string, { dot: string; hex: string }> = {
+  Peak: { dot: "bg-eco-green-500", hex: "#04eaaa" },
+  "Off-Peak": { dot: "bg-red-500", hex: "#ef4444" },
+};
+
+function PeakTooltipInner({ payload, active }: any) {
+  if (!active || !payload || payload.length === 0) return null;
+  const entry = payload[0];
+  const data = entry?.payload;
+  if (!data) return null;
+
+  const color = PEAK_COLORS[data.name] ?? PEAK_COLORS["Peak"];
+
+  return (
+    <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+      <div className="px-3 py-2 border-b vdt-divider">
+        <div className="flex items-center gap-2">
+          <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", color.dot)} />
+          <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
+          <span className="text-xs vdt-muted ml-auto">{data.window}</span>
+        </div>
+      </div>
+      <div className="px-3 py-2 space-y-1.5">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm vdt-muted font-heading">Revenue</span>
+          <span className="text-sm font-semibold vdt-value font-heading tabular-nums">₹{data.value.toLocaleString("en-IN")}</span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm vdt-muted font-heading">Sessions</span>
+          <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{data.sessions.toLocaleString("en-IN")}</span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm vdt-muted font-heading">Avg. Rate</span>
+          <span className="text-sm font-semibold vdt-value font-heading tabular-nums">₹{data.rate}/kWh</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PeakTooltip({ active, payload, label }: any) {
+  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const handler = (e: MouseEvent) => setMouse({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", handler);
+    return () => window.removeEventListener("mousemove", handler);
+  }, []);
+  if (!active || !payload || payload.length === 0 || !mouse) return null;
+  return createPortal(
+    <div style={{ position: "fixed", left: mouse.x + 40, top: mouse.y - 20, zIndex: 9999, pointerEvents: "none" }}>
+      <PeakTooltipInner active={active} payload={payload} label={label} />
+    </div>,
+    document.body,
+  );
 }
 
 export default function RevenueUtilization() {
@@ -381,12 +438,7 @@ export default function RevenueUtilization() {
                     index="name"
                     colors={["emerald", "red"]}
                     showLabel={false}
-                    customTooltip={createChartTooltip(
-                      (v) => `₹${v.toLocaleString("en-IN")}`,
-                      ["emerald", "red"],
-                      { "Peak": 0, "Off-Peak": 1 },
-                      { x: 40, y: -20 },
-                    )}
+                    customTooltip={PeakTooltip}
                   />
                 </div>
                 <div className="space-y-4 pb-2 ml-auto">
