@@ -7,11 +7,9 @@ import {
   CaretDown,
   ChartLineUp,
   PlugCharging,
-  CurrencyInr,
   Info,
   Gauge,
   WarningCircle,
-  BatteryCharging,
   Clock,
   MagnifyingGlass,
   TrendUp,
@@ -206,8 +204,6 @@ export default function CPODashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-  const [showDateMenu, setShowDateMenu] = useState(false);
-  const [showRegionMenu, setShowRegionMenu] = useState(false);
   const [showBookingMenu, setShowBookingMenu] = useState(false);
   const [activitySortColumn, setActivitySortColumn] = useState<ActivitySortColumn | null>(null);
   const [activitySortDirection, setActivitySortDirection] = useState<ActivitySortDirection>("asc");
@@ -424,20 +420,6 @@ export default function CPODashboard() {
     };
   }, [filteredRecords]);
 
-  const utilizationData = useMemo(() => {
-    return (analytics?.availabilityByRegion || []).map((regionEntry) => ({
-      date: regionEntry.region,
-      utilization: regionEntry.utilization,
-    }));
-  }, [analytics?.availabilityByRegion]);
-
-  const revenueData = useMemo(() => {
-    // For now we approximate revenue per region using utilization as a proxy.
-    return (analytics?.availabilityByRegion || []).map((regionEntry) => ({
-      date: regionEntry.region,
-      revenue: regionEntry.utilization * 1_000,
-    }));
-  }, [analytics?.availabilityByRegion]);
 
   const greenCreditsSummary = useMemo(() => {
     if (!analytics?.greenCreditsSummary) {
@@ -461,8 +443,6 @@ export default function CPODashboard() {
   };
 
   const closeMenus = () => {
-    setShowDateMenu(false);
-    setShowRegionMenu(false);
     setShowBookingMenu(false);
   };
 
@@ -698,134 +678,6 @@ export default function CPODashboard() {
         </div>
       </section>
 
-      <section className="mb-10">
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
-          <div>
-            <h2 className="text-xl !font-bold">Utilisation & Revenue Summary</h2>
-            <p className="text-sm text-muted-foreground">Trend intelligence with regional and time filters</p>
-          </div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative">
-              <button
-                className="search-input h-10 flex items-center gap-2 min-w-[180px] cursor-pointer"
-                onClick={() => {
-                  closeMenus();
-                  setShowDateMenu((v) => !v);
-                }}
-                data-testid="filter-date-range"
-              >
-                <Clock weight="duotone" className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm">{DATE_OPTIONS.find((o) => o.value === dateRange)?.label}</span>
-                <CaretDown className="w-4 h-4 text-muted-foreground ml-auto" weight="bold" />
-              </button>
-              {showDateMenu && (
-                <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setShowDateMenu(false)} />
-                  <div className="absolute top-full mt-2 right-0 w-52 z-[1000]">
-                    <div className="card-with-corners p-2">
-                      <div className="corner-accents" aria-hidden="true" />
-                      {DATE_OPTIONS.map((option) => (
-                        <button
-                          key={option.value}
-                          className={cn("action-menu-item", dateRange === option.value && "bg-muted")}
-                          onClick={() => {
-                            setDateRange(option.value);
-                            setShowDateMenu(false);
-                          }}
-                          data-testid={`filter-date-${option.value}`}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-            <div className="relative">
-              <button
-                className="search-input h-10 flex items-center gap-2 min-w-[180px] cursor-pointer"
-                onClick={() => {
-                  closeMenus();
-                  setShowRegionMenu((v) => !v);
-                }}
-                data-testid="filter-region"
-              >
-                <span className="text-sm">{region}</span>
-                <CaretDown className="w-4 h-4 text-muted-foreground ml-auto" weight="bold" />
-              </button>
-              {showRegionMenu && (
-                <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setShowRegionMenu(false)} />
-                  <div className="absolute top-full mt-2 right-0 w-48 z-[1000]">
-                    <div className="card-with-corners p-2">
-                      <div className="corner-accents" aria-hidden="true" />
-                      {regions.map((option) => (
-                        <button
-                          key={option}
-                          className={cn("action-menu-item", region === option && "bg-muted")}
-                          onClick={() => {
-                            setRegion(option);
-                            setShowRegionMenu(false);
-                          }}
-                          data-testid={`filter-region-${option.toLowerCase().replace(/\s+/g, "-")}`}
-                        >
-                          {option}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="card-with-corners p-6" data-testid="chart-utilization">
-            <div className="corner-accents" aria-hidden="true" />
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization Trend</h3>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <BatteryCharging weight="duotone" className="w-4 h-4" />
-                Avg {stationOverview.avgUtilization}%
-              </div>
-            </div>
-            <AreaChart
-              className="h-64"
-              data={utilizationData}
-              index="date"
-              categories={["utilization"]}
-              colors={["cyan"]}
-              valueFormatter={(value) => `${value}%`}
-              showLegend={false}
-              curveType="monotone"
-              customTooltip={createChartTooltip((v) => `${v}%`, ["cyan"])}
-            />
-          </div>
-          <div className="card-with-corners p-6" data-testid="chart-revenue">
-            <div className="corner-accents" aria-hidden="true" />
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Trend</h3>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <CurrencyInr className="w-4 h-4" weight="bold" />
-                Weekly totals
-              </div>
-            </div>
-            <AreaChart
-              className="h-64"
-              data={revenueData}
-              index="date"
-              categories={["revenue"]}
-              colors={["cyan"]}
-              valueFormatter={(value) => formatCurrency(value)}
-              showLegend={false}
-              curveType="monotone"
-              customTooltip={createChartTooltip((v) => formatCurrency(v), ["cyan"])}
-            />
-          </div>
-        </div>
-      </section>
 
       <section className="mb-10">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
