@@ -59,7 +59,7 @@ export default function StationPerformance() {
     const days = DAY_COUNTS[trendRange];
     if (baseTrends.length === 0) return [];
     const avgUtil = baseTrends.reduce((a, t) => a + t.utilization, 0) / baseTrends.length;
-    const result: { date: string; utilization: number }[] = [];
+    const result: { date: string; Utilization: number }[] = [];
     const today = new Date();
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(today);
@@ -68,7 +68,7 @@ export default function StationPerformance() {
       const variance = 0.85 + deterministicRandom(seed) * 0.3;
       result.push({
         date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
-        utilization: Math.round(avgUtil * variance),
+        Utilization: Math.round(avgUtil * variance),
       });
     }
     return result;
@@ -249,7 +249,7 @@ export default function StationPerformance() {
                 className="h-64"
                 data={utilizationTrendData}
                 index="date"
-                categories={["utilization"]}
+                categories={["Utilization"]}
                 colors={["emerald"]}
                 curveType="monotone"
                 showLegend={false}
