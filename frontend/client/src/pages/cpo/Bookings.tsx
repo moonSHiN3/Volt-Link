@@ -82,13 +82,15 @@ export default function Bookings() {
 
   const fleetDistData = useMemo(() => {
     const days = DAY_COUNTS[fleetDistRange];
+    const fleetTotal = pieData[0]?.value ?? 0;
     const entries = FLEET_ENTRIES.map((f, i) => {
       const driftSeed = f.name.length * 7 + i * 13 + days;
       const drift = (deterministicRandom(driftSeed) - 0.5) * 4;
-      return { ...f, value: Math.round(f.base + drift) };
+      const pct = f.base + drift;
+      return { ...f, pct, value: Math.round((pct / 100) * fleetTotal) };
     }).sort((a, b) => b.value - a.value);
     return entries;
-  }, [fleetDistRange]);
+  }, [fleetDistRange, pieData]);
 
   const demandForecast = analytics?.demandForecast ?? [];
 
@@ -223,10 +225,10 @@ export default function Bookings() {
               </div>
               <div className="space-y-4 flex-1 flex flex-col justify-center">
                 {fleetDistData.map((fleet) => (
-                  <div key={fleet.name}>
+                  <div key={fleet.name} className="group relative">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm text-muted-foreground font-heading">{fleet.name}</span>
-                      <span className="text-sm font-semibold font-heading tabular-nums">{fleet.value}%</span>
+                      <span className="text-sm font-semibold font-heading tabular-nums">{fleet.value.toLocaleString("en-IN")}</span>
                     </div>
                     <div className="relative h-3 bg-muted/40 rounded-full overflow-hidden">
                       <div
@@ -236,6 +238,11 @@ export default function Bookings() {
                           backgroundColor: fleet.color,
                         }}
                       />
+                    </div>
+                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                      <div className="voltlink-data-tooltip rounded-sm px-3 py-1.5 whitespace-nowrap">
+                        <span className="vdt-emphasis text-sm font-bold font-heading tabular-nums">{fleet.value.toLocaleString("en-IN")} bookings</span>
+                      </div>
                     </div>
                   </div>
                 ))}
