@@ -8,7 +8,6 @@ import {
   Lightning,
   Receipt,
   Sun,
-  Moon,
   TrendUp,
 } from "@phosphor-icons/react";
 import { AreaChart, DonutChart } from "@tremor/react";
@@ -370,64 +369,40 @@ export default function RevenueUtilization() {
                 </div>
                 <TimeRangeFilter value={peakRange} onChange={setPeakRange} variant="dropdown" testId="filter-peak" />
               </div>
-              <div className="flex items-center gap-6">
-                <DonutChart
-                  className="h-[180px] w-[180px] shrink-0"
-                  data={[
-                    { name: "Peak", value: peakStats.peakRevenue },
-                    { name: "Off-Peak", value: peakStats.offPeakRevenue },
-                  ]}
-                  category="value"
-                  index="name"
-                  colors={["amber", "cyan"]}
-                  showLabel={false}
-                  customTooltip={createChartTooltip((v) => `₹${v.toLocaleString("en-IN")}`, ["amber", "cyan"], undefined, { x: 40, y: -20 })}
-                />
-                <div className="flex-1 space-y-5">
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                      <Sun className="w-4 h-4 text-amber-500" weight="duotone" />
-                      <span className="text-sm font-semibold font-heading">Peak Hours</span>
-                      <span className="text-xs text-muted-foreground ml-auto">6 PM – 10 PM</span>
+              <div className="flex items-end gap-6 flex-1">
+                <div className="flex justify-start">
+                  <DonutChart
+                    className="h-[220px] w-[220px]"
+                    data={[
+                      { name: "Peak", value: peakStats.peakRevenue, sessions: peakStats.peakSessions, rate: peakStats.peakRate, window: "6 PM – 10 PM" },
+                      { name: "Off-Peak", value: peakStats.offPeakRevenue, sessions: peakStats.offPeakSessions, rate: peakStats.offPeakRate, window: "10 PM – 6 AM" },
+                    ]}
+                    category="value"
+                    index="name"
+                    colors={["teal", "red"]}
+                    showLabel={false}
+                    customTooltip={createChartTooltip(
+                      (v) => `₹${v.toLocaleString("en-IN")}`,
+                      ["teal", "red"],
+                      undefined,
+                      { x: 40, y: -20 },
+                    )}
+                  />
+                </div>
+                <div className="space-y-4 pb-2 ml-auto">
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+                      <span className="text-sm text-muted-foreground">Peak</span>
                     </div>
-                    <div className="space-y-1.5 pl-5">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Sessions</span>
-                        <span className="font-semibold font-heading tabular-nums">{peakStats.peakSessions}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Revenue</span>
-                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.peakRevenue.toLocaleString("en-IN")}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Avg. Rate</span>
-                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.peakRate}/kWh</span>
-                      </div>
-                    </div>
+                    <span className="text-sm font-heading tabular-nums font-semibold">₹{peakStats.peakRevenue.toLocaleString("en-IN")}</span>
                   </div>
-                  <div className="h-px bg-border/30" />
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
-                      <Moon className="w-4 h-4 text-cyan-500" weight="duotone" />
-                      <span className="text-sm font-semibold font-heading">Off-Peak Hours</span>
-                      <span className="text-xs text-muted-foreground ml-auto">10 PM – 6 AM</span>
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
+                      <span className="text-sm text-muted-foreground">Off-Peak</span>
                     </div>
-                    <div className="space-y-1.5 pl-5">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Sessions</span>
-                        <span className="font-semibold font-heading tabular-nums">{peakStats.offPeakSessions}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Revenue</span>
-                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.offPeakRevenue.toLocaleString("en-IN")}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Avg. Rate</span>
-                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.offPeakRate}/kWh</span>
-                      </div>
-                    </div>
+                    <span className="text-sm font-heading tabular-nums font-semibold">₹{peakStats.offPeakRevenue.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
               </div>
