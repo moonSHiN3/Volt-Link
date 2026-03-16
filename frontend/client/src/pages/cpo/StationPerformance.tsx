@@ -8,7 +8,6 @@ import {
   Leaf,
   TrendUp,
   Clock,
-  Table as PhTable,
 } from "@phosphor-icons/react";
 import { AreaChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
@@ -132,15 +131,14 @@ export default function StationPerformance() {
       .sort((a, b) => b.baseAvg - a.baseAvg);
   }, [stations, stationRange]);
 
-  const historicalTrends = analytics?.historicalTrends || [];
-
   const peakHours = useMemo(() => {
-    if (!historicalTrends.length) return "—";
-    const hours = historicalTrends.map((t) => t.peakHour);
+    const trends = analytics?.historicalTrends || [];
+    if (!trends.length) return "—";
+    const hours = trends.map((t: any) => t.peakHour);
     const freq: Record<string, number> = {};
-    hours.forEach((h) => { freq[h] = (freq[h] || 0) + 1; });
+    hours.forEach((h: string) => { freq[h] = (freq[h] || 0) + 1; });
     return Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
-  }, [historicalTrends]);
+  }, [analytics]);
 
 
   return (
@@ -345,58 +343,6 @@ export default function StationPerformance() {
             </div>
           </div>
 
-          <div className="card-span-12">
-            <div className="card-with-corners" data-testid="table-historical-trends">
-              <div className="corner-accents" aria-hidden="true" />
-              <div className="p-6 border-b border-border/30">
-                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Historical Trends</h3>
-                <p className="text-sm text-muted-foreground mt-2">Weekly performance snapshot — sessions, energy, and utilization</p>
-              </div>
-              {historicalTrends.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border/30">
-                        <th className="text-left p-4 text-overline">Date</th>
-                        <th className="text-right p-4 text-overline">Sessions</th>
-                        <th className="text-right p-4 text-overline">Energy (kWh)</th>
-                        <th className="text-right p-4 text-overline">Avg. Utilization</th>
-                        <th className="text-right p-4 text-overline">Peak Hour</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {historicalTrends.map((trend, index) => (
-                        <tr key={index} className="border-b border-border/10 hover:bg-muted/30 transition-colors">
-                          <td className="p-4">
-                            <span className="text-sm font-semibold">{trend.date}</span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <span className="font-semibold font-display tabular-nums">{trend.sessions}</span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <span className="font-semibold font-display tabular-nums">{trend.energy.toFixed(1)}</span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <span className="font-semibold font-display tabular-nums">{trend.utilization}%</span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <span className="text-sm text-muted-foreground">{trend.peakHour}</span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                  <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center mb-4">
-                    <PhTable className="w-6 h-6 text-muted-foreground" weight="duotone" />
-                  </div>
-                  <p className="text-sm text-muted-foreground">No historical data available</p>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </div>
     </div>
