@@ -458,67 +458,6 @@ export default function RevenueUtilization() {
             </div>
           </div>
 
-          <div className="card-span-12">
-            <div className="card-with-corners p-6" data-testid="section-grid-pricing">
-              <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Grid Pricing Intelligence</h3>
-              <p className="text-sm text-muted-foreground mt-2 mb-6">
-                Live DISCOM tariffs and time-of-use windows for pricing optimization
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="flex items-center justify-between p-4 rounded-lg bg-muted/30">
-                  <div>
-                    <div className="text-sm font-semibold">Base Rate (Grid)</div>
-                    <div className="text-xs text-muted-foreground">Non-renewable energy</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold font-display tabular-nums">₹6.50</div>
-                    <div className="text-xs text-muted-foreground">/kWh</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 rounded-lg bg-eco-green-500/10 border border-eco-green-500/20">
-                  <div>
-                    <div className="text-sm font-semibold text-eco-green-500">RE Rate (Solar)</div>
-                    <div className="text-xs text-muted-foreground">Renewable energy</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold font-display tabular-nums text-eco-green-500">₹5.20</div>
-                    <div className="text-xs text-muted-foreground">/kWh</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 rounded-lg bg-orange-500/10 border border-orange-500/20">
-                  <div>
-                    <div className="text-sm font-semibold text-orange-500">Peak Surcharge</div>
-                    <div className="text-xs text-muted-foreground">6 PM – 10 PM</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold font-display tabular-nums text-orange-500">+₹2.00</div>
-                    <div className="text-xs text-muted-foreground">/kWh</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="card-span-12">
-            <div className="card-with-corners mb-8 p-6 bg-eco-blue-500/5 rounded-[1rem]" data-testid="section-ai-recommendation">
-              <div className="corner-accents" aria-hidden="true" />
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-lg bg-eco-blue-500/20 flex items-center justify-center flex-shrink-0">
-                  <ChartLineUp className="w-5 h-5 text-eco-blue-500" weight="duotone" />
-                </div>
-                <div className="flex-1">
-                  <h4 className="text-sm font-semibold mb-1">AI Pricing Recommendation</h4>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Based on current DISCOM rates and demand patterns, consider increasing peak-hour rates by 15%
-                    to optimize revenue during high-demand periods.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

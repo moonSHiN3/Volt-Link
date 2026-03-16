@@ -11,6 +11,7 @@ import {
   Users,
   FileText,
   Sliders,
+  Tag,
   CurrencyCircleDollar,
   CaretUp,
   Coins,
@@ -69,7 +70,7 @@ const discomInsightNav = [
 const cpoMainNav = [
   { title: "Station Status", url: "/", icon: Gauge },
   { title: "Stations", url: "/stations", icon: MapPin },
-  { title: "Pricing", url: "/pricing", icon: Sliders },
+  { title: "Pricing", url: "/pricing", icon: Tag },
 ];
 
 const cpoInsightNav = [
