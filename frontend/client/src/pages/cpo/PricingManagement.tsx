@@ -1,9 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, TrendingDown } from "lucide-react";
+import {
+  TrendUp,
+  TrendDown,
+} from "@phosphor-icons/react";
 import {
   CurrencyInr,
   WarningCircle,
@@ -16,24 +19,175 @@ import {
   Lightning,
   Leaf,
   UsersThree,
+  MapPin,
+  Buildings,
+  Minus,
+  Plus,
+  CalendarBlank,
+  Info,
 } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
-import { useCpoPricingBase, useCpoBookingsAnalytics } from "@/hooks/useApi";
+import { useCpoBookingsAnalytics } from "@/hooks/useApi";
 import { calculateNewPricing } from "@/shared/pricing-utils";
-import { CalendarBlank } from "@phosphor-icons/react";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 type PricingMode = "bulk" | "per-station";
 
-const GUARDRAILS = {
-  marginMin: 20,
-  marginMax: 50,
-  acMultiplierMin: 0.8,
-  acMultiplierMax: 1.5,
-  dcMultiplierMin: 1.2,
-  dcMultiplierMax: 2.0,
-  reDiscountMax: 20,
-  fleetDiscountMax: 25,
+interface DiscomProfile {
+  id: string;
+  name: string;
+  shortName: string;
+  rates: { grid: number; renewable: number; peakSurcharge: number };
+  peakHours: string;
+  guardrails: {
+    marginMin: number;
+    marginMax: number;
+    acMultiplierMin: number;
+    acMultiplierMax: number;
+    dcMultiplierMin: number;
+    dcMultiplierMax: number;
+    reDiscountMax: number;
+    fleetDiscountMax: number;
+  };
+}
+
+interface CityDiscomMap {
+  [city: string]: DiscomProfile[];
+}
+
+const CITY_DISCOMS: CityDiscomMap = {
+  Bangalore: [
+    {
+      id: "BESCOM",
+      name: "Bangalore Electricity Supply Company",
+      shortName: "BESCOM",
+      rates: { grid: 6.50, renewable: 5.20, peakSurcharge: 2.00 },
+      peakHours: "18:00 – 22:00",
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+    },
+    {
+      id: "HESCOM",
+      name: "Hubli Electricity Supply Company",
+      shortName: "HESCOM",
+      rates: { grid: 5.80, renewable: 4.60, peakSurcharge: 1.80 },
+      peakHours: "17:00 – 21:00",
+      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, reDiscountMax: 18, fleetDiscountMax: 22 },
+    },
+  ],
+  Delhi: [
+    {
+      id: "BSES-Y",
+      name: "BSES Yamuna Power Limited",
+      shortName: "BSES Yamuna",
+      rates: { grid: 7.20, renewable: 5.80, peakSurcharge: 2.50 },
+      peakHours: "14:00 – 17:00, 22:00 – 01:00",
+      guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.9, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, reDiscountMax: 22, fleetDiscountMax: 28 },
+    },
+    {
+      id: "BSES-R",
+      name: "BSES Rajdhani Power Limited",
+      shortName: "BSES Rajdhani",
+      rates: { grid: 7.00, renewable: 5.60, peakSurcharge: 2.30 },
+      peakHours: "14:00 – 17:00, 22:00 – 01:00",
+      guardrails: { marginMin: 20, marginMax: 52, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+    },
+    {
+      id: "TPDDL",
+      name: "Tata Power Delhi Distribution",
+      shortName: "TPDDL",
+      rates: { grid: 6.80, renewable: 5.40, peakSurcharge: 2.20 },
+      peakHours: "14:00 – 17:00, 22:00 – 01:00",
+      guardrails: { marginMin: 20, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 1.9, reDiscountMax: 18, fleetDiscountMax: 24 },
+    },
+  ],
+  Mumbai: [
+    {
+      id: "MSEDCL",
+      name: "Maharashtra State Electricity Distribution",
+      shortName: "MSEDCL",
+      rates: { grid: 8.10, renewable: 6.20, peakSurcharge: 2.80 },
+      peakHours: "18:00 – 22:00",
+      guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.9, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, reDiscountMax: 22, fleetDiscountMax: 28 },
+    },
+    {
+      id: "AEML",
+      name: "Adani Electricity Mumbai Limited",
+      shortName: "AEML",
+      rates: { grid: 7.60, renewable: 5.90, peakSurcharge: 2.40 },
+      peakHours: "18:00 – 22:00",
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+    },
+  ],
+  Pune: [
+    {
+      id: "MSEDCL-P",
+      name: "MSEDCL Pune Division",
+      shortName: "MSEDCL",
+      rates: { grid: 7.40, renewable: 5.60, peakSurcharge: 2.20 },
+      peakHours: "18:00 – 22:00",
+      guardrails: { marginMin: 20, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 1.9, reDiscountMax: 18, fleetDiscountMax: 22 },
+    },
+  ],
+  Hyderabad: [
+    {
+      id: "TSSPDCL",
+      name: "Telangana Southern Power Distribution",
+      shortName: "TSSPDCL",
+      rates: { grid: 6.90, renewable: 5.30, peakSurcharge: 2.10 },
+      peakHours: "18:00 – 22:00",
+      guardrails: { marginMin: 18, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+    },
+  ],
+  Chennai: [
+    {
+      id: "TANGEDCO",
+      name: "Tamil Nadu Generation & Distribution",
+      shortName: "TANGEDCO",
+      rates: { grid: 6.20, renewable: 4.80, peakSurcharge: 1.80 },
+      peakHours: "18:00 – 21:00",
+      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, reDiscountMax: 16, fleetDiscountMax: 20 },
+    },
+  ],
+  Kolkata: [
+    {
+      id: "WBSEDCL",
+      name: "West Bengal State Electricity Distribution",
+      shortName: "WBSEDCL",
+      rates: { grid: 6.40, renewable: 4.90, peakSurcharge: 1.90 },
+      peakHours: "17:00 – 21:00",
+      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, reDiscountMax: 16, fleetDiscountMax: 20 },
+    },
+  ],
+  Noida: [
+    {
+      id: "PVVNL",
+      name: "Purvanchal Vidyut Vitaran Nigam",
+      shortName: "PVVNL",
+      rates: { grid: 6.60, renewable: 5.10, peakSurcharge: 2.00 },
+      peakHours: "17:00 – 22:00",
+      guardrails: { marginMin: 20, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 18, fleetDiscountMax: 22 },
+    },
+  ],
+  Gurgaon: [
+    {
+      id: "DHBVN",
+      name: "Dakshin Haryana Bijli Vitran Nigam",
+      shortName: "DHBVN",
+      rates: { grid: 7.10, renewable: 5.50, peakSurcharge: 2.30 },
+      peakHours: "14:00 – 17:00, 19:00 – 22:00",
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+    },
+  ],
 };
+
+const CITIES = Object.keys(CITY_DISCOMS).sort();
 
 function PricingCard({
   label,
@@ -65,7 +219,7 @@ function PricingCard({
         <div className="text-sm text-muted-foreground line-through font-display tabular-nums">₹{oldPrice.toFixed(2)}</div>
       </div>
       <div className={cn("text-sm font-semibold", isIncrease ? "text-red-500" : "text-eco-green-500")}>
-        {isIncrease ? <TrendingUp className="w-3 h-3 inline mr-1" /> : <TrendingDown className="w-3 h-3 inline mr-1" />}
+        {isIncrease ? <TrendUp className="w-3 h-3 inline mr-1" weight="duotone" /> : <TrendDown className="w-3 h-3 inline mr-1" weight="duotone" />}
         {isIncrease ? "+" : ""}
         {change.toFixed(1)}% change
       </div>
@@ -73,7 +227,7 @@ function PricingCard({
   );
 }
 
-interface SliderFieldProps {
+interface StepperFieldProps {
   label: string;
   value: number;
   onChange: (v: number) => void;
@@ -81,36 +235,74 @@ interface SliderFieldProps {
   max: number;
   step?: number;
   unit?: string;
-  color?: string;
   icon?: typeof Leaf;
+  tooltip?: string;
 }
 
-function SliderField({ label, value, onChange, min, max, step = 1, unit = "%", color = "accent-eco-green-500", icon: Icon }: SliderFieldProps) {
+function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", icon: Icon, tooltip }: StepperFieldProps) {
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  const fmt = (v: number) => (step < 1 ? v.toFixed(1) : String(v));
+
+  const decrement = useCallback(() => {
+    const next = Math.max(min, Number((value - step).toFixed(2)));
+    onChange(next);
+  }, [value, min, step, onChange]);
+
+  const increment = useCallback(() => {
+    const next = Math.min(max, Number((value + step).toFixed(2)));
+    onChange(next);
+  }, [value, max, step, onChange]);
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-2">
-        <label className="text-sm font-semibold flex items-center gap-2">
-          {Icon && <Icon className="w-4 h-4" weight="duotone" />}
-          {label}
-        </label>
-        <span className="text-xl font-bold font-display tabular-nums">
-          {step < 1 ? value.toFixed(1) : value}
-          {unit}
-        </span>
+    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          {Icon && <Icon className="w-4 h-4 text-muted-foreground" weight="duotone" />}
+          <span className="text-sm font-semibold">{label}</span>
+          {tooltip && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" className="inline-flex" aria-label={`Info about ${label}`}>
+                  <Info className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-[220px] text-left">{tooltip}</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={decrement}
+            disabled={value <= min}
+            aria-label={`Decrease ${label}`}
+            className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            data-testid={`btn-dec-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
+          >
+            <Minus className="w-3.5 h-3.5" weight="bold" />
+          </button>
+          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center" aria-live="polite">
+            <span className="text-base font-bold font-display tabular-nums">{fmt(value)}{unit}</span>
+          </div>
+          <button
+            onClick={increment}
+            disabled={value >= max}
+            aria-label={`Increase ${label}`}
+            className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            data-testid={`btn-inc-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
+          >
+            <Plus className="w-3.5 h-3.5" weight="bold" />
+          </button>
+        </div>
       </div>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className={cn("w-full h-2 bg-muted/40 rounded-lg appearance-none cursor-pointer", color)}
-        data-testid={`slider-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
-      />
-      <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
-        <span>{step < 1 ? min.toFixed(1) : min}{unit}</span>
-        <span>Max: {step < 1 ? max.toFixed(1) : max}{unit}</span>
+      <div className="relative h-2 bg-muted/40 rounded-full overflow-hidden">
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-eco-green-500 to-eco-blue-500 transition-all duration-300"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <div className="flex items-center justify-between text-xs text-muted-foreground mt-1.5">
+        <span>{fmt(min)}{unit}</span>
+        <span>DISCOM max: {fmt(max)}{unit}</span>
       </div>
     </div>
   );
@@ -120,10 +312,11 @@ export default function PricingManagement() {
   usePageEnter();
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const { data: pricingBase } = useCpoPricingBase();
   const { data: bookingsAnalytics } = useCpoBookingsAnalytics();
   const demandForecast = bookingsAnalytics?.demandForecast ?? [];
 
+  const [selectedCity, setSelectedCity] = useState<string>("");
+  const [selectedDiscomId, setSelectedDiscomId] = useState<string>("");
   const [pricingMode, setPricingMode] = useState<PricingMode>("bulk");
   const [showPreview, setShowPreview] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -134,66 +327,82 @@ export default function PricingManagement() {
   const [reDiscount, setReDiscount] = useState(10);
   const [fleetDiscount, setFleetDiscount] = useState(15);
 
-  const discomRates = useMemo(
-    () =>
-      pricingBase?.discomRates ?? {
-        grid: 6.5,
-        renewable: 5.2,
-        peakSurcharge: 2.0,
-      },
-    [pricingBase?.discomRates],
-  );
+  const availableDiscoms = useMemo(() => (selectedCity ? CITY_DISCOMS[selectedCity] ?? [] : []), [selectedCity]);
 
-  const currentPricing = useMemo(
-    () =>
-      pricingBase?.current ?? {
-        acGrid: 9.5,
-        acRenewable: 8.2,
-        dcGrid: 14.0,
-        dcRenewable: 12.5,
-      },
-    [pricingBase?.current],
-  );
+  const selectedDiscom = useMemo(() => availableDiscoms.find((d) => d.id === selectedDiscomId) ?? null, [availableDiscoms, selectedDiscomId]);
+
+  const handleCityChange = useCallback((city: string) => {
+    setSelectedCity(city);
+    setSelectedDiscomId("");
+    setShowPreview(false);
+  }, []);
+
+  const handleDiscomChange = useCallback((discomId: string) => {
+    setSelectedDiscomId(discomId);
+    const discom = (CITY_DISCOMS[selectedCity] ?? []).find((d) => d.id === discomId);
+    if (discom) {
+      const g = discom.guardrails;
+      setBaseMargin(Math.round((g.marginMin + g.marginMax) / 2));
+      setAcMultiplier(Number(((g.acMultiplierMin + g.acMultiplierMax) / 2).toFixed(1)));
+      setDcMultiplier(Number(((g.dcMultiplierMin + g.dcMultiplierMax) / 2).toFixed(1)));
+      setReDiscount(Math.round(g.reDiscountMax / 2));
+      setFleetDiscount(Math.round(g.fleetDiscountMax / 2));
+    }
+    setShowPreview(false);
+  }, [selectedCity]);
+
+  const discomRates = selectedDiscom?.rates ?? { grid: 0, renewable: 0, peakSurcharge: 0 };
+  const guardrails = selectedDiscom?.guardrails ?? {
+    marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5,
+    dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25,
+  };
+
+  const currentPricing = useMemo(() => {
+    if (!selectedDiscom) return { acGrid: 0, acRenewable: 0, dcGrid: 0, dcRenewable: 0 };
+    const r = selectedDiscom.rates;
+    return {
+      acGrid: Number((r.grid * 1.35 * 1.0).toFixed(2)),
+      acRenewable: Number((r.renewable * 1.35 * 0.9).toFixed(2)),
+      dcGrid: Number((r.grid * 1.35 * 1.5).toFixed(2)),
+      dcRenewable: Number((r.renewable * 1.35 * 1.5 * 0.9).toFixed(2)),
+    };
+  }, [selectedDiscom]);
 
   const newPricing = useMemo(() => {
-    return calculateNewPricing({
-      discomRates,
-      baseMargin,
-      acMultiplier,
-      dcMultiplier,
-      reDiscount,
-      fleetDiscount,
-    });
+    return calculateNewPricing({ discomRates, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount });
   }, [discomRates, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount]);
 
   const validationErrors = useMemo(() => {
+    if (!selectedDiscom) return [];
+    const g = guardrails;
     const errors: string[] = [];
-    if (baseMargin < GUARDRAILS.marginMin) errors.push(`Base margin must be at least ${GUARDRAILS.marginMin}%`);
-    if (baseMargin > GUARDRAILS.marginMax) errors.push(`Base margin cannot exceed ${GUARDRAILS.marginMax}%`);
-    if (acMultiplier < GUARDRAILS.acMultiplierMin) errors.push(`AC multiplier must be at least ${GUARDRAILS.acMultiplierMin}x`);
-    if (acMultiplier > GUARDRAILS.acMultiplierMax) errors.push(`AC multiplier cannot exceed ${GUARDRAILS.acMultiplierMax}x`);
-    if (dcMultiplier < GUARDRAILS.dcMultiplierMin) errors.push(`DC multiplier must be at least ${GUARDRAILS.dcMultiplierMin}x`);
-    if (dcMultiplier > GUARDRAILS.dcMultiplierMax) errors.push(`DC multiplier cannot exceed ${GUARDRAILS.dcMultiplierMax}x`);
-    if (reDiscount > GUARDRAILS.reDiscountMax) errors.push(`RE discount cannot exceed ${GUARDRAILS.reDiscountMax}%`);
-    if (fleetDiscount > GUARDRAILS.fleetDiscountMax) errors.push(`Fleet discount cannot exceed ${GUARDRAILS.fleetDiscountMax}%`);
+    if (baseMargin < g.marginMin) errors.push(`Base margin must be at least ${g.marginMin}%`);
+    if (baseMargin > g.marginMax) errors.push(`Base margin cannot exceed ${g.marginMax}%`);
+    if (acMultiplier < g.acMultiplierMin) errors.push(`AC multiplier must be at least ${g.acMultiplierMin}x`);
+    if (acMultiplier > g.acMultiplierMax) errors.push(`AC multiplier cannot exceed ${g.acMultiplierMax}x`);
+    if (dcMultiplier < g.dcMultiplierMin) errors.push(`DC multiplier must be at least ${g.dcMultiplierMin}x`);
+    if (dcMultiplier > g.dcMultiplierMax) errors.push(`DC multiplier cannot exceed ${g.dcMultiplierMax}x`);
+    if (reDiscount > g.reDiscountMax) errors.push(`RE discount cannot exceed ${g.reDiscountMax}%`);
+    if (fleetDiscount > g.fleetDiscountMax) errors.push(`Fleet discount cannot exceed ${g.fleetDiscountMax}%`);
     return errors;
-  }, [baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount]);
+  }, [selectedDiscom, guardrails, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount]);
 
   const isValid = validationErrors.length === 0;
 
   const handleSave = async (applyNow: boolean) => {
-    if (!isValid) return;
+    if (!isValid || !selectedDiscom) return;
     setIsSaving(true);
     await new Promise((resolve) => setTimeout(resolve, 1500));
     setIsSaving(false);
 
     if (applyNow) {
-      toast({ title: "Pricing Applied", description: "New pricing has been applied to all stations." });
-      navigate("/revenue");
+      toast({ title: "Pricing Applied", description: `New pricing applied to all ${selectedCity} stations under ${selectedDiscom.shortName}.` });
     } else {
       toast({ title: "Draft Saved", description: "Pricing configuration saved as draft." });
     }
   };
+
+  const discomSelected = !!selectedDiscom;
 
   return (
     <div className="page-container">
@@ -206,244 +415,320 @@ export default function PricingManagement() {
         </p>
       </div>
 
-      <div className="tab-group mb-8" data-testid="tabs-pricing-mode">
-        <button
-          className={cn("tab-button", pricingMode === "bulk" && "active")}
-          onClick={() => setPricingMode("bulk")}
-          data-testid="tab-bulk"
-        >
-          Bulk Update (All Stations)
-        </button>
-        <button
-          className={cn("tab-button", pricingMode === "per-station" && "active")}
-          onClick={() => setPricingMode("per-station")}
-          data-testid="tab-per-station"
-        >
-          Per Station
-        </button>
+      <div className="card-with-corners p-6 mb-8" data-testid="section-city-discom">
+        <div className="corner-accents" aria-hidden="true" />
+        <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Select Region & DISCOM</h3>
+        <p className="text-sm text-muted-foreground mb-6">Choose a city and its distribution company to configure pricing within their rate parameters</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="text-xs text-muted-foreground uppercase tracking-wide font-heading mb-2 flex items-center gap-2">
+              <MapPin className="w-3.5 h-3.5" weight="duotone" />
+              City
+            </label>
+            <Select value={selectedCity} onValueChange={handleCityChange}>
+              <SelectTrigger className="h-11" data-testid="select-city">
+                <SelectValue placeholder="Select a city" />
+              </SelectTrigger>
+              <SelectContent>
+                {CITIES.map((city) => (
+                  <SelectItem key={city} value={city} data-testid={`option-city-${city.toLowerCase()}`}>
+                    {city}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground uppercase tracking-wide font-heading mb-2 flex items-center gap-2">
+              <Buildings className="w-3.5 h-3.5" weight="duotone" />
+              Distribution Company
+            </label>
+            <Select value={selectedDiscomId} onValueChange={handleDiscomChange} disabled={!selectedCity}>
+              <SelectTrigger className={cn("h-11", !selectedCity && "opacity-50")} data-testid="select-discom">
+                <SelectValue placeholder={selectedCity ? "Select DISCOM" : "Select a city first"} />
+              </SelectTrigger>
+              <SelectContent>
+                {availableDiscoms.map((d) => (
+                  <SelectItem key={d.id} value={d.id} data-testid={`option-discom-${d.id.toLowerCase()}`}>
+                    <div className="flex flex-col">
+                      <span>{d.shortName}</span>
+                      <span className="text-xs text-muted-foreground">{d.name}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {selectedDiscom && (
+          <div className="mt-6 pt-6 border-t border-border/30">
+            <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading mb-3">
+              {selectedDiscom.shortName} Base Rates
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="p-3 rounded-lg bg-muted/30">
+                <div className="text-xs text-muted-foreground mb-1">Grid Power</div>
+                <div className="text-lg font-bold font-display tabular-nums">₹{discomRates.grid.toFixed(2)}<span className="text-xs text-muted-foreground font-normal">/kWh</span></div>
+              </div>
+              <div className="p-3 rounded-lg bg-eco-green-500/10 border border-eco-green-500/20">
+                <div className="text-xs text-muted-foreground mb-1">Renewable</div>
+                <div className="text-lg font-bold font-display tabular-nums text-eco-green-500">₹{discomRates.renewable.toFixed(2)}<span className="text-xs text-muted-foreground font-normal">/kWh</span></div>
+              </div>
+              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                <div className="text-xs text-muted-foreground mb-1">Peak Surcharge</div>
+                <div className="text-lg font-bold font-display tabular-nums text-amber-500">+₹{discomRates.peakSurcharge.toFixed(2)}<span className="text-xs text-muted-foreground font-normal">/kWh</span></div>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30">
+                <div className="text-xs text-muted-foreground mb-1">Peak Hours</div>
+                <div className="text-sm font-semibold font-display tabular-nums mt-1">{selectedDiscom.peakHours}</div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {pricingMode === "bulk" ? (
+      {discomSelected && (
         <>
-          <div className="space-y-6 mb-8">
-            <div className="card-with-corners p-6" data-testid="section-discom-rates">
-              <div className="corner-accents" />
-              <h3 className="text-base font-bold mb-4">DISCOM Base Rates (Reference)</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-lg bg-muted/30">
-                  <div className="text-xs text-muted-foreground mb-1">Grid Power</div>
-                  <div className="text-2xl font-bold font-display tabular-nums">₹{discomRates.grid.toFixed(2)}/kWh</div>
+          <div className="tab-group mb-8" data-testid="tabs-pricing-mode">
+            <button
+              className={cn("tab-button", pricingMode === "bulk" && "active")}
+              onClick={() => setPricingMode("bulk")}
+              data-testid="tab-bulk"
+            >
+              Bulk Update (All Stations)
+            </button>
+            <button
+              className={cn("tab-button", pricingMode === "per-station" && "active")}
+              onClick={() => setPricingMode("per-station")}
+              data-testid="tab-per-station"
+            >
+              Per Station
+            </button>
+          </div>
+
+          {pricingMode === "bulk" ? (
+            <>
+              <div className="space-y-6 mb-8">
+                <div className="card-with-corners p-6" data-testid="section-base-margin">
+                  <div className="corner-accents" aria-hidden="true" />
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Base Margin</h3>
+                  <p className="text-sm text-muted-foreground mb-5">
+                    Margin applied on top of {selectedDiscom!.shortName} base rates — your final rate = DISCOM rate + margin
+                  </p>
+                  <StepperField
+                    label="Margin Percentage"
+                    value={baseMargin}
+                    onChange={setBaseMargin}
+                    min={guardrails.marginMin}
+                    max={guardrails.marginMax}
+                    tooltip={`${selectedDiscom!.shortName} allows ${guardrails.marginMin}%–${guardrails.marginMax}% margin`}
+                  />
                 </div>
-                <div className="p-4 rounded-lg bg-eco-green-500/10 border border-eco-green-500/20">
-                  <div className="text-xs text-muted-foreground mb-1">Renewable Energy</div>
-                  <div className="text-2xl font-bold font-display tabular-nums text-eco-green-700 dark:text-eco-green-500">
-                    ₹{discomRates.renewable.toFixed(2)}/kWh
+
+                <div className="card-with-corners p-6" data-testid="section-multipliers">
+                  <div className="corner-accents" aria-hidden="true" />
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Connector Type Multipliers</h3>
+                  <p className="text-sm text-muted-foreground mb-5">
+                    Differentiate pricing between AC (slow) and DC (fast) charging connectors
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <StepperField
+                      label="AC Charging"
+                      value={acMultiplier}
+                      onChange={setAcMultiplier}
+                      min={guardrails.acMultiplierMin}
+                      max={guardrails.acMultiplierMax}
+                      step={0.1}
+                      unit="x"
+                      icon={Lightning}
+                      tooltip="Multiplier for AC (Type 2) connectors"
+                    />
+                    <StepperField
+                      label="DC Fast Charging"
+                      value={dcMultiplier}
+                      onChange={setDcMultiplier}
+                      min={guardrails.dcMultiplierMin}
+                      max={guardrails.dcMultiplierMax}
+                      step={0.1}
+                      unit="x"
+                      icon={Lightning}
+                      tooltip="Multiplier for DC (CCS/CHAdeMO) connectors"
+                    />
                   </div>
                 </div>
-                <div className="p-4 rounded-lg bg-orange-500/10 border border-orange-500/20">
-                  <div className="text-xs text-muted-foreground mb-1">Peak Surcharge</div>
-                  <div className="text-2xl font-bold font-display tabular-nums text-orange-600 dark:text-orange-500">
-                    +₹{discomRates.peakSurcharge.toFixed(2)}/kWh
+
+                <div className="card-with-corners p-6" data-testid="section-discounts">
+                  <div className="corner-accents" aria-hidden="true" />
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Customer Segment Discounts</h3>
+                  <p className="text-sm text-muted-foreground mb-5">
+                    Incentivise green energy adoption and fleet partnerships with targeted discounts
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <StepperField
+                      label="RE Preference Discount"
+                      value={reDiscount}
+                      onChange={setReDiscount}
+                      min={0}
+                      max={guardrails.reDiscountMax}
+                      icon={Leaf}
+                      tooltip="Discount for customers choosing renewable energy"
+                    />
+                    <StepperField
+                      label="Fleet Partner Discount"
+                      value={fleetDiscount}
+                      onChange={setFleetDiscount}
+                      min={0}
+                      max={guardrails.fleetDiscountMax}
+                      icon={UsersThree}
+                      tooltip="Discount for fleet/B2B customers"
+                    />
+                  </div>
+                </div>
+
+                <div className="card-with-corners p-6" data-testid="section-csv">
+                  <div className="corner-accents" aria-hidden="true" />
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Bulk Update via CSV</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Upload a CSV file to set custom pricing for multiple stations at once
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <Button variant="outline" data-testid="button-download-template">
+                      <DownloadSimple className="w-4 h-4" weight="bold" />
+                      Download Template
+                    </Button>
+                    <Button variant="outline" data-testid="button-upload-csv">
+                      <UploadSimple className="w-4 h-4" weight="bold" />
+                      Upload CSV
+                    </Button>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="card-with-corners p-6" data-testid="section-base-margin">
-              <div className="corner-accents" />
-              <h3 className="text-base font-bold mb-4">Base Margin on DISCOM Rates</h3>
-              <SliderField
-                label="Margin Percentage"
-                value={baseMargin}
-                onChange={setBaseMargin}
-                min={GUARDRAILS.marginMin}
-                max={GUARDRAILS.marginMax}
-              />
-              <p className="text-sm text-muted-foreground mt-3">
-                Your pricing will be DISCOM rate + {baseMargin}% margin
-              </p>
-            </div>
+              <div className="card-with-corners p-6 mb-8" data-testid="section-preview">
+                <div className="corner-accents" aria-hidden="true" />
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Pricing Preview</h3>
+                    <p className="text-sm text-muted-foreground mt-2">Compare your new rates against current pricing</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => setShowPreview((v) => !v)} data-testid="button-toggle-preview">
+                    {showPreview ? <EyeSlash className="w-4 h-4" weight="bold" /> : <Eye className="w-4 h-4" weight="bold" />}
+                    {showPreview ? "Hide Preview" : "Show Preview"}
+                  </Button>
+                </div>
 
-            <div className="card-with-corners p-6" data-testid="section-multipliers">
-              <div className="corner-accents" />
-              <h3 className="text-base font-bold mb-4">Connector Type Multipliers</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <SliderField
-                  label="AC Charging Multiplier"
-                  value={acMultiplier}
-                  onChange={setAcMultiplier}
-                  min={GUARDRAILS.acMultiplierMin}
-                  max={GUARDRAILS.acMultiplierMax}
-                  step={0.1}
-                  unit="x"
-                  color="accent-eco-blue-500"
-                />
-                <SliderField
-                  label="DC Fast Charging Multiplier"
-                  value={dcMultiplier}
-                  onChange={setDcMultiplier}
-                  min={GUARDRAILS.dcMultiplierMin}
-                  max={GUARDRAILS.dcMultiplierMax}
-                  step={0.1}
-                  unit="x"
-                  color="accent-violet-500"
-                />
+                {showPreview && (
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="text-xs text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
+                        <Lightning className="w-4 h-4" weight="duotone" />
+                        AC Charging (Type 2)
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <PricingCard label="Grid Power" oldPrice={currentPricing.acGrid} newPrice={newPricing.acGrid} />
+                        <PricingCard label="Renewable Energy" oldPrice={currentPricing.acRenewable} newPrice={newPricing.acRenewable} isGreen />
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-xs text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
+                        <Lightning className="w-4 h-4" weight="duotone" />
+                        DC Fast Charging (CCS/CHAdeMO)
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <PricingCard label="Grid Power" oldPrice={currentPricing.dcGrid} newPrice={newPricing.dcGrid} />
+                        <PricingCard label="Renewable Energy" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-xs text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
+                        <UsersThree className="w-4 h-4" weight="duotone" />
+                        Customer Discounts
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Fleet Partners</span>
+                            <span className="text-lg font-bold font-display tabular-nums text-eco-blue-500">{fleetDiscount}% off</span>
+                          </div>
+                        </div>
+                        <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">RE Preference</span>
+                            <span className="text-lg font-bold font-display tabular-nums text-eco-green-500">{reDiscount}% off</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
 
-            <div className="card-with-corners p-6" data-testid="section-discounts">
-              <div className="corner-accents" />
-              <h3 className="text-base font-bold mb-4">Customer Segment Discounts</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <SliderField
-                  label="Renewable Energy Preference"
-                  value={reDiscount}
-                  onChange={setReDiscount}
-                  min={0}
-                  max={GUARDRAILS.reDiscountMax}
-                  icon={Leaf}
-                />
-                <SliderField
-                  label="Fleet Partner Discount"
-                  value={fleetDiscount}
-                  onChange={setFleetDiscount}
-                  min={0}
-                  max={GUARDRAILS.fleetDiscountMax}
-                  color="accent-eco-blue-500"
-                  icon={UsersThree}
-                />
+              {!isValid && (
+                <div className="card-with-corners p-4 mb-8 bg-red-500/10 border border-red-500/20" data-testid="validation-errors">
+                  <div className="corner-accents" aria-hidden="true" />
+                  <div className="flex items-start gap-3">
+                    <WarningCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" weight="fill" />
+                    <div>
+                      <h4 className="text-sm font-semibold text-red-500 mb-1">Invalid Pricing Configuration</h4>
+                      <ul className="text-sm text-muted-foreground space-y-1">
+                        {validationErrors.map((err, i) => (
+                          <li key={i}>• {err}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center gap-3">
+                <Button variant="outline" className="flex-1" onClick={() => navigate("/revenue")} data-testid="button-cancel">
+                  Cancel
+                </Button>
+                <Button variant="outline" className="flex-1" onClick={() => handleSave(false)} disabled={!isValid || isSaving} data-testid="button-save-draft">
+                  <FloppyDisk className="w-4 h-4" weight="bold" />
+                  Save Draft
+                </Button>
+                <Button className="flex-1" onClick={() => handleSave(true)} disabled={!isValid || isSaving} data-testid="button-apply">
+                  {isSaving ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                      Applying...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-4 h-4" weight="bold" />
+                      Apply Pricing
+                    </>
+                  )}
+                </Button>
               </div>
-            </div>
-
-            <div className="card-with-corners p-6" data-testid="section-csv">
-              <div className="corner-accents" />
-              <div className="flex-1">
-                <h3 className="text-base font-bold mb-2">Bulk Update via CSV</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Upload a CSV file to set custom pricing for multiple stations at once
+            </>
+          ) : (
+            <div className="card-with-corners p-16 text-center" data-testid="per-station-placeholder">
+              <div className="corner-accents" aria-hidden="true" />
+              <div className="max-w-md mx-auto">
+                <CurrencyInr className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" weight="duotone" />
+                <h3 className="text-xl font-bold mb-2">Per-Station Pricing</h3>
+                <p className="text-muted-foreground mb-6">
+                  Configure custom pricing for individual stations in {selectedCity} under {selectedDiscom!.shortName} with editable rate tables.
                 </p>
-                <div className="flex items-center gap-3">
-                  <Button variant="outline" data-testid="button-download-template">
-                    <DownloadSimple className="w-4 h-4" weight="bold" />
-                    Download Template
-                  </Button>
-                  <Button variant="outline" data-testid="button-upload-csv">
-                    <UploadSimple className="w-4 h-4" weight="bold" />
-                    Upload CSV
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="card-with-corners p-6 mb-8" data-testid="section-preview">
-            <div className="corner-accents" />
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-bold">Pricing Preview</h3>
-              <Button variant="outline" size="sm" onClick={() => setShowPreview((v) => !v)} data-testid="button-toggle-preview">
-                {showPreview ? <EyeSlash className="w-4 h-4" weight="bold" /> : <Eye className="w-4 h-4" weight="bold" />}
-                {showPreview ? "Hide Preview" : "Show Preview"}
-              </Button>
-            </div>
-
-            {showPreview && (
-              <div className="space-y-6">
-                <div>
-                  <h4 className="text-xs text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-                    <Lightning className="w-4 h-4" weight="duotone" />
-                    AC Charging (Type 2)
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <PricingCard label="Grid Power" oldPrice={mockPricingData.current.acGrid} newPrice={newPricing.acGrid} />
-                    <PricingCard label="Renewable Energy" oldPrice={mockPricingData.current.acRenewable} newPrice={newPricing.acRenewable} isGreen />
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="text-xs text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-                    <Lightning className="w-4 h-4" weight="duotone" />
-                    DC Fast Charging (CCS/CHAdeMO)
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <PricingCard label="Grid Power" oldPrice={mockPricingData.current.dcGrid} newPrice={newPricing.dcGrid} />
-                    <PricingCard label="Renewable Energy" oldPrice={mockPricingData.current.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="text-xs text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-2">
-                    <UsersThree className="w-4 h-4" weight="duotone" />
-                    Customer Discounts
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-muted-foreground">Fleet Partners</span>
-                        <span className="text-lg font-bold font-display tabular-nums text-eco-blue-500">{fleetDiscount}% off</span>
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-muted-foreground">RE Preference</span>
-                        <span className="text-lg font-bold font-display tabular-nums text-eco-green-500">{reDiscount}% off</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {!isValid && (
-            <div className="card-with-corners p-4 mb-8 bg-red-500/10 border border-red-500/20" data-testid="validation-errors">
-              <div className="corner-accents" />
-              <div className="flex items-start gap-3">
-                <WarningCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" weight="fill" />
-                <div>
-                  <h4 className="text-sm font-semibold text-red-500 mb-1">Invalid Pricing Configuration</h4>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    {validationErrors.map((err, i) => (
-                      <li key={i}>• {err}</li>
-                    ))}
-                  </ul>
-                </div>
+                <p className="text-sm text-muted-foreground">Coming Soon</p>
               </div>
             </div>
           )}
-
-          <div className="flex items-center gap-3">
-            <Button variant="outline" className="flex-1" onClick={() => navigate("/revenue")} data-testid="button-cancel">
-              Cancel
-            </Button>
-            <Button variant="outline" className="flex-1" onClick={() => handleSave(false)} disabled={!isValid || isSaving} data-testid="button-save-draft">
-              <FloppyDisk className="w-4 h-4" weight="bold" />
-              Save Draft
-            </Button>
-            <Button className="flex-1" onClick={() => handleSave(true)} disabled={!isValid || isSaving} data-testid="button-apply">
-              {isSaving ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
-                  Applying...
-                </>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" weight="bold" />
-                  Apply Pricing
-                </>
-              )}
-            </Button>
-          </div>
         </>
-      ) : (
-        <div className="card-with-corners p-16 text-center" data-testid="per-station-placeholder">
-          <div className="corner-accents" />
+      )}
+
+      {!discomSelected && (
+        <div className="card-with-corners p-16 text-center" data-testid="empty-discom-selection">
+          <div className="corner-accents" aria-hidden="true" />
           <div className="max-w-md mx-auto">
-            <CurrencyInr className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" weight="duotone" />
-            <h3 className="text-xl font-bold mb-2">Per-Station Pricing</h3>
-            <p className="text-muted-foreground mb-6">
-              Configure custom pricing for individual stations with editable rate tables.
+            <Buildings className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" weight="duotone" />
+            <h3 className="text-xl font-bold mb-2">Select a Region & DISCOM</h3>
+            <p className="text-muted-foreground">
+              Choose a city and distribution company above to start configuring pricing for your stations.
             </p>
-            <p className="text-sm text-muted-foreground">Coming Soon</p>
           </div>
         </div>
       )}
