@@ -169,7 +169,7 @@ export default function Bookings() {
           <div className="card-span-12">
             <div className="card-with-corners p-6" data-testid="chart-booking-distribution">
               <div className="corner-accents" aria-hidden="true" />
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between mb-10">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Booking Distribution</h3>
                   <p className="text-sm text-muted-foreground mt-2">Fleet vs consumer booking split and fleet-level breakdown</p>
