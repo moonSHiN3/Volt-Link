@@ -11,7 +11,7 @@ import {
   Table as PhTable,
 } from "@phosphor-icons/react";
 import { AreaChart } from "@tremor/react";
-import { createChartTooltip, DataTooltipSimple } from "@/components/ui/data-tooltip";
+import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 
@@ -284,11 +284,9 @@ export default function StationPerformance() {
                     </div>
                     <span className="text-sm font-semibold tabular-nums w-12 text-right shrink-0">{item.value}%</span>
                     <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 group-hover/bar:opacity-100 transition-opacity pointer-events-none z-10">
-                      <DataTooltipSimple
+                      <DataTooltip
                         label={item.name}
-                        value={`${item.value}%`}
-                        unit="utilization"
-                        color={item.hex}
+                        items={[{ color: item.hex, label: "Utilization", value: `${item.value}%` }]}
                       />
                     </div>
                   </div>
