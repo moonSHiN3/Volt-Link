@@ -194,17 +194,14 @@ export default function PricingManagement() {
 
   return (
     <div className="page-container">
-      <header className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <CurrencyInr className="w-8 h-8 text-muted-foreground" weight="duotone" />
-          <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
-            Pricing Management
-          </h1>
-        </div>
-        <p className="text-base text-neutral-teal-300 tracking-[0.02em]">
+      <div className="mb-8">
+        <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
+          Pricing Management
+        </h1>
+        <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
           Set and update charging rates based on DISCOM pricing, connector types, and customer segments
         </p>
-      </header>
+      </div>
 
       <div className="tab-group mb-8" data-testid="tabs-pricing-mode">
         <button
