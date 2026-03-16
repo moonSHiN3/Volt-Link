@@ -85,17 +85,23 @@ export default function StationPerformance() {
       const drift = (deterministicRandom(baseSeed + days) - 0.5) * 6;
       const util = Math.round(Math.min(95, Math.max(30, baseUtil + drift)));
       const list = regionMap.get(s.city) || [];
-      list.push({ name: s.name, utilization: util });
+      list.push({ name: s.name, utilization: util, baseUtil: Math.round(baseUtil) });
       regionMap.set(s.city, list);
     });
 
     return Array.from(regionMap.entries())
-      .map(([region, stationList]) => ({
-        region,
-        stations: stationList.sort((a, b) => b.utilization - a.utilization),
-        avgUtil: Math.round(stationList.reduce((a, s) => a + s.utilization, 0) / stationList.length),
-      }))
-      .sort((a, b) => b.avgUtil - a.avgUtil);
+      .map(([region, stationList]) => {
+        const baseAvg = Math.round(stationList.reduce((a, s) => a + s.baseUtil, 0) / stationList.length);
+        return {
+          region,
+          stations: stationList
+            .sort((a, b) => b.baseUtil - a.baseUtil)
+            .map(({ name, utilization }) => ({ name, utilization })),
+          avgUtil: Math.round(stationList.reduce((a, s) => a + s.utilization, 0) / stationList.length),
+          baseAvg,
+        };
+      })
+      .sort((a, b) => b.baseAvg - a.baseAvg);
   }, [stations, stationRange]);
 
   const historicalTrends = analytics?.historicalTrends || [];
