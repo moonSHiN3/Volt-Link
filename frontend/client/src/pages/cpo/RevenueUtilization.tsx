@@ -457,7 +457,7 @@ export default function RevenueUtilization() {
                       customTooltip={PeakTooltip}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                      <span className="text-3xl font-bold font-display tabular-nums">₹{((peakStats.peakRevenue + peakStats.offPeakRevenue) / 1000).toFixed(0)}K</span>
+                      <span className="text-3xl font-bold font-display tabular-nums">₹{((peakStats.peakRevenue + peakStats.offPeakRevenue) / 100000).toFixed(1)}L</span>
                       <span className="text-sm text-muted-foreground font-heading">Total Revenue</span>
                     </div>
                   </div>
