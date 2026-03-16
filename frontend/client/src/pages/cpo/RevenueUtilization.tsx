@@ -183,13 +183,15 @@ export default function RevenueUtilization() {
     if (!analytics) return [];
     const days = DAY_COUNTS[topStationsRange];
     const scale = days / 7;
-    return analytics.topStations.map((ts, i) => {
-      const baseSeed = ts.name.length * 13 + i * 7 + days;
-      const growthFactor = 1 + (deterministicRandom(baseSeed) - 0.4) * 0.25;
+    return analytics.topStations.map((ts: any) => {
+      const stationIndex = stations.findIndex((s) => s.name === ts.name);
+      const i = stationIndex >= 0 ? stationIndex : 0;
+      const driftSeed = ts.name.length * 13 + i * 7 + days;
+      const growthFactor = 1 + (deterministicRandom(driftSeed) - 0.4) * 0.25;
       const revenue = Math.round(ts.revenue * scale * growthFactor);
-      const match = stations.find((s) => s.name === ts.name);
+      const match = stations[stationIndex];
       return { ...ts, revenue, city: match?.city ?? "" };
-    }).sort((a, b) => b.revenue - a.revenue);
+    }).sort((a: any, b: any) => b.revenue - a.revenue);
   }, [analytics, stations, topStationsRange]);
 
   const maxStationRevenue = Math.max(...topStationsData.map((s) => s.revenue), 1);
@@ -214,35 +216,43 @@ export default function RevenueUtilization() {
   }, [analytics, peakRange]);
 
   const regionalStationRevenue = useMemo(() => {
-    if (!stations.length) return [];
+    if (!stations.length || !analytics) return [];
 
     const days = DAY_COUNTS[stationRange];
-    const regionMap = new Map<string, { name: string; revenue: number; baseRevenue: number }[]>();
+    const scale = days / 7;
+    const topMap = new Map<string, number>();
+    (analytics.topStations ?? []).forEach((ts: any) => {
+      topMap.set(ts.name, ts.revenue);
+    });
 
+    const regionMap = new Map<string, { name: string; revenue: number }[]>();
     stations.forEach((s, i) => {
-      const baseSeed = s.name.length * 17 + i * 11;
-      const baseRevenue = 200000 + deterministicRandom(baseSeed) * 600000;
-      const drift = (deterministicRandom(baseSeed + days) - 0.5) * 40000;
-      const revenue = Math.round(Math.max(50000, baseRevenue + drift));
+      const backendRevenue = topMap.get(s.name);
+      let baseRevenue: number;
+      if (backendRevenue != null) {
+        baseRevenue = backendRevenue;
+      } else {
+        const baseSeed = s.name.length * 17 + i * 11;
+        baseRevenue = 150000 + deterministicRandom(baseSeed) * 350000;
+      }
+      const driftSeed = s.name.length * 13 + i * 7 + days;
+      const growthFactor = 1 + (deterministicRandom(driftSeed) - 0.4) * 0.25;
+      const revenue = Math.round(baseRevenue * scale * growthFactor);
+
       const list = regionMap.get(s.city) || [];
-      list.push({ name: s.name, revenue, baseRevenue: Math.round(baseRevenue) });
+      list.push({ name: s.name, revenue });
       regionMap.set(s.city, list);
     });
 
     return Array.from(regionMap.entries())
-      .map(([region, stationList]) => {
-        const baseAvg = Math.round(stationList.reduce((a, s) => a + s.baseRevenue, 0) / stationList.length);
-        return {
-          region,
-          stations: stationList
-            .sort((a, b) => b.baseRevenue - a.baseRevenue)
-            .map(({ name, revenue }) => ({ name, revenue })),
-          avgRevenue: Math.round(stationList.reduce((a, s) => a + s.revenue, 0) / stationList.length),
-          baseAvg,
-        };
-      })
+      .map(([region, stationList]) => ({
+        region,
+        stations: stationList.sort((a, b) => b.revenue - a.revenue),
+        avgRevenue: Math.round(stationList.reduce((a, s) => a + s.revenue, 0) / stationList.length),
+        baseAvg: Math.round(stationList.reduce((a, s) => a + s.revenue, 0) / stationList.length),
+      }))
       .sort((a, b) => b.baseAvg - a.baseAvg);
-  }, [stations, stationRange]);
+  }, [stations, analytics, stationRange]);
 
   const maxRegionalRevenue = useMemo(() => {
     let max = 1;
