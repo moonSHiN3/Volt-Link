@@ -248,7 +248,7 @@ export default function StationPerformance() {
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Charger Utilization Trend</h3>
-                  <p className="text-sm text-muted-foreground mt-2">Utilization trends by region over the selected period</p>
+                  <p className="text-sm text-muted-foreground mt-2">How each region's charger usage is trending over time</p>
                 </div>
                 <div className="flex items-center gap-1" data-testid="filter-trend-timerange">
                   {TIME_OPTIONS.map((opt) => (
