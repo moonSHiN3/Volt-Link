@@ -602,50 +602,57 @@ export default function PricingManagement() {
         </p>
       </div>
 
-      <div className="flex items-center gap-2 mb-8" data-testid="wizard-stepper" role="navigation" aria-label="Pricing configuration steps">
+      <div className="flex items-center gap-1 mb-8" data-testid="wizard-stepper" role="navigation" aria-label="Pricing configuration steps">
         {WIZARD_STEPS.map((ws, idx) => {
           const StepIcon = ws.icon;
           const isActive = currentStep === ws.id;
           const isComplete = stepComplete(ws.id);
           const isClickable = ws.id < currentStep;
+          const isFuture = ws.id > currentStep;
 
           return (
-            <div key={ws.id} className="flex items-center gap-2 flex-1">
+            <div key={ws.id} className="flex items-center gap-1 flex-1">
               <button
                 onClick={() => goToStep(ws.id)}
-                disabled={!isClickable}
+                disabled={!isClickable && !isActive}
                 aria-label={`Step ${ws.id}: ${ws.label}`}
                 aria-current={isActive ? "step" : undefined}
                 className={cn(
                   "flex items-center gap-2.5 px-4 py-3 rounded-lg border transition-all w-full",
                   isActive
-                    ? "bg-gradient-to-r from-eco-green-500/10 to-eco-blue-500/10 border-eco-green-500/40 text-foreground"
+                    ? "border-eco-green-500/50 bg-neutral-teal-900/80 text-foreground"
                     : isComplete
-                      ? "bg-eco-green-500/5 border-eco-green-500/20 text-foreground"
-                      : "bg-muted/20 border-border/30 text-muted-foreground",
-                  isClickable && !isActive ? "cursor-pointer hover:bg-muted/40" : "",
-                  !isClickable ? "opacity-40 cursor-not-allowed" : ""
+                      ? "border-eco-green-500/25 bg-eco-green-500/5 text-foreground cursor-pointer hover:bg-eco-green-500/10"
+                      : "border-border/20 bg-muted/10 text-muted-foreground opacity-50 cursor-not-allowed"
                 )}
                 data-testid={`step-${ws.id}`}
               >
                 <div className={cn(
-                  "w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold font-display",
+                  "w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0",
                   isActive
                     ? "bg-gradient-to-r from-eco-green-500 to-eco-blue-500 text-neutral-teal-950"
                     : isComplete
                       ? "bg-eco-green-500/20 text-eco-green-500"
-                      : "bg-muted/40 text-muted-foreground"
+                      : "bg-muted/30 text-muted-foreground"
                 )}>
-                  {isComplete ? <Check className="w-3.5 h-3.5" weight="bold" /> : <StepIcon className="w-3.5 h-3.5" weight={isActive ? "fill" : "duotone"} />}
+                  {isComplete
+                    ? <Check className="w-3.5 h-3.5" weight="bold" />
+                    : <StepIcon className="w-3.5 h-3.5" weight="duotone" />
+                  }
                 </div>
                 <div className="text-left min-w-0 hidden md:block">
-                  <div className={cn("text-xs font-semibold truncate", isActive ? "text-foreground" : "text-muted-foreground")}>{ws.label}</div>
+                  <div className={cn(
+                    "text-xs font-semibold truncate",
+                    isActive ? "text-foreground" : isComplete ? "text-eco-green-400" : "text-muted-foreground"
+                  )}>
+                    {ws.label}
+                  </div>
                 </div>
               </button>
               {idx < WIZARD_STEPS.length - 1 && (
                 <div className={cn(
-                  "hidden md:block w-8 h-px flex-shrink-0",
-                  isComplete ? "bg-eco-green-500/40" : "bg-border/30"
+                  "hidden md:block w-6 h-px flex-shrink-0",
+                  isComplete ? "bg-eco-green-500/40" : "bg-border/20"
                 )} />
               )}
             </div>
