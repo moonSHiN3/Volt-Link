@@ -311,7 +311,7 @@ export default function RevenueUtilization() {
                   <div key={index}>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-semibold font-heading">{station.name}</span>
-                      <span className="text-sm text-muted-foreground font-display tabular-nums">
+                      <span className="text-sm text-muted-foreground font-heading tabular-nums">
                         ₹{station.revenue.toLocaleString("en-IN")}
                       </span>
                     </div>
