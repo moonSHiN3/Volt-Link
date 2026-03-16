@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import {
   CalendarCheck,
-  Truck,
+  Car,
   ArrowsLeftRight,
   XCircle,
 } from "@phosphor-icons/react";
@@ -115,7 +115,7 @@ export default function Bookings() {
           <SummaryStatCard
             label="Fleet Share"
             value={`${fleetShare.thisWeek}%`}
-            icon={<Truck className="w-5 h-5" weight="duotone" />}
+            icon={<Car className="w-5 h-5" weight="duotone" />}
             comparison={{ percent: weeklyPercent(fleetShare.thisWeek, fleetShare.lastWeek), periodLabel: "vs last week" }}
             tooltip="Fleet (B2B) share of total bookings this week"
             testId="stat-booking-split"
