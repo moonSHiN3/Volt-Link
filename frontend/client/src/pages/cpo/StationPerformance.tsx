@@ -292,8 +292,6 @@ export default function StationPerformance() {
                     <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 group-hover/bar:opacity-100 transition-opacity pointer-events-none z-10">
                       <DataTooltip
                         label={item.name}
-                        headline={`${item.value}%`}
-                        headlineUnit="avg"
                         items={
                           item.othersBreakdown
                             ? item.othersBreakdown.map((s) => ({
