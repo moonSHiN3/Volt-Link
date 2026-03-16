@@ -113,11 +113,11 @@ export default function Bookings() {
             testId="stat-total-bookings"
           />
           <SummaryStatCard
-            label="Fleet vs Consumer"
-            value={`${fleetShare.thisWeek}% / ${consumerShare.thisWeek}%`}
+            label="Fleet Share"
+            value={`${fleetShare.thisWeek}%`}
             icon={<PhUsers className="w-5 h-5" weight="duotone" />}
             comparison={{ percent: weeklyPercent(fleetShare.thisWeek, fleetShare.lastWeek), periodLabel: "vs last week" }}
-            tooltip="Percentage split between fleet (B2B) and consumer (B2C) bookings this week"
+            tooltip="Fleet (B2B) share of total bookings this week"
             testId="stat-booking-split"
           />
           <SummaryStatCard
