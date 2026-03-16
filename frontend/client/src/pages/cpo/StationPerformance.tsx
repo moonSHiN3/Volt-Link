@@ -53,25 +53,53 @@ export default function StationPerformance() {
   const utilization = analytics?.avgUtilization ?? { thisWeek: 0, lastWeek: 0 };
   const credits = analytics?.greenCredits ?? { thisWeek: 0, lastWeek: 0 };
 
+  const regionNames = useMemo(() => {
+    const unique = new Set(stations.map((s) => s.city));
+    return Array.from(unique).sort();
+  }, [stations]);
+
   const utilizationTrendData = useMemo(() => {
     const baseTrends = analytics?.historicalTrends || [];
     const days = DAY_COUNTS[trendRange];
-    if (baseTrends.length === 0) return [];
+    if (baseTrends.length === 0 || regionNames.length === 0) return { data: [] as Record<string, string | number>[], categories: [] as string[], colors: [] as string[] };
+
     const avgUtil = baseTrends.reduce((a, t) => a + t.utilization, 0) / baseTrends.length;
-    const result: { date: string; Utilization: number }[] = [];
+
+    const regionAvgs = new Map<string, number>();
+    regionNames.forEach((r) => {
+      const stationsInRegion = stations.filter((s) => s.city === r);
+      const avg = stationsInRegion.reduce((a, s, i) => {
+        const idx = stations.indexOf(s);
+        const baseSeed = s.name.length * 13 + idx * 7;
+        return a + (50 + deterministicRandom(baseSeed) * 35);
+      }, 0) / stationsInRegion.length;
+      regionAvgs.set(r, avg);
+    });
+
+    const colorPool = ["emerald", "cyan", "teal", "amber", "slate"];
+    const sortedRegions = [...regionNames].sort((a, b) => (regionAvgs.get(b) || 0) - (regionAvgs.get(a) || 0));
+    const colors = sortedRegions.map((_, i) => colorPool[i % colorPool.length]);
+
+    const data: Record<string, string | number>[] = [];
     const today = new Date();
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(d.getDate() - i);
-      const seed = d.getDate() * 31 + d.getMonth() * 37 + days;
-      const variance = 0.85 + deterministicRandom(seed) * 0.3;
-      result.push({
-        date: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
-        Utilization: Math.round(avgUtil * variance),
+      const dateStr = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+      const row: Record<string, string | number> = { date: dateStr };
+
+      sortedRegions.forEach((region) => {
+        const regionAvg = regionAvgs.get(region) || avgUtil;
+        const seed = d.getDate() * 31 + d.getMonth() * 37 + region.length * 11 + i;
+        const variance = 0.85 + deterministicRandom(seed) * 0.3;
+        row[region] = Math.round(regionAvg * variance);
       });
+
+      data.push(row);
     }
-    return result;
-  }, [analytics, trendRange]);
+
+    return { data, categories: sortedRegions, colors };
+  }, [analytics, trendRange, stations, regionNames]);
 
   const regionalStationUtil = useMemo(() => {
     if (!stations.length) return [];
@@ -220,7 +248,7 @@ export default function StationPerformance() {
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Charger Utilization Trend</h3>
-                  <p className="text-sm text-muted-foreground mt-2">Average charger utilization over the selected period</p>
+                  <p className="text-sm text-muted-foreground mt-2">Utilization trends by region over the selected period</p>
                 </div>
                 <div className="flex items-center gap-1" data-testid="filter-trend-timerange">
                   {TIME_OPTIONS.map((opt) => (
@@ -236,15 +264,15 @@ export default function StationPerformance() {
                 </div>
               </div>
               <AreaChart
-                className="h-64"
-                data={utilizationTrendData}
+                className="h-72"
+                data={utilizationTrendData.data}
                 index="date"
-                categories={["Utilization"]}
-                colors={["emerald"]}
+                categories={utilizationTrendData.categories}
+                colors={utilizationTrendData.colors}
                 curveType="monotone"
-                showLegend={false}
+                showLegend
                 valueFormatter={(v) => `${v}%`}
-                customTooltip={createChartTooltip((v) => `${v}%`, ["emerald"])}
+                customTooltip={createChartTooltip((v) => `${v}%`, utilizationTrendData.colors)}
               />
             </div>
           </div>
