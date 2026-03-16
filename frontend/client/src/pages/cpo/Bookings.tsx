@@ -239,10 +239,11 @@ export default function Bookings() {
                         }}
                       />
                     </div>
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                    <div className="absolute -top-11 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 flex flex-col items-center">
                       <div className="voltlink-data-tooltip rounded-sm px-3 py-1.5 whitespace-nowrap">
                         <span className="vdt-emphasis text-sm font-bold font-heading tabular-nums">{fleet.value.toLocaleString("en-IN")} bookings</span>
                       </div>
+                      <div className="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[6px] border-t-[rgba(10,20,25,0.85)]" />
                     </div>
                   </div>
                 ))}
