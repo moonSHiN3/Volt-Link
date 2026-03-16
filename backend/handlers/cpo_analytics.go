@@ -209,8 +209,8 @@ func GetCpoRevenueAnalytics(c *gin.Context) {
                 TopStations: []map[string]any{
                         {"name": "Tech Park Station", "revenue": 845_000},
                         {"name": "Mall Road Charging Hub", "revenue": 720_000},
-                        {"name": "Airport Road CS", "revenue": 658_000},
-                        {"name": "Central Plaza CS", "revenue": 524_560},
+                        {"name": "Connaught Place Station", "revenue": 658_000},
+                        {"name": "HSR Layout Hub", "revenue": 524_560},
                 },
                 RevenueTrendData: []map[string]any{
                         {"day": "Feb 20", "revenue": 92_400},
