@@ -124,8 +124,11 @@ export default function RevenueUtilization() {
 
   const topStationsData = useMemo(() => {
     if (!analytics) return [];
-    return analytics.topStations;
-  }, [analytics]);
+    return analytics.topStations.map((ts) => {
+      const match = stations.find((s) => s.name === ts.name);
+      return { ...ts, city: match?.city ?? "" };
+    });
+  }, [analytics, stations]);
 
   const maxStationRevenue = Math.max(...topStationsData.map((s) => s.revenue), 1);
 
@@ -310,8 +313,10 @@ export default function RevenueUtilization() {
                 {topStationsData.map((station, index) => (
                   <div key={index}>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-semibold font-heading">{station.name}</span>
-                      <span className="text-sm text-muted-foreground font-heading tabular-nums">
+                      <span className="text-sm text-muted-foreground font-heading">
+                        {station.name}{station.city ? ` (${station.city})` : ""}
+                      </span>
+                      <span className="text-sm font-semibold font-heading tabular-nums">
                         ₹{station.revenue.toLocaleString("en-IN")}
                       </span>
                     </div>
