@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useLocation } from "wouter";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { AreaChart, BarChart } from "@tremor/react";
+import { BarChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import {
   CaretDown,

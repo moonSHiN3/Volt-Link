@@ -288,17 +288,17 @@ export default function RevenueUtilization() {
         <div className="card-with-corners p-6" data-testid="chart-revenue-trend">
           <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Trend</h3>
-          <p className="text-sm text-muted-foreground mt-2 mb-6">Daily revenue progression across all stations</p>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Revenue trajectory by region over the selected period</p>
           <AreaChart
-            className="h-64"
-            data={filteredData.revenueTrendData}
+            className="h-72"
+            data={revenueTrendChart.data}
             index="day"
-            categories={["revenue"]}
-            colors={["emerald"]}
+            categories={revenueTrendChart.categories}
+            colors={revenueTrendChart.colors}
             valueFormatter={(v) => `₹${(v / 1000).toFixed(0)}K`}
-            showLegend={false}
+            showLegend
             curveType="monotone"
-            customTooltip={createChartTooltip((v) => `₹${(v / 1000).toFixed(0)}K`, ["emerald"])}
+            customTooltip={createChartTooltip((v) => `₹${(v / 1000).toFixed(0)}K`, revenueTrendChart.colors)}
           />
         </div>
 
