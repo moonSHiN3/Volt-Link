@@ -379,12 +379,12 @@ export default function RevenueUtilization() {
                     ]}
                     category="value"
                     index="name"
-                    colors={["teal", "red"]}
+                    colors={["emerald", "red"]}
                     showLabel={false}
                     customTooltip={createChartTooltip(
                       (v) => `₹${v.toLocaleString("en-IN")}`,
-                      ["teal", "red"],
-                      undefined,
+                      ["emerald", "red"],
+                      { "Peak": 0, "Off-Peak": 1 },
                       { x: 40, y: -20 },
                     )}
                   />
@@ -392,7 +392,7 @@ export default function RevenueUtilization() {
                 <div className="space-y-4 pb-2 ml-auto">
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                       <span className="text-sm text-muted-foreground">Peak</span>
                     </div>
                     <span className="text-sm font-heading tabular-nums font-semibold">₹{peakStats.peakRevenue.toLocaleString("en-IN")}</span>
