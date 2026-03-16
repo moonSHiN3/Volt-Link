@@ -10,7 +10,7 @@ import {
   Clock,
   Table as PhTable,
 } from "@phosphor-icons/react";
-import { AreaChart, BarChart } from "@tremor/react";
+import { AreaChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,6 @@ const BAR_COLORS = [
   { bg: "bg-amber-500", hex: "#f59e0b" },
   { bg: "bg-slate-500", hex: "#5A6D7A" },
 ] as const;
-const OTHERS_COLOR = { bg: "bg-slate-400", hex: "#7A8D9A" };
 
 function deterministicRandom(seed: number) {
   const x = Math.sin(seed) * 10000;
@@ -74,62 +73,28 @@ export default function StationPerformance() {
     return result;
   }, [analytics, trendRange]);
 
-  const stationUtilResult = useMemo(() => {
-    if (!stations.length) return { barData: [] as { name: string; value: number; bgClass: string; hex: string; othersBreakdown?: { name: string; value: number }[] }[], othersNames: [] as string[] };
+  const regionalStationUtil = useMemo(() => {
+    if (!stations.length) return [];
 
     const days = DAY_COUNTS[stationRange];
-    const withUtil = stations.map((s, i) => {
+    const regionMap = new Map<string, { name: string; utilization: number }[]>();
+
+    stations.forEach((s, i) => {
       const seed = s.name.length * 13 + i * 7 + days;
-      return {
-        name: s.name,
-        utilization: Math.round(50 + deterministicRandom(seed) * 35),
-      };
+      const util = Math.round(50 + deterministicRandom(seed) * 35);
+      const list = regionMap.get(s.city) || [];
+      list.push({ name: s.name, utilization: util });
+      regionMap.set(s.city, list);
     });
-    withUtil.sort((a, b) => b.utilization - a.utilization);
 
-    const top5 = withUtil.slice(0, 5);
-    const rest = withUtil.slice(5);
-    const othersUtil = rest.length > 0
-      ? Math.round(rest.reduce((a, r) => a + r.utilization, 0) / rest.length)
-      : 0;
-
-    const barData = [
-      ...top5.map((s, i) => ({
-        name: s.name,
-        value: s.utilization,
-        bgClass: BAR_COLORS[i].bg,
-        hex: BAR_COLORS[i].hex,
-      })),
-      ...(rest.length > 0
-        ? [{
-            name: `Others (${rest.length} stations)`,
-            value: othersUtil,
-            bgClass: OTHERS_COLOR.bg,
-            hex: OTHERS_COLOR.hex,
-            othersBreakdown: rest.map((r) => ({ name: r.name, value: r.utilization })),
-          }]
-        : []),
-    ];
-
-    return { barData, othersNames: rest.map((r) => r.name) };
+    return Array.from(regionMap.entries())
+      .map(([region, stationList]) => ({
+        region,
+        stations: stationList.sort((a, b) => b.utilization - a.utilization),
+        avgUtil: Math.round(stationList.reduce((a, s) => a + s.utilization, 0) / stationList.length),
+      }))
+      .sort((a, b) => b.avgUtil - a.avgUtil);
   }, [stations, stationRange]);
-
-  const regionalUtilization = useMemo(() => {
-    const grouped = new Map<string, { available: number; total: number }>();
-    stations.forEach((station) => {
-      const total = station.totalChargers ?? 0;
-      const available = station.availableChargers ?? 0;
-      const entry = grouped.get(station.city) || { available: 0, total: 0 };
-      entry.available += available;
-      entry.total += total;
-      grouped.set(station.city, entry);
-    });
-    return Array.from(grouped.entries()).map(([region, values]) => ({
-      region,
-      Availability: values.total ? Math.round((values.available / values.total) * 100) : 0,
-      Utilization: values.total ? Math.round(((values.total - values.available) / values.total) * 100) : 0,
-    }));
-  }, [stations]);
 
   const historicalTrends = analytics?.historicalTrends || [];
 
@@ -276,12 +241,12 @@ export default function StationPerformance() {
             </div>
           </div>
           <div className="card-span-12">
-            <div className="card-with-corners p-6 h-full" data-testid="chart-utilization-by-station">
+            <div className="card-with-corners p-6 h-full" data-testid="chart-regional-station-utilization">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Utilization by Station</h3>
-                  <p className="text-sm text-muted-foreground mt-2">Top 5 stations by utilization — remaining grouped as Others</p>
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Regional Utilization</h3>
+                  <p className="text-sm text-muted-foreground mt-2">Station-level utilization grouped by region</p>
                 </div>
                 <div className="flex items-center gap-1" data-testid="filter-station-timerange">
                   {TIME_OPTIONS.map((opt) => (
@@ -296,65 +261,49 @@ export default function StationPerformance() {
                   ))}
                 </div>
               </div>
-              <div className="space-y-3">
-                {stationUtilResult.barData.map((item, idx) => (
-                  <div key={idx} className="group/bar relative flex items-center gap-4">
-                    <div className="flex-1 h-8 rounded bg-muted/30 overflow-hidden">
-                      <div
-                        className={cn("h-full rounded transition-all duration-700", item.bgClass)}
-                        style={{ width: `${Math.max(item.value, 2)}%` }}
-                      />
-                    </div>
-                    <span className="text-sm font-semibold tabular-nums w-12 text-right shrink-0">{item.value}%</span>
-                    <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 group-hover/bar:opacity-100 transition-opacity pointer-events-none z-10">
-                      <DataTooltip
-                        label={item.name}
-                        items={
-                          item.othersBreakdown
-                            ? item.othersBreakdown.map((s) => ({
-                                color: item.hex,
-                                label: s.name,
-                                value: `${s.value}%`,
-                              }))
-                            : [{ color: item.hex, label: "Utilization", value: `${item.value}%` }]
-                        }
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5 pt-4 border-t border-border/20">
-                {stationUtilResult.barData.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <span className={cn("w-3 h-3 rounded-sm shrink-0", item.bgClass)} />
-                    <span className="text-sm text-muted-foreground">{item.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="card-span-12">
-            <div className="card-with-corners p-6" data-testid="chart-regional-utilization">
-              <div className="corner-accents" aria-hidden="true" />
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Regional Utilization</h3>
-                <p className="text-sm text-muted-foreground mt-2">Availability vs utilization by region — spot coverage gaps</p>
-              </div>
-              {regionalUtilization.length > 0 ? (
-                <BarChart
-                  className="h-72"
-                  data={regionalUtilization}
-                  index="region"
-                  categories={["Availability", "Utilization"]}
-                  colors={["emerald", "cyan"]}
-                  valueFormatter={(v) => `${v}%`}
-                  showLegend
-                  customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"])}
-                />
+              {regionalStationUtil.length > 0 ? (
+                <div className="space-y-6">
+                  {regionalStationUtil.map((regionGroup, ri) => {
+                    const regionColor = BAR_COLORS[ri % BAR_COLORS.length];
+                    return (
+                      <div key={regionGroup.region}>
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2">
+                            <span className={cn("w-2.5 h-2.5 rounded-full", regionColor.bg)} />
+                            <span className="text-sm font-semibold font-heading">{regionGroup.region}</span>
+                          </div>
+                          <span className="text-sm text-muted-foreground tabular-nums">{regionGroup.avgUtil}% avg</span>
+                        </div>
+                        <div className="space-y-2 pl-5">
+                          {regionGroup.stations.map((station, si) => (
+                            <div key={si} className="group/bar relative flex items-center gap-4">
+                              <span className="text-sm text-muted-foreground w-[180px] truncate shrink-0" title={station.name}>{station.name}</span>
+                              <div className="flex-1 h-6 rounded bg-muted/30 overflow-hidden">
+                                <div
+                                  className={cn("h-full rounded transition-all duration-700", regionColor.bg)}
+                                  style={{ width: `${Math.max(station.utilization, 2)}%`, opacity: 0.6 + (station.utilization / 100) * 0.4 }}
+                                />
+                              </div>
+                              <span className="text-sm font-semibold tabular-nums w-12 text-right shrink-0">{station.utilization}%</span>
+                              <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 group-hover/bar:opacity-100 transition-opacity pointer-events-none z-10">
+                                <DataTooltip
+                                  label={station.name}
+                                  items={[{ color: regionColor.hex, label: "Utilization", value: `${station.utilization}%` }]}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        {ri < regionalStationUtil.length - 1 && (
+                          <div className="border-b border-border/15 mt-5" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                  <p className="text-sm text-muted-foreground">No regional data available</p>
+                  <p className="text-sm text-muted-foreground">No station data available</p>
                 </div>
               )}
             </div>
