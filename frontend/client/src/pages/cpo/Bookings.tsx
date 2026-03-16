@@ -37,6 +37,8 @@ export default function Bookings() {
   const conversionRate = analytics?.conversionRate ?? { thisWeek: 0, lastWeek: 0 };
   const cancellations = analytics?.cancellations ?? { thisWeek: 0, lastWeek: 0 };
 
+  const PEAK_HOURS = new Set(["5 PM", "6 PM", "7 PM", "8 PM", "9 PM"]);
+
   const trafficData = useMemo(() => {
     if (!analytics) return [];
     const days = DAY_COUNTS[volumeRange];
@@ -44,7 +46,13 @@ export default function Bookings() {
     return analytics.trafficData.map((d, i) => {
       const driftSeed = d.hour.length * 13 + i * 7 + days;
       const growthFactor = 1 + (deterministicRandom(driftSeed) - 0.4) * 0.25;
-      return { ...d, bookings: Math.round(d.bookings * scale * growthFactor) };
+      const total = Math.round(d.bookings * scale * growthFactor);
+      const isPeak = PEAK_HOURS.has(d.hour);
+      return {
+        hour: d.hour,
+        Peak: isPeak ? total : 0,
+        "Off-Peak": isPeak ? 0 : total,
+      };
     });
   }, [analytics, volumeRange]);
 
@@ -125,11 +133,12 @@ export default function Bookings() {
                   className="h-full"
                   data={trafficData}
                   index="hour"
-                  categories={["bookings"]}
-                  colors={["cyan"]}
-                  showLegend={false}
+                  categories={["Peak", "Off-Peak"]}
+                  colors={["emerald", "slate"]}
+                  stack={true}
+                  showLegend={true}
                   showAnimation={true}
-                  customTooltip={createChartTooltip((v) => `${v} bookings`, ["cyan"])}
+                  customTooltip={createChartTooltip((v) => `${v} bookings`, ["emerald", "slate"])}
                 />
               </div>
             </div>
