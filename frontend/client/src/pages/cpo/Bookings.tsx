@@ -26,7 +26,6 @@ export default function Bookings() {
 
   const [volumeRange, setVolumeRange] = useState<TimeRange>("7d");
   const [distributionRange, setDistributionRange] = useState<TimeRange>("7d");
-  const [fleetDistRange, setFleetDistRange] = useState<TimeRange>("7d");
 
   const weeklyPercent = (thisWeek: number, lastWeek: number) =>
     lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
@@ -80,7 +79,7 @@ export default function Bookings() {
   ];
 
   const fleetDistData = useMemo(() => {
-    const days = DAY_COUNTS[fleetDistRange];
+    const days = DAY_COUNTS[distributionRange];
     const fleetTotal = pieData[0]?.value ?? 0;
     const entries = FLEET_ENTRIES.map((f, i) => {
       const driftSeed = f.name.length * 7 + i * 13 + days;
@@ -89,7 +88,7 @@ export default function Bookings() {
       return { ...f, pct, value: Math.round((pct / 100) * fleetTotal) };
     }).sort((a, b) => b.value - a.value);
     return entries;
-  }, [fleetDistRange, pieData]);
+  }, [distributionRange, pieData]);
 
 
   return (
@@ -167,18 +166,18 @@ export default function Bookings() {
             </div>
           </div>
 
-          <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-booking-distribution">
+          <div className="card-span-12">
+            <div className="card-with-corners p-6" data-testid="chart-booking-distribution">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Booking Distribution</h3>
-                  <p className="text-sm text-muted-foreground mt-2">Fleet vs consumer booking split for capacity planning</p>
+                  <p className="text-sm text-muted-foreground mt-2">Fleet vs consumer booking split and fleet-level breakdown</p>
                 </div>
                 <TimeRangeFilter value={distributionRange} onChange={setDistributionRange} variant="dropdown" testId="filter-distribution" />
               </div>
-              <div className="flex items-end gap-6 flex-1">
-                <div className="flex justify-start">
+              <div className="flex gap-8">
+                <div className="flex flex-col items-center gap-4 flex-shrink-0">
                   <div className="relative">
                     <DonutChart
                       className="h-[260px] w-[260px]"
@@ -195,63 +194,58 @@ export default function Bookings() {
                       <span className="text-sm text-muted-foreground font-heading">Total Bookings</span>
                     </div>
                   </div>
-                </div>
-                <div className="space-y-4 pb-2 w-[180px] ml-auto">
-                  {pieData.map((item, idx) => (
-                    <div key={item.name} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className={cn("w-2.5 h-2.5 rounded-full", idx === 0 ? "bg-emerald-500" : "bg-cyan-500")} />
-                        <span className="text-sm text-muted-foreground">{item.name}</span>
+                  <div className="space-y-3 w-full">
+                    {pieData.map((item, idx) => (
+                      <div key={item.name} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <div className={cn("w-2.5 h-2.5 rounded-full", idx === 0 ? "bg-emerald-500" : "bg-cyan-500")} />
+                          <span className="text-sm text-muted-foreground">{item.name}</span>
+                        </div>
+                        <span className="text-sm font-heading tabular-nums font-semibold">{item.value.toLocaleString("en-IN")}</span>
                       </div>
-                      <span className="text-sm font-heading tabular-nums font-semibold">{item.value.toLocaleString("en-IN")}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-fleet-distribution">
-              <div className="corner-accents" aria-hidden="true" />
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Fleet Distribution</h3>
-                  <p className="text-sm text-muted-foreground mt-2">Booking share across fleet operators</p>
-                </div>
-                <TimeRangeFilter value={fleetDistRange} onChange={setFleetDistRange} variant="dropdown" testId="filter-fleet-dist" />
-              </div>
-              <div className="space-y-4 flex-1 flex flex-col justify-center">
-                {fleetDistData.map((fleet) => (
-                  <div key={fleet.name} className="group relative">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-muted-foreground font-heading">{fleet.name}</span>
-                      <span className="text-sm font-semibold font-heading tabular-nums">{fleet.value.toLocaleString("en-IN")}</span>
-                    </div>
-                    <div className="relative h-3 bg-muted/40 rounded-full overflow-hidden">
-                      <div
-                        className="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${(fleet.value / fleetDistData[0].value) * 100}%`,
-                          backgroundColor: fleet.color,
-                        }}
-                      />
-                    </div>
-                    <div className="absolute bottom-[calc(100%-4px)] left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 flex flex-col items-center">
-                      <div className="voltlink-data-tooltip rounded-sm px-3 py-1.5 whitespace-nowrap">
-                        <span className="vdt-emphasis text-sm font-bold font-heading tabular-nums">{fleet.value.toLocaleString("en-IN")} bookings</span>
-                      </div>
-                      <div
-                        className="w-0 h-0"
-                        style={{
-                          borderLeft: "6px solid transparent",
-                          borderRight: "6px solid transparent",
-                          borderTop: "6px solid rgba(10, 20, 25, 0.85)",
-                        }}
-                      />
-                    </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+
+                <div className="border-l border-border/30" />
+
+                <div className="flex-1 flex flex-col">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-semibold font-heading text-muted-foreground uppercase tracking-wider">Fleet Breakdown</h4>
+                  </div>
+                  <div className="space-y-4 flex-1 flex flex-col justify-center">
+                    {fleetDistData.map((fleet) => (
+                      <div key={fleet.name} className="group relative">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm text-muted-foreground font-heading">{fleet.name}</span>
+                          <span className="text-sm font-semibold font-heading tabular-nums">{fleet.value.toLocaleString("en-IN")}</span>
+                        </div>
+                        <div className="relative h-3 bg-muted/40 rounded-full overflow-hidden">
+                          <div
+                            className="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
+                            style={{
+                              width: `${(fleet.value / fleetDistData[0].value) * 100}%`,
+                              backgroundColor: fleet.color,
+                            }}
+                          />
+                        </div>
+                        <div className="absolute bottom-[calc(100%-4px)] left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 flex flex-col items-center">
+                          <div className="voltlink-data-tooltip rounded-sm px-3 py-1.5 whitespace-nowrap">
+                            <span className="vdt-emphasis text-sm font-bold font-heading tabular-nums">{fleet.value.toLocaleString("en-IN")} bookings</span>
+                          </div>
+                          <div
+                            className="w-0 h-0"
+                            style={{
+                              borderLeft: "6px solid transparent",
+                              borderRight: "6px solid transparent",
+                              borderTop: "6px solid rgba(10, 20, 25, 0.85)",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
