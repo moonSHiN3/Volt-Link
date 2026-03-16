@@ -113,6 +113,7 @@ func SetupRouter() *gin.Engine {
 		v1.GET("/cpo/dashboard-analytics", handlers.GetCpoDashboardAnalytics)
 		v1.GET("/cpo/performance-analytics", handlers.GetCpoPerformanceAnalytics)
 		v1.GET("/cpo/revenue-analytics", handlers.GetCpoRevenueAnalytics)
+		v1.GET("/cpo/bookings-analytics", handlers.GetCpoBookingsAnalytics)
 		v1.GET("/cpo/pricing-base", handlers.GetCpoPricingBase)
 
 		discom := v1.Group("/discoms/:discom_id")

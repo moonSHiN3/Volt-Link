@@ -202,6 +202,28 @@ export function useCpoRevenueAnalytics(filters?: { dateRange?: string; station?:
   });
 }
 
+export interface CpoBookingsAnalytics {
+  totalBookings: { thisWeek: number; lastWeek: number };
+  fleetShare: { thisWeek: number; lastWeek: number };
+  consumerShare: { thisWeek: number; lastWeek: number };
+  conversionRate: { thisWeek: number; lastWeek: number };
+  cancellations: { thisWeek: number; lastWeek: number };
+  trafficData: { hour: string; bookings: number }[];
+  demandForecast: { date: string; day: string; sessions: number; demand: string }[];
+}
+
+export function useCpoBookingsAnalytics() {
+  return useQuery<CpoBookingsAnalytics>({
+    queryKey: ['/api/v1/cpo/bookings-analytics'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/cpo/bookings-analytics');
+      if (!res.ok) throw new Error('Failed to fetch CPO bookings analytics');
+      const json = await res.json();
+      return json?.data as CpoBookingsAnalytics;
+    },
+  });
+}
+
 export interface CpoPricingBase {
   current: {
     acGrid: number;

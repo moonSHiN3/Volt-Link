@@ -237,6 +237,67 @@ func GetCpoRevenueAnalytics(c *gin.Context) {
         })
 }
 
+// CpoBookingsWeekly holds this-week vs last-week values for a bookings metric.
+type CpoBookingsWeekly struct {
+        ThisWeek int `json:"thisWeek"`
+        LastWeek int `json:"lastWeek"`
+}
+
+// CpoBookingsResponse provides weekly booking analytics for the CPO Bookings page.
+type CpoBookingsResponse struct {
+        TotalBookings  CpoBookingsWeekly  `json:"totalBookings"`
+        FleetShare     CpoBookingsWeekly  `json:"fleetShare"`
+        ConsumerShare  CpoBookingsWeekly  `json:"consumerShare"`
+        ConversionRate CpoBookingsWeekly  `json:"conversionRate"`
+        Cancellations  CpoBookingsWeekly  `json:"cancellations"`
+        TrafficData    []map[string]any   `json:"trafficData"`
+        DemandForecast []map[string]any   `json:"demandForecast"`
+}
+
+// GetCpoBookingsAnalytics returns synthetic bookings analytics for the CPO Bookings Insights page.
+func GetCpoBookingsAnalytics(c *gin.Context) {
+        resp := CpoBookingsResponse{
+                TotalBookings:  CpoBookingsWeekly{ThisWeek: 1_284, LastWeek: 1_148},
+                FleetShare:     CpoBookingsWeekly{ThisWeek: 65, LastWeek: 62},
+                ConsumerShare:  CpoBookingsWeekly{ThisWeek: 35, LastWeek: 38},
+                ConversionRate: CpoBookingsWeekly{ThisWeek: 87, LastWeek: 84},
+                Cancellations:  CpoBookingsWeekly{ThisWeek: 52, LastWeek: 61},
+                TrafficData: []map[string]any{
+                        {"hour": "6 AM", "bookings": 14},
+                        {"hour": "7 AM", "bookings": 22},
+                        {"hour": "8 AM", "bookings": 48},
+                        {"hour": "9 AM", "bookings": 72},
+                        {"hour": "10 AM", "bookings": 58},
+                        {"hour": "11 AM", "bookings": 45},
+                        {"hour": "12 PM", "bookings": 52},
+                        {"hour": "1 PM", "bookings": 56},
+                        {"hour": "2 PM", "bookings": 42},
+                        {"hour": "3 PM", "bookings": 36},
+                        {"hour": "4 PM", "bookings": 48},
+                        {"hour": "5 PM", "bookings": 68},
+                        {"hour": "6 PM", "bookings": 82},
+                        {"hour": "7 PM", "bookings": 76},
+                        {"hour": "8 PM", "bookings": 58},
+                        {"hour": "9 PM", "bookings": 38},
+                        {"hour": "10 PM", "bookings": 24},
+                        {"hour": "11 PM", "bookings": 12},
+                },
+                DemandForecast: []map[string]any{
+                        {"date": "Feb 27", "day": "Thursday", "sessions": 165, "demand": "High"},
+                        {"date": "Feb 28", "day": "Friday", "sessions": 178, "demand": "High"},
+                        {"date": "Mar 01", "day": "Saturday", "sessions": 142, "demand": "Medium"},
+                        {"date": "Mar 02", "day": "Sunday", "sessions": 125, "demand": "Low"},
+                        {"date": "Mar 03", "day": "Monday", "sessions": 158, "demand": "Medium"},
+                        {"date": "Mar 04", "day": "Tuesday", "sessions": 162, "demand": "Medium"},
+                        {"date": "Mar 05", "day": "Wednesday", "sessions": 170, "demand": "High"},
+                },
+        }
+
+        c.JSON(http.StatusOK, gin.H{
+                "data": resp,
+        })
+}
+
 // CpoPricingBaseResponse provides the base pricing configuration currently
 // used by the PricingManagement page. It mirrors mockPricingData.current
 // plus the DISCOM base rates so the frontend can drop the TypeScript mocks.
