@@ -12,7 +12,7 @@ import {
   FileText,
   Sliders,
   Wallet,
-  TrendUp,
+  CurrencyInr,
   CurrencyCircleDollar,
   CaretUp,
   Coins,
@@ -76,7 +76,7 @@ const cpoMainNav = [
 
 const cpoInsightNav = [
   { title: "Performance", url: "/performance", icon: ChartBar },
-  { title: "Revenue", url: "/revenue", icon: TrendUp },
+  { title: "Revenue", url: "/revenue", icon: CurrencyInr },
   { title: "Bookings", url: "/bookings", icon: CalendarCheck },
 ];
 
