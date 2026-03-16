@@ -190,8 +190,8 @@ export default function Bookings() {
                       customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"], undefined, { x: 40, y: -20 })}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                      <span className="text-3xl font-bold font-display tabular-nums">{pieData[0]?.value ?? 0}%</span>
-                      <span className="text-sm text-muted-foreground font-heading">Fleet (B2B)</span>
+                      <span className="text-3xl font-bold font-display tabular-nums">{(totalBookings.thisWeek / 1000).toFixed(1)}K</span>
+                      <span className="text-sm text-muted-foreground font-heading">Total Bookings</span>
                     </div>
                   </div>
                 </div>
