@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
@@ -11,7 +10,6 @@ import {
   Lightning,
   CalendarBlank,
   CaretDown,
-  CaretRight,
   Sun,
   Moon,
   Receipt,
@@ -32,7 +30,6 @@ const DATE_OPTIONS: { value: DateRangeFilter; label: string }[] = [
 
 export default function RevenueUtilization() {
   usePageEnter();
-  const [, navigate] = useLocation();
 
   const [dateRange, setDateRange] = useState<DateRangeFilter>("this-month");
   const [selectedStation, setSelectedStation] = useState("all");
@@ -241,10 +238,6 @@ export default function RevenueUtilization() {
             <ArrowsClockwise className={cn("w-4 h-4", isLoading && "animate-spin")} weight="bold" />
             Refresh
           </Button>
-          <Button data-testid="button-update-pricing" onClick={() => navigate("/pricing")}>
-            Update Pricing
-            <CaretRight className="w-4 h-4" weight="bold" />
-          </Button>
         </div>
       </header>
 
@@ -443,10 +436,6 @@ export default function RevenueUtilization() {
               Based on current DISCOM rates and demand patterns, consider increasing peak-hour rates by 15%
               to optimize revenue during high-demand periods.
             </p>
-            <Button size="sm" data-testid="button-update-pricing-cta" onClick={() => navigate("/pricing")}>
-              Update Pricing
-              <CaretRight className="w-4 h-4" weight="bold" />
-            </Button>
           </div>
         </div>
       </div>
