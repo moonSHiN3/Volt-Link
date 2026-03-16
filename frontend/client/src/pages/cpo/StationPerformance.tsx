@@ -80,8 +80,10 @@ export default function StationPerformance() {
     const regionMap = new Map<string, { name: string; utilization: number }[]>();
 
     stations.forEach((s, i) => {
-      const seed = s.name.length * 13 + i * 7 + days;
-      const util = Math.round(50 + deterministicRandom(seed) * 35);
+      const baseSeed = s.name.length * 13 + i * 7;
+      const baseUtil = 50 + deterministicRandom(baseSeed) * 35;
+      const drift = (deterministicRandom(baseSeed + days) - 0.5) * 6;
+      const util = Math.round(Math.min(95, Math.max(30, baseUtil + drift)));
       const list = regionMap.get(s.city) || [];
       list.push({ name: s.name, utilization: util });
       regionMap.set(s.city, list);
