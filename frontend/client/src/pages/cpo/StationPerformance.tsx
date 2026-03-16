@@ -75,7 +75,7 @@ export default function StationPerformance() {
   }, [analytics, trendRange]);
 
   const stationUtilResult = useMemo(() => {
-    if (!stations.length) return { barData: [] as { name: string; value: number; bgClass: string; hex: string }[], othersNames: [] as string[] };
+    if (!stations.length) return { barData: [] as { name: string; value: number; bgClass: string; hex: string; othersBreakdown?: { name: string; value: number }[] }[], othersNames: [] as string[] };
 
     const days = DAY_COUNTS[stationRange];
     const withUtil = stations.map((s, i) => {
@@ -101,7 +101,13 @@ export default function StationPerformance() {
         hex: BAR_COLORS[i].hex,
       })),
       ...(rest.length > 0
-        ? [{ name: `Others (${rest.length} stations)`, value: othersUtil, bgClass: OTHERS_COLOR.bg, hex: OTHERS_COLOR.hex }]
+        ? [{
+            name: `Others (${rest.length} stations)`,
+            value: othersUtil,
+            bgClass: OTHERS_COLOR.bg,
+            hex: OTHERS_COLOR.hex,
+            othersBreakdown: rest.map((r) => ({ name: r.name, value: r.utilization })),
+          }]
         : []),
     ];
 
@@ -286,7 +292,17 @@ export default function StationPerformance() {
                     <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 opacity-0 group-hover/bar:opacity-100 transition-opacity pointer-events-none z-10">
                       <DataTooltip
                         label={item.name}
-                        items={[{ color: item.hex, label: "Utilization", value: `${item.value}%` }]}
+                        headline={`${item.value}%`}
+                        headlineUnit="avg"
+                        items={
+                          item.othersBreakdown
+                            ? item.othersBreakdown.map((s) => ({
+                                color: item.hex,
+                                label: s.name,
+                                value: `${s.value}%`,
+                              }))
+                            : [{ color: item.hex, label: "Utilization", value: `${item.value}%` }]
+                        }
                       />
                     </div>
                   </div>
