@@ -27,6 +27,7 @@ export default function Bookings() {
 
   const [volumeRange, setVolumeRange] = useState<TimeRange>("7d");
   const [distributionRange, setDistributionRange] = useState<TimeRange>("7d");
+  const [fleetDistRange, setFleetDistRange] = useState<TimeRange>("7d");
 
   const weeklyPercent = (thisWeek: number, lastWeek: number) =>
     lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
@@ -66,6 +67,20 @@ export default function Bookings() {
       { name: "Consumer (B2C)", value: 100 - fleetVal },
     ];
   }, [analytics, distributionRange, fleetShare]);
+
+  const FLEET_NAMES = ["GreenCab Logistics", "EcoRide Fleet", "Metro EV Services", "SwiftCharge Transport", "CityLink EVs"];
+  const FLEET_COLORS = ["emerald", "cyan", "teal", "amber", "slate"] as const;
+  const FLEET_DOT_CLASSES = ["bg-emerald-500", "bg-cyan-500", "bg-teal-500", "bg-amber-500", "bg-slate-500"];
+
+  const fleetDistData = useMemo(() => {
+    const days = DAY_COUNTS[fleetDistRange];
+    const baseShares = [32, 24, 18, 15, 11];
+    return FLEET_NAMES.map((name, i) => {
+      const driftSeed = name.length * 7 + i * 13 + days;
+      const drift = (deterministicRandom(driftSeed) - 0.5) * 4;
+      return { name, value: Math.round(baseShares[i] + drift) };
+    });
+  }, [fleetDistRange]);
 
   const demandForecast = analytics?.demandForecast ?? [];
 
@@ -118,17 +133,17 @@ export default function Bookings() {
         </div>
 
         <div className="dashboard-grid">
-          <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-booking-volume">
+          <div className="card-span-12">
+            <div className="card-with-corners p-6" data-testid="chart-booking-volume">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Booking Volume</h3>
                   <p className="text-sm text-muted-foreground mt-2">Hourly booking volume to identify peak demand windows</p>
                 </div>
-                <TimeRangeFilter value={volumeRange} onChange={setVolumeRange} variant="dropdown" testId="filter-volume" />
+                <TimeRangeFilter value={volumeRange} onChange={setVolumeRange} variant="tabs" testId="filter-volume" />
               </div>
-              <div className="h-[300px] flex-1">
+              <div className="h-[300px]">
                 <BarChart
                   className="h-full"
                   data={trafficData}
@@ -172,6 +187,49 @@ export default function Bookings() {
                     <div key={item.name} className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <div className={cn("w-2.5 h-2.5 rounded-full", idx === 0 ? "bg-emerald-500" : "bg-cyan-500")} />
+                        <span className="text-sm text-muted-foreground">{item.name}</span>
+                      </div>
+                      <span className="text-sm font-heading tabular-nums font-semibold">{item.value}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="card-span-6">
+            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-fleet-distribution">
+              <div className="corner-accents" aria-hidden="true" />
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Fleet Distribution</h3>
+                  <p className="text-sm text-muted-foreground mt-2">Booking share across fleet operators</p>
+                </div>
+                <TimeRangeFilter value={fleetDistRange} onChange={setFleetDistRange} variant="dropdown" testId="filter-fleet-dist" />
+              </div>
+              <div className="flex items-end gap-6 flex-1">
+                <div className="flex justify-start">
+                  <DonutChart
+                    className="h-[260px] w-[260px]"
+                    data={fleetDistData}
+                    category="value"
+                    index="name"
+                    colors={[...FLEET_COLORS]}
+                    showLabel={false}
+                    showAnimation={true}
+                    customTooltip={createChartTooltip(
+                      (v) => `${v}%`,
+                      [...FLEET_COLORS],
+                      Object.fromEntries(FLEET_NAMES.map((n, i) => [n, i])),
+                      { x: 40, y: -20 },
+                    )}
+                  />
+                </div>
+                <div className="space-y-4 pb-2 w-[180px] ml-auto">
+                  {fleetDistData.map((item, idx) => (
+                    <div key={item.name} className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className={cn("w-2.5 h-2.5 rounded-full", FLEET_DOT_CLASSES[idx])} />
                         <span className="text-sm text-muted-foreground">{item.name}</span>
                       </div>
                       <span className="text-sm font-heading tabular-nums font-semibold">{item.value}%</span>
