@@ -9,7 +9,7 @@ import {
   XCircle,
   CalendarBlank,
 } from "@phosphor-icons/react";
-import { AreaChart, DonutChart } from "@tremor/react";
+import { BarChart, DonutChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { useCpoBookingsAnalytics } from "@/hooks/useApi";
 import { TimeRangeFilter, type TimeRange } from "@/components/ui/time-range-filter";
@@ -121,13 +121,12 @@ export default function Bookings() {
                 <TimeRangeFilter value={volumeRange} onChange={setVolumeRange} variant="dropdown" testId="filter-volume" />
               </div>
               <div className="h-[300px] flex-1">
-                <AreaChart
+                <BarChart
                   className="h-full"
                   data={trafficData}
                   index="hour"
                   categories={["bookings"]}
                   colors={["cyan"]}
-                  curveType="monotone"
                   showLegend={false}
                   showAnimation={true}
                   customTooltip={createChartTooltip((v) => `${v} bookings`, ["cyan"])}
