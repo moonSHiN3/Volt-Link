@@ -1763,6 +1763,13 @@
   font-size: 0.875rem !important;
 }
 
+[data-tremor-id] li p,
+[data-tremor-id] ol p,
+[data-tremor-id] ul p {
+  font-size: 0.875rem !important;
+  font-family: 'Montserrat', -apple-system, sans-serif !important;
+}
+
 
 /* ─── Unified Label Tooltip — Glassmorphism ─── */
 .voltlink-tooltip {
