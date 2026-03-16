@@ -169,35 +169,37 @@ func GetCpoPerformanceAnalytics(c *gin.Context) {
         })
 }
 
+// CpoRevenueWeekly holds this-week vs last-week values for a revenue metric.
+type CpoRevenueWeekly struct {
+        ThisWeek int `json:"thisWeek"`
+        LastWeek int `json:"lastWeek"`
+}
+
 // CpoRevenueResponse mirrors the existing mock RevenueData shape.
 type CpoRevenueResponse struct {
-        TotalRevenue   int                `json:"totalRevenue"`
-        AvgUtilization int                `json:"avgUtilization"`
-        EnergySold     int                `json:"energySold"`
-        AvgRate        float64            `json:"avgRate"`
-        RevenueTrend   int                `json:"revenueTrend"`
-        EnergyTrend    int                `json:"energyTrend"`
-        PeakSessions   int                `json:"peakSessions"`
-        PeakRevenue    int                `json:"peakRevenue"`
-        PeakRate       float64            `json:"peakRate"`
-        OffPeakSessions int               `json:"offPeakSessions"`
-        OffPeakRevenue int                `json:"offPeakRevenue"`
-        OffPeakRate    float64            `json:"offPeakRate"`
-        TopStations    []map[string]any   `json:"topStations"`
-        RevenueTrendData []map[string]any `json:"revenueTrendData"`
-        DemandForecast []map[string]any   `json:"demandForecast"`
+        TotalRevenue     CpoRevenueWeekly   `json:"totalRevenue"`
+        RevenuePerSession CpoRevenueWeekly  `json:"revenuePerSession"`
+        EnergySold       CpoRevenueWeekly   `json:"energySold"`
+        AvgRate          CpoRevenueWeekly   `json:"avgRate"`
+        PeakSessions     int                `json:"peakSessions"`
+        PeakRevenue      int                `json:"peakRevenue"`
+        PeakRate         float64            `json:"peakRate"`
+        OffPeakSessions  int                `json:"offPeakSessions"`
+        OffPeakRevenue   int                `json:"offPeakRevenue"`
+        OffPeakRate      float64            `json:"offPeakRate"`
+        TopStations      []map[string]any   `json:"topStations"`
+        RevenueTrendData []map[string]any   `json:"revenueTrendData"`
+        DemandForecast   []map[string]any   `json:"demandForecast"`
 }
 
 // GetCpoRevenueAnalytics returns synthetic revenue/utilization analytics
 // mirroring frontend/client/src/shared/mock-data-revenue.ts.
 func GetCpoRevenueAnalytics(c *gin.Context) {
         resp := CpoRevenueResponse{
-                TotalRevenue:   2_847_560,
-                AvgUtilization: 68,
-                EnergySold:     284_756,
-                AvgRate:        10.0,
-                RevenueTrend:   15,
-                EnergyTrend:    12,
+                TotalRevenue:      CpoRevenueWeekly{ThisWeek: 2_847_560, LastWeek: 2_475_200},
+                RevenuePerSession: CpoRevenueWeekly{ThisWeek: 423, LastWeek: 398},
+                EnergySold:        CpoRevenueWeekly{ThisWeek: 284_756, LastWeek: 254_100},
+                AvgRate:           CpoRevenueWeekly{ThisWeek: 10, LastWeek: 9},
                 PeakSessions:   845,
                 PeakRevenue:    1_520_000,
                 PeakRate:       12.5,

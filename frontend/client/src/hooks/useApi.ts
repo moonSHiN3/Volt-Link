@@ -169,12 +169,10 @@ export function useCpoPerformanceAnalytics(filters?: { dateRange?: string; stati
 }
 
 export interface CpoRevenueAnalytics {
-  totalRevenue: number;
-  avgUtilization: number;
-  energySold: number;
-  avgRate: number;
-  revenueTrend: number;
-  energyTrend: number;
+  totalRevenue: { thisWeek: number; lastWeek: number };
+  revenuePerSession: { thisWeek: number; lastWeek: number };
+  energySold: { thisWeek: number; lastWeek: number };
+  avgRate: { thisWeek: number; lastWeek: number };
   peakSessions: number;
   peakRevenue: number;
   peakRate: number;
