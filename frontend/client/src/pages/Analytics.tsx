@@ -183,11 +183,17 @@ export default function Analytics() {
           <div className="card-span-6">
             <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-fleet-status">
               <div className="corner-accents" aria-hidden="true" />
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Fleet Status Distribution</h3>
-                <p className="text-sm text-muted-foreground mt-2 font-heading">
-                  Live operational readiness across all vehicles
-                </p>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Fleet Status Distribution</h3>
+                  <p className="text-sm text-muted-foreground mt-2 font-heading">
+                    Live operational readiness across all vehicles
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className="w-2 h-2 rounded-full bg-eco-green-500 animate-pulse" />
+                  Live
+                </div>
               </div>
               <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
