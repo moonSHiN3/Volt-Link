@@ -10,7 +10,7 @@ import {
   Clock,
   Table as PhTable,
 } from "@phosphor-icons/react";
-import { AreaChart } from "@tremor/react";
+import { AreaChart, BarChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
@@ -113,6 +113,23 @@ export default function StationPerformance() {
 
     return { barData, othersNames: rest.map((r) => r.name) };
   }, [stations, stationRange]);
+
+  const regionalUtilization = useMemo(() => {
+    const grouped = new Map<string, { available: number; total: number }>();
+    stations.forEach((station) => {
+      const total = station.totalChargers ?? 0;
+      const available = station.availableChargers ?? 0;
+      const entry = grouped.get(station.city) || { available: 0, total: 0 };
+      entry.available += available;
+      entry.total += total;
+      grouped.set(station.city, entry);
+    });
+    return Array.from(grouped.entries()).map(([region, values]) => ({
+      region,
+      Availability: values.total ? Math.round((values.available / values.total) * 100) : 0,
+      Utilization: values.total ? Math.round(((values.total - values.available) / values.total) * 100) : 0,
+    }));
+  }, [stations]);
 
   const historicalTrends = analytics?.historicalTrends || [];
 
@@ -314,6 +331,32 @@ export default function StationPerformance() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+
+          <div className="card-span-12">
+            <div className="card-with-corners p-6" data-testid="chart-regional-utilization">
+              <div className="corner-accents" aria-hidden="true" />
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Regional Utilization</h3>
+                <p className="text-sm text-muted-foreground mt-2">Availability vs utilization by region — spot coverage gaps</p>
+              </div>
+              {regionalUtilization.length > 0 ? (
+                <BarChart
+                  className="h-72"
+                  data={regionalUtilization}
+                  index="region"
+                  categories={["Availability", "Utilization"]}
+                  colors={["emerald", "cyan"]}
+                  valueFormatter={(v) => `${v}%`}
+                  showLegend
+                  customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"])}
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+                  <p className="text-sm text-muted-foreground">No regional data available</p>
+                </div>
+              )}
             </div>
           </div>
 

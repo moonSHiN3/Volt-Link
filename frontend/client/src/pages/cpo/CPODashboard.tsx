@@ -682,35 +682,18 @@ export default function CPODashboard() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="card-with-corners p-6 lg:col-span-2" data-testid="chart-availability">
-            <div className="corner-accents" aria-hidden="true" />
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Regional Availability Benchmarks</h3>
-            <p className="text-sm text-muted-foreground mt-2 mb-6">Availability vs utilization by region — spot coverage gaps</p>
-            <BarChart
-              className="h-64"
-              data={availabilityByRegion}
-              index="region"
-              categories={["availability", "utilization"]}
-              colors={["emerald", "cyan"]}
-              valueFormatter={(value) => `${value}%`}
-              showLegend
-              customTooltip={createChartTooltip((v) => `${v}%`, ["emerald", "cyan"])}
-            />
-          </div>
-          <div className="card-with-corners p-6" data-testid="benchmarks-panel">
-            <div className="corner-accents" aria-hidden="true" />
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Operational Benchmarks</h3>
-            <p className="text-sm text-muted-foreground mt-2 mb-6">Key performance indicators across your station network</p>
-            <div className="space-y-5">
-              {(analytics?.stationBenchmarks || []).map((benchmark) => (
-                <div key={benchmark.label}>
-                  <div className="text-xs uppercase tracking-wide text-muted-foreground">{benchmark.label}</div>
-                  <div className="text-2xl font-black font-display tabular-nums mt-1">{benchmark.value}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{benchmark.subtext}</div>
-                </div>
-              ))}
-            </div>
+        <div className="card-with-corners p-6" data-testid="benchmarks-panel">
+          <div className="corner-accents" aria-hidden="true" />
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Operational Benchmarks</h3>
+          <p className="text-sm text-muted-foreground mt-2 mb-6">Key performance indicators across your station network</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+            {(analytics?.stationBenchmarks || []).map((benchmark) => (
+              <div key={benchmark.label}>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground">{benchmark.label}</div>
+                <div className="text-2xl font-bold font-display tabular-nums mt-1">{benchmark.value}</div>
+                <div className="text-xs text-muted-foreground mt-1">{benchmark.subtext}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
