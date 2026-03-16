@@ -196,7 +196,7 @@ export function mapSession(apiData: any): any {
     stationName: converted.stationName || "Station",
     startTime: converted.startTime,
     endTime: converted.endTime,
-    currentSoc: converted.currentSoc || 0,
+    currentSoc: converted.currentSoc || converted.vehicle?.currentSoc || 0,
     startSoc: converted.startSoc || 0,
     chargingRateKw: converted.chargingRateKw || 0,
     estimatedCompletion: converted.estimatedCompletion || "—",
