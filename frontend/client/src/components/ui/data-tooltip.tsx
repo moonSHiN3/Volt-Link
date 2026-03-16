@@ -258,14 +258,16 @@ export function createChartTooltip(
   colors?: string[],
   colorIndexMap?: Record<string, number>,
   offset?: { x: number; y: number },
+  options?: { hideLabel?: boolean },
 ) {
   return function TremorChartTooltip({ active, payload, label }: ChartTooltipProps) {
+    const effectiveLabel = options?.hideLabel ? undefined : label;
     if (offset) {
       return (
         <PortalTooltip
           active={active}
           payload={payload}
-          label={label}
+          label={effectiveLabel}
           valueFormatter={valueFormatter}
           colors={colors}
           colorIndexMap={colorIndexMap}
@@ -277,7 +279,7 @@ export function createChartTooltip(
       <ChartTooltip
         active={active}
         payload={payload}
-        label={label}
+        label={effectiveLabel}
         valueFormatter={valueFormatter}
         colors={colors}
         colorIndexMap={colorIndexMap}

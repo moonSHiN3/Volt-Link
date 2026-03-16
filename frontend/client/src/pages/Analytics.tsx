@@ -208,7 +208,7 @@ export default function Analytics() {
                       showTooltip={true}
                       showLabel={false}
                       className="h-[260px] w-[260px]"
-                      customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 })}
+                      customTooltip={createChartTooltip((v) => `${v} vehicles`, activeColors, statusColorIndexMap, { x: 40, y: -20 }, { hideLabel: true })}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{statusData.reduce((s, d) => s + d.value, 0)}</span>

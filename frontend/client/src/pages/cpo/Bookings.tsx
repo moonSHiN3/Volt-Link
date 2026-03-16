@@ -188,7 +188,7 @@ export default function Bookings() {
                       colors={["emerald", "cyan"]}
                       showLabel={false}
                       showAnimation={true}
-                      customTooltip={createChartTooltip((v) => `${v.toLocaleString("en-IN")} bookings`, ["emerald", "cyan"], undefined, { x: 40, y: -20 })}
+                      customTooltip={createChartTooltip((v) => `${v.toLocaleString("en-IN")} bookings`, ["emerald", "cyan"], undefined, { x: 40, y: -20 }, { hideLabel: true })}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{(totalBookings.thisWeek / 1000).toFixed(1)}K</span>
