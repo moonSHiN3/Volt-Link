@@ -182,13 +182,14 @@ export default function RevenueUtilization() {
   const topStationsData = useMemo(() => {
     if (!analytics) return [];
     const days = DAY_COUNTS[topStationsRange];
+    const scale = days / 7;
     return analytics.topStations.map((ts, i) => {
-      const baseSeed = ts.name.length * 13 + i * 7;
-      const drift = (deterministicRandom(baseSeed + days) - 0.5) * 0.15;
-      const revenue = Math.round(ts.revenue * (1 + drift) * (days / 7));
+      const baseSeed = ts.name.length * 13 + i * 7 + days;
+      const growthFactor = 1 + (deterministicRandom(baseSeed) - 0.4) * 0.25;
+      const revenue = Math.round(ts.revenue * scale * growthFactor);
       const match = stations.find((s) => s.name === ts.name);
       return { ...ts, revenue, city: match?.city ?? "" };
-    });
+    }).sort((a, b) => b.revenue - a.revenue);
   }, [analytics, stations, topStationsRange]);
 
   const maxStationRevenue = Math.max(...topStationsData.map((s) => s.revenue), 1);
@@ -197,14 +198,18 @@ export default function RevenueUtilization() {
     if (!analytics) return { peakRevenue: 0, peakSessions: 0, peakRate: 0, offPeakRevenue: 0, offPeakSessions: 0, offPeakRate: 0 };
     const days = DAY_COUNTS[peakRange];
     const scale = days / 7;
-    const drift = deterministicRandom(days * 3 + 42);
+    const peakDrift = deterministicRandom(days * 3 + 42);
+    const offPeakDrift = deterministicRandom(days * 5 + 17);
+    const peakGrowth = 1 + (peakDrift - 0.4) * 0.2;
+    const offPeakGrowth = 1 + (offPeakDrift - 0.5) * 0.3;
+    const rateShift = peakRange === "7d" ? 0 : peakRange === "30d" ? -0.3 : -0.5;
     return {
-      peakRevenue: Math.round(analytics.peakRevenue * scale * (1 + (drift - 0.5) * 0.1)),
-      peakSessions: Math.round(analytics.peakSessions * scale * (1 + (drift - 0.5) * 0.08)),
-      peakRate: analytics.peakRate,
-      offPeakRevenue: Math.round(analytics.offPeakRevenue * scale * (1 + (drift - 0.3) * 0.1)),
-      offPeakSessions: Math.round(analytics.offPeakSessions * scale * (1 + (drift - 0.3) * 0.08)),
-      offPeakRate: analytics.offPeakRate,
+      peakRevenue: Math.round(analytics.peakRevenue * scale * peakGrowth),
+      peakSessions: Math.round(analytics.peakSessions * scale * peakGrowth),
+      peakRate: Math.round((analytics.peakRate + rateShift) * 100) / 100,
+      offPeakRevenue: Math.round(analytics.offPeakRevenue * scale * offPeakGrowth),
+      offPeakSessions: Math.round(analytics.offPeakSessions * scale * offPeakGrowth),
+      offPeakRate: Math.round((analytics.offPeakRate + rateShift * 0.7) * 100) / 100,
     };
   }, [analytics, peakRange]);
 
