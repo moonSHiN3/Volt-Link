@@ -5,7 +5,6 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import {
-  CaretRight,
   CurrencyInr,
   WarningCircle,
   Check,
@@ -195,18 +194,6 @@ export default function PricingManagement() {
 
   return (
     <div className="page-container">
-      <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb" data-testid="breadcrumb">
-        <button
-          onClick={() => navigate("/revenue")}
-          className="text-muted-foreground hover:text-foreground transition-colors font-medium"
-          data-testid="breadcrumb-revenue"
-        >
-          Revenue & Utilization
-        </button>
-        <CaretRight className="w-3.5 h-3.5 text-muted-foreground" weight="bold" />
-        <span className="font-semibold">Pricing Management</span>
-      </nav>
-
       <header className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <CurrencyInr className="w-8 h-8 text-muted-foreground" weight="duotone" />
