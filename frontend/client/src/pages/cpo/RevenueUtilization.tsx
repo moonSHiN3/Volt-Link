@@ -324,16 +324,16 @@ export default function RevenueUtilization() {
           </div>
 
           <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full" data-testid="chart-top-stations">
+            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-top-stations">
               <div className="corner-accents" aria-hidden="true" />
-              <div className="flex items-start justify-between mb-8">
+              <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
                   <p className="text-sm text-muted-foreground mt-2">Highest-earning stations ranked by total revenue</p>
                 </div>
                 <TimeRangeFilter value={topStationsRange} onChange={setTopStationsRange} variant="dropdown" testId="filter-top-stations" />
               </div>
-              <div className="space-y-4">
+              <div className="space-y-4 flex-1 flex flex-col justify-center">
                 {topStationsData.map((station, index) => (
                   <div key={index}>
                     <div className="flex items-center justify-between mb-2">
@@ -360,9 +360,9 @@ export default function RevenueUtilization() {
           </div>
 
           <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full" data-testid="section-peak-offpeak">
+            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="section-peak-offpeak">
               <div className="corner-accents" aria-hidden="true" />
-              <div className="flex items-start justify-between mb-8">
+              <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Revenue</h3>
                   <p className="text-sm text-muted-foreground mt-2">Revenue split between peak and off-peak windows</p>
@@ -372,7 +372,7 @@ export default function RevenueUtilization() {
               <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
                   <DonutChart
-                    className="h-[220px] w-[220px]"
+                    className="h-[260px] w-[260px]"
                     data={[
                       { name: "Peak", value: peakStats.peakRevenue, sessions: peakStats.peakSessions, rate: peakStats.peakRate, window: "6 PM – 10 PM" },
                       { name: "Off-Peak", value: peakStats.offPeakRevenue, sessions: peakStats.offPeakSessions, rate: peakStats.offPeakRate, window: "10 PM – 6 AM" },
