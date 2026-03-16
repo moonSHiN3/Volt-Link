@@ -68,18 +68,25 @@ export default function Bookings() {
     ];
   }, [analytics, distributionRange, fleetShare]);
 
-  const FLEET_NAMES = ["GreenCab Logistics", "EcoRide Fleet", "Metro EV Services", "SwiftCharge Transport", "CityLink EVs"];
-  const FLEET_COLORS = ["emerald", "cyan", "teal", "amber", "slate"] as const;
-  const FLEET_DOT_CLASSES = ["bg-emerald-500", "bg-cyan-500", "bg-teal-500", "bg-amber-500", "bg-slate-500"];
+  const FLEET_ENTRIES = [
+    { name: "GreenCab Logistics", base: 32, color: "#04eaaa" },
+    { name: "EcoRide Fleet", base: 24, color: "#10a6de" },
+    { name: "Metro EV Services", base: 18, color: "#207071" },
+    { name: "SwiftCharge Transport", base: 15, color: "#f59e0b" },
+    { name: "CityLink EVs", base: 11, color: "#5A6D7A" },
+    { name: "VoltRun Mobility", base: 9, color: "#04eaaa" },
+    { name: "ChargeGrid Corp", base: 7, color: "#10a6de" },
+    { name: "PrimEV Haulers", base: 5, color: "#207071" },
+  ];
 
   const fleetDistData = useMemo(() => {
     const days = DAY_COUNTS[fleetDistRange];
-    const baseShares = [32, 24, 18, 15, 11];
-    return FLEET_NAMES.map((name, i) => {
-      const driftSeed = name.length * 7 + i * 13 + days;
+    const entries = FLEET_ENTRIES.map((f, i) => {
+      const driftSeed = f.name.length * 7 + i * 13 + days;
       const drift = (deterministicRandom(driftSeed) - 0.5) * 4;
-      return { name, value: Math.round(baseShares[i] + drift) };
-    });
+      return { ...f, value: Math.round(f.base + drift) };
+    }).sort((a, b) => b.value - a.value);
+    return entries;
   }, [fleetDistRange]);
 
   const demandForecast = analytics?.demandForecast ?? [];
@@ -207,35 +214,24 @@ export default function Bookings() {
                 </div>
                 <TimeRangeFilter value={fleetDistRange} onChange={setFleetDistRange} variant="dropdown" testId="filter-fleet-dist" />
               </div>
-              <div className="flex items-end gap-6 flex-1">
-                <div className="flex justify-start">
-                  <DonutChart
-                    className="h-[260px] w-[260px]"
-                    data={fleetDistData}
-                    category="value"
-                    index="name"
-                    colors={[...FLEET_COLORS]}
-                    showLabel={false}
-                    showAnimation={true}
-                    customTooltip={createChartTooltip(
-                      (v) => `${v}%`,
-                      [...FLEET_COLORS],
-                      Object.fromEntries(FLEET_NAMES.map((n, i) => [n, i])),
-                      { x: 40, y: -20 },
-                    )}
-                  />
-                </div>
-                <div className="space-y-4 pb-2 w-[180px] ml-auto">
-                  {fleetDistData.map((item, idx) => (
-                    <div key={item.name} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className={cn("w-2.5 h-2.5 rounded-full", FLEET_DOT_CLASSES[idx])} />
-                        <span className="text-sm text-muted-foreground">{item.name}</span>
-                      </div>
-                      <span className="text-sm font-heading tabular-nums font-semibold">{item.value}%</span>
+              <div className="space-y-4 flex-1 flex flex-col justify-center">
+                {fleetDistData.map((fleet) => (
+                  <div key={fleet.name}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-muted-foreground font-heading">{fleet.name}</span>
+                      <span className="text-sm font-semibold font-heading tabular-nums">{fleet.value}%</span>
                     </div>
-                  ))}
-                </div>
+                    <div className="relative h-3 bg-muted/40 rounded-full overflow-hidden">
+                      <div
+                        className="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${(fleet.value / fleetDistData[0].value) * 100}%`,
+                          backgroundColor: fleet.color,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
