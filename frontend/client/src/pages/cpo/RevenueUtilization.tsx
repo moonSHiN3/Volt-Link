@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { AreaChart, DonutChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
+import { TimeRangeFilter, type TimeRange } from "@/components/ui/time-range-filter";
 import { useChargingStations, useCpoRevenueAnalytics } from "@/hooks/useApi";
 
 const TIME_OPTIONS = [
@@ -20,8 +21,6 @@ const TIME_OPTIONS = [
   { value: "30d", label: "30D" },
   { value: "90d", label: "90D" },
 ] as const;
-
-type TimeRange = (typeof TIME_OPTIONS)[number]["value"];
 const DAY_COUNTS: Record<TimeRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
 const BAR_COLORS = [
@@ -44,6 +43,8 @@ export default function RevenueUtilization() {
 
   const [trendRange, setTrendRange] = useState<TimeRange>("7d");
   const [stationRange, setStationRange] = useState<TimeRange>("7d");
+  const [topStationsRange, setTopStationsRange] = useState<TimeRange>("7d");
+  const [peakRange, setPeakRange] = useState<TimeRange>("7d");
 
   const weeklyPercent = (thisWeek: number, lastWeek: number) =>
     lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
@@ -124,13 +125,32 @@ export default function RevenueUtilization() {
 
   const topStationsData = useMemo(() => {
     if (!analytics) return [];
-    return analytics.topStations.map((ts) => {
+    const days = DAY_COUNTS[topStationsRange];
+    return analytics.topStations.map((ts, i) => {
+      const baseSeed = ts.name.length * 13 + i * 7;
+      const drift = (deterministicRandom(baseSeed + days) - 0.5) * 0.15;
+      const revenue = Math.round(ts.revenue * (1 + drift) * (days / 7));
       const match = stations.find((s) => s.name === ts.name);
-      return { ...ts, city: match?.city ?? "" };
+      return { ...ts, revenue, city: match?.city ?? "" };
     });
-  }, [analytics, stations]);
+  }, [analytics, stations, topStationsRange]);
 
   const maxStationRevenue = Math.max(...topStationsData.map((s) => s.revenue), 1);
+
+  const peakStats = useMemo(() => {
+    if (!analytics) return { peakRevenue: 0, peakSessions: 0, peakRate: 0, offPeakRevenue: 0, offPeakSessions: 0, offPeakRate: 0 };
+    const days = DAY_COUNTS[peakRange];
+    const scale = days / 7;
+    const drift = deterministicRandom(days * 3 + 42);
+    return {
+      peakRevenue: Math.round(analytics.peakRevenue * scale * (1 + (drift - 0.5) * 0.1)),
+      peakSessions: Math.round(analytics.peakSessions * scale * (1 + (drift - 0.5) * 0.08)),
+      peakRate: analytics.peakRate,
+      offPeakRevenue: Math.round(analytics.offPeakRevenue * scale * (1 + (drift - 0.3) * 0.1)),
+      offPeakSessions: Math.round(analytics.offPeakSessions * scale * (1 + (drift - 0.3) * 0.08)),
+      offPeakRate: analytics.offPeakRate,
+    };
+  }, [analytics, peakRange]);
 
   const regionalStationRevenue = useMemo(() => {
     if (!stations.length) return [];
@@ -307,8 +327,13 @@ export default function RevenueUtilization() {
           <div className="card-span-6">
             <div className="card-with-corners p-6 h-full" data-testid="chart-top-stations">
               <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
-              <p className="text-sm text-muted-foreground mt-2 mb-6">Highest-earning stations ranked by total revenue</p>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Top Stations by Revenue</h3>
+                  <p className="text-sm text-muted-foreground mt-2">Highest-earning stations ranked by total revenue</p>
+                </div>
+                <TimeRangeFilter value={topStationsRange} onChange={setTopStationsRange} variant="dropdown" testId="filter-top-stations" />
+              </div>
               <div className="space-y-4">
                 {topStationsData.map((station, index) => (
                   <div key={index}>
@@ -338,14 +363,19 @@ export default function RevenueUtilization() {
           <div className="card-span-6">
             <div className="card-with-corners p-6 h-full" data-testid="section-peak-offpeak">
               <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Revenue</h3>
-              <p className="text-sm text-muted-foreground mt-2 mb-6">Revenue split between peak and off-peak windows</p>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Peak vs Off-Peak Revenue</h3>
+                  <p className="text-sm text-muted-foreground mt-2">Revenue split between peak and off-peak windows</p>
+                </div>
+                <TimeRangeFilter value={peakRange} onChange={setPeakRange} variant="dropdown" testId="filter-peak" />
+              </div>
               <div className="flex items-center gap-6">
                 <DonutChart
                   className="h-[180px] w-[180px] shrink-0"
                   data={[
-                    { name: "Peak", value: stats.peakRevenue },
-                    { name: "Off-Peak", value: stats.offPeakRevenue },
+                    { name: "Peak", value: peakStats.peakRevenue },
+                    { name: "Off-Peak", value: peakStats.offPeakRevenue },
                   ]}
                   category="value"
                   index="name"
@@ -364,15 +394,15 @@ export default function RevenueUtilization() {
                     <div className="space-y-1.5 pl-5">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Sessions</span>
-                        <span className="font-semibold font-display tabular-nums">{stats.peakSessions}</span>
+                        <span className="font-semibold font-heading tabular-nums">{peakStats.peakSessions}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Revenue</span>
-                        <span className="font-semibold font-display tabular-nums">₹{stats.peakRevenue.toLocaleString("en-IN")}</span>
+                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.peakRevenue.toLocaleString("en-IN")}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Avg. Rate</span>
-                        <span className="font-semibold font-display tabular-nums">₹{stats.peakRate}/kWh</span>
+                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.peakRate}/kWh</span>
                       </div>
                     </div>
                   </div>
@@ -387,15 +417,15 @@ export default function RevenueUtilization() {
                     <div className="space-y-1.5 pl-5">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Sessions</span>
-                        <span className="font-semibold font-display tabular-nums">{stats.offPeakSessions}</span>
+                        <span className="font-semibold font-heading tabular-nums">{peakStats.offPeakSessions}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Revenue</span>
-                        <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRevenue.toLocaleString("en-IN")}</span>
+                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.offPeakRevenue.toLocaleString("en-IN")}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Avg. Rate</span>
-                        <span className="font-semibold font-display tabular-nums">₹{stats.offPeakRate}/kWh</span>
+                        <span className="font-semibold font-heading tabular-nums">₹{peakStats.offPeakRate}/kWh</span>
                       </div>
                     </div>
                   </div>
