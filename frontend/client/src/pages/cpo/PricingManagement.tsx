@@ -334,17 +334,17 @@ function InlinePriceRow({
   return (
     <div className={cn(
       "flex items-center justify-between p-3 rounded-lg",
-      isGreen ? "bg-eco-green-500/5 border border-eco-green-500/15" : "bg-muted/20 border border-border/20"
+      isGreen ? "bg-eco-green-500/5 border border-eco-green-500/20" : "bg-[rgba(4,12,16,0.5)] border border-border/20"
     )}>
       <div className="flex items-center gap-2">
         {isGreen && <Leaf className="w-3.5 h-3.5 text-eco-green-500" weight="duotone" />}
-        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className={cn("text-sm font-heading", isGreen ? "text-eco-green-500 font-semibold" : "text-foreground")}>{label}</span>
       </div>
       <div className="flex items-center gap-3">
-        <span className="text-xs text-muted-foreground line-through font-display tabular-nums">₹{oldPrice.toFixed(2)}</span>
-        <span className="text-sm font-bold font-display tabular-nums">₹{newPrice.toFixed(2)}</span>
+        <span className="text-xs text-muted-foreground/60 line-through font-display tabular-nums">₹{oldPrice.toFixed(2)}</span>
+        <span className="text-sm font-bold font-display tabular-nums text-foreground">₹{newPrice.toFixed(2)}</span>
         <span className={cn(
-          "text-xs font-semibold flex items-center gap-0.5",
+          "text-xs font-semibold font-display tabular-nums flex items-center gap-0.5",
           isIncrease ? "text-red-500" : "text-eco-green-500"
         )}>
           {isIncrease ? <TrendUp className="w-3 h-3" weight="duotone" /> : <TrendDown className="w-3 h-3" weight="duotone" />}
@@ -834,8 +834,8 @@ export default function PricingManagement() {
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Live Preview</h3>
                 {selectedDiscom && (
                   <div className={cn(
-                    "px-2 py-1 rounded text-xs font-semibold",
-                    isValid ? "bg-eco-green-500/15 text-eco-green-500" : "bg-red-500/15 text-red-500"
+                    "px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em]",
+                    isValid ? "bg-eco-green-500/10 text-eco-green-500 border border-eco-green-500/25" : "bg-red-500/10 text-red-500 border border-red-500/25"
                   )}>
                     {isValid ? "Valid" : "Out of bounds"}
                   </div>
@@ -849,7 +849,7 @@ export default function PricingManagement() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading">
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading px-1">
                     {selectedDiscom.shortName} · ₹{selectedDiscom.rates.grid.toFixed(2)}/kWh Non-RE base
                   </div>
 
@@ -886,8 +886,8 @@ export default function PricingManagement() {
                     </div>
                     <div className="space-y-2">
                       {FLEET_PARTNERS.map((p) => (
-                        <div key={p.id} className="flex items-center justify-between p-2.5 rounded-md bg-muted/20">
-                          <span className="text-xs text-muted-foreground truncate mr-2">{p.name}</span>
+                        <div key={p.id} className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                          <span className="text-sm text-foreground truncate mr-2 font-heading">{p.name}</span>
                           <span className="text-sm font-bold font-display tabular-nums text-eco-blue-500">{fleetPartnerDiscounts[p.id] ?? 0}% off</span>
                         </div>
                       ))}
@@ -901,22 +901,22 @@ export default function PricingManagement() {
                       <Sliders className="w-3.5 h-3.5" weight="duotone" />
                       Configuration
                     </div>
-                    <div className="text-xs text-muted-foreground space-y-1.5">
-                      <div className="flex justify-between">
-                        <span>Base Margin</span>
-                        <span className="font-display tabular-nums font-semibold text-foreground">{baseMargin}%</span>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                        <span className="text-sm text-muted-foreground font-heading">Base Margin</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-foreground">{baseMargin}%</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span>AC Multiplier</span>
-                        <span className="font-display tabular-nums font-semibold text-foreground">{acMultiplier.toFixed(1)}x</span>
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                        <span className="text-sm text-muted-foreground font-heading">AC Multiplier</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-foreground">{acMultiplier.toFixed(1)}x</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span>DC Multiplier</span>
-                        <span className="font-display tabular-nums font-semibold text-foreground">{dcMultiplier.toFixed(1)}x</span>
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                        <span className="text-sm text-muted-foreground font-heading">DC Multiplier</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-foreground">{dcMultiplier.toFixed(1)}x</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span>Fleet Discount (max)</span>
-                        <span className="font-display tabular-nums font-semibold text-foreground">{fleetDiscount}%</span>
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                        <span className="text-sm text-muted-foreground font-heading">Fleet Discount (max)</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-eco-blue-500">{fleetDiscount}%</span>
                       </div>
                     </div>
                   </div>
