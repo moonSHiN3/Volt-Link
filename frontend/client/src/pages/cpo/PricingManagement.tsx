@@ -735,7 +735,7 @@ export default function PricingManagement() {
                     <TooltipContent side="top" className="max-w-[220px] text-left">Individual discount rates for each fleet partner</TooltipContent>
                   </Tooltip>
                 </div>
-                <span className="text-xs text-muted-foreground font-heading">Max: {guardrails.fleetDiscountMax}%</span>
+                <span className="text-muted-foreground font-heading text-[14px] font-medium">Max: {guardrails.fleetDiscountMax}%</span>
               </div>
               <div className="space-y-2">
                 {FLEET_PARTNERS.map((partner) => {
