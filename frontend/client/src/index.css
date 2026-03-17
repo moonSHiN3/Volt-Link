@@ -231,8 +231,14 @@
   [role="listbox"]:focus-visible,
   [role="dialog"]:focus-visible,
   [role="menu"]:focus-visible,
-  [data-radix-popper-content-wrapper] *:focus-visible {
+  [data-radix-popper-content-wrapper] *:focus-visible,
+  .select-trigger:focus-visible {
     @apply outline-none ring-0 ring-offset-0;
+  }
+
+  .select-trigger:focus {
+    border-color: rgba(4, 234, 170, 0.4);
+    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08);
   }
 
   h1,
