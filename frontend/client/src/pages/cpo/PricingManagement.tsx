@@ -814,7 +814,7 @@ export default function PricingManagement() {
 
         </div>
 
-        <div className="hidden lg:block">
+        <div className="hidden lg:block self-start">
           <div className="sticky top-6">
             <div className="card-with-corners p-5 flex flex-col" data-testid="sidebar-live-preview">
               <div className="corner-accents" aria-hidden="true" />
