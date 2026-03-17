@@ -851,7 +851,7 @@ export default function PricingManagement() {
                   </div>
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide mb-2">
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       <Lightning className="w-3.5 h-3.5" weight="duotone" />
                       AC Charging
                     </div>
@@ -864,7 +864,7 @@ export default function PricingManagement() {
                   <div className="border-t border-border/30" />
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide mb-2">
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       <Lightning className="w-3.5 h-3.5" weight="duotone" />
                       DC Fast Charging
                     </div>
@@ -877,7 +877,7 @@ export default function PricingManagement() {
                   <div className="border-t border-border/30" />
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide mb-2">
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       <UsersThree className="w-3.5 h-3.5" weight="duotone" />
                       Active Discounts
                     </div>
@@ -894,7 +894,7 @@ export default function PricingManagement() {
                   <div className="border-t border-border/30" />
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide mb-2">
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       <Sliders className="w-3.5 h-3.5" weight="duotone" />
                       Configuration
                     </div>
