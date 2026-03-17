@@ -337,7 +337,7 @@ function InlinePriceRow({
             : <Fire className="w-3.5 h-3.5 text-slate-400" weight="duotone" />
           }
         </div>
-        <span className="text-sm font-heading text-foreground">{label}</span>
+        <span className="text-sm font-heading text-[#a8b8c2]">{label}</span>
       </div>
       <span className="text-sm font-bold font-display tabular-nums text-foreground">₹{newPrice.toFixed(2)}/kWh</span>
     </div>
