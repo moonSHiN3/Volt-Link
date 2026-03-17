@@ -3,8 +3,6 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
-  TrendUp,
-  TrendDown,
   CurrencyInr,
   WarningCircle,
   Check,
@@ -319,38 +317,24 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
 
 function InlinePriceRow({
   label,
-  oldPrice,
   newPrice,
   isGreen = false,
 }: {
   label: string;
-  oldPrice: number;
+  oldPrice?: number;
   newPrice: number;
   isGreen?: boolean;
 }) {
-  const change = oldPrice > 0 ? ((newPrice - oldPrice) / oldPrice) * 100 : 0;
-  const isIncrease = change > 0;
-
   return (
     <div className={cn(
-      "flex items-center justify-between p-3 rounded-lg",
+      "flex items-center justify-between p-2.5 rounded-lg",
       isGreen ? "bg-eco-green-500/5 border border-eco-green-500/20" : "bg-[rgba(4,12,16,0.5)] border border-border/20"
     )}>
       <div className="flex items-center gap-2">
         {isGreen && <Leaf className="w-3.5 h-3.5 text-eco-green-500" weight="duotone" />}
         <span className={cn("text-sm font-heading", isGreen ? "text-eco-green-500 font-semibold" : "text-foreground")}>{label}</span>
       </div>
-      <div className="flex items-center gap-3">
-        <span className="text-xs text-muted-foreground/60 line-through font-display tabular-nums">₹{oldPrice.toFixed(2)}</span>
-        <span className="text-sm font-bold font-display tabular-nums text-foreground">₹{newPrice.toFixed(2)}</span>
-        <span className={cn(
-          "text-xs font-semibold font-display tabular-nums flex items-center gap-0.5",
-          isIncrease ? "text-red-500" : "text-eco-green-500"
-        )}>
-          {isIncrease ? <TrendUp className="w-3 h-3" weight="duotone" /> : <TrendDown className="w-3 h-3" weight="duotone" />}
-          {Math.abs(change).toFixed(1)}%
-        </span>
-      </div>
+      <span className="text-sm font-bold font-display tabular-nums text-foreground">₹{newPrice.toFixed(2)}/kWh</span>
     </div>
   );
 }
