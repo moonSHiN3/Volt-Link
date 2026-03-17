@@ -426,10 +426,10 @@ export default function PricingManagement() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
         <div className="min-w-0 space-y-6">
 
-        <div className="card-with-corners p-6" data-testid="section-region">
+        <div className="card-with-corners p-5" data-testid="section-region">
           <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-eco-green-500" weight="duotone" />
+            <MapPin className="w-5 h-5 text-muted-foreground" weight="duotone" />
             Region & DISCOM
           </h3>
           <p className="text-sm text-muted-foreground mb-5">Choose a city and distribution company to configure pricing within their rate parameters</p>
@@ -526,10 +526,10 @@ export default function PricingManagement() {
 
         {selectedDiscom && (
           <>
-            <div className="card-with-corners p-6" data-testid="section-margins">
+            <div className="card-with-corners p-5" data-testid="section-margins">
               <div className="corner-accents" aria-hidden="true" />
               <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-eco-blue-500" weight="duotone" />
+                <Sliders className="w-5 h-5 text-muted-foreground" weight="duotone" />
                 Margins & Multipliers
               </h3>
               <p className="text-sm text-muted-foreground mb-5">
@@ -573,10 +573,10 @@ export default function PricingManagement() {
 
             </div>
 
-            <div className="card-with-corners p-6" data-testid="section-discounts">
+            <div className="card-with-corners p-5" data-testid="section-discounts">
               <div className="corner-accents" aria-hidden="true" />
               <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
-                <Tag className="w-5 h-5 text-eco-green-500" weight="duotone" />
+                <Tag className="w-5 h-5 text-muted-foreground" weight="duotone" />
                 Customer Discounts
               </h3>
               <p className="text-sm text-muted-foreground mb-5">
@@ -606,10 +606,10 @@ export default function PricingManagement() {
 
             </div>
 
-            <div className="card-with-corners p-6" data-testid="section-csv">
+            <div className="card-with-corners p-5" data-testid="section-csv">
               <div className="corner-accents" aria-hidden="true" />
               <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
-                <FileArrowUp className="w-5 h-5 text-eco-blue-500" weight="duotone" />
+                <FileArrowUp className="w-5 h-5 text-muted-foreground" weight="duotone" />
                 Bulk Update
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
@@ -661,7 +661,7 @@ export default function PricingManagement() {
 
         <div className="hidden lg:block">
           <div className="sticky top-6">
-            <div className="card-with-corners p-6" data-testid="sidebar-live-preview">
+            <div className="card-with-corners p-5" data-testid="sidebar-live-preview">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Live Preview</h3>
