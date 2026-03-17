@@ -585,20 +585,24 @@ export default function PricingManagement() {
                   </div>
                 </div>
               </div>
-              <div className="flex items-end gap-1">
-                <span className="text-[10px] text-muted-foreground/60 font-heading -rotate-90 origin-bottom-left translate-x-2 -translate-y-1 whitespace-nowrap">Sessions</span>
+              <div className={cn(
+                forecastRange === "30d" && "overflow-x-auto pb-2 -mx-1 px-1"
+              )} style={forecastRange === "30d" ? { scrollbarWidth: "thin", scrollbarColor: "hsl(var(--border) / 0.3) transparent" } : undefined}>
+                <div className={cn(
+                  "flex",
+                  forecastRange === "7d" ? "gap-2" : "gap-1.5"
+                )} style={forecastRange === "30d" ? { minWidth: `${30 * 44}px` } : undefined}>
+                  {activeForecast.map((f: any, i: number) => (
+                    <div key={i} className={cn("flex flex-col items-center gap-1", forecastRange === "7d" ? "flex-1" : "w-10 flex-shrink-0")} data-testid={`forecast-bar-${i}`}>
+                      <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} compact={forecastRange === "30d"} />
+                      <span className={cn("text-muted-foreground font-display tabular-nums", forecastRange === "7d" ? "text-xs" : "text-[10px]")}>
+                        {forecastRange === "7d" ? f.day.slice(0, 3) : f.date.slice(8)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className={cn("flex gap-1 flex-1", forecastRange === "7d" ? "gap-2" : "gap-1")}>
-                {activeForecast.map((f: any, i: number) => (
-                  <div key={i} className="flex flex-col items-center gap-1 flex-1 min-w-0" data-testid={`forecast-bar-${i}`}>
-                    <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} compact={forecastRange === "30d"} />
-                    <span className={cn("text-muted-foreground font-display tabular-nums", forecastRange === "7d" ? "text-xs" : "text-[10px]")}>
-                      {forecastRange === "7d" ? f.day.slice(0, 3) : f.date.slice(8)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground/50 mt-2 font-heading">Predicted charging sessions per day based on historical booking patterns</p>
+              <p className="text-xs text-muted-foreground/50 mt-3 font-heading">Predicted sessions/day based on historical booking patterns</p>
             </div>
           )}
         </div>
