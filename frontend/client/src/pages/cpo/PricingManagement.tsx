@@ -814,7 +814,7 @@ export default function PricingManagement() {
 
         </div>
 
-        <div className="hidden lg:block self-start">
+        <div className="hidden lg:block">
           <div className="sticky top-6">
             <div className="card-with-corners p-5 flex flex-col" data-testid="sidebar-live-preview">
               <div className="corner-accents" aria-hidden="true" />
@@ -835,7 +835,7 @@ export default function PricingManagement() {
                 </div>
               ) : (
                 <>
-                <div className="space-y-4 overflow-y-auto max-h-[calc(100vh-250px)] pr-1">
+                <div className="space-y-4 overflow-y-auto max-h-[calc(100vh-400px)] pr-1">
                   <div className="text-muted-foreground uppercase tracking-wide font-heading text-[14px] font-medium">
                     {selectedDiscom.shortName} · ₹{selectedDiscom.rates.grid.toFixed(2)}/kWh Non-RE base
                   </div>
