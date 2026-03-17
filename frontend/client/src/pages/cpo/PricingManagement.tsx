@@ -514,7 +514,7 @@ export default function PricingManagement() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-cyan-500 font-heading">Peak Hours</p>
-                    <p className="text-base text-muted-foreground mt-0.5">{selectedDiscom.peakHours}</p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">{selectedDiscom.peakHours}</span></p>
                   </div>
                 </div>
               </div>
