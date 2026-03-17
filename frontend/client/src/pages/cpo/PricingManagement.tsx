@@ -585,7 +585,7 @@ export default function PricingManagement() {
                   {activeForecast.map((f: any, i: number) => (
                     <div key={i} className={cn("flex flex-col items-center gap-1", forecastRange === "7d" ? "flex-1" : "w-10 flex-shrink-0")} data-testid={`forecast-bar-${i}`}>
                       <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} compact={forecastRange === "30d"} />
-                      <span className="font-heading tabular-nums text-sm" style={{ color: "#A8B8C2" }}>
+                      <span className={cn("font-heading tabular-nums", forecastRange === "7d" ? "text-sm" : "text-xs")} style={{ color: "#A8B8C2" }}>
                         {forecastRange === "7d" ? f.day.slice(0, 3) : f.date.slice(8)}
                       </span>
                     </div>
