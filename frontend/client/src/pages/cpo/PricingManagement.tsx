@@ -835,7 +835,7 @@ export default function PricingManagement() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading px-1">
+                  <div className="text-muted-foreground uppercase tracking-wide font-heading text-[14px] font-medium">
                     {selectedDiscom.shortName} · ₹{selectedDiscom.rates.grid.toFixed(2)}/kWh Non-RE base
                   </div>
 
