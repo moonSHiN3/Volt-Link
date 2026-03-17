@@ -323,6 +323,7 @@ function LivePricingSidebar({
   fleetDiscount,
   isValid,
   step,
+  demandForecast = [],
 }: {
   selectedDiscom: DiscomProfile | null;
   currentPricing: { acGrid: number; acRenewable: number; dcGrid: number; dcRenewable: number };
@@ -334,6 +335,7 @@ function LivePricingSidebar({
   fleetDiscount: number;
   isValid: boolean;
   step: number;
+  demandForecast?: Array<{ date: string; day: string; sessions: number; demand: string }>;
 }) {
   if (!selectedDiscom) {
     return (
@@ -432,6 +434,37 @@ function LivePricingSidebar({
           </div>
         </div>
       </div>
+
+      {demandForecast.length > 0 && (
+        <div className="mt-5 pt-5 border-t border-border/30">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide font-heading mb-3">
+            <CalendarBlank className="w-3.5 h-3.5" weight="duotone" />
+            7-Day Demand
+          </div>
+          <div className="space-y-1">
+            {demandForecast.map((f, i) => (
+              <div key={i} className="flex items-center justify-between py-1.5 text-xs" data-testid={`sidebar-forecast-${i}`}>
+                <div className="flex items-center gap-2">
+                  <span className="font-display tabular-nums font-semibold text-foreground w-10">{f.date}</span>
+                  <span className="text-muted-foreground">{f.day}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-display tabular-nums text-muted-foreground">{f.sessions}</span>
+                  <span className={cn(
+                    "w-1.5 h-1.5 rounded-full flex-shrink-0",
+                    f.demand === "High" ? "bg-red-500" : f.demand === "Medium" ? "bg-amber-500" : "bg-eco-green-500"
+                  )} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center gap-4 mt-2 pt-2 border-t border-border/20">
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-1.5 h-1.5 rounded-full bg-eco-green-500" />Low</div>
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" />Med</div>
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-1.5 h-1.5 rounded-full bg-red-500" />High</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -733,57 +766,6 @@ export default function PricingManagement() {
                 )}
               </div>
 
-              <div className="card-with-corners" data-testid="section-demand-forecast">
-                <div className="corner-accents" aria-hidden="true" />
-                <div className="p-6 border-b border-border/30">
-                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Demand Forecast</h3>
-                  <p className="text-sm text-muted-foreground mt-2">Predicted booking demand for the next 7 days — use to time pricing changes</p>
-                </div>
-                {demandForecast.length > 0 ? (
-                  <div className="p-6">
-                    <div className="space-y-2">
-                      {demandForecast.map((forecast, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center justify-between p-3 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors"
-                          data-testid={`row-forecast-${index}`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <CalendarBlank className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                            <div className="text-sm font-semibold font-display tabular-nums min-w-[56px]">{forecast.date}</div>
-                            <div className="text-xs text-muted-foreground">{forecast.day}</div>
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <div className="text-right">
-                              <div className="text-sm font-semibold font-display tabular-nums">{forecast.sessions}</div>
-                              <div className="text-xs text-muted-foreground">sessions</div>
-                            </div>
-                            <div
-                              className={cn(
-                                "px-2 py-1 rounded text-xs font-semibold min-w-[56px] text-center",
-                                forecast.demand === "High"
-                                  ? "bg-red-500/15 text-red-500"
-                                  : forecast.demand === "Medium"
-                                    ? "bg-yellow-500/15 text-yellow-500"
-                                    : "bg-eco-green-500/15 text-eco-green-500"
-                              )}
-                            >
-                              {forecast.demand}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                    <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center mb-4">
-                      <CalendarBlank className="w-6 h-6 text-muted-foreground" weight="duotone" />
-                    </div>
-                    <p className="text-sm text-muted-foreground">No forecast data available</p>
-                  </div>
-                )}
-              </div>
             </div>
           )}
 
@@ -1017,6 +999,7 @@ export default function PricingManagement() {
               fleetDiscount={fleetDiscount}
               isValid={isValid}
               step={currentStep}
+              demandForecast={demandForecast}
             />
           </div>
         </div>
@@ -1041,6 +1024,7 @@ export default function PricingManagement() {
               fleetDiscount={fleetDiscount}
               isValid={isValid}
               step={currentStep}
+              demandForecast={demandForecast}
             />
           </div>
         </details>
