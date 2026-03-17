@@ -181,6 +181,7 @@ func GetSessionByBookingID(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param status query string false "Filter by status (e.g., active, completed)"
+// @Param vehicle_id query string false "Filter by vehicle ID"
 // @Param booked_only query bool false "If true, only return sessions linked to a booking"
 // @Param page query int false "Page number" default(1)
 // @Param page_size query int false "Page size" default(20)
@@ -193,6 +194,9 @@ func GetSessions(c *gin.Context) {
 
 	if status := c.Query("status"); status != "" {
 		query = query.Where("status = ?", status)
+	}
+	if vehicleID := c.Query("vehicle_id"); vehicleID != "" {
+		query = query.Where("vehicle_id = ?", vehicleID)
 	}
 	if c.Query("booked_only") == "true" {
 		query = query.Where("booking_id IS NOT NULL AND booking_id != ''")
