@@ -654,6 +654,49 @@
     padding: 0.375rem;
   }
 
+  .stepper-range-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 9999px;
+    background: hsl(var(--muted) / 0.4);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .stepper-range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #04eaaa;
+    border: 2px solid hsl(var(--background));
+    box-shadow: 0 0 0 2px rgba(4, 234, 170, 0.2);
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .stepper-range-slider::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 0 4px rgba(4, 234, 170, 0.25);
+  }
+
+  .stepper-range-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #04eaaa;
+    border: 2px solid hsl(var(--background));
+    box-shadow: 0 0 0 2px rgba(4, 234, 170, 0.2);
+    cursor: pointer;
+  }
+
+  .stepper-range-slider::-moz-range-track {
+    height: 8px;
+    border-radius: 9999px;
+    background: hsl(var(--muted) / 0.4);
+  }
+
   .tab-button svg {
     width: 18px;
     height: 18px;

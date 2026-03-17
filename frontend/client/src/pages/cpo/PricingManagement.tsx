@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -201,8 +201,33 @@ interface StepperFieldProps {
 }
 
 function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", icon: Icon, tooltip, disabled }: StepperFieldProps) {
-  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   const fmt = (v: number) => (step < 1 ? v.toFixed(1) : String(v));
+  const [inputValue, setInputValue] = useState(fmt(value));
+  const [isFocused, setIsFocused] = useState(false);
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
+  }, []);
+
+  const handleInputBlur = useCallback(() => {
+    setIsFocused(false);
+    const parsed = parseFloat(inputValue);
+    if (!isNaN(parsed)) {
+      const clamped = Math.min(max, Math.max(min, Number(parsed.toFixed(2))));
+      onChange(clamped);
+      setInputValue(fmt(clamped));
+    } else {
+      setInputValue(fmt(value));
+    }
+  }, [inputValue, min, max, value, onChange, fmt]);
+
+  const handleInputKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+  }, []);
+
+  useEffect(() => {
+    if (!isFocused) setInputValue(fmt(value));
+  }, [value, isFocused]);
 
   const decrement = useCallback(() => {
     const next = Math.max(min, Number((value - step).toFixed(2)));
@@ -213,6 +238,11 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
     const next = Math.min(max, Number((value + step).toFixed(2)));
     onChange(next);
   }, [value, max, step, onChange]);
+
+  const handleSliderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = Number(parseFloat(e.target.value).toFixed(2));
+    onChange(v);
+  }, [onChange]);
 
   return (
     <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
@@ -240,8 +270,17 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
           >
             <Minus className="w-3.5 h-3.5" weight="bold" />
           </button>
-          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center" aria-live="polite">
-            <span className="text-base font-bold font-display tabular-nums">{fmt(value)}{unit}</span>
+          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2" aria-live="polite">
+            <input
+              type="text"
+              value={isFocused ? inputValue : `${fmt(value)}${unit}`}
+              onChange={handleInputChange}
+              onFocus={(e) => { setIsFocused(true); setInputValue(fmt(value)); e.target.select(); }}
+              onBlur={handleInputBlur}
+              onKeyDown={handleInputKeyDown}
+              className="w-full bg-transparent text-center text-base font-bold font-display tabular-nums outline-none border-none"
+              data-testid={`input-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
+            />
           </div>
           <button
             onClick={increment}
@@ -254,12 +293,16 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
           </button>
         </div>
       </div>
-      <div className="relative h-2 bg-muted/40 rounded-full overflow-hidden">
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-eco-green-500 to-eco-blue-500 transition-all duration-300"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={handleSliderChange}
+        className="stepper-range-slider w-full"
+        disabled={disabled}
+      />
       <div className="flex items-center justify-between text-xs text-muted-foreground mt-[12px]">
         <span className="text-[14px] font-medium">{fmt(min)}{unit}</span>
         <span className="text-[14px] font-medium">DISCOM max: {fmt(max)}{unit}</span>
