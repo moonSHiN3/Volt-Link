@@ -432,7 +432,7 @@ export default function PricingManagement() {
             <MapPin className="w-5 h-5 text-muted-foreground" weight="duotone" />
             Region & DISCOM
           </h3>
-          <p className="text-sm text-muted-foreground mb-5 pl-7">Choose a city and distribution company to configure pricing within their rate parameters</p>
+          <p className="text-sm text-muted-foreground mb-5 pl-7">Choose a city and distribution company to configure pricing</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pl-7">
             <div>
