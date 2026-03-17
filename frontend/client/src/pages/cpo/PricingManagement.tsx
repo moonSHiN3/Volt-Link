@@ -20,6 +20,9 @@ import {
   Plus,
   CalendarBlank,
   Info,
+  Sliders,
+  Tag,
+  FileArrowUp,
 } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { useCpoBookingsAnalytics } from "@/hooks/useApi";
@@ -425,7 +428,10 @@ export default function PricingManagement() {
 
         <div className="card-with-corners p-6" data-testid="section-region">
           <div className="corner-accents" aria-hidden="true" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Region & DISCOM</h3>
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
+            <MapPin className="w-5 h-5 text-eco-green-500" weight="duotone" />
+            Region & DISCOM
+          </h3>
           <p className="text-sm text-muted-foreground mb-5">Choose a city and distribution company to configure pricing within their rate parameters</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -522,7 +528,10 @@ export default function PricingManagement() {
           <>
             <div className="card-with-corners p-6" data-testid="section-margins">
               <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Margins & Multipliers</h3>
+              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
+                <Sliders className="w-5 h-5 text-eco-blue-500" weight="duotone" />
+                Margins & Multipliers
+              </h3>
               <p className="text-sm text-muted-foreground mb-5">
                 Set your margin on top of {selectedDiscom.shortName} base rates and differentiate AC vs DC pricing
               </p>
@@ -566,7 +575,10 @@ export default function PricingManagement() {
 
             <div className="card-with-corners p-6" data-testid="section-discounts">
               <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Customer Discounts</h3>
+              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
+                <Tag className="w-5 h-5 text-eco-green-500" weight="duotone" />
+                Customer Discounts
+              </h3>
               <p className="text-sm text-muted-foreground mb-5">
                 Incentivise green energy adoption and fleet partnerships with targeted discounts
               </p>
@@ -596,7 +608,10 @@ export default function PricingManagement() {
 
             <div className="card-with-corners p-6" data-testid="section-csv">
               <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2">Bulk Update</h3>
+              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
+                <FileArrowUp className="w-5 h-5 text-eco-blue-500" weight="duotone" />
+                Bulk Update
+              </h3>
               <p className="text-sm text-muted-foreground mb-4">
                 Upload a CSV file to set custom pricing for multiple stations at once
               </p>
