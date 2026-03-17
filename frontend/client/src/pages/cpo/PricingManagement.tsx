@@ -865,22 +865,6 @@ export default function PricingManagement() {
 
                   <div>
                     <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
-                      Active Discounts
-                    </div>
-                    <div className="space-y-2">
-                      {FLEET_PARTNERS.map((p) => (
-                        <div key={p.id} className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
-                          <span className="text-sm truncate mr-2 font-heading text-[#a8b8c2]">{p.name}</span>
-                          <span className="text-sm font-bold font-display tabular-nums text-eco-green-500">{fleetPartnerDiscounts[p.id] ?? 0}% off</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="border-t border-[#243038]" />
-
-                  <div>
-                    <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       Configuration
                     </div>
                     <div className="space-y-2">
@@ -896,10 +880,22 @@ export default function PricingManagement() {
                         <span className="text-sm text-muted-foreground font-heading">DC Multiplier</span>
                         <span className="text-sm font-bold font-display tabular-nums text-foreground">{dcMultiplier.toFixed(1)}x</span>
                       </div>
-                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
-                        <span className="text-sm text-muted-foreground font-heading">Fleet Discount (max)</span>
-                        <span className="text-sm font-bold font-display tabular-nums text-eco-blue-500">{fleetDiscount}%</span>
-                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-[#243038]" />
+
+                  <div>
+                    <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
+                      Active Discounts
+                    </div>
+                    <div className="space-y-2">
+                      {FLEET_PARTNERS.map((p) => (
+                        <div key={p.id} className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                          <span className="text-sm truncate mr-2 font-heading text-[#a8b8c2]">{p.name}</span>
+                          <span className="text-sm font-bold font-display tabular-nums text-eco-green-500">{fleetPartnerDiscounts[p.id] ?? 0}% off</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
