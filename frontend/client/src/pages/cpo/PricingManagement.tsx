@@ -306,20 +306,18 @@ function InlinePriceRow({
   );
 }
 
-function DemandBar({ sessions, maxSessions, demand }: { sessions: number; maxSessions: number; demand: string }) {
+function DemandBar({ sessions, maxSessions, demand, compact }: { sessions: number; maxSessions: number; demand: string; compact?: boolean }) {
   const pct = maxSessions > 0 ? (sessions / maxSessions) * 100 : 0;
+  const barColor = demand === "High" ? "bg-red-500/70" : demand === "Medium" ? "bg-amber-500/60" : "bg-eco-green-500/50";
   return (
-    <div className="flex items-center gap-2 flex-1">
-      <div className="flex-1 h-4 bg-muted/30 rounded-sm overflow-hidden">
+    <div className="flex flex-col items-center gap-1 flex-1">
+      <span className={cn("font-display tabular-nums text-muted-foreground", compact ? "text-[10px]" : "text-xs")}>{sessions}</span>
+      <div className={cn("w-full rounded-sm bg-muted/30 overflow-hidden", compact ? "h-12" : "h-16")} style={{ position: "relative" }}>
         <div
-          className={cn(
-            "h-full rounded-sm transition-all duration-300",
-            demand === "High" ? "bg-red-500/70" : demand === "Medium" ? "bg-amber-500/60" : "bg-eco-green-500/50"
-          )}
-          style={{ width: `${pct}%` }}
+          className={cn("absolute bottom-0 left-0 right-0 rounded-sm transition-all duration-300", barColor)}
+          style={{ height: `${pct}%` }}
         />
       </div>
-      <span className="text-xs font-display tabular-nums text-muted-foreground w-6 text-right">{sessions}</span>
     </div>
   );
 }
@@ -587,12 +585,12 @@ export default function PricingManagement() {
                   </div>
                 </div>
               </div>
-              <div className={cn("grid gap-1.5", forecastRange === "7d" ? "grid-cols-7" : "grid-cols-10")}>
+              <div className={cn("flex gap-1", forecastRange === "7d" ? "gap-2" : "gap-1")}>
                 {activeForecast.map((f: any, i: number) => (
-                  <div key={i} className="flex flex-col items-center gap-1" data-testid={`forecast-bar-${i}`}>
-                    <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} />
-                    <span className="text-xs text-muted-foreground font-display tabular-nums">
-                      {forecastRange === "7d" ? f.day.slice(0, 3) : `${f.date.slice(8)}`}
+                  <div key={i} className="flex flex-col items-center gap-1 flex-1 min-w-0" data-testid={`forecast-bar-${i}`}>
+                    <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} compact={forecastRange === "30d"} />
+                    <span className={cn("text-muted-foreground font-display tabular-nums", forecastRange === "7d" ? "text-xs" : "text-[10px]")}>
+                      {forecastRange === "7d" ? f.day.slice(0, 3) : f.date.slice(8)}
                     </span>
                   </div>
                 ))}
