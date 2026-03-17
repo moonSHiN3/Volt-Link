@@ -654,6 +654,19 @@
     padding: 0.375rem;
   }
 
+  .stepper-value-input:focus,
+  .stepper-value-input:focus-visible {
+    outline: none !important;
+    --tw-ring-shadow: none !important;
+    --tw-ring-offset-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  .stepper-input-wrap:has(.stepper-value-input:focus) {
+    border-color: rgba(4, 234, 170, 0.4) !important;
+    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08) !important;
+  }
+
   .stepper-range-slider {
     -webkit-appearance: none;
     appearance: none;

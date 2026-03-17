@@ -270,7 +270,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
           >
             <Minus className="w-3.5 h-3.5" weight="bold" />
           </button>
-          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2" aria-live="polite">
+          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2 stepper-input-wrap" aria-live="polite">
             <input
               type="text"
               value={isFocused ? inputValue : `${fmt(value)}${unit}`}
@@ -278,7 +278,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
               onFocus={(e) => { setIsFocused(true); setInputValue(fmt(value)); e.target.select(); }}
               onBlur={handleInputBlur}
               onKeyDown={handleInputKeyDown}
-              className="w-full bg-transparent text-center text-base font-bold font-display tabular-nums outline-none border-none"
+              className="stepper-value-input w-full bg-transparent text-center text-base font-bold font-display tabular-nums outline-none border-none"
               data-testid={`input-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
             />
           </div>
