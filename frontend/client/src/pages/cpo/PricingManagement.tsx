@@ -458,13 +458,15 @@ export default function PricingManagement() {
               </label>
               <Select value={selectedDiscomId} onValueChange={handleDiscomChange} disabled={!selectedCity}>
                 <SelectTrigger className={cn("h-11", !selectedCity && "opacity-50")} data-testid="select-discom">
-                  <SelectValue placeholder={selectedCity ? "Select DISCOM" : "Select a city first"} />
+                  <SelectValue placeholder={selectedCity ? "Select DISCOM" : "Select a city first"}>
+                    {selectedDiscom ? selectedDiscom.shortName : undefined}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {availableDiscoms.map((d) => (
                     <SelectItem key={d.id} value={d.id} data-testid={`option-discom-${d.id.toLowerCase()}`}>
                       <div className="flex flex-col">
-                        <span>{d.shortName}</span>
+                        <span className="font-semibold">{d.shortName}</span>
                         <span className="text-xs text-muted-foreground">{d.name}</span>
                       </div>
                     </SelectItem>
