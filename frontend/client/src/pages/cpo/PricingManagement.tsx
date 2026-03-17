@@ -187,6 +187,14 @@ const CITY_DISCOMS: CityDiscomMap = {
 
 const CITIES = Object.keys(CITY_DISCOMS).sort();
 
+const FLEET_PARTNERS = [
+  { id: "tata-motors", name: "Tata Motors Fleet" },
+  { id: "mahindra-ev", name: "Mahindra EV" },
+  { id: "ola-electric", name: "Ola Electric" },
+  { id: "blu-smart", name: "BluSmart Mobility" },
+  { id: "lithium-urban", name: "Lithium Urban" },
+];
+
 interface StepperFieldProps {
   label: string;
   value: number;
@@ -380,7 +388,16 @@ export default function PricingManagement() {
   const [acMultiplier, setAcMultiplier] = useState(1.0);
   const [dcMultiplier, setDcMultiplier] = useState(1.5);
   const [reDiscount, setReDiscount] = useState(10);
-  const [fleetDiscount, setFleetDiscount] = useState(15);
+  const [fleetPartnerDiscounts, setFleetPartnerDiscounts] = useState<Record<string, number>>(
+    () => Object.fromEntries(FLEET_PARTNERS.map((p) => [p.id, 13]))
+  );
+  const fleetDiscount = useMemo(
+    () => Math.max(...Object.values(fleetPartnerDiscounts), 0),
+    [fleetPartnerDiscounts]
+  );
+  const updatePartnerDiscount = useCallback((partnerId: string, val: number) => {
+    setFleetPartnerDiscounts((prev) => ({ ...prev, [partnerId]: val }));
+  }, []);
 
   const availableDiscoms = useMemo(() => (selectedCity ? CITY_DISCOMS[selectedCity] ?? [] : []), [selectedCity]);
   const selectedDiscom = useMemo(() => availableDiscoms.find((d) => d.id === selectedDiscomId) ?? null, [availableDiscoms, selectedDiscomId]);
@@ -399,7 +416,10 @@ export default function PricingManagement() {
       setAcMultiplier(Number(((g.acMultiplierMin + g.acMultiplierMax) / 2).toFixed(1)));
       setDcMultiplier(Number(((g.dcMultiplierMin + g.dcMultiplierMax) / 2).toFixed(1)));
       setReDiscount(Math.round(g.reDiscountMax / 2));
-      setFleetDiscount(Math.round(g.fleetDiscountMax / 2));
+      const baseFleet = Math.round(g.fleetDiscountMax / 2);
+      setFleetPartnerDiscounts(
+        Object.fromEntries(FLEET_PARTNERS.map((p, i) => [p.id, Math.max(5, baseFleet - i * 2)]))
+      );
     }
   }, [selectedCity]);
 
@@ -435,9 +455,10 @@ export default function PricingManagement() {
     if (dcMultiplier < g.dcMultiplierMin) errors.push(`DC multiplier must be at least ${g.dcMultiplierMin}x`);
     if (dcMultiplier > g.dcMultiplierMax) errors.push(`DC multiplier cannot exceed ${g.dcMultiplierMax}x`);
     if (reDiscount > g.reDiscountMax) errors.push(`RE discount cannot exceed ${g.reDiscountMax}%`);
-    if (fleetDiscount > g.fleetDiscountMax) errors.push(`Fleet discount cannot exceed ${g.fleetDiscountMax}%`);
+    const overLimitPartners = FLEET_PARTNERS.filter((p) => (fleetPartnerDiscounts[p.id] ?? 0) > g.fleetDiscountMax);
+    if (overLimitPartners.length > 0) errors.push(`Fleet partner discount cannot exceed ${g.fleetDiscountMax}%`);
     return errors;
-  }, [selectedDiscom, guardrails, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount]);
+  }, [selectedDiscom, guardrails, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetPartnerDiscounts]);
 
   const isValid = validationErrors.length === 0;
 
@@ -705,7 +726,7 @@ export default function PricingManagement() {
               : "Select a DISCOM above to configure customer discounts"}
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-7">
+          <div className="space-y-4 pl-7">
             <StepperField
               label="RE Preference Discount"
               value={reDiscount}
@@ -716,16 +737,69 @@ export default function PricingManagement() {
               tooltip="Discount for customers choosing renewable energy"
               disabled={!selectedDiscom}
             />
-            <StepperField
-              label="Fleet Partner Discount"
-              value={fleetDiscount}
-              onChange={setFleetDiscount}
-              min={0}
-              max={guardrails.fleetDiscountMax}
-              icon={UsersThree}
-              tooltip="Discount for fleet/B2B customers"
-              disabled={!selectedDiscom}
-            />
+            <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", !selectedDiscom && "opacity-50 pointer-events-none")}>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">Fleet Partner Discounts</span>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="inline-flex" aria-label="Info about Fleet Partner Discounts">
+                        <Info className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-[220px] text-left">Individual discount rates for each fleet partner</TooltipContent>
+                  </Tooltip>
+                </div>
+                <span className="text-xs text-muted-foreground font-heading">Max: {guardrails.fleetDiscountMax}%</span>
+              </div>
+              <div className="space-y-2">
+                {FLEET_PARTNERS.map((partner) => {
+                  const disc = fleetPartnerDiscounts[partner.id] ?? 0;
+                  return (
+                    <div key={partner.id} className="flex items-center justify-between gap-3 p-2.5 rounded-md bg-[rgba(4,12,16,0.5)] border border-border/20" data-testid={`partner-discount-${partner.id}`}>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-6 h-6 rounded-md bg-eco-blue-500/10 flex items-center justify-center flex-shrink-0">
+                          <Buildings weight="duotone" className="w-3 h-3 text-eco-blue-500" />
+                        </div>
+                        <span className="text-sm text-foreground truncate">{partner.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <button
+                          onClick={() => updatePartnerDiscount(partner.id, Math.max(0, disc - 1))}
+                          disabled={disc <= 0}
+                          className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
+                          aria-label={`Decrease ${partner.name} discount`}
+                        >
+                          <Minus className="w-3 h-3" weight="bold" />
+                        </button>
+                        <div className="stepper-input-wrap min-w-[56px] h-7 rounded border border-border/50 bg-background flex items-center justify-center px-1.5">
+                          <input
+                            type="text"
+                            value={`${disc}%`}
+                            onChange={(e) => {
+                              const v = parseInt(e.target.value.replace(/[^0-9]/g, ""));
+                              if (!isNaN(v)) updatePartnerDiscount(partner.id, Math.min(guardrails.fleetDiscountMax, Math.max(0, v)));
+                            }}
+                            onFocus={(e) => { e.target.value = String(disc); e.target.select(); }}
+                            onBlur={(e) => { e.target.value = `${fleetPartnerDiscounts[partner.id] ?? 0}%`; }}
+                            className="stepper-value-input w-full bg-transparent text-center text-sm font-bold font-display tabular-nums outline-none border-none"
+                            data-testid={`input-partner-${partner.id}`}
+                          />
+                        </div>
+                        <button
+                          onClick={() => updatePartnerDiscount(partner.id, Math.min(guardrails.fleetDiscountMax, disc + 1))}
+                          disabled={disc >= guardrails.fleetDiscountMax}
+                          className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
+                          aria-label={`Increase ${partner.name} discount`}
+                        >
+                          <Plus className="w-3 h-3" weight="bold" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
         </div>
@@ -832,13 +906,15 @@ export default function PricingManagement() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between p-2.5 rounded-md bg-muted/20">
-                        <span className="text-xs text-muted-foreground">Fleet Partners</span>
-                        <span className="text-sm font-bold font-display tabular-nums text-eco-blue-500">{fleetDiscount}% off</span>
-                      </div>
-                      <div className="flex items-center justify-between p-2.5 rounded-md bg-muted/20">
                         <span className="text-xs text-muted-foreground">RE Preference</span>
                         <span className="text-sm font-bold font-display tabular-nums text-eco-green-500">{reDiscount}% off</span>
                       </div>
+                      {FLEET_PARTNERS.map((p) => (
+                        <div key={p.id} className="flex items-center justify-between p-2.5 rounded-md bg-muted/20">
+                          <span className="text-xs text-muted-foreground truncate mr-2">{p.name}</span>
+                          <span className="text-sm font-bold font-display tabular-nums text-eco-blue-500">{fleetPartnerDiscounts[p.id] ?? 0}% off</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
