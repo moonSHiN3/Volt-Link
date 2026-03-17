@@ -8,7 +8,6 @@ import {
   Check,
   UploadSimple,
   DownloadSimple,
-  FloppyDisk,
   Lightning,
   Leaf,
   UsersThree,
@@ -817,7 +816,7 @@ export default function PricingManagement() {
 
         <div className="hidden lg:block">
           <div className="sticky top-6">
-            <div className="card-with-corners p-5" data-testid="sidebar-live-preview">
+            <div className="card-with-corners p-5 flex flex-col" data-testid="sidebar-live-preview">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Live Preview</h3>
@@ -835,7 +834,8 @@ export default function PricingManagement() {
                   <p className="mt-1 text-[14px] text-[#a8b8c2]">Pick a region and DISCOM to preview rates</p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <>
+                <div className="space-y-4 overflow-y-auto max-h-[calc(100vh-200px)] pr-1">
                   <div className="text-muted-foreground uppercase tracking-wide font-heading text-[14px] font-medium">
                     {selectedDiscom.shortName} · ₹{selectedDiscom.rates.grid.toFixed(2)}/kWh Non-RE base
                   </div>
@@ -900,26 +900,24 @@ export default function PricingManagement() {
                     </div>
                   </div>
 
-                  <div className="border-t border-[#243038] pt-4 space-y-2">
-                    <Button variant="outline" className="w-full" onClick={() => handleSave(false)} disabled={!isValid || isSaving} data-testid="button-save-draft">
-                      <FloppyDisk className="w-4 h-4" weight="bold" />
-                      Save Draft
-                    </Button>
-                    <Button className="w-full" onClick={() => handleSave(true)} disabled={!isValid || isSaving} data-testid="button-apply">
-                      {isSaving ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
-                          Applying...
-                        </>
-                      ) : (
-                        <>
-                          <Check className="w-4 h-4" weight="bold" />
-                          Apply Pricing
-                        </>
-                      )}
-                    </Button>
-                  </div>
                 </div>
+
+                <div className="border-t border-[#243038] pt-4 mt-4">
+                  <Button className="w-full" onClick={() => handleSave(true)} disabled={!isValid || isSaving} data-testid="button-apply">
+                    {isSaving ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                        Applying...
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-4 h-4" weight="bold" />
+                        Apply Pricing
+                      </>
+                    )}
+                  </Button>
+                </div>
+                </>
               )}
             </div>
           </div>
@@ -941,10 +939,6 @@ export default function PricingManagement() {
                   <InlinePriceRow label="DC RE" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
                 </div>
                 <div className="space-y-2">
-                  <Button variant="outline" className="w-full" onClick={() => handleSave(false)} disabled={!isValid || isSaving} data-testid="button-save-draft-mobile">
-                    <FloppyDisk className="w-4 h-4" weight="bold" />
-                    Save Draft
-                  </Button>
                   <Button className="w-full" onClick={() => handleSave(true)} disabled={!isValid || isSaving} data-testid="button-apply-mobile">
                     {isSaving ? (
                       <>
