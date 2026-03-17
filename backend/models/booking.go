@@ -7,6 +7,7 @@ type Booking struct {
 	UserID             int64      `json:"user_id" gorm:"not null"`
 	VehicleID          uint       `json:"vehicle_id" gorm:"not null"`
 	ConnectorID        string     `json:"connector_id" gorm:"type:text;not null"`
+	StationName        string     `json:"station_name" gorm:"type:text"`
 	BookingTime        time.Time  `json:"booking_time"`
 	Status             string     `json:"status" gorm:"type:text;default:'pending'"`
 	CancelledAt        *time.Time `json:"cancelled_at"`

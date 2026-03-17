@@ -583,69 +583,74 @@ func seedBookings(db *gorm.DB) {
                 }
         }
 
-        var bookings []models.Booking
-        if b := newBooking("BK001", 4, "VH009", "CON004", -2*time.Hour, "active"); b != nil {
-                bookings = append(bookings, *b)
-        }
-        if b := newBooking("BK002", 5, "VH010", "CON008", -1*time.Hour, "active"); b != nil {
-                bookings = append(bookings, *b)
-        }
-        if b := newBooking("BK003", 6, "VH011", "CON011", -30*time.Minute, "active"); b != nil {
-                bookings = append(bookings, *b)
-        }
-        if b := newBooking("BK004", 7, "VH001", "CON001", 1*time.Hour, "pending"); b != nil {
-                bookings = append(bookings, *b)
-        }
-        if b := newBooking("BK005", 4, "VH006", "CON006", -20*time.Minute, "active"); b != nil {
-                bookings = append(bookings, *b)
-        }
-        if b := newBooking("BK006", 5, "VH007", "CON009", -15*time.Minute, "active"); b != nil {
-                bookings = append(bookings, *b)
-        }
-        for _, b := range bookings {
-                var existing models.Booking
-                if err := silentDB(db).First(&existing, "id = ?", b.ID).Error; err == nil {
-                        db.Model(&existing).Updates(b)
-                } else {
-                        db.Create(&b)
-                }
-        }
+	var bookings []models.Booking
+	if b := newBooking("BK001", 4, "VH009", "CON004", -2*time.Hour, "active"); b != nil {
+		bookings = append(bookings, *b)
+	}
+	if b := newBooking("BK002", 5, "VH010", "CON008", -1*time.Hour, "active"); b != nil {
+		bookings = append(bookings, *b)
+	}
+	if b := newBooking("BK003", 6, "VH011", "CON011", -30*time.Minute, "active"); b != nil {
+		bookings = append(bookings, *b)
+	}
+	if b := newBooking("BK004", 7, "VH001", "CON001", 1*time.Hour, "pending"); b != nil {
+		bookings = append(bookings, *b)
+	}
+	if b := newBooking("BK005", 4, "VH006", "CON006", -20*time.Minute, "active"); b != nil {
+		bookings = append(bookings, *b)
+	}
+	if b := newBooking("BK006", 5, "VH007", "CON009", -15*time.Minute, "active"); b != nil {
+		bookings = append(bookings, *b)
+	}
+
+	for i := range bookings {
+		b := &bookings[i]
+		b.StationName = resolveStationName(db, b.ConnectorID)
+
+		var existing models.Booking
+		if err := silentDB(db).First(&existing, "id = ?", b.ID).Error; err == nil {
+			db.Model(&existing).Updates(b)
+		} else {
+			db.Create(b)
+		}
+	}
 }
 
 func seedSessions(db *gorm.DB) {
         vehicleIDs := buildVehicleIDMap(db)
         now := time.Now()
 
-        newSession := func(
-                id, bookingID, vhCode, connectorID, fleetID, stationName, estCompletion, sessionType, status string,
-                userID int64,
-                startOffset, endOffset *time.Duration,
-                chargingRateKw, kwh, totalCost float64,
-                carbonSaved float64,
-        ) *models.Session {
-                vID, ok := vehicleIDs[vhCode]
-                if !ok || vID == nil {
-                        log.Printf("Skipping session %s: vehicle code %s not found", id, vhCode)
-                        return nil
-                }
+	newSession := func(
+		id, bookingID, vhCode, connectorID, fleetID, estCompletion, sessionType, status string,
+		userID int64,
+		startOffset, endOffset *time.Duration,
+		chargingRateKw, kwh, totalCost float64,
+		carbonSaved float64,
+	) *models.Session {
+		vID, ok := vehicleIDs[vhCode]
+		if !ok || vID == nil {
+			log.Printf("Skipping session %s: vehicle code %s not found", id, vhCode)
+			return nil
+		}
 
-                s := &models.Session{
-                        ID:                  id,
-                        BookingID:           bookingID,
-                        ConnectorID:         connectorID,
-                        UserID:              userID,
-                        FleetID:             fleetID,
-                        VehicleID:           *vID,
-                        ChargingRateKw:      chargingRateKw,
-                        EstimatedCompletion: estCompletion,
-                        StationName:         stationName,
-                        Kwh:                 kwh,
-                        TotalCost:           totalCost,
-                        SessionType:         sessionType,
-                        Status:              status,
-                        CarbonSavedKg:       carbonSaved,
-                }
-                // CreditsEarned set below by caller where needed
+		resolvedStation := resolveStationName(db, connectorID)
+
+		s := &models.Session{
+			ID:                  id,
+			BookingID:           bookingID,
+			ConnectorID:         connectorID,
+			UserID:              userID,
+			FleetID:             fleetID,
+			VehicleID:           *vID,
+			ChargingRateKw:      chargingRateKw,
+			EstimatedCompletion: estCompletion,
+			StationName:         resolvedStation,
+			Kwh:                 kwh,
+			TotalCost:           totalCost,
+			SessionType:         sessionType,
+			Status:              status,
+			CarbonSavedKg:       carbonSaved,
+		}
 
                 if startOffset != nil {
                         s.StartTime = now.Add(*startOffset)
@@ -875,20 +880,20 @@ func seedSessions(db *gorm.DB) {
                 {"SES-P80", "VH008", "CON011", "Ather Grid Indiranagar", 5, 170, 1.0, 10.0, 120.0, 2.0},
         }
 
-        for _, h := range histSessions {
-                // Filter out User 4 and 5 as requested
-                if h.userID == 4 || h.userID == 5 {
-                        continue
-                }
-                startOff := -time.Duration(h.daysAgo*24) * time.Hour
-                hour := int(h.daysAgo*7)%18 + 5
-                startOff += time.Duration(hour) * time.Hour
-                endOff := startOff + time.Duration(h.durH*float64(time.Hour))
-                s := newSession(h.id, "", h.vh, h.conn, "FLEET001", h.station, "", "CHARGING", "completed", h.userID, &startOff, &endOff, 0, h.kwh, h.cost, h.carbon)
-                if s != nil {
-                        sessions = append(sessions, *s)
-                }
-        }
+	for _, h := range histSessions {
+		// Filter out User 4 and 5 as requested
+		if h.userID == 4 || h.userID == 5 {
+			continue
+		}
+		startOff := -time.Duration(h.daysAgo*24) * time.Hour
+		hour := int(h.daysAgo*7)%18 + 5
+		startOff += time.Duration(hour) * time.Hour
+		endOff := startOff + time.Duration(h.durH*float64(time.Hour))
+		s := newSession(h.id, "", h.vh, h.conn, "FLEET001", "", "CHARGING", "completed", h.userID, &startOff, &endOff, 0, h.kwh, h.cost, h.carbon)
+		if s != nil {
+			sessions = append(sessions, *s)
+		}
+	}
 
         activeSessionData := []struct {
                 id, vhCode, connectorID, stationName, estCompletion string
@@ -903,7 +908,7 @@ func seedSessions(db *gorm.DB) {
         }
         for _, a := range activeSessionData {
                 startOff := -time.Duration(a.startMinAgo) * time.Minute
-                s := newSession(a.id, "", a.vhCode, a.connectorID, "FLEET001", a.stationName, a.estCompletion, "CHARGING", "active", a.userID, &startOff, nil, a.chargingRateKw, a.kwh, a.totalCost, a.carbonSaved)
+                s := newSession(a.id, "", a.vhCode, a.connectorID, "FLEET001", a.estCompletion, "CHARGING", "active", a.userID, &startOff, nil, a.chargingRateKw, a.kwh, a.totalCost, a.carbonSaved)
                 if s != nil {
                         sessions = append(sessions, *s)
                 }
@@ -1481,35 +1486,37 @@ func seedB2CSessions(db *gorm.DB) {
                 }
         }
 
-        // B2C charging sessions (with valid booking references)
-        // User 5 (Rohit Mehta) owns KA04TN2045
-        var b2cSessions []models.Session
-        if id, ok := getB2CVehicleID("DE02MG3344"); ok {
-                b2cSessions = append(b2cSessions, models.Session{
-                        ID:                  "B2C-SES002",
-                        BookingID:           "BK-B2C-002",
-                        ConnectorID:         "CON006",
-                        UserID:              12,
-                        VehicleID:           id,
-                        StartTime:           now.Add(-6 * time.Hour),
-                        EndTime:             timePtr(now.Add(-4 * time.Hour)),
-                        Kwh:                 35.0,
-                        TotalCost:           280.0,
-                        StationName:         "Tata Power HSR Layout",
-                        ChargingRateKw:      0,
-                        EstimatedCompletion: "Complete",
-                        SessionType:         "CHARGING",
-                        Status:              "completed",
-                        CarbonSavedKg:       7.0,
-                })
-        }
-        // History for user 5 removed
-        for _, s := range b2cSessions {
-                var ex models.Session
-                if err := silentDB(db).First(&ex, "id = ?", s.ID).Error; err != nil {
-                        db.Create(&s)
-                }
-        }
+	// B2C charging sessions (with valid booking references)
+	// User 5 (Rohit Mehta) owns KA04TN2045
+	var b2cSessions []models.Session
+	if id, ok := getB2CVehicleID("DE02MG3344"); ok {
+		b2cSessions = append(b2cSessions, models.Session{
+			ID:                  "B2C-SES002",
+			BookingID:           "BK-B2C-002",
+			ConnectorID:         "CON006",
+			UserID:              12,
+			VehicleID:           id,
+			StartTime:           now.Add(-6 * time.Hour),
+			EndTime:             timePtr(now.Add(-4 * time.Hour)),
+			Kwh:                 35.0,
+			TotalCost:           280.0,
+			StationName:         "Tata Power HSR Layout",
+			ChargingRateKw:      0,
+			EstimatedCompletion: "Complete",
+			SessionType:         "CHARGING",
+			Status:              "completed",
+			CarbonSavedKg:       7.0,
+		})
+	}
+	// History for user 5 removed
+	for i := range b2cSessions {
+		s := &b2cSessions[i]
+		s.StationName = resolveStationName(db, s.ConnectorID)
+		var ex models.Session
+		if err := silentDB(db).First(&ex, "id = ?", s.ID).Error; err != nil {
+			db.Create(s)
+		}
+	}
 }
 
 func seedB2CStationIssueReports(db *gorm.DB) {
@@ -1599,6 +1606,17 @@ func seedB2CCancelledBookings(db *gorm.DB) {
         for _, b := range bookings {
                 db.Create(&b)
         }
+}
+
+func resolveStationName(db *gorm.DB, connectorID string) string {
+	var connector models.Connector
+	if err := db.Preload("EVSE").First(&connector, "id = ?", connectorID).Error; err == nil && connector.EVSEID != "" {
+		var loc models.CPOLocation
+		if err := db.Where("id = (SELECT location_id FROM evses WHERE id = ?)", connector.EVSEID).First(&loc).Error; err == nil {
+			return loc.Name
+		}
+	}
+	return "Charging Station"
 }
 
 func int64Ptr(i int64) *int64 {

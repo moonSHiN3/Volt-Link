@@ -55,6 +55,7 @@ type BookingResponse struct {
 	VehicleID          uint                     `json:"vehicle_id"`
 	ConnectorID        string                   `json:"connector_id"`
 	BookingTime        time.Time                `json:"booking_time"`
+	StationName        string                   `json:"station_name"`
 	Status             string                   `json:"status"`
 	CancelledAt        *time.Time               `json:"cancelled_at,omitempty"`
 	MissedAt           *time.Time               `json:"missed_at,omitempty"`
@@ -71,6 +72,7 @@ func bookingToResponse(b *models.Booking) BookingResponse {
 		UserID:             b.UserID,
 		VehicleID:          b.VehicleID,
 		ConnectorID:        b.ConnectorID,
+		StationName:        b.StationName,
 		BookingTime:        b.BookingTime,
 		Status:             b.Status,
 		CancelledAt:        b.CancelledAt,
@@ -177,6 +179,16 @@ func CreateBooking(c *gin.Context) {
 		CancellationReason: "",
 		CancelledAt:        nil,
 		MissedAt:           nil,
+		StationName:        "", // Populated below
+	}
+
+	// Resolve station name from connector lineage
+	var connector models.Connector
+	if err := database.DB.Preload("EVSE").First(&connector, "id = ?", req.ConnectorID).Error; err == nil && connector.EVSEID != "" {
+		var loc models.CPOLocation
+		if err := database.DB.Where("id = (SELECT location_id FROM evses WHERE id = ?)", connector.EVSEID).First(&loc).Error; err == nil {
+			booking.StationName = loc.Name
+		}
 	}
 
 	if err := database.DB.Create(&booking).Error; err != nil {
