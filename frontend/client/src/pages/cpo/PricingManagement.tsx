@@ -552,10 +552,10 @@ export default function PricingManagement() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-3 mr-3">
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-eco-green-500" />Low</div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-amber-500" />Med</div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-red-500" />High</div>
+                  <div className="flex items-center gap-4 mr-3">
+                    <div className="flex items-center gap-1.5 text-sm font-heading" style={{ color: "#A8B8C2" }}><span className="w-2.5 h-2.5 rounded-full bg-eco-green-500" />Low</div>
+                    <div className="flex items-center gap-1.5 text-sm font-heading" style={{ color: "#A8B8C2" }}><span className="w-2.5 h-2.5 rounded-full bg-amber-500" />Med</div>
+                    <div className="flex items-center gap-1.5 text-sm font-heading" style={{ color: "#A8B8C2" }}><span className="w-2.5 h-2.5 rounded-full bg-red-500" />High</div>
                   </div>
                   <div className="flex items-center gap-1" data-testid="filter-forecast-range">
                     <button
@@ -592,6 +592,7 @@ export default function PricingManagement() {
                   ))}
                 </div>
               </div>
+              <p className="text-sm text-muted-foreground mt-3 font-heading">Predicted sessions/day based on historical booking patterns</p>
             </div>
           )}
         </div>
