@@ -585,7 +585,10 @@ export default function PricingManagement() {
                   </div>
                 </div>
               </div>
-              <div className={cn("flex gap-1", forecastRange === "7d" ? "gap-2" : "gap-1")}>
+              <div className="flex items-end gap-1">
+                <span className="text-[10px] text-muted-foreground/60 font-heading -rotate-90 origin-bottom-left translate-x-2 -translate-y-1 whitespace-nowrap">Sessions</span>
+              </div>
+              <div className={cn("flex gap-1 flex-1", forecastRange === "7d" ? "gap-2" : "gap-1")}>
                 {activeForecast.map((f: any, i: number) => (
                   <div key={i} className="flex flex-col items-center gap-1 flex-1 min-w-0" data-testid={`forecast-bar-${i}`}>
                     <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} compact={forecastRange === "30d"} />
@@ -595,6 +598,7 @@ export default function PricingManagement() {
                   </div>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground/50 mt-2 font-heading">Predicted charging sessions per day based on historical booking patterns</p>
             </div>
           )}
         </div>
