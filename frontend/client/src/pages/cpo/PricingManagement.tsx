@@ -829,9 +829,10 @@ export default function PricingManagement() {
               </div>
 
               {!selectedDiscom ? (
-                <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <CurrencyInr className="w-10 h-10 text-muted-foreground opacity-40 mb-3" weight="duotone" />
-                  <p className="text-sm text-muted-foreground">Select a region and DISCOM to see live pricing</p>
+                <div className="flex flex-col items-center justify-center text-center min-h-[280px]">
+                  <CurrencyInr className="w-10 h-10 text-muted-foreground opacity-30 mb-3" weight="duotone" />
+                  <p className="text-sm font-heading font-medium text-muted-foreground">No DISCOM selected</p>
+                  <p className="text-xs text-muted-foreground/60 mt-1">Pick a region and DISCOM to preview rates</p>
                 </div>
               ) : (
                 <div className="space-y-4">
