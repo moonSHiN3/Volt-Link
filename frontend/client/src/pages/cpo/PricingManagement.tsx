@@ -730,6 +730,7 @@ export default function PricingManagement() {
 
         </div>
 
+        {/* Bulk Update section - hidden for now, may be re-enabled later
         <div className="card-with-corners p-5" data-testid="section-csv">
           <div className="corner-accents" aria-hidden="true" />
           <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
@@ -750,6 +751,7 @@ export default function PricingManagement() {
             </Button>
           </div>
         </div>
+        */}
 
         {selectedDiscom && !isValid && (
           <div className="card-with-corners p-4 bg-red-500/10 border border-red-500/20" data-testid="validation-errors">
