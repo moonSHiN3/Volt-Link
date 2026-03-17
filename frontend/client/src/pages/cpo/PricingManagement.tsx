@@ -15,7 +15,6 @@ import {
   Leaf,
   UsersThree,
   MapPin,
-  Buildings,
   Minus,
   Plus,
   CalendarBlank,
@@ -743,12 +742,7 @@ export default function PricingManagement() {
                   const disc = fleetPartnerDiscounts[partner.id] ?? 0;
                   return (
                     <div key={partner.id} className="flex items-center justify-between gap-3 p-2.5 rounded-md bg-[rgba(4,12,16,0.5)] border border-border/20" data-testid={`partner-discount-${partner.id}`}>
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-6 h-6 rounded-md bg-eco-blue-500/10 flex items-center justify-center flex-shrink-0">
-                          <Buildings weight="duotone" className="w-3 h-3 text-eco-blue-500" />
-                        </div>
-                        <span className="text-sm text-foreground truncate">{partner.name}</span>
-                      </div>
+                      <span className="text-sm text-foreground truncate min-w-0">{partner.name}</span>
                       <div className="flex items-center gap-2 flex-shrink-0">
                         <button
                           onClick={() => updatePartnerDiscount(partner.id, Math.max(0, disc - 1))}
