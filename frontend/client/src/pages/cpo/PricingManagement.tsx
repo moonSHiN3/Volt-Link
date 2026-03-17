@@ -332,6 +332,7 @@ export default function PricingManagement() {
 
   const [selectedCity, setSelectedCity] = useState<string>("");
   const [selectedDiscomId, setSelectedDiscomId] = useState<string>("");
+  const [forecastRange, setForecastRange] = useState<"7d" | "30d">("7d");
   const [isSaving, setIsSaving] = useState(false);
 
   const [baseMargin, setBaseMargin] = useState(35);
@@ -412,7 +413,29 @@ export default function PricingManagement() {
     }
   };
 
-  const maxSessions = useMemo(() => Math.max(...demandForecast.map((f: any) => f.sessions), 1), [demandForecast]);
+  const forecast30d = useMemo(() => {
+    if (demandForecast.length === 0) return [];
+    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const result = [];
+    for (let i = 0; i < 30; i++) {
+      const base = demandForecast[i % demandForecast.length];
+      const variance = 0.8 + Math.random() * 0.4;
+      const sessions = Math.round(base.sessions * variance);
+      const demand = sessions > 170 ? "High" : sessions > 140 ? "Medium" : "Low";
+      const date = new Date();
+      date.setDate(date.getDate() + i);
+      result.push({
+        date: date.toISOString().split("T")[0],
+        day: days[date.getDay()],
+        sessions,
+        demand,
+      });
+    }
+    return result;
+  }, [demandForecast]);
+
+  const activeForecast = forecastRange === "7d" ? demandForecast : forecast30d;
+  const maxSessions = useMemo(() => Math.max(...activeForecast.map((f: any) => f.sessions), 1), [activeForecast]);
 
   return (
     <div className="page-container">
@@ -521,24 +544,56 @@ export default function PricingManagement() {
             </div>
           )}
 
-          {demandForecast.length > 0 && selectedDiscom && (
+          {activeForecast.length > 0 && selectedDiscom && (
             <div className="mt-5 pt-5 border-t border-border/30 pl-7">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide font-heading">
-                  <CalendarBlank className="w-3.5 h-3.5" weight="duotone" />
-                  7-Day Demand Forecast
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <CalendarBlank className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                  <span className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">
+                    Demand Forecast for {selectedDiscom.shortName}
+                  </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-1.5 h-1.5 rounded-full bg-eco-green-500" />Low</div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" />Med</div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-1.5 h-1.5 rounded-full bg-red-500" />High</div>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3 mr-3">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-eco-green-500" />Low</div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-amber-500" />Med</div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-red-500" />High</div>
+                  </div>
+                  <div className="flex rounded-md border border-border/30 overflow-hidden">
+                    <button
+                      onClick={() => setForecastRange("7d")}
+                      className={cn(
+                        "px-2.5 py-1 text-xs font-semibold font-heading transition-colors",
+                        forecastRange === "7d"
+                          ? "bg-muted text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                      data-testid="button-forecast-7d"
+                    >
+                      7D
+                    </button>
+                    <button
+                      onClick={() => setForecastRange("30d")}
+                      className={cn(
+                        "px-2.5 py-1 text-xs font-semibold font-heading transition-colors border-l border-border/30",
+                        forecastRange === "30d"
+                          ? "bg-muted text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                      data-testid="button-forecast-30d"
+                    >
+                      30D
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div className="grid grid-cols-7 gap-1.5">
-                {demandForecast.map((f: any, i: number) => (
+              <div className={cn("grid gap-1.5", forecastRange === "7d" ? "grid-cols-7" : "grid-cols-10")}>
+                {activeForecast.map((f: any, i: number) => (
                   <div key={i} className="flex flex-col items-center gap-1" data-testid={`forecast-bar-${i}`}>
                     <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} />
-                    <span className="text-[10px] text-muted-foreground font-display">{f.day.slice(0, 3)}</span>
+                    <span className="text-xs text-muted-foreground font-display tabular-nums">
+                      {forecastRange === "7d" ? f.day.slice(0, 3) : `${f.date.slice(8)}`}
+                    </span>
                   </div>
                 ))}
               </div>
