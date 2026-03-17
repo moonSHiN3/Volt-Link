@@ -311,7 +311,7 @@ function DemandBar({ sessions, maxSessions, demand, compact }: { sessions: numbe
   const barColor = demand === "High" ? "bg-red-500/70" : demand === "Medium" ? "bg-amber-500/60" : "bg-eco-green-500/50";
   return (
     <div className="flex flex-col items-center gap-1 flex-1">
-      <span className={cn("font-heading tabular-nums", compact ? "text-[10px]" : "text-xs")} style={{ color: "#A8B8C2" }}>{sessions}</span>
+      <span className={cn("font-heading tabular-nums", compact ? "text-xs" : "text-sm")} style={{ color: "#A8B8C2" }}>{sessions}</span>
       <div className={cn("w-full rounded-sm bg-muted/30 overflow-hidden", compact ? "h-12" : "h-16")} style={{ position: "relative" }}>
         <div
           className={cn("absolute bottom-0 left-0 right-0 rounded-sm transition-all duration-300", barColor)}
@@ -595,7 +595,7 @@ export default function PricingManagement() {
                   {activeForecast.map((f: any, i: number) => (
                     <div key={i} className={cn("flex flex-col items-center gap-1", forecastRange === "7d" ? "flex-1" : "w-10 flex-shrink-0")} data-testid={`forecast-bar-${i}`}>
                       <DemandBar sessions={f.sessions} maxSessions={maxSessions} demand={f.demand} compact={forecastRange === "30d"} />
-                      <span className={cn("font-heading tabular-nums", forecastRange === "7d" ? "text-xs" : "text-[10px]")} style={{ color: "#A8B8C2" }}>
+                      <span className={cn("font-heading tabular-nums", forecastRange === "7d" ? "text-sm" : "text-xs")} style={{ color: "#A8B8C2" }}>
                         {forecastRange === "7d" ? f.day.slice(0, 3) : f.date.slice(8)}
                       </span>
                     </div>
