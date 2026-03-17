@@ -335,7 +335,7 @@ func seedVehicles(db *gorm.DB) {
 
 	vehicles := []models.Vehicle{
 		// Bangalore vehicles (12 with drivers, 3 in maintenance without drivers)
-		{FleetID: "FLEET001", LicensePlate: "KA04MS2045", Make: "Tata", Model: "Nexon EV Max", BatteryCapacityKwh: 75.0, EfficiencyKmPerKwh: 4.8, CurrentSoc: 64, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver4, Latitude: 12.9716, Longitude: 77.5946, City: "Bangalore", Zone: "Indiranagar HQ", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute)), LastServiceDate: timePtr(now.AddDate(0, -2, -15)), NextServiceDue: timePtr(now.AddDate(0, 3, 15))},
+		{FleetID: "FLEET001", LicensePlate: "KA04MS2045", Make: "Tata", Model: "Nexon EV Max", BatteryCapacityKwh: 75.0, EfficiencyKmPerKwh: 4.8, CurrentSoc: 17, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver4, Latitude: 12.9716, Longitude: 77.5946, City: "Bangalore", Zone: "Indiranagar HQ", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute)), LastServiceDate: timePtr(now.AddDate(0, -2, -15)), NextServiceDue: timePtr(now.AddDate(0, 3, 15))},
 		{FleetID: "FLEET001", LicensePlate: "KA03DL1523", Make: "MG", Model: "ZS EV", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 8.4, CurrentSoc: 15, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver6, Latitude: 12.9352, Longitude: 77.6245, City: "Bangalore", Zone: "Koramangala South", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
 		{FleetID: "FLEET001", LicensePlate: "KA01HS2992", Make: "Tata", Model: "Tigor EV", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 7.8, CurrentSoc: 18, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver7, Latitude: 12.9100, Longitude: 77.6400, City: "Bangalore", Zone: "HSR Sector 2", LastLocationUpdate: timePtr(now.Add(-1 * time.Hour))},
 		{FleetID: "FLEET001", LicensePlate: "KA02BT4789", Make: "Hyundai", Model: "Kona Electric", BatteryCapacityKwh: 45.0, EfficiencyKmPerKwh: 6.5, CurrentSoc: 32, Status: "active", IsAvailable: true, Type: "pro", DriverID: &driver8, Latitude: 12.9000, Longitude: 77.6000, City: "Bangalore", Zone: "BTM Layout", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
@@ -1005,9 +1005,9 @@ func seedSessions(db *gorm.DB) {
 func seedAIRecommendations(db *gorm.DB) {
 	var count int64
 	db.Model(&models.AIRecommendation{}).Count(&count)
-	if count > 0 {
-		return
-	}
+	// We intentionally do not early-return when recommendations exist.
+	// This seed function upserts by ID so slot tweaks (e.g., 30-min windows)
+	// and other demo tuning apply on restart without requiring a DB reset.
 
 	vehicleIDs := buildVehicleIDMap(db)
 
@@ -1037,14 +1037,15 @@ func seedAIRecommendations(db *gorm.DB) {
 	}
 
 	recs := []models.AIRecommendation{
-		{ID: "REC001", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE001", StationID: 1, Slot: "10:00-11:00", ReasonSummary: "Charge now at peak pricing", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 450, PredictedKwh: 32.5, PredictedWaitTime: 0, PredictedRevenueLoss: 120},
-		{ID: "REC002", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE004", StationID: 2, Slot: "22:00-23:00", ReasonSummary: "Wait 2 hours for off-peak pricing and save Rs.170", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 280, PredictedKwh: 28.0, PredictedWaitTime: 120, PredictedRevenueLoss: 50},
-		{ID: "REC003", UserID: 5, VehicleID: vehicleIDs["VH029"], EVSEID: "EVSE006", StationID: 3, Slot: "09:30-10:30", ReasonSummary: "Critical battery - charge immediately at nearest station", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 320, PredictedKwh: 45.0, PredictedWaitTime: 0},
-		{ID: "REC007", UserID: 5, VehicleID: vehicleIDs["VH029"], EVSEID: "EVSE007", StationID: 3, Slot: "23:00-00:00", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 220, PredictedKwh: 45.0, PredictedWaitTime: 15},
-		{ID: "REC008", UserID: 5, VehicleID: vehicleIDs["VH029"], EVSEID: "EVSE008", StationID: 3, Slot: "11:00-12:00", ReasonSummary: "Closest station has 100% renewable energy available now", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 250, PredictedKwh: 45.0, PredictedWaitTime: 7},
+		{ID: "REC001", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE001", StationID: 1, Slot: "10:00-10:30", ReasonSummary: "Critical battery - charge immediately at nearest station", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 230, PredictedKwh: 20, PredictedWaitTime: 0, PredictedRevenueLoss: 120},
+		{ID: "REC002", UserID: 4, VehicleID: vehicleIDs["VH001"], EVSEID: "EVSE004", StationID: 2, Slot: "12:00-12:30", ReasonSummary: "Lower cost option, but may not be suitable with low battery.", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 290, PredictedKwh: 20, PredictedWaitTime: 120, PredictedRevenueLoss: 50},
+		{ID: "REC003", UserID: 5, VehicleID: vehicleIDs["VH029"], EVSEID: "EVSE006", StationID: 3, Slot: "09:30-10:00", ReasonSummary: "Closest station with good pricing — charge efficiently.", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 320, PredictedKwh: 45.0, PredictedWaitTime: 0},
+		{ID: "REC007", UserID: 5, VehicleID: vehicleIDs["VH029"], EVSEID: "EVSE007", StationID: 3, Slot: "23:00-23:30", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE LATER", Status: "WAITING", PredictedCost: 220, PredictedKwh: 45.0, PredictedWaitTime: 15},
+		{ID: "REC008", UserID: 5, VehicleID: vehicleIDs["VH029"], EVSEID: "EVSE008", StationID: 3, Slot: "11:00-11:30", ReasonSummary: "Closest station has 100% renewable energy available now", Type: "CHARGE NOW", Status: "WAITING", PredictedCost: 250, PredictedKwh: 45.0, PredictedWaitTime: 7},
+		// Keep non-mobile demo users at 1-hour slot windows (only user 4/5 use 30-min slots).
 		{ID: "REC004", UserID: 6, VehicleID: vehicleIDs["VH005"], EVSEID: "EVSE009", StationID: 4, Slot: "14:00-15:00", ReasonSummary: "Off-peak window available - optimal charging time", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 180, PredictedKwh: 18.5, PredictedWaitTime: 0, PredictedRevenueLoss: 0},
 		{ID: "REC005", UserID: 7, VehicleID: vehicleIDs["VH008"], EVSEID: "EVSE010", StationID: 4, Slot: "16:30-17:30", ReasonSummary: "High load on current grid - shift to alternative station", Type: "CHARGE LATER", Status: "DECLINED", PredictedCost: 550, PredictedKwh: 38.0, PredictedWaitTime: 45, PredictedRevenueLoss: 80},
-		{ID: "REC006", UserID: 4, VehicleID: vehicleIDs["VH009"], EVSEID: "EVSE002", StationID: 1, Slot: "12:30-13:30", ReasonSummary: "Backup station suggested due to congestion", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 310, PredictedKwh: 22.0, PredictedWaitTime: 10, PredictedRevenueLoss: 0},
+		{ID: "REC006", UserID: 4, VehicleID: vehicleIDs["VH009"], EVSEID: "EVSE002", StationID: 1, Slot: "12:30-13:00", ReasonSummary: "Backup station suggested due to congestion", Type: "CHARGE NOW", Status: "ACCEPTED", PredictedCost: 310, PredictedKwh: 22.0, PredictedWaitTime: 10, PredictedRevenueLoss: 0},
 	}
 
 	// If we resolved a demo vehicle for user 4, ensure all of their
@@ -1077,7 +1078,7 @@ func seedAIRecommendations(db *gorm.DB) {
 				VehicleID:            user5VehicleID,
 				EVSEID:               "EVSE001",
 				StationID:            1,
-				Slot:                 "15:00-16:00",
+				Slot:                 "15:00-15:30",
 				ReasonSummary:        "Your battery is at 72% - top up now before evening peak",
 				Type:                 "CHARGE NOW",
 				Status:               "WAITING",
@@ -1092,7 +1093,7 @@ func seedAIRecommendations(db *gorm.DB) {
 				VehicleID:            user5VehicleID,
 				EVSEID:               "EVSE004",
 				StationID:            2,
-				Slot:                 "23:00-00:00",
+				Slot:                 "23:00-23:30",
 				ReasonSummary:        "Schedule charging tonight at 11pm for 40% lower rates",
 				Type:                 "CHARGE LATER",
 				Status:               "WAITING",
@@ -1107,7 +1108,7 @@ func seedAIRecommendations(db *gorm.DB) {
 				VehicleID:            user5VehicleID,
 				EVSEID:               "EVSE006",
 				StationID:            3,
-				Slot:                 "13:30-14:30",
+				Slot:                 "13:30-14:00",
 				ReasonSummary:        "Nearby station has 100% renewable energy available now",
 				Type:                 "CHARGE NOW",
 				Status:               "ACCEPTED",
@@ -1130,7 +1131,7 @@ func seedAIRecommendations(db *gorm.DB) {
 				VehicleID:            &v25.ID,
 				EVSEID:               "EVSE001",
 				StationID:            1,
-				Slot:                 "10:30-11:30",
+				Slot:                 "10:30-11:00",
 				ReasonSummary:        "Battery at 18% - charge now at nearest fast charger",
 				Type:                 "CHARGE NOW",
 				Status:               "WAITING",
@@ -1145,7 +1146,7 @@ func seedAIRecommendations(db *gorm.DB) {
 				VehicleID:            &v25.ID,
 				EVSEID:               "EVSE004",
 				StationID:            2,
-				Slot:                 "21:00-22:00",
+				Slot:                 "21:00-21:30",
 				ReasonSummary:        "Shift to off-peak slot in 2 hours to save cost",
 				Type:                 "CHARGE LATER",
 				Status:               "WAITING",
@@ -1165,8 +1166,15 @@ func seedAIRecommendations(db *gorm.DB) {
 		}
 	}
 
-	if err := db.Create(&recs).Error; err != nil {
-		log.Printf("Error seeding AI recommendations: %v", err)
+	for i := range recs {
+		var existing models.AIRecommendation
+		if err := silentDB(db).First(&existing, "id = ?", recs[i].ID).Error; err == nil {
+			db.Model(&existing).Updates(recs[i])
+			continue
+		}
+		if err := db.Create(&recs[i]).Error; err != nil {
+			log.Printf("Error seeding AI recommendation %s: %v", recs[i].ID, err)
+		}
 	}
 }
 
