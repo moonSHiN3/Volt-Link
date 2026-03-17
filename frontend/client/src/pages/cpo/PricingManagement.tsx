@@ -832,12 +832,9 @@ export default function PricingManagement() {
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Live Preview</h3>
-                {selectedDiscom && (
-                  <div className={cn(
-                    "px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em]",
-                    isValid ? "bg-eco-green-500/10 text-eco-green-500 border border-eco-green-500/25" : "bg-red-500/10 text-red-500 border border-red-500/25"
-                  )}>
-                    {isValid ? "Valid" : "Out of bounds"}
+                {selectedDiscom && !isValid && (
+                  <div className="px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] bg-red-500/10 text-red-500 border border-red-500/25">
+                    Out of bounds
                   </div>
                 )}
               </div>
