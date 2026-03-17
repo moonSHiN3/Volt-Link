@@ -326,13 +326,18 @@ function InlinePriceRow({
   isGreen?: boolean;
 }) {
   return (
-    <div className={cn(
-      "flex items-center justify-between p-2.5 rounded-lg",
-      isGreen ? "bg-eco-green-500/5 border border-eco-green-500/20" : "bg-[rgba(4,12,16,0.5)] border border-border/20"
-    )}>
+    <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
       <div className="flex items-center gap-2">
-        {isGreen && <Leaf className="w-3.5 h-3.5 text-eco-green-500" weight="duotone" />}
-        <span className={cn("text-sm font-heading", isGreen ? "text-eco-green-500 font-semibold" : "text-foreground")}>{label}</span>
+        <div className={cn(
+          "w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0",
+          isGreen ? "bg-eco-green-500/10" : "bg-slate-500/10"
+        )}>
+          {isGreen
+            ? <Leaf className="w-3.5 h-3.5 text-eco-green-500" weight="duotone" />
+            : <Fire className="w-3.5 h-3.5 text-slate-400" weight="duotone" />
+          }
+        </div>
+        <span className="text-sm font-heading text-foreground">{label}</span>
       </div>
       <span className="text-sm font-bold font-display tabular-nums text-foreground">₹{newPrice.toFixed(2)}/kWh</span>
     </div>
