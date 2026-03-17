@@ -896,18 +896,28 @@ export default function PricingManagement() {
 
                   <div className="border-t border-border/30" />
 
-                  <div className="text-xs text-muted-foreground space-y-1.5">
-                    <div className="flex justify-between">
-                      <span>Base Margin</span>
-                      <span className="font-display tabular-nums font-semibold text-foreground">{baseMargin}%</span>
+                  <div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide mb-2">
+                      <Sliders className="w-3.5 h-3.5" weight="duotone" />
+                      Configuration
                     </div>
-                    <div className="flex justify-between">
-                      <span>AC Multiplier</span>
-                      <span className="font-display tabular-nums font-semibold text-foreground">{acMultiplier.toFixed(1)}x</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>DC Multiplier</span>
-                      <span className="font-display tabular-nums font-semibold text-foreground">{dcMultiplier.toFixed(1)}x</span>
+                    <div className="text-xs text-muted-foreground space-y-1.5">
+                      <div className="flex justify-between">
+                        <span>Base Margin</span>
+                        <span className="font-display tabular-nums font-semibold text-foreground">{baseMargin}%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>AC Multiplier</span>
+                        <span className="font-display tabular-nums font-semibold text-foreground">{acMultiplier.toFixed(1)}x</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>DC Multiplier</span>
+                        <span className="font-display tabular-nums font-semibold text-foreground">{dcMultiplier.toFixed(1)}x</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Fleet Discount (max)</span>
+                        <span className="font-display tabular-nums font-semibold text-foreground">{fleetDiscount}%</span>
+                      </div>
                     </div>
                   </div>
 
