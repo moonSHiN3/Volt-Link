@@ -241,6 +241,17 @@
     box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08);
   }
 
+  .select-content,
+  .select-content:focus,
+  .select-content:focus-visible,
+  .select-content:focus-within {
+    outline: none !important;
+    --tw-ring-shadow: none !important;
+    --tw-ring-offset-shadow: none !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    border-color: hsl(var(--border) / 0.15) !important;
+  }
+
   h1,
   .heading-hero {
     font-size: 2.25rem;
