@@ -832,7 +832,7 @@ export default function PricingManagement() {
                 <div className="flex flex-col items-center justify-center text-center min-h-[380px]">
                   <CurrencyInr className="w-10 h-10 text-muted-foreground opacity-30 mb-3" weight="duotone" />
                   <p className="text-sm font-heading font-semibold text-[#a8b8c2]">No DISCOM selected</p>
-                  <p className="text-xs text-muted-foreground/60 mt-1">Pick a region and DISCOM to preview rates</p>
+                  <p className="mt-1 text-[14px] text-[#a8b8c2]">Pick a region and DISCOM to preview rates</p>
                 </div>
               ) : (
                 <div className="space-y-4">
