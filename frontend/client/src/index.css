@@ -223,10 +223,11 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 
-  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  :is(a, button, input, textarea, [tabindex]):focus-visible:not([role="combobox"]):not([data-radix-collection-item]) {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
+  [role="combobox"]:focus-visible,
   [role="listbox"]:focus-visible,
   [role="dialog"]:focus-visible,
   [role="menu"]:focus-visible,
