@@ -750,6 +750,37 @@
   }
 
   /* ============================================
+     GLOBAL INPUT FOCUS STYLE (PLATFORM-WIDE)
+     Matches search-input focus: subtle EcoGreen border + glow
+     ============================================ */
+
+  input:focus-visible,
+  input:focus,
+  textarea:focus-visible,
+  textarea:focus,
+  .select-trigger:focus,
+  .select-trigger[data-state="open"],
+  [role="combobox"]:focus,
+  [role="combobox"]:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(2, 140, 102, 0.08) !important;
+    border-color: rgba(2, 140, 102, 0.4) !important;
+  }
+
+  .dark input:focus-visible,
+  .dark input:focus,
+  .dark textarea:focus-visible,
+  .dark textarea:focus,
+  .dark .select-trigger:focus,
+  .dark .select-trigger[data-state="open"],
+  .dark [role="combobox"]:focus,
+  .dark [role="combobox"]:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(4, 234, 170, 0.08) !important;
+    border-color: rgba(4, 234, 170, 0.4) !important;
+  }
+
+  /* ============================================
      SEARCH INPUT (PLATFORM-WIDE)
      ============================================ */
 
