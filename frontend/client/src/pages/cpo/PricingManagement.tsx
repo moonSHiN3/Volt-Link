@@ -311,7 +311,7 @@ function DemandBar({ sessions, maxSessions, demand, compact }: { sessions: numbe
   const barColor = demand === "High" ? "bg-red-500/70" : demand === "Medium" ? "bg-amber-500/60" : "bg-eco-green-500/50";
   return (
     <div className="flex flex-col items-center gap-1 flex-1">
-      <span className={cn("font-heading tabular-nums", compact ? "text-xs" : "text-sm")} style={{ color: "#A8B8C2" }}>{sessions}</span>
+      <span className="font-heading tabular-nums text-[14px] font-medium" style={{ color: "#A8B8C2" }}>{sessions}</span>
       <div className="w-full h-16 rounded-sm bg-muted/30 overflow-hidden" style={{ position: "relative" }}>
         <div
           className={cn("absolute bottom-0 left-0 right-0 rounded-sm transition-all duration-300", barColor)}
