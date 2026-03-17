@@ -195,9 +195,10 @@ interface StepperFieldProps {
   unit?: string;
   icon?: typeof Leaf;
   tooltip?: string;
+  disabled?: boolean;
 }
 
-function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", icon: Icon, tooltip }: StepperFieldProps) {
+function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", icon: Icon, tooltip, disabled }: StepperFieldProps) {
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   const fmt = (v: number) => (step < 1 ? v.toFixed(1) : String(v));
 
@@ -212,7 +213,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
   }, [value, max, step, onChange]);
 
   return (
-    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+    <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">{label}</span>
@@ -230,7 +231,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
         <div className="flex items-center gap-2">
           <button
             onClick={decrement}
-            disabled={value <= min}
+            disabled={disabled || value <= min}
             aria-label={`Decrease ${label}`}
             className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             data-testid={`btn-dec-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
@@ -242,7 +243,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
           </div>
           <button
             onClick={increment}
-            disabled={value >= max}
+            disabled={disabled || value >= max}
             aria-label={`Increase ${label}`}
             className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             data-testid={`btn-inc-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
@@ -521,136 +522,130 @@ export default function PricingManagement() {
           )}
         </div>
 
-        {selectedDiscom && (
-          <>
-            <div className="card-with-corners p-5" data-testid="section-margins">
-              <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-muted-foreground" weight="duotone" />
-                Margins & Multipliers
-              </h3>
-              <p className="text-sm text-muted-foreground mb-5 pl-7">
-                Set your margin on top of {selectedDiscom.shortName} base rates and differentiate AC vs DC pricing
-              </p>
+        <div className="card-with-corners p-5" data-testid="section-margins">
+          <div className="corner-accents" aria-hidden="true" />
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
+            <Sliders className="w-5 h-5 text-muted-foreground" weight="duotone" />
+            Margins & Multipliers
+          </h3>
+          <p className="text-sm text-muted-foreground mb-5 pl-7">
+            {selectedDiscom
+              ? `Set your margin on top of ${selectedDiscom.shortName} base rates and differentiate AC vs DC pricing`
+              : "Select a DISCOM above to configure margins and multipliers"}
+          </p>
 
-              <div className="space-y-4 pl-7">
-                <StepperField
-                  label="Base Margin"
-                  value={baseMargin}
-                  onChange={setBaseMargin}
-                  min={guardrails.marginMin}
-                  max={guardrails.marginMax}
-                  tooltip={`${selectedDiscom.shortName} allows ${guardrails.marginMin}%–${guardrails.marginMax}% margin`}
-                />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <StepperField
-                    label="AC Charging"
-                    value={acMultiplier}
-                    onChange={setAcMultiplier}
-                    min={guardrails.acMultiplierMin}
-                    max={guardrails.acMultiplierMax}
-                    step={0.1}
-                    unit="x"
-                    icon={Lightning}
-                    tooltip="Multiplier for AC (Type 2) connectors"
-                  />
-                  <StepperField
-                    label="DC Fast Charging"
-                    value={dcMultiplier}
-                    onChange={setDcMultiplier}
-                    min={guardrails.dcMultiplierMin}
-                    max={guardrails.dcMultiplierMax}
-                    step={0.1}
-                    unit="x"
-                    icon={Lightning}
-                    tooltip="Multiplier for DC (CCS/CHAdeMO) connectors"
-                  />
-                </div>
-              </div>
-
+          <div className="space-y-4 pl-7">
+            <StepperField
+              label="Base Margin"
+              value={baseMargin}
+              onChange={setBaseMargin}
+              min={guardrails.marginMin}
+              max={guardrails.marginMax}
+              tooltip={selectedDiscom ? `${selectedDiscom.shortName} allows ${guardrails.marginMin}%–${guardrails.marginMax}% margin` : undefined}
+              disabled={!selectedDiscom}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <StepperField
+                label="AC Charging"
+                value={acMultiplier}
+                onChange={setAcMultiplier}
+                min={guardrails.acMultiplierMin}
+                max={guardrails.acMultiplierMax}
+                step={0.1}
+                unit="x"
+                icon={Lightning}
+                tooltip="Multiplier for AC (Type 2) connectors"
+                disabled={!selectedDiscom}
+              />
+              <StepperField
+                label="DC Fast Charging"
+                value={dcMultiplier}
+                onChange={setDcMultiplier}
+                min={guardrails.dcMultiplierMin}
+                max={guardrails.dcMultiplierMax}
+                step={0.1}
+                unit="x"
+                icon={Lightning}
+                tooltip="Multiplier for DC (CCS/CHAdeMO) connectors"
+                disabled={!selectedDiscom}
+              />
             </div>
+          </div>
 
-            <div className="card-with-corners p-5" data-testid="section-discounts">
-              <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
-                <Tag className="w-5 h-5 text-muted-foreground" weight="duotone" />
-                Customer Discounts
-              </h3>
-              <p className="text-sm text-muted-foreground mb-5 pl-7">
-                Incentivise green energy adoption and fleet partnerships with targeted discounts
-              </p>
+        </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-7">
-                <StepperField
-                  label="RE Preference Discount"
-                  value={reDiscount}
-                  onChange={setReDiscount}
-                  min={0}
-                  max={guardrails.reDiscountMax}
-                  icon={Leaf}
-                  tooltip="Discount for customers choosing renewable energy"
-                />
-                <StepperField
-                  label="Fleet Partner Discount"
-                  value={fleetDiscount}
-                  onChange={setFleetDiscount}
-                  min={0}
-                  max={guardrails.fleetDiscountMax}
-                  icon={UsersThree}
-                  tooltip="Discount for fleet/B2B customers"
-                />
-              </div>
+        <div className="card-with-corners p-5" data-testid="section-discounts">
+          <div className="corner-accents" aria-hidden="true" />
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
+            <Tag className="w-5 h-5 text-muted-foreground" weight="duotone" />
+            Customer Discounts
+          </h3>
+          <p className="text-sm text-muted-foreground mb-5 pl-7">
+            {selectedDiscom
+              ? "Incentivise green energy adoption and fleet partnerships with targeted discounts"
+              : "Select a DISCOM above to configure customer discounts"}
+          </p>
 
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-7">
+            <StepperField
+              label="RE Preference Discount"
+              value={reDiscount}
+              onChange={setReDiscount}
+              min={0}
+              max={guardrails.reDiscountMax}
+              icon={Leaf}
+              tooltip="Discount for customers choosing renewable energy"
+              disabled={!selectedDiscom}
+            />
+            <StepperField
+              label="Fleet Partner Discount"
+              value={fleetDiscount}
+              onChange={setFleetDiscount}
+              min={0}
+              max={guardrails.fleetDiscountMax}
+              icon={UsersThree}
+              tooltip="Discount for fleet/B2B customers"
+              disabled={!selectedDiscom}
+            />
+          </div>
 
-            <div className="card-with-corners p-5" data-testid="section-csv">
-              <div className="corner-accents" aria-hidden="true" />
-              <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
-                <FileArrowUp className="w-5 h-5 text-muted-foreground" weight="duotone" />
-                Bulk Update
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4 pl-7">
-                Upload a CSV file to set custom pricing for multiple stations at once
-              </p>
-              <div className="flex items-center gap-3 pl-7">
-                <Button variant="outline" data-testid="button-download-template">
-                  <DownloadSimple className="w-4 h-4" weight="bold" />
-                  Download Template
-                </Button>
-                <Button variant="outline" data-testid="button-upload-csv">
-                  <UploadSimple className="w-4 h-4" weight="bold" />
-                  Upload CSV
-                </Button>
-              </div>
-            </div>
+        </div>
 
-            {!isValid && (
-              <div className="card-with-corners p-4 bg-red-500/10 border border-red-500/20" data-testid="validation-errors">
-                <div className="corner-accents" aria-hidden="true" />
-                <div className="flex items-start gap-3">
-                  <WarningCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" weight="fill" />
-                  <div>
-                    <h4 className="text-sm font-semibold text-red-500 mb-1">Invalid Configuration</h4>
-                    <ul className="text-sm text-muted-foreground space-y-1">
-                      {validationErrors.map((err, i) => (
-                        <li key={i}>• {err}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            )}
-          </>
-        )}
+        <div className="card-with-corners p-5" data-testid="section-csv">
+          <div className="corner-accents" aria-hidden="true" />
+          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading mb-2 flex items-center gap-2">
+            <FileArrowUp className="w-5 h-5 text-muted-foreground" weight="duotone" />
+            Bulk Update
+          </h3>
+          <p className="text-sm text-muted-foreground mb-4 pl-7">
+            Upload a CSV file to set custom pricing for multiple stations at once
+          </p>
+          <div className="flex items-center gap-3 pl-7">
+            <Button variant="outline" disabled={!selectedDiscom} data-testid="button-download-template">
+              <DownloadSimple className="w-4 h-4" weight="bold" />
+              Download Template
+            </Button>
+            <Button variant="outline" disabled={!selectedDiscom} data-testid="button-upload-csv">
+              <UploadSimple className="w-4 h-4" weight="bold" />
+              Upload CSV
+            </Button>
+          </div>
+        </div>
 
-        {!selectedDiscom && (
-          <div className="card-with-corners p-12 text-center" data-testid="empty-state">
+        {selectedDiscom && !isValid && (
+          <div className="card-with-corners p-4 bg-red-500/10 border border-red-500/20" data-testid="validation-errors">
             <div className="corner-accents" aria-hidden="true" />
-            <CurrencyInr className="w-12 h-12 text-muted-foreground opacity-30 mx-auto mb-4" weight="duotone" />
-            <h3 className="text-lg font-semibold font-heading mb-2">Select a Region to Begin</h3>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Choose a city and distribution company above to start configuring pricing. All rate parameters and guardrails are set by the selected DISCOM.
-            </p>
+            <div className="flex items-start gap-3">
+              <WarningCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" weight="fill" />
+              <div>
+                <h4 className="text-sm font-semibold text-red-500 mb-1">Invalid Configuration</h4>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  {validationErrors.map((err, i) => (
+                    <li key={i}>• {err}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         )}
 
