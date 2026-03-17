@@ -23,6 +23,8 @@ import {
   Sliders,
   Tag,
   FileArrowUp,
+  Fire,
+  Clock,
 } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { useCpoBookingsAnalytics } from "@/hooks/useApi";
@@ -479,21 +481,41 @@ export default function PricingManagement() {
           {selectedDiscom && (
             <div className="mt-5 pt-5 border-t border-border/30 pl-7">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="p-3 rounded-lg bg-muted/30">
-                  <div className="text-xs text-muted-foreground mb-1">Grid Power</div>
-                  <div className="text-lg font-bold font-display tabular-nums">₹{discomRates.grid.toFixed(2)}<span className="text-xs text-muted-foreground font-normal">/kWh</span></div>
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-slate-500/10 flex items-center justify-center">
+                    <Fire weight="duotone" className="w-4 h-4 text-slate-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-400 font-heading">Non-Renewable</p>
+                    <p className="text-base text-muted-foreground mt-0.5 font-display tabular-nums">₹{discomRates.grid.toFixed(2)}<span className="text-xs font-normal">/kWh</span></p>
+                  </div>
                 </div>
-                <div className="p-3 rounded-lg bg-eco-green-500/10 border border-eco-green-500/20">
-                  <div className="text-xs text-muted-foreground mb-1">Renewable</div>
-                  <div className="text-lg font-bold font-display tabular-nums text-eco-green-500">₹{discomRates.renewable.toFixed(2)}<span className="text-xs text-muted-foreground font-normal">/kWh</span></div>
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-eco-green-500/10 flex items-center justify-center">
+                    <Leaf weight="duotone" className="w-4 h-4 text-eco-green-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-eco-green-500 font-heading">Renewable</p>
+                    <p className="text-base text-muted-foreground mt-0.5 font-display tabular-nums">₹{discomRates.renewable.toFixed(2)}<span className="text-xs font-normal">/kWh</span></p>
+                  </div>
                 </div>
-                <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                  <div className="text-xs text-muted-foreground mb-1">Peak Surcharge</div>
-                  <div className="text-lg font-bold font-display tabular-nums text-amber-500">+₹{discomRates.peakSurcharge.toFixed(2)}<span className="text-xs text-muted-foreground font-normal">/kWh</span></div>
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center">
+                    <Lightning weight="duotone" className="w-4 h-4 text-amber-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-amber-500 font-heading">Peak Surcharge</p>
+                    <p className="text-base text-muted-foreground mt-0.5 font-display tabular-nums">+₹{discomRates.peakSurcharge.toFixed(2)}<span className="text-xs font-normal">/kWh</span></p>
+                  </div>
                 </div>
-                <div className="p-3 rounded-lg bg-muted/30">
-                  <div className="text-xs text-muted-foreground mb-1">Peak Hours</div>
-                  <div className="text-sm font-semibold font-display tabular-nums mt-1">{selectedDiscom.peakHours}</div>
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
+                    <Clock weight="duotone" className="w-4 h-4 text-cyan-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-cyan-500 font-heading">Peak Hours</p>
+                    <p className="text-base text-muted-foreground mt-0.5">{selectedDiscom.peakHours}</p>
+                  </div>
                 </div>
               </div>
             </div>
