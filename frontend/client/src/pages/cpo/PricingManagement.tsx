@@ -261,7 +261,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
         />
       </div>
       <div className="flex items-center justify-between text-xs text-muted-foreground mt-1.5">
-        <span>{fmt(min)}{unit}</span>
+        <span className="text-[14px]">{fmt(min)}{unit}</span>
         <span>DISCOM max: {fmt(max)}{unit}</span>
       </div>
     </div>
