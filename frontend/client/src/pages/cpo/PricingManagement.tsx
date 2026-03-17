@@ -592,7 +592,6 @@ export default function PricingManagement() {
                   ))}
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground/50 mt-3 font-heading">Predicted sessions/day based on historical booking patterns</p>
             </div>
           )}
         </div>
