@@ -223,8 +223,15 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 
-  *:focus-visible {
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  [role="listbox"]:focus-visible,
+  [role="dialog"]:focus-visible,
+  [role="menu"]:focus-visible,
+  [data-radix-popper-content-wrapper] *:focus-visible {
+    @apply outline-none ring-0 ring-offset-0;
   }
 
   h1,
