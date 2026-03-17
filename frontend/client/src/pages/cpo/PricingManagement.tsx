@@ -432,7 +432,7 @@ export default function PricingManagement() {
             <MapPin className="w-5 h-5 text-muted-foreground" weight="duotone" />
             Region & DISCOM
           </h3>
-          <p className="text-base text-muted-foreground mb-5 pl-7">Choose a city and distribution company to configure pricing within their rate parameters</p>
+          <p className="text-sm text-muted-foreground mb-5 pl-7">Choose a city and distribution company to configure pricing within their rate parameters</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pl-7">
             <div>
@@ -532,7 +532,7 @@ export default function PricingManagement() {
                 <Sliders className="w-5 h-5 text-muted-foreground" weight="duotone" />
                 Margins & Multipliers
               </h3>
-              <p className="text-base text-muted-foreground mb-5 pl-7">
+              <p className="text-sm text-muted-foreground mb-5 pl-7">
                 Set your margin on top of {selectedDiscom.shortName} base rates and differentiate AC vs DC pricing
               </p>
 
@@ -579,7 +579,7 @@ export default function PricingManagement() {
                 <Tag className="w-5 h-5 text-muted-foreground" weight="duotone" />
                 Customer Discounts
               </h3>
-              <p className="text-base text-muted-foreground mb-5 pl-7">
+              <p className="text-sm text-muted-foreground mb-5 pl-7">
                 Incentivise green energy adoption and fleet partnerships with targeted discounts
               </p>
 
@@ -612,7 +612,7 @@ export default function PricingManagement() {
                 <FileArrowUp className="w-5 h-5 text-muted-foreground" weight="duotone" />
                 Bulk Update
               </h3>
-              <p className="text-base text-muted-foreground mb-4 pl-7">
+              <p className="text-sm text-muted-foreground mb-4 pl-7">
                 Upload a CSV file to set custom pricing for multiple stations at once
               </p>
               <div className="flex items-center gap-3 pl-7">
