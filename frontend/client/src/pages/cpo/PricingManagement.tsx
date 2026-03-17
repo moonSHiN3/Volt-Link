@@ -487,7 +487,7 @@ export default function PricingManagement() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-400 font-heading">Non-Renewable</p>
-                    <p className="text-base text-muted-foreground mt-0.5 font-display tabular-nums">₹{discomRates.grid.toFixed(2)}<span className="text-xs font-normal">/kWh</span></p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.grid.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
@@ -496,7 +496,7 @@ export default function PricingManagement() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-eco-green-500 font-heading">Renewable</p>
-                    <p className="text-base text-muted-foreground mt-0.5 font-display tabular-nums">₹{discomRates.renewable.toFixed(2)}<span className="text-xs font-normal">/kWh</span></p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.renewable.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
@@ -505,7 +505,7 @@ export default function PricingManagement() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-amber-500 font-heading">Peak Surcharge</p>
-                    <p className="text-base text-muted-foreground mt-0.5 font-display tabular-nums">+₹{discomRates.peakSurcharge.toFixed(2)}<span className="text-xs font-normal">/kWh</span></p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">+₹{discomRates.peakSurcharge.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
