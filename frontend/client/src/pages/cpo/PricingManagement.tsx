@@ -557,27 +557,17 @@ export default function PricingManagement() {
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-amber-500" />Med</div>
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="w-2 h-2 rounded-full bg-red-500" />High</div>
                   </div>
-                  <div className="flex rounded-md border border-border/30 overflow-hidden">
+                  <div className="flex items-center gap-1" data-testid="filter-forecast-range">
                     <button
                       onClick={() => setForecastRange("7d")}
-                      className={cn(
-                        "px-2.5 py-1 text-xs font-semibold font-heading transition-colors",
-                        forecastRange === "7d"
-                          ? "bg-muted text-foreground"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
+                      className={cn("tab-button", forecastRange === "7d" && "active")}
                       data-testid="button-forecast-7d"
                     >
                       7D
                     </button>
                     <button
                       onClick={() => setForecastRange("30d")}
-                      className={cn(
-                        "px-2.5 py-1 text-xs font-semibold font-heading transition-colors border-l border-border/30",
-                        forecastRange === "30d"
-                          ? "bg-muted text-foreground"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
+                      className={cn("tab-button", forecastRange === "30d" && "active")}
                       data-testid="button-forecast-30d"
                     >
                       30D
