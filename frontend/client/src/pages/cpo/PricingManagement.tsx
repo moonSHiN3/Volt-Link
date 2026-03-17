@@ -747,12 +747,12 @@ export default function PricingManagement() {
                         <button
                           onClick={() => updatePartnerDiscount(partner.id, Math.max(0, disc - 1))}
                           disabled={disc <= 0}
-                          className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
+                          className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                           aria-label={`Decrease ${partner.name} discount`}
                         >
-                          <Minus className="w-3 h-3" weight="bold" />
+                          <Minus className="w-3.5 h-3.5" weight="bold" />
                         </button>
-                        <div className="stepper-input-wrap min-w-[56px] h-7 rounded border border-border/50 bg-background flex items-center justify-center px-1.5">
+                        <div className="stepper-input-wrap min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2">
                           <input
                             type="text"
                             value={`${disc}%`}
@@ -762,17 +762,17 @@ export default function PricingManagement() {
                             }}
                             onFocus={(e) => { e.target.value = String(disc); e.target.select(); }}
                             onBlur={(e) => { e.target.value = `${fleetPartnerDiscounts[partner.id] ?? 0}%`; }}
-                            className="stepper-value-input w-full bg-transparent text-center text-sm font-bold font-display tabular-nums outline-none border-none"
+                            className="stepper-value-input w-full bg-transparent text-center text-base font-bold font-display tabular-nums outline-none border-none"
                             data-testid={`input-partner-${partner.id}`}
                           />
                         </div>
                         <button
                           onClick={() => updatePartnerDiscount(partner.id, Math.min(guardrails.fleetDiscountMax, disc + 1))}
                           disabled={disc >= guardrails.fleetDiscountMax}
-                          className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
+                          className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                           aria-label={`Increase ${partner.name} discount`}
                         >
-                          <Plus className="w-3 h-3" weight="bold" />
+                          <Plus className="w-3.5 h-3.5" weight="bold" />
                         </button>
                       </div>
                     </div>
