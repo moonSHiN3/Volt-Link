@@ -566,7 +566,7 @@ export default function PricingManagement() {
                     <Fire weight="duotone" className="w-4 h-4 text-slate-400" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-400 font-heading">Non-Renewable</p>
+                    <p className="text-sm font-semibold text-slate-400 font-heading">Non-RE</p>
                     <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.grid.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
                   </div>
                 </div>
@@ -575,7 +575,7 @@ export default function PricingManagement() {
                     <Leaf weight="duotone" className="w-4 h-4 text-eco-green-500" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-eco-green-500 font-heading">Renewable</p>
+                    <p className="text-sm font-semibold text-eco-green-500 font-heading">RE</p>
                     <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.renewable.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
                   </div>
                 </div>
@@ -850,7 +850,7 @@ export default function PricingManagement() {
               ) : (
                 <div className="space-y-4">
                   <div className="text-xs text-muted-foreground uppercase tracking-wide font-heading">
-                    {selectedDiscom.shortName} · ₹{selectedDiscom.rates.grid.toFixed(2)}/kWh base
+                    {selectedDiscom.shortName} · ₹{selectedDiscom.rates.grid.toFixed(2)}/kWh Non-RE base
                   </div>
 
                   <div>
@@ -859,8 +859,8 @@ export default function PricingManagement() {
                       AC Charging
                     </div>
                     <div className="space-y-2">
-                      <InlinePriceRow label="Grid" oldPrice={currentPricing.acGrid} newPrice={newPricing.acGrid} />
-                      <InlinePriceRow label="Renewable" oldPrice={currentPricing.acRenewable} newPrice={newPricing.acRenewable} isGreen />
+                      <InlinePriceRow label="Non-RE" oldPrice={currentPricing.acGrid} newPrice={newPricing.acGrid} />
+                      <InlinePriceRow label="RE" oldPrice={currentPricing.acRenewable} newPrice={newPricing.acRenewable} isGreen />
                     </div>
                   </div>
 
@@ -872,8 +872,8 @@ export default function PricingManagement() {
                       DC Fast Charging
                     </div>
                     <div className="space-y-2">
-                      <InlinePriceRow label="Grid" oldPrice={currentPricing.dcGrid} newPrice={newPricing.dcGrid} />
-                      <InlinePriceRow label="Renewable" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
+                      <InlinePriceRow label="Non-RE" oldPrice={currentPricing.dcGrid} newPrice={newPricing.dcGrid} />
+                      <InlinePriceRow label="RE" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
                     </div>
                   </div>
 
@@ -956,10 +956,10 @@ export default function PricingManagement() {
               </summary>
               <div className="px-4 pb-4 space-y-4">
                 <div className="space-y-2">
-                  <InlinePriceRow label="AC Grid" oldPrice={currentPricing.acGrid} newPrice={newPricing.acGrid} />
-                  <InlinePriceRow label="AC Renewable" oldPrice={currentPricing.acRenewable} newPrice={newPricing.acRenewable} isGreen />
-                  <InlinePriceRow label="DC Grid" oldPrice={currentPricing.dcGrid} newPrice={newPricing.dcGrid} />
-                  <InlinePriceRow label="DC Renewable" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
+                  <InlinePriceRow label="AC Non-RE" oldPrice={currentPricing.acGrid} newPrice={newPricing.acGrid} />
+                  <InlinePriceRow label="AC RE" oldPrice={currentPricing.acRenewable} newPrice={newPricing.acRenewable} isGreen />
+                  <InlinePriceRow label="DC Non-RE" oldPrice={currentPricing.dcGrid} newPrice={newPricing.dcGrid} />
+                  <InlinePriceRow label="DC RE" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
                 </div>
                 <div className="space-y-2">
                   <Button variant="outline" className="w-full" onClick={() => handleSave(false)} disabled={!isValid || isSaving} data-testid="button-save-draft-mobile">
