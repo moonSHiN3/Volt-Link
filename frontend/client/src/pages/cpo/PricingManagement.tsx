@@ -434,7 +434,7 @@ export default function PricingManagement() {
           </h3>
           <p className="text-sm text-muted-foreground mb-5 pl-7">Choose a city and distribution company to configure pricing within their rate parameters</p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pl-7">
             <div>
               <label className="text-xs text-muted-foreground uppercase tracking-wide font-heading mb-2 flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5" weight="duotone" />
@@ -477,7 +477,7 @@ export default function PricingManagement() {
           </div>
 
           {selectedDiscom && (
-            <div className="mt-5 pt-5 border-t border-border/30">
+            <div className="mt-5 pt-5 border-t border-border/30 pl-7">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div className="p-3 rounded-lg bg-muted/30">
                   <div className="text-xs text-muted-foreground mb-1">Grid Power</div>
@@ -500,7 +500,7 @@ export default function PricingManagement() {
           )}
 
           {demandForecast.length > 0 && selectedDiscom && (
-            <div className="mt-5 pt-5 border-t border-border/30">
+            <div className="mt-5 pt-5 border-t border-border/30 pl-7">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase tracking-wide font-heading">
                   <CalendarBlank className="w-3.5 h-3.5" weight="duotone" />
@@ -536,7 +536,7 @@ export default function PricingManagement() {
                 Set your margin on top of {selectedDiscom.shortName} base rates and differentiate AC vs DC pricing
               </p>
 
-              <div className="space-y-4">
+              <div className="space-y-4 pl-7">
                 <StepperField
                   label="Base Margin"
                   value={baseMargin}
@@ -583,7 +583,7 @@ export default function PricingManagement() {
                 Incentivise green energy adoption and fleet partnerships with targeted discounts
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-7">
                 <StepperField
                   label="RE Preference Discount"
                   value={reDiscount}
@@ -615,7 +615,7 @@ export default function PricingManagement() {
               <p className="text-sm text-muted-foreground mb-4 pl-7">
                 Upload a CSV file to set custom pricing for multiple stations at once
               </p>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 pl-7">
                 <Button variant="outline" data-testid="button-download-template">
                   <DownloadSimple className="w-4 h-4" weight="bold" />
                   Download Template
