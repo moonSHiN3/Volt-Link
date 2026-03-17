@@ -76,7 +76,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Alert Management (`/alerts`)**: System alerts with filtering and status management.
 - **App Settings (`/settings`)**: Configuration options for the application.
 - **CPO Tenant**: Dedicated pages for CPO operations — Station Status dashboard, Station Management, three Insights pages (Performance, Revenue & Cost, Bookings), and Pricing Management.
-- **CPO Pricing Management (`/pricing`)**: 4-step wizard (Region → Margins → Discounts → Review) with sticky live pricing sidebar on desktop. Sidebar collapses to `<details>` on mobile. Stepper shows icons (Phosphor duotone) for inactive/active steps, checkmarks for completed steps. Only backward navigation allowed — future steps are disabled. All pricing config is local (CITY_DISCOMS map, no backend API).
+- **CPO Pricing Management (`/pricing`)**: Single-page inline editor (no wizard/stepper). Sections: Region & DISCOM (with inline 7-day demand forecast bar chart), Margins & Multipliers (with inline resulting rates preview), Customer Discounts (with inline discount impact cards), Bulk Update (CSV), and Summary (final pricing + Save Draft / Apply Pricing buttons). All pricing config is local (CITY_DISCOMS map, no backend API). Max width `max-w-4xl`.
 - **Fleet Logs (`/fleet/logs`)**: Tracking AI recommendation outcomes with detailed logs, filters, and export options.
 
 ### Design System
