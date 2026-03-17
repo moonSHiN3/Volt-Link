@@ -602,57 +602,53 @@ export default function PricingManagement() {
         </p>
       </div>
 
-      <div className="flex items-center gap-1 mb-8" data-testid="wizard-stepper" role="navigation" aria-label="Pricing configuration steps">
+      <div className="flex items-center justify-center mb-8" data-testid="wizard-stepper" role="navigation" aria-label="Pricing configuration steps">
         {WIZARD_STEPS.map((ws, idx) => {
-          const StepIcon = ws.icon;
           const isActive = currentStep === ws.id;
           const isComplete = stepComplete(ws.id);
           const isClickable = ws.id < currentStep;
-          const isFuture = ws.id > currentStep;
 
           return (
-            <div key={ws.id} className="flex items-center gap-1 flex-1">
+            <div key={ws.id} className="flex items-center">
               <button
                 onClick={() => goToStep(ws.id)}
                 disabled={!isClickable && !isActive}
                 aria-label={`Step ${ws.id}: ${ws.label}`}
                 aria-current={isActive ? "step" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 px-4 py-3 rounded-lg border transition-all w-full",
-                  isActive
-                    ? "border-eco-green-500/50 bg-neutral-teal-900/80 text-foreground"
-                    : isComplete
-                      ? "border-eco-green-500/25 bg-eco-green-500/5 text-foreground cursor-pointer hover:bg-eco-green-500/10"
-                      : "border-border/20 bg-muted/10 text-muted-foreground opacity-50 cursor-not-allowed"
+                  "flex items-center gap-2.5 transition-all group",
+                  isClickable ? "cursor-pointer" : !isActive ? "cursor-default" : "cursor-default"
                 )}
                 data-testid={`step-${ws.id}`}
               >
                 <div className={cn(
-                  "w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0",
+                  "w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold font-display transition-colors",
                   isActive
                     ? "bg-eco-green-500 text-neutral-teal-950"
                     : isComplete
-                      ? "bg-eco-green-500/20 text-eco-green-500"
-                      : "bg-muted/30 text-muted-foreground"
+                      ? "bg-eco-green-500 text-neutral-teal-950"
+                      : "bg-neutral-teal-800 text-neutral-teal-400"
                 )}>
                   {isComplete
                     ? <Check className="w-3.5 h-3.5" weight="bold" />
-                    : <StepIcon className="w-3.5 h-3.5" weight="duotone" />
+                    : ws.id
                   }
                 </div>
-                <div className="text-left min-w-0 hidden md:block">
-                  <div className={cn(
-                    "text-xs font-semibold truncate",
-                    isActive ? "text-foreground" : isComplete ? "text-eco-green-400" : "text-muted-foreground"
-                  )}>
-                    {ws.label}
-                  </div>
-                </div>
+                <span className={cn(
+                  "text-sm font-medium whitespace-nowrap hidden md:inline transition-colors",
+                  isActive
+                    ? "text-foreground"
+                    : isComplete
+                      ? "text-foreground group-hover:text-eco-green-400"
+                      : "text-neutral-teal-500"
+                )}>
+                  {ws.label}
+                </span>
               </button>
               {idx < WIZARD_STEPS.length - 1 && (
                 <div className={cn(
-                  "hidden md:block w-6 h-px flex-shrink-0",
-                  isComplete ? "bg-eco-green-500/40" : "bg-border/20"
+                  "w-12 lg:w-20 h-px mx-4 flex-shrink-0",
+                  isComplete ? "bg-eco-green-500/50" : "bg-neutral-teal-800"
                 )} />
               )}
             </div>
