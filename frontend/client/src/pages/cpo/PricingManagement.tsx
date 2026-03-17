@@ -576,10 +576,11 @@ export default function PricingManagement() {
                 </div>
               </div>
               <div className={cn(
+                "h-[120px]",
                 forecastRange === "30d" && "overflow-x-auto pb-2 -mx-1 px-1"
               )} style={forecastRange === "30d" ? { scrollbarWidth: "thin", scrollbarColor: "hsl(var(--border) / 0.3) transparent" } : undefined}>
                 <div className={cn(
-                  "flex",
+                  "flex h-full",
                   forecastRange === "7d" ? "gap-2" : "gap-1.5"
                 )} style={forecastRange === "30d" ? { minWidth: `${30 * 44}px` } : undefined}>
                   {activeForecast.map((f: any, i: number) => (
