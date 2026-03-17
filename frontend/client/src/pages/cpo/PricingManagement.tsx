@@ -215,8 +215,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
     <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          {Icon && <Icon className="w-4 h-4 text-muted-foreground" weight="duotone" />}
-          <span className="text-sm font-semibold">{label}</span>
+          <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">{label}</span>
           {tooltip && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -436,8 +435,7 @@ export default function PricingManagement() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pl-7">
             <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-wide font-heading mb-2 flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5" weight="duotone" />
+              <label className="text-sm font-semibold text-muted-foreground tracking-[0.02em] mb-2 block">
                 City
               </label>
               <Select value={selectedCity} onValueChange={handleCityChange}>
@@ -454,8 +452,7 @@ export default function PricingManagement() {
               </Select>
             </div>
             <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-wide font-heading mb-2 flex items-center gap-2">
-                <Buildings className="w-3.5 h-3.5" weight="duotone" />
+              <label className="text-sm font-semibold text-muted-foreground tracking-[0.02em] mb-2 block">
                 Distribution Company
               </label>
               <Select value={selectedDiscomId} onValueChange={handleDiscomChange} disabled={!selectedCity}>
