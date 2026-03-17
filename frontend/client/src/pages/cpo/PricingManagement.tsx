@@ -851,8 +851,7 @@ export default function PricingManagement() {
                   </div>
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
-                      <Lightning className="w-3.5 h-3.5" weight="duotone" />
+                    <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       AC Charging
                     </div>
                     <div className="space-y-2">
@@ -861,11 +860,10 @@ export default function PricingManagement() {
                     </div>
                   </div>
 
-                  <div className="border-t border-border/30" />
+                  <div className="border-t border-[#243038]" />
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
-                      <Lightning className="w-3.5 h-3.5" weight="duotone" />
+                    <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       DC Fast Charging
                     </div>
                     <div className="space-y-2">
@@ -874,11 +872,10 @@ export default function PricingManagement() {
                     </div>
                   </div>
 
-                  <div className="border-t border-border/30" />
+                  <div className="border-t border-[#243038]" />
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
-                      <UsersThree className="w-3.5 h-3.5" weight="duotone" />
+                    <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       Active Discounts
                     </div>
                     <div className="space-y-2">
@@ -891,11 +888,10 @@ export default function PricingManagement() {
                     </div>
                   </div>
 
-                  <div className="border-t border-border/30" />
+                  <div className="border-t border-[#243038]" />
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
-                      <Sliders className="w-3.5 h-3.5" weight="duotone" />
+                    <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
                       Configuration
                     </div>
                     <div className="space-y-2">
@@ -918,7 +914,7 @@ export default function PricingManagement() {
                     </div>
                   </div>
 
-                  <div className="border-t border-border/30 pt-4 space-y-2">
+                  <div className="border-t border-[#243038] pt-4 space-y-2">
                     <Button variant="outline" className="w-full" onClick={() => handleSave(false)} disabled={!isValid || isSaving} data-testid="button-save-draft">
                       <FloppyDisk className="w-4 h-4" weight="bold" />
                       Save Draft
