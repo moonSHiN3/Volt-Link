@@ -3,18 +3,17 @@ export function calculateNewPricing(config: {
   baseMargin: number;
   acMultiplier: number;
   dcMultiplier: number;
-  reDiscount: number;
   fleetDiscount: number;
 }) {
-  const { discomRates, baseMargin, acMultiplier, dcMultiplier, reDiscount } = config;
+  const { discomRates, baseMargin, acMultiplier, dcMultiplier } = config;
 
   const gridWithMargin = discomRates.grid * (1 + baseMargin / 100);
   const renewableWithMargin = discomRates.renewable * (1 + baseMargin / 100);
 
   const acGrid = gridWithMargin * acMultiplier;
-  const acRenewable = renewableWithMargin * acMultiplier * (1 - reDiscount / 100);
+  const acRenewable = renewableWithMargin * acMultiplier;
   const dcGrid = gridWithMargin * dcMultiplier;
-  const dcRenewable = renewableWithMargin * dcMultiplier * (1 - reDiscount / 100);
+  const dcRenewable = renewableWithMargin * dcMultiplier;
 
   return {
     acGrid: Number(acGrid.toFixed(2)),

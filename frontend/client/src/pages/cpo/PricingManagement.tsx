@@ -51,7 +51,6 @@ interface DiscomProfile {
     acMultiplierMax: number;
     dcMultiplierMin: number;
     dcMultiplierMax: number;
-    reDiscountMax: number;
     fleetDiscountMax: number;
   };
 }
@@ -68,7 +67,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "BESCOM",
       rates: { grid: 6.50, renewable: 5.20, peakSurcharge: 2.00 },
       peakHours: "18:00 – 22:00",
-      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
     {
       id: "HESCOM",
@@ -76,7 +75,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "HESCOM",
       rates: { grid: 5.80, renewable: 4.60, peakSurcharge: 1.80 },
       peakHours: "17:00 – 21:00",
-      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, reDiscountMax: 18, fleetDiscountMax: 22 },
+      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
   ],
   Delhi: [
@@ -86,7 +85,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "BSES Yamuna",
       rates: { grid: 7.20, renewable: 5.80, peakSurcharge: 2.50 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
-      guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.9, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, reDiscountMax: 22, fleetDiscountMax: 28 },
+      guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.9, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, fleetDiscountMax: 28 },
     },
     {
       id: "BSES-R",
@@ -94,7 +93,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "BSES Rajdhani",
       rates: { grid: 7.00, renewable: 5.60, peakSurcharge: 2.30 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
-      guardrails: { marginMin: 20, marginMax: 52, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+      guardrails: { marginMin: 20, marginMax: 52, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
     {
       id: "TPDDL",
@@ -102,7 +101,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "TPDDL",
       rates: { grid: 6.80, renewable: 5.40, peakSurcharge: 2.10 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
-      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
   ],
   Mumbai: [
@@ -112,7 +111,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "MSEDCL",
       rates: { grid: 7.50, renewable: 6.00, peakSurcharge: 2.50 },
       peakHours: "18:00 – 22:00",
-      guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.85, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, reDiscountMax: 22, fleetDiscountMax: 28 },
+      guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.85, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, fleetDiscountMax: 28 },
     },
     {
       id: "BEST",
@@ -120,7 +119,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "BEST",
       rates: { grid: 7.10, renewable: 5.70, peakSurcharge: 2.20 },
       peakHours: "18:00 – 22:00",
-      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
   ],
   Chennai: [
@@ -130,7 +129,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "TANGEDCO",
       rates: { grid: 6.00, renewable: 4.80, peakSurcharge: 1.80 },
       peakHours: "18:00 – 22:00",
-      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, reDiscountMax: 18, fleetDiscountMax: 22 },
+      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
   ],
   Hyderabad: [
@@ -140,7 +139,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "TSSPDCL",
       rates: { grid: 6.20, renewable: 4.90, peakSurcharge: 1.90 },
       peakHours: "18:00 – 22:00",
-      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, reDiscountMax: 18, fleetDiscountMax: 22 },
+      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
   ],
   Pune: [
@@ -150,7 +149,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "MSEDCL Pune",
       rates: { grid: 7.00, renewable: 5.60, peakSurcharge: 2.20 },
       peakHours: "18:00 – 22:00",
-      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
   ],
   Kolkata: [
@@ -160,7 +159,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "WBSEDCL",
       rates: { grid: 6.40, renewable: 4.90, peakSurcharge: 1.90 },
       peakHours: "17:00 – 21:00",
-      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, reDiscountMax: 16, fleetDiscountMax: 20 },
+      guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 20 },
     },
   ],
   Noida: [
@@ -170,7 +169,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "PVVNL",
       rates: { grid: 6.60, renewable: 5.10, peakSurcharge: 2.00 },
       peakHours: "17:00 – 22:00",
-      guardrails: { marginMin: 20, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 18, fleetDiscountMax: 22 },
+      guardrails: { marginMin: 20, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 22 },
     },
   ],
   Gurgaon: [
@@ -180,7 +179,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       shortName: "DHBVN",
       rates: { grid: 7.10, renewable: 5.50, peakSurcharge: 2.30 },
       peakHours: "14:00 – 17:00, 19:00 – 22:00",
-      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25 },
+      guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
   ],
 };
@@ -387,7 +386,6 @@ export default function PricingManagement() {
   const [baseMargin, setBaseMargin] = useState(35);
   const [acMultiplier, setAcMultiplier] = useState(1.0);
   const [dcMultiplier, setDcMultiplier] = useState(1.5);
-  const [reDiscount, setReDiscount] = useState(10);
   const [fleetPartnerDiscounts, setFleetPartnerDiscounts] = useState<Record<string, number>>(
     () => Object.fromEntries(FLEET_PARTNERS.map((p) => [p.id, 13]))
   );
@@ -415,7 +413,6 @@ export default function PricingManagement() {
       setBaseMargin(Math.round((g.marginMin + g.marginMax) / 2));
       setAcMultiplier(Number(((g.acMultiplierMin + g.acMultiplierMax) / 2).toFixed(1)));
       setDcMultiplier(Number(((g.dcMultiplierMin + g.dcMultiplierMax) / 2).toFixed(1)));
-      setReDiscount(Math.round(g.reDiscountMax / 2));
       const baseFleet = Math.round(g.fleetDiscountMax / 2);
       setFleetPartnerDiscounts(
         Object.fromEntries(FLEET_PARTNERS.map((p, i) => [p.id, Math.max(5, baseFleet - i * 2)]))
@@ -426,7 +423,7 @@ export default function PricingManagement() {
   const discomRates = selectedDiscom?.rates ?? { grid: 0, renewable: 0, peakSurcharge: 0 };
   const guardrails = selectedDiscom?.guardrails ?? {
     marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5,
-    dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, reDiscountMax: 20, fleetDiscountMax: 25,
+    dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25,
   };
 
   const currentPricing = useMemo(() => {
@@ -441,8 +438,8 @@ export default function PricingManagement() {
   }, [selectedDiscom]);
 
   const newPricing = useMemo(() => {
-    return calculateNewPricing({ discomRates, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount });
-  }, [discomRates, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetDiscount]);
+    return calculateNewPricing({ discomRates, baseMargin, acMultiplier, dcMultiplier, fleetDiscount });
+  }, [discomRates, baseMargin, acMultiplier, dcMultiplier, fleetDiscount]);
 
   const validationErrors = useMemo(() => {
     if (!selectedDiscom) return [];
@@ -454,11 +451,10 @@ export default function PricingManagement() {
     if (acMultiplier > g.acMultiplierMax) errors.push(`AC multiplier cannot exceed ${g.acMultiplierMax}x`);
     if (dcMultiplier < g.dcMultiplierMin) errors.push(`DC multiplier must be at least ${g.dcMultiplierMin}x`);
     if (dcMultiplier > g.dcMultiplierMax) errors.push(`DC multiplier cannot exceed ${g.dcMultiplierMax}x`);
-    if (reDiscount > g.reDiscountMax) errors.push(`RE discount cannot exceed ${g.reDiscountMax}%`);
     const overLimitPartners = FLEET_PARTNERS.filter((p) => (fleetPartnerDiscounts[p.id] ?? 0) > g.fleetDiscountMax);
     if (overLimitPartners.length > 0) errors.push(`Fleet partner discount cannot exceed ${g.fleetDiscountMax}%`);
     return errors;
-  }, [selectedDiscom, guardrails, baseMargin, acMultiplier, dcMultiplier, reDiscount, fleetPartnerDiscounts]);
+  }, [selectedDiscom, guardrails, baseMargin, acMultiplier, dcMultiplier, fleetPartnerDiscounts]);
 
   const isValid = validationErrors.length === 0;
 
@@ -722,21 +718,11 @@ export default function PricingManagement() {
           </h3>
           <p className="text-sm text-muted-foreground mb-5 pl-7">
             {selectedDiscom
-              ? "Incentivise green energy adoption and fleet partnerships with targeted discounts"
-              : "Select a DISCOM above to configure customer discounts"}
+              ? "Configure targeted discounts for fleet partners"
+              : "Select a DISCOM above to configure fleet discounts"}
           </p>
 
-          <div className="space-y-4 pl-7">
-            <StepperField
-              label="RE Preference Discount"
-              value={reDiscount}
-              onChange={setReDiscount}
-              min={0}
-              max={guardrails.reDiscountMax}
-              icon={Leaf}
-              tooltip="Discount for customers choosing renewable energy"
-              disabled={!selectedDiscom}
-            />
+          <div className="pl-7">
             <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", !selectedDiscom && "opacity-50 pointer-events-none")}>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
@@ -905,10 +891,6 @@ export default function PricingManagement() {
                       Active Discounts
                     </div>
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between p-2.5 rounded-md bg-muted/20">
-                        <span className="text-xs text-muted-foreground">RE Preference</span>
-                        <span className="text-sm font-bold font-display tabular-nums text-eco-green-500">{reDiscount}% off</span>
-                      </div>
                       {FLEET_PARTNERS.map((p) => (
                         <div key={p.id} className="flex items-center justify-between p-2.5 rounded-md bg-muted/20">
                           <span className="text-xs text-muted-foreground truncate mr-2">{p.name}</span>
