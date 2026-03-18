@@ -674,8 +674,8 @@
     border-radius: 9999px;
     background: linear-gradient(
       to right,
-      #04eaaa 0%,
-      #04eaaa var(--slider-fill, 0%),
+      #207071 0%,
+      #207071 var(--slider-fill, 0%),
       hsl(var(--muted) / 0.4) var(--slider-fill, 0%),
       hsl(var(--muted) / 0.4) 100%
     );
@@ -719,7 +719,7 @@
   .stepper-range-slider::-moz-range-progress {
     height: 8px;
     border-radius: 9999px;
-    background: #04eaaa;
+    background: #207071;
   }
 
   .tab-button svg {
