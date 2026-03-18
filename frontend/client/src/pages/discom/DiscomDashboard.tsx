@@ -129,57 +129,53 @@ export default function DiscomDashboard() {
       </div>
 
       <div className="status-cards-grid" data-testid="section-metric-cards">
-        <div className="card-with-corners p-5" data-testid="card-total-capacity">
-          <div className="corner-accents" aria-hidden="true" />
-          <div className="flex items-center justify-between mb-3">
-            <span className="status-label">Total Capacity</span>
-            <div className="status-icon-minimal variant-success">
+        <div className="status-card-gradient variant-success" data-testid="card-total-capacity">
+          <div className="flex items-center justify-between">
+            <div className="status-label">Total Capacity</div>
+            <div className="status-icon-minimal">
               <Lightning className="w-5 h-5" weight="duotone" />
             </div>
           </div>
-          <p className="status-value">{totalCapacity} <span className="text-base text-muted-foreground font-heading font-normal">MW</span></p>
+          <div className="status-value">{totalCapacity} <span className="text-base text-muted-foreground font-heading font-normal">MW</span></div>
           <p className="text-sm text-eco-green-500 mt-1 flex items-center gap-1">
             <TrendUp className="w-3.5 h-3.5" weight="bold" />
             +2.4% vs last hour
           </p>
         </div>
 
-        <div className="card-with-corners p-5" data-testid="card-current-load">
-          <div className="corner-accents" aria-hidden="true" />
-          <div className="flex items-center justify-between mb-3">
-            <span className="status-label">Current Load</span>
-            <div className="status-icon-minimal variant-warning">
+        <div className="status-card-gradient variant-warning" data-testid="card-current-load">
+          <div className="flex items-center justify-between">
+            <div className="status-label">Current Load</div>
+            <div className="status-icon-minimal">
               <TrendUp className="w-5 h-5" weight="duotone" />
             </div>
           </div>
-          <p className="status-value">{currentLoad} <span className="text-base text-muted-foreground font-heading font-normal">MW</span></p>
+          <div className="status-value">{currentLoad} <span className="text-base text-muted-foreground font-heading font-normal">MW</span></div>
           <p className="text-sm text-muted-foreground mt-1">{loadPercent}% of capacity</p>
         </div>
 
-        <div className="card-with-corners p-5" data-testid="card-active-assets">
-          <div className="corner-accents" aria-hidden="true" />
-          <div className="flex items-center justify-between mb-3">
-            <span className="status-label">Active Assets</span>
-            <div className="status-icon-minimal variant-success">
+        <div className="status-card-gradient variant-success" data-testid="card-active-assets">
+          <div className="flex items-center justify-between">
+            <div className="status-label">Active Assets</div>
+            <div className="status-icon-minimal">
               <CheckCircle className="w-5 h-5" weight="duotone" />
             </div>
           </div>
-          <p className="status-value">{activeAssets}</p>
+          <div className="status-value">{activeAssets}</div>
           <p className="text-sm text-eco-green-500 mt-1 flex items-center gap-1">
             <TrendUp className="w-3.5 h-3.5" weight="bold" />
             100% operational
           </p>
         </div>
 
-        <div className="card-with-corners p-5" data-testid="card-carbon-offset">
-          <div className="corner-accents" aria-hidden="true" />
-          <div className="flex items-center justify-between mb-3">
-            <span className="status-label">Carbon Offset</span>
-            <div className="status-icon-minimal variant-success">
+        <div className="status-card-gradient variant-success" data-testid="card-carbon-offset">
+          <div className="flex items-center justify-between">
+            <div className="status-label">Carbon Offset</div>
+            <div className="status-icon-minimal">
               <Leaf className="w-5 h-5" weight="duotone" />
             </div>
           </div>
-          <p className="status-value">{carbonOffset} <span className="text-base text-muted-foreground font-heading font-normal">Tons</span></p>
+          <div className="status-value">{carbonOffset} <span className="text-base text-muted-foreground font-heading font-normal">Tons</span></div>
           <p className="text-sm text-eco-green-500 mt-1 flex items-center gap-1">
             <TrendUp className="w-3.5 h-3.5" weight="bold" />
             +1.2 Tons today
