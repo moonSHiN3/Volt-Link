@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { useDiscomDashboard, useDiscomConsumption, useDiscomRevenue, useEnergySources } from "@/hooks/useApi";
 import { BarChart, LineChart } from "@tremor/react";
@@ -10,13 +10,94 @@ import {
   CheckCircle,
   Leaf,
   CalendarBlank,
-  Clock,
   CaretDown,
   TrendUp,
+  SolarPanel,
+  BatteryCharging,
+  Wind,
+  Gauge,
+  MapPin,
 } from "@phosphor-icons/react";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
+import L from "leaflet";
 
 const TOTAL_ASSETS = 4;
+
+type AssetStatus = "OFFLINE" | "LOW WIND" | "CHARGING" | "DISCHARGING" | "ACTIVE";
+
+interface DERAsset {
+  id: string;
+  name: string;
+  code: string;
+  status: AssetStatus;
+  capacityMW: number;
+  currentOutputMW: number;
+  type: "solar" | "battery" | "fleet-hub" | "wind";
+  lat: number;
+  lng: number;
+}
+
+const STATUS_PRIORITY: Record<AssetStatus, number> = {
+  "OFFLINE": 0,
+  "LOW WIND": 1,
+  "CHARGING": 2,
+  "DISCHARGING": 3,
+  "ACTIVE": 4,
+};
+
+const ASSETS: DERAsset[] = [
+  { id: "DER-001", name: "Solar Farm Alpha", code: "DER-001", status: "ACTIVE", capacityMW: 2.5, currentOutputMW: 2.1, type: "solar", lat: 28.6139, lng: 77.2090 },
+  { id: "DER-002", name: "Grid Storage B1", code: "DER-002", status: "CHARGING", capacityMW: 5, currentOutputMW: -1.2, type: "battery", lat: 28.5355, lng: 77.3910 },
+  { id: "DER-003", name: "Zypp Fleet Hub", code: "DER-003", status: "DISCHARGING", capacityMW: 1.2, currentOutputMW: 0.8, type: "fleet-hub", lat: 28.4595, lng: 77.0266 },
+  { id: "DER-004", name: "Wind Turbine X", code: "DER-004", status: "LOW WIND", capacityMW: 1.8, currentOutputMW: 0.4, type: "wind", lat: 28.7041, lng: 77.1025 },
+];
+
+function statusColor(status: AssetStatus) {
+  switch (status) {
+    case "ACTIVE": return "bg-eco-green-500/10 text-eco-green-500 border-eco-green-500/25";
+    case "CHARGING": return "bg-eco-blue-500/10 text-eco-blue-500 border-eco-blue-500/25";
+    case "DISCHARGING": return "bg-amber-500/10 text-amber-500 border-amber-500/25";
+    case "LOW WIND": return "bg-red-500/10 text-red-500 border-red-500/25";
+    case "OFFLINE": return "bg-neutral-teal-400/10 text-neutral-teal-400 border-neutral-teal-400/25";
+    default: return "bg-slate-500/10 text-slate-400 border-slate-500/25";
+  }
+}
+
+function outputColor(output: number) {
+  if (output < 0) return "text-eco-blue-500";
+  if (output === 0) return "text-neutral-teal-400";
+  return "text-eco-green-500";
+}
+
+function AssetIcon({ type }: { type: DERAsset["type"] }) {
+  switch (type) {
+    case "solar": return <SolarPanel className="w-5 h-5" weight="duotone" />;
+    case "battery": return <BatteryCharging className="w-5 h-5" weight="duotone" />;
+    case "fleet-hub": return <Lightning className="w-5 h-5" weight="duotone" />;
+    case "wind": return <Wind className="w-5 h-5" weight="duotone" />;
+  }
+}
+
+function assetIconBg(type: DERAsset["type"]) {
+  switch (type) {
+    case "solar": return "bg-amber-500/15 text-amber-500";
+    case "battery": return "bg-eco-blue-500/15 text-eco-blue-500";
+    case "fleet-hub": return "bg-eco-green-500/15 text-eco-green-500";
+    case "wind": return "bg-cyan-500/15 text-cyan-500";
+  }
+}
+
+function markerColor(type: DERAsset["type"]) {
+  switch (type) {
+    case "solar": return "#f59e0b";
+    case "battery": return "#10a6de";
+    case "fleet-hub": return "#04eaaa";
+    case "wind": return "#06b6d4";
+  }
+}
 
 function useGridFrequency() {
   const [freq, setFreq] = useState(49.938);
@@ -29,24 +110,170 @@ function useGridFrequency() {
   return freq;
 }
 
-function useLiveTime() {
-  const [time, setTime] = useState(new Date());
+type TabId = "map" | "assets" | "analytics";
+
+function DERMapView() {
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
+
   useEffect(() => {
-    const interval = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(interval);
+    if (!mapContainer.current || map.current) return;
+
+    map.current = L.map(mapContainer.current, {
+      center: [28.58, 77.20],
+      zoom: 10,
+      zoomControl: false,
+      attributionControl: false,
+    });
+
+    L.tileLayer(
+      "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&scale=2",
+      { maxZoom: 19, detectRetina: true }
+    ).addTo(map.current);
+
+    ASSETS.forEach(asset => {
+      const color = markerColor(asset.type);
+      const icon = L.divIcon({
+        className: "der-map-marker",
+        html: `<div style="
+          width: 32px; height: 32px; border-radius: 50%;
+          background: ${color}20; border: 2px solid ${color};
+          display: flex; align-items: center; justify-content: center;
+          box-shadow: 0 0 12px ${color}40;
+        "><div style="width: 10px; height: 10px; border-radius: 50%; background: ${color};"></div></div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+      });
+
+      const marker = L.marker([asset.lat, asset.lng], { icon }).addTo(map.current!);
+      marker.bindTooltip(
+        `<div style="font-family: Montserrat, sans-serif; font-size: 13px; padding: 4px 2px;">
+          <strong>${asset.name}</strong><br/>
+          <span style="color: #7A8D9A;">ID: ${asset.code} · ${asset.capacityMW} MW</span><br/>
+          <span style="color: ${color}; font-weight: 600;">${asset.status}</span>
+        </div>`,
+        { direction: "top", offset: [0, -20], className: "der-tooltip" }
+      );
+      markersRef.current.push(marker);
+    });
+
+    const bounds = L.latLngBounds(ASSETS.map(a => [a.lat, a.lng]));
+    map.current.fitBounds(bounds, { padding: [50, 50] });
+
+    return () => {
+      markersRef.current.forEach(m => m.remove());
+      markersRef.current = [];
+      map.current?.remove();
+      map.current = null;
+    };
   }, []);
-  return time;
+
+  const legendItems = [
+    { label: "Solar Generation", color: markerColor("solar") },
+    { label: "Wind Power", color: markerColor("wind") },
+    { label: "Battery Storage", color: markerColor("battery") },
+    { label: "EV Fleet Hubs", color: markerColor("fleet-hub") },
+  ];
+
+  return (
+    <div className="card-with-corners p-6" data-testid="section-map-view">
+      <div className="corner-accents" aria-hidden="true" />
+      <div className="mb-4">
+        <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Geospatial Asset Distribution</h3>
+        <p className="text-sm text-muted-foreground mt-2">Real-time location and status of all connected DERs.</p>
+      </div>
+      <div className="relative rounded-lg overflow-hidden" style={{ height: 420 }}>
+        <div ref={mapContainer} className="w-full h-full" />
+        <div className="absolute bottom-4 right-4 z-[500] rounded-lg border border-border bg-card/90 backdrop-blur-md px-4 py-3">
+          <div className="text-xs font-heading font-semibold text-muted-foreground uppercase tracking-wider mb-2">Asset Types</div>
+          <div className="space-y-1.5">
+            {legendItems.map(item => (
+              <div key={item.label} className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: item.color }} />
+                <span className="text-xs font-heading text-foreground">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConnectedAssetsList() {
+  const sorted = useMemo(() => {
+    return [...ASSETS].sort((a, b) => STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status]);
+  }, []);
+
+  const displayAssets = sorted.slice(0, 4);
+
+  return (
+    <div data-testid="section-asset-list">
+      <div className="flex items-center justify-between gap-4 flex-wrap mb-4">
+        <h2 className="text-xl font-bold flex items-baseline gap-2 font-heading">
+          Connected Assets
+          <span className="text-sm text-muted-foreground font-heading font-normal">
+            ({ASSETS.length})
+          </span>
+        </h2>
+        <Link href="/discom/assets">
+          <Button variant="outline" className="rounded-md gap-2" data-testid="button-all-assets">
+            <Gauge className="w-4 h-4" weight="duotone" />
+            All Assets
+            <ArrowRight className="w-4 h-4" />
+          </Button>
+        </Link>
+      </div>
+
+      <div className="card-with-corners p-6">
+        <div className="corner-accents" aria-hidden="true" />
+        <div className="space-y-3">
+          {displayAssets.map(asset => (
+            <div
+              key={asset.id}
+              className="flex items-center justify-between gap-4 px-4 py-3 rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
+              data-testid={`asset-row-${asset.id}`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", assetIconBg(asset.type))}>
+                  <AssetIcon type={asset.type} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold font-heading text-foreground truncate">{asset.name}</div>
+                  <div className="text-xs text-muted-foreground font-heading">
+                    ID: {asset.code} · {asset.capacityMW} MW
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-4 shrink-0">
+                <div className="text-right">
+                  <div className="text-xs text-muted-foreground font-heading uppercase tracking-wider">Output</div>
+                  <div className={cn("text-sm font-bold font-display tabular-nums", outputColor(asset.currentOutputMW))}>
+                    {asset.currentOutputMW > 0 ? "" : ""}{asset.currentOutputMW} MW
+                  </div>
+                </div>
+                <span className={cn("text-xs font-heading font-semibold px-2.5 py-1 rounded-full border", statusColor(asset.status))}>
+                  {asset.status}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function DiscomDashboard() {
   usePageEnter();
+  const [activeTab, setActiveTab] = useState<TabId>("map");
   const [sourceId, setSourceId] = useState<string>("all");
   const [showSourceMenu, setShowSourceMenu] = useState(false);
   const [startDate, setStartDate] = useState<string>(format(subDays(new Date(), 7), 'yyyy-MM-dd'));
   const [endDate, setEndDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
 
   const gridFreq = useGridFrequency();
-  const liveTime = useLiveTime();
 
   const filters = {
     source_id: sourceId !== "all" ? sourceId : undefined,
@@ -96,6 +323,12 @@ export default function DiscomDashboard() {
   const currentLoad = 8.55;
   const activeAssets = TOTAL_ASSETS;
   const carbonOffset = 12.4;
+
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "map", label: "Map View" },
+    { id: "assets", label: "Asset List" },
+    { id: "analytics", label: "Analytics" },
+  ];
 
   return (
     <div className="page-container space-y-6">
@@ -155,113 +388,134 @@ export default function DiscomDashboard() {
         />
       </div>
 
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="relative">
+      <div className="tab-group" data-testid="tab-group-dashboard">
+        {tabs.map(tab => (
           <button
-            className="flex items-center justify-between gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30 text-sm font-heading min-w-[160px]"
-            onClick={() => setShowSourceMenu(v => !v)}
-            data-testid="button-filter-source"
+            key={tab.id}
+            className={cn("tab-button", activeTab === tab.id && "active")}
+            onClick={() => setActiveTab(tab.id)}
+            data-testid={`tab-${tab.id}`}
           >
-            <span className="truncate">
-              {sourceId === 'all' ? 'All Sources' : (sources?.find(s => s.id === sourceId)?.name || sourceId)}
-            </span>
-            <CaretDown className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
+            {tab.label}
           </button>
-          {showSourceMenu && (
-            <>
-              <div className="fixed inset-0 z-[999]" onClick={() => setShowSourceMenu(false)} />
-              <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
-                <div className="card-with-corners p-2">
-                  <div className="corner-accents" />
-                  <button
-                    className={cn('action-menu-item', sourceId === 'all' && 'bg-white/10')}
-                    onClick={() => { setSourceId('all'); setShowSourceMenu(false); }}
-                    data-testid="option-source-all"
-                  >
-                    All Sources
-                  </button>
-                  {sources?.map(s => (
-                    <button
-                      key={s.id}
-                      className={cn('action-menu-item', sourceId === s.id && 'bg-white/10')}
-                      onClick={() => { setSourceId(s.id); setShowSourceMenu(false); }}
-                      data-testid={`option-source-${s.id}`}
-                    >
-                      {s.name}
-                    </button>
-                  ))}
-                </div>
+        ))}
+      </div>
+
+      {activeTab === "map" && <DERMapView />}
+
+      {activeTab === "assets" && <ConnectedAssetsList />}
+
+      {activeTab === "analytics" && (
+        <div className="space-y-6">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="relative">
+              <button
+                className="flex items-center justify-between gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30 text-sm font-heading min-w-[160px]"
+                onClick={() => setShowSourceMenu(v => !v)}
+                data-testid="button-filter-source"
+              >
+                <span className="truncate">
+                  {sourceId === 'all' ? 'All Sources' : (sources?.find(s => s.id === sourceId)?.name || sourceId)}
+                </span>
+                <CaretDown className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
+              </button>
+              {showSourceMenu && (
+                <>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setShowSourceMenu(false)} />
+                  <div className="absolute top-full left-0 right-0 mt-2 z-[1000]">
+                    <div className="card-with-corners p-2">
+                      <div className="corner-accents" />
+                      <button
+                        className={cn('action-menu-item', sourceId === 'all' && 'bg-white/10')}
+                        onClick={() => { setSourceId('all'); setShowSourceMenu(false); }}
+                        data-testid="option-source-all"
+                      >
+                        All Sources
+                      </button>
+                      {sources?.map(s => (
+                        <button
+                          key={s.id}
+                          className={cn('action-menu-item', sourceId === s.id && 'bg-white/10')}
+                          onClick={() => { setSourceId(s.id); setShowSourceMenu(false); }}
+                          data-testid={`option-source-${s.id}`}
+                        >
+                          {s.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+              <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
+              <input
+                type="date"
+                value={startDate}
+                onChange={e => { if (e.target.value) setStartDate(e.target.value); }}
+                className="bg-transparent text-sm font-heading tabular-nums text-foreground outline-none border-none"
+                data-testid="input-start-date"
+              />
+            </div>
+
+            <span className="text-muted-foreground text-sm">to</span>
+
+            <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+              <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
+              <input
+                type="date"
+                value={endDate}
+                onChange={e => { if (e.target.value) setEndDate(e.target.value); }}
+                className="bg-transparent text-sm font-heading tabular-nums text-foreground outline-none border-none"
+                data-testid="input-end-date"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="card-with-corners p-6">
+              <div className="corner-accents" aria-hidden="true" />
+              <div className="mb-4">
+                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Historical Consumption</h3>
+                <p className="text-sm text-muted-foreground mt-2">Net consumption trends across CPOs</p>
               </div>
-            </>
-          )}
-        </div>
+              <div className="h-[300px]">
+                <BarChart
+                  data={consumptionChartData}
+                  index="date"
+                  categories={cpoKeys}
+                  colors={tremorColors.slice(0, cpoKeys.length)}
+                  stack={true}
+                  showLegend={true}
+                  className="h-full"
+                  customTooltip={createChartTooltip((v) => `${v.toFixed(0)} kWh`, tremorColors.slice(0, cpoKeys.length))}
+                />
+              </div>
+            </div>
 
-        <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
-          <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
-          <input
-            type="date"
-            value={startDate}
-            onChange={e => { if (e.target.value) setStartDate(e.target.value); }}
-            className="bg-transparent text-sm font-heading tabular-nums text-foreground outline-none border-none"
-            data-testid="input-start-date"
-          />
-        </div>
-
-        <span className="text-muted-foreground text-sm">to</span>
-
-        <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
-          <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
-          <input
-            type="date"
-            value={endDate}
-            onChange={e => { if (e.target.value) setEndDate(e.target.value); }}
-            className="bg-transparent text-sm font-heading tabular-nums text-foreground outline-none border-none"
-            data-testid="input-end-date"
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="card-with-corners p-6">
-          <div className="corner-accents" aria-hidden="true" />
-          <div className="mb-4">
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Historical Consumption</h3>
-            <p className="text-sm text-muted-foreground mt-2">Net consumption trends across CPOs</p>
-          </div>
-          <div className="h-[300px]">
-            <BarChart
-              data={consumptionChartData}
-              index="date"
-              categories={cpoKeys}
-              colors={tremorColors.slice(0, cpoKeys.length)}
-              stack={true}
-              showLegend={true}
-              className="h-full"
-              customTooltip={createChartTooltip((v) => `${v.toFixed(0)} kWh`, tremorColors.slice(0, cpoKeys.length))}
-            />
+            <div className="card-with-corners p-6">
+              <div className="corner-accents" aria-hidden="true" />
+              <div className="mb-4">
+                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Overview</h3>
+                <p className="text-sm text-muted-foreground mt-2">Projected revenue from EV charging loads</p>
+              </div>
+              <div className="h-[300px]">
+                <LineChart
+                  data={revenueChartData}
+                  index="date"
+                  categories={revCpoKeys}
+                  colors={tremorColors.slice(0, revCpoKeys.length)}
+                  showLegend={true}
+                  valueFormatter={(v) => `₹${v.toFixed(2)}`}
+                  className="h-full"
+                  customTooltip={createChartTooltip((v) => `₹${v.toFixed(2)}`, tremorColors.slice(0, revCpoKeys.length))}
+                />
+              </div>
+            </div>
           </div>
         </div>
-
-        <div className="card-with-corners p-6">
-          <div className="corner-accents" aria-hidden="true" />
-          <div className="mb-4">
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Revenue Overview</h3>
-            <p className="text-sm text-muted-foreground mt-2">Projected revenue from EV charging loads</p>
-          </div>
-          <div className="h-[300px]">
-            <LineChart
-              data={revenueChartData}
-              index="date"
-              categories={revCpoKeys}
-              colors={tremorColors.slice(0, revCpoKeys.length)}
-              showLegend={true}
-              valueFormatter={(v) => `₹${v.toFixed(2)}`}
-              className="h-full"
-              customTooltip={createChartTooltip((v) => `₹${v.toFixed(2)}`, tremorColors.slice(0, revCpoKeys.length))}
-            />
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
