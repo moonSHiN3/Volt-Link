@@ -362,7 +362,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
 
       {mode === "auto" && (
         <div className="mt-3 p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 flex items-center gap-2">
-          <Info className="w-3.5 h-3.5 text-eco-blue-500 flex-shrink-0" weight="duotone" />
+          <Info className="w-4 h-4 text-muted-foreground flex-shrink-0" weight="duotone" />
           <span className="text-muted-foreground font-heading text-[14px]">AI Optimization Active — setpoint managed automatically</span>
         </div>
       )}

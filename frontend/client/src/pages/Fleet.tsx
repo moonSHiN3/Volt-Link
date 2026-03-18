@@ -217,55 +217,21 @@ export function VehicleCardItem({ vehicle, onClick }: { vehicle: Vehicle; onClic
           <span className="card-meta-label">Driver</span>
           <span className="card-meta-value">{driver?.name || "Unassigned"}</span>
         </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="card-meta-row cursor-default">
-              <span className="card-meta-icon">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: serviceInfo.color || "currentColor" }}
-                />
-              </span>
-              <span className="card-meta-label">Service</span>
-              <span
-                className="card-meta-value"
-                style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
-              >
-                {serviceInfo.label}
-              </span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="voltlink-data-tooltip min-w-[220px] !p-0 !rounded-sm">
-            <div className="px-3 pt-2.5 pb-2.5">
-              <span className="vdt-emphasis text-sm font-bold font-heading" style={{ color: serviceInfo.color }}>{serviceInfo.description}</span>
-              <div className="vdt-divider pt-2.5 mt-2.5">
-                {serviceInfo.status === "up-to-date" ? (
-                  <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
-                    <span className="vdt-muted text-sm pr-6">Last Serviced</span>
-                    <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceDate}</span>
-                    <span className="vdt-muted text-sm pr-6">Service Done</span>
-                    <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.lastServiceItem}</span>
-                  </div>
-                ) : (
-                  <div className="grid gap-y-1.5" style={{ gridTemplateColumns: "auto 1fr" }}>
-                    <span className="vdt-muted text-sm pr-6">Due Date</span>
-                    <span className="vdt-value text-sm font-semibold font-heading">{serviceInfo.dueDate}</span>
-                    <span className="vdt-muted text-sm pr-6 self-start">Service Required</span>
-                    <div className="flex flex-col gap-0.5">
-                      {serviceInfo.servicesRequired.map((svc, i) => (
-                        <span key={i} className="vdt-value text-sm font-semibold font-heading">{svc}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="vdt-divider pt-2 mt-2 flex items-center gap-1.5">
-                <PhSparkle weight="duotone" className="w-3.5 h-3.5 text-eco-green-500 shrink-0" />
-                <span className="text-sm text-eco-green-500/80 font-semibold tracking-wide">Recommended by Smart AI Engine</span>
-              </div>
-            </div>
-          </TooltipContent>
-        </Tooltip>
+        <div className="card-meta-row">
+          <span className="card-meta-icon">
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: serviceInfo.color || "currentColor" }}
+            />
+          </span>
+          <span className="card-meta-label">Service</span>
+          <span
+            className="card-meta-value"
+            style={serviceInfo.color ? { color: serviceInfo.color } : undefined}
+          >
+            {serviceInfo.label}
+          </span>
+        </div>
       </div>
     </Card>
   );
