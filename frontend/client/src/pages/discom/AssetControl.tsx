@@ -95,16 +95,29 @@ function statusColor(status: AssetStatus) {
   }
 }
 
+function assetIconVariant(type: DERAsset["type"]): string {
+  switch (type) {
+    case "solar":
+      return "variant-warning";
+    case "battery":
+      return "variant-neutral";
+    case "fleet-hub":
+      return "variant-success";
+    case "wind":
+      return "variant-neutral";
+  }
+}
+
 function AssetIcon({ type }: { type: DERAsset["type"] }) {
   switch (type) {
     case "solar":
-      return <SolarPanel className="w-5 h-5 text-amber-500" weight="duotone" />;
+      return <SolarPanel className="w-5 h-5" weight="duotone" />;
     case "battery":
-      return <BatteryCharging className="w-5 h-5 text-eco-blue-500" weight="duotone" />;
+      return <BatteryCharging className="w-5 h-5" weight="duotone" />;
     case "fleet-hub":
-      return <Lightning className="w-5 h-5 text-eco-green-500" weight="duotone" />;
+      return <Lightning className="w-5 h-5" weight="duotone" />;
     case "wind":
-      return <Wind className="w-5 h-5 text-cyan-500" weight="duotone" />;
+      return <Wind className="w-5 h-5" weight="duotone" />;
   }
 }
 
@@ -118,8 +131,10 @@ function AssetCard({ asset }: { asset: DERAsset }) {
 
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 flex items-center justify-center">
-            <AssetIcon type={asset.type} />
+          <div className={assetIconVariant(asset.type)}>
+            <div className="status-icon-minimal">
+              <AssetIcon type={asset.type} />
+            </div>
           </div>
           <div>
             <h3 className="text-sm font-semibold font-heading text-foreground">{asset.name}</h3>
