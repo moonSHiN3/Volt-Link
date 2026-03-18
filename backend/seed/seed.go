@@ -335,7 +335,7 @@ func seedVehicles(db *gorm.DB) {
 
 	vehicles := []models.Vehicle{
 		// Bangalore vehicles (12 with drivers, 3 in maintenance without drivers)
-		{FleetID: "FLEET001", LicensePlate: "KA04MS2045", Make: "Tata", Model: "Nexon EV Max", BatteryCapacityKwh: 75.0, EfficiencyKmPerKwh: 4.8, CurrentSoc: 17, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver4, Latitude: 12.9716, Longitude: 77.5946, City: "Bangalore", Zone: "Indiranagar HQ", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute)), LastServiceDate: timePtr(now.AddDate(0, -2, -15)), NextServiceDue: timePtr(now.AddDate(0, 3, 15))},
+		{FleetID: "FLEET001", LicensePlate: "KA04MS2045", Make: "Tata", Model: "Nexon EV Max", BatteryCapacityKwh: 75.0, EfficiencyKmPerKwh: 4.8, CurrentSoc: 23, Status: "active", IsAvailable: true, Type: "long-range", DriverID: &driver4, Latitude: 12.9716, Longitude: 77.5946, City: "Bangalore", Zone: "Indiranagar HQ", LastLocationUpdate: timePtr(now.Add(-45 * time.Minute)), LastServiceDate: timePtr(now.AddDate(0, -2, -15)), NextServiceDue: timePtr(now.AddDate(0, 3, 15))},
 		{FleetID: "FLEET001", LicensePlate: "KA03DL1523", Make: "MG", Model: "ZS EV", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 8.4, CurrentSoc: 15, Status: "active", IsAvailable: true, Type: "compact", DriverID: &driver6, Latitude: 12.9352, Longitude: 77.6245, City: "Bangalore", Zone: "Koramangala South", LastLocationUpdate: timePtr(now.Add(-4 * time.Hour))},
 		{FleetID: "FLEET001", LicensePlate: "KA01HS2992", Make: "Tata", Model: "Tigor EV", BatteryCapacityKwh: 30.2, EfficiencyKmPerKwh: 7.8, CurrentSoc: 18, Status: "active", IsAvailable: true, Type: "standard", DriverID: &driver7, Latitude: 12.9100, Longitude: 77.6400, City: "Bangalore", Zone: "HSR Sector 2", LastLocationUpdate: timePtr(now.Add(-1 * time.Hour))},
 		{FleetID: "FLEET001", LicensePlate: "KA02BT4789", Make: "Hyundai", Model: "Kona Electric", BatteryCapacityKwh: 45.0, EfficiencyKmPerKwh: 6.5, CurrentSoc: 32, Status: "active", IsAvailable: true, Type: "pro", DriverID: &driver8, Latitude: 12.9000, Longitude: 77.6000, City: "Bangalore", Zone: "BTM Layout", LastLocationUpdate: timePtr(now.Add(-3 * time.Hour))},
@@ -1274,7 +1274,7 @@ func seedCPOConsumption(db *gorm.DB) {
 func seedAlerts(db *gorm.DB) {
 	now := time.Now()
 	alerts := []models.Alert{
-		{ID: "ALT001", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle KA04MS2045 battery at 12% - immediate charging recommended", VehicleID: "VH001", Timestamp: now, IsRead: false},
+		{ID: "ALT001", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle KA04MS2045 battery at 21% - immediate charging recommended", VehicleID: "VH001", Timestamp: now, IsRead: false},
 		{ID: "ALT002", FleetID: "FLEET001", Type: "critical", Title: "Critical Battery Level", Message: "Vehicle KA03DL1523 battery at 15% - immediate charging required", VehicleID: "VH002", Timestamp: now, IsRead: false},
 		{ID: "ALT003", FleetID: "FLEET001", Type: "warning", Title: "Peak Pricing Alert", Message: "Grid pricing entering peak window - consider delaying non-urgent charging", Timestamp: now.Add(-30 * time.Minute), IsRead: false},
 		{ID: "ALT004", FleetID: "FLEET001", Type: "info", Title: "Cost Optimization", Message: "Off-peak window starting in 2 hours - 3 vehicles queued for optimal charging", Timestamp: now.Add(-60 * time.Minute), IsRead: true},
