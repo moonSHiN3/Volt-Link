@@ -242,7 +242,7 @@ export default {
         heading: ["Montserrat", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
         sans: ["Montserrat", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
         display: ["Address Sans Pro", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        mono: ["Kode Mono", "SF Mono", "Consolas", "monospace"],
+        mono: ["SF Mono", "Consolas", "monospace"],
       },
       backgroundImage: {
         "gradient-primary": "linear-gradient(-136.286deg, #04eaaa 0%, #10a6de 100%)",

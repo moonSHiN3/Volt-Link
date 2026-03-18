@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "HzQDf6STia2eq4h1wlMvX"
+uri = "file://VOLTLINK_DESIGN_SYSTEM.md"
+type = "text"
+title = "VoltLink Design System v1.0"

@@ -84,7 +84,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Color Palette**: EcoGreen (#04eaaa), EcoBlue (#10a6de), EcoTeal (#207071).
 - **Brand Gradient**: `linear-gradient(-136.286deg, #04eaaa, #10a6de)`.
 - **Neutral-Teal Scale** (dark mode grays): Manual desaturated scale from #040C10 (950) to #F2F5F7 (50), hue locked at 200° with progressive desaturation (60%→6%). Key stops: 950=#040C10 (bg), 900=#152128 (subtle border), 800=#243038 (border), 700=#344149 (hover), 400=#7A8D9A (muted-fg), 50=#F2F5F7 (fg). Surface intermediates: card=#0A1419, popover=#0F1C23, accent=#243038.
-- **Fonts**: Montserrat (headings, body), Address Sans Pro (numerics, overlines, captions), Kode Mono (monospace).
+- **Fonts**: Montserrat (headings, body), Address Sans Pro (numerics, overlines, captions).
 - **Typography**: Defined type scales for headings and body text, with specific usage for numeric and informational elements.
 - **Theming**: Dark-only mode. No light mode toggle.
 - **Visual Effects**: Glassmorphism with `backdrop-blur`, consistent border radius tiers.
