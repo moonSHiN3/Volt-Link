@@ -129,10 +129,10 @@ function SoCProgressBar({ soc }: { soc: number }) {
   const textColor = soc < 20 ? "text-red-500" : soc < 50 ? "text-amber-500" : "text-eco-green-500";
 
   return (
-    <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
-      <div className="flex items-center justify-between mb-1.5">
-        <span className="status-label">State of Charge</span>
-        <span className={cn("text-lg font-bold font-display tabular-nums", textColor)}>{soc}%</span>
+    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+      <div className="flex items-center justify-between mb-[4px]">
+        <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">State of Charge</span>
+        <span className={cn("text-base font-bold font-display tabular-nums", textColor)}>{soc}%</span>
       </div>
       <div className="w-full h-2 rounded-full bg-neutral-teal-800 overflow-hidden">
         <div
