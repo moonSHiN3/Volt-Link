@@ -316,7 +316,7 @@ function ConnectedAssetsList() {
     <div data-testid="section-asset-list">
       <div className="flex items-center justify-between gap-4 flex-wrap mb-4">
         <h2 className="text-xl font-bold flex items-baseline gap-2 font-heading">
-          Connected Assets
+          Assets Requiring Attention
           <span className="text-sm text-muted-foreground font-heading font-normal">
             ({ASSETS.length})
           </span>
