@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
+import gsap from "gsap";
 import {
   SolarPanel,
   BatteryCharging,
@@ -125,8 +126,91 @@ function AssetIcon({ type }: { type: DERAsset["type"] }) {
 }
 
 function SoCProgressBar({ soc }: { soc: number }) {
-  const barColor = soc < 20 ? "bg-red-500" : soc < 50 ? "bg-amber-500" : "bg-eco-green-500";
+  const barRef = useRef<HTMLDivElement>(null);
+  const shimmerRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const waveContainerRef = useRef<HTMLDivElement>(null);
+
   const textColor = soc < 20 ? "text-red-500" : soc < 50 ? "text-amber-500" : "text-eco-green-500";
+  const barGradient =
+    soc < 20
+      ? "linear-gradient(90deg, #b91c1c, #ef4444)"
+      : soc < 50
+        ? "linear-gradient(90deg, #b45309, #f59e0b)"
+        : undefined;
+
+  useEffect(() => {
+    const bar = barRef.current;
+    const shimmer = shimmerRef.current;
+    const glow = glowRef.current;
+    const waveContainer = waveContainerRef.current;
+
+    if (!bar) return;
+
+    gsap.fromTo(
+      bar,
+      { scaleX: 0 },
+      { scaleX: 1, duration: 1.2, ease: "power3.out", transformOrigin: "left center" },
+    );
+
+    const shimmerDuration = 1.2;
+    const shimmerPause = 1.6;
+
+    if (soc < 100 && shimmer) {
+      gsap.set(shimmer, { left: "-40%" });
+      gsap.to(shimmer, {
+        left: "140%",
+        duration: shimmerDuration,
+        delay: 1,
+        repeat: -1,
+        repeatDelay: shimmerPause,
+        ease: "power2.inOut",
+      });
+    }
+
+    if (soc < 100 && glow) {
+      gsap.fromTo(
+        glow,
+        { opacity: 0.4 },
+        { opacity: 1, duration: 1.2, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 0.5 },
+      );
+    }
+
+    if (soc < 100 && waveContainer) {
+      gsap.set(waveContainer, { left: "-40%", opacity: 0 });
+      gsap.to(waveContainer, {
+        left: "140%",
+        duration: shimmerDuration,
+        delay: 1,
+        repeat: -1,
+        repeatDelay: shimmerPause,
+        ease: "power2.inOut",
+      });
+      gsap.fromTo(
+        waveContainer,
+        { opacity: 0 },
+        {
+          keyframes: [
+            { opacity: 0, duration: 0 },
+            { opacity: 0.52, duration: shimmerDuration * 0.1 },
+            { opacity: 0.52, duration: shimmerDuration * 0.75 },
+            { opacity: 0, duration: shimmerDuration * 0.15 },
+          ],
+          delay: 1,
+          repeat: -1,
+          repeatDelay: shimmerPause,
+          ease: "none",
+        },
+      );
+    }
+
+    return () => {
+      gsap.killTweensOf(bar);
+      if (shimmer) gsap.killTweensOf(shimmer);
+      if (glow) gsap.killTweensOf(glow);
+      if (waveContainer) gsap.killTweensOf(waveContainer);
+    };
+  }, [soc]);
 
   return (
     <div className="pt-3 pb-4 px-4 rounded-lg bg-muted/20 border border-border/30">
@@ -134,11 +218,47 @@ function SoCProgressBar({ soc }: { soc: number }) {
         <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">State of Charge</span>
         <span className={cn("text-base font-bold font-display tabular-nums", textColor)}>{soc}%</span>
       </div>
-      <div className="w-full h-2 rounded-full bg-neutral-teal-800 overflow-hidden">
+      <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+        {soc < 100 && (
+          <div
+            ref={glowRef}
+            className={`absolute top-0 left-0 h-full rounded-full blur-sm ${barGradient ? '' : 'bg-gradient-primary'}`}
+            style={{ width: `${soc}%`, opacity: 0.4, ...(barGradient ? { background: barGradient } : {}) }}
+          />
+        )}
         <div
-          className={cn("h-full rounded-full transition-all", barColor)}
-          style={{ width: `${soc}%` }}
-        />
+          ref={barRef}
+          className={`absolute top-0 left-0 h-full rounded-full overflow-hidden ${barGradient ? '' : 'bg-gradient-primary'}`}
+          style={{ width: `${soc}%`, ...(barGradient ? { background: barGradient } : {}) }}
+        >
+          {soc < 100 && (
+            <div
+              ref={shimmerRef}
+              className="absolute top-0 h-full w-[40%]"
+              style={{
+                background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent)",
+                left: "-40%",
+              }}
+            />
+          )}
+          {soc < 100 && (
+            <div
+              ref={waveContainerRef}
+              className="absolute top-0 h-full pointer-events-none"
+              style={{ width: "40%", left: "-40%", opacity: 0 }}
+            >
+              <svg width="100%" height="100%" viewBox="0 0 80 8" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M0,4 Q5,0 10,4 Q15,8 20,4 Q25,0 30,4 Q35,8 40,4 Q45,0 50,4 Q55,8 60,4 Q65,0 70,4 Q75,8 80,4"
+                  fill="none"
+                  stroke="rgba(255, 255, 255, 1)"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
