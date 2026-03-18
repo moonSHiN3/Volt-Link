@@ -274,7 +274,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
   const effectiveSetpoint = mode === "emergency" || isOff ? 0 : setpoint;
 
   return (
-    <div className={cn("card-with-corners p-5 transition-opacity", (mode === "emergency" || isOff) && "opacity-75")} data-testid={`card-asset-${asset.id}`}>
+    <div className={cn("card-with-corners p-5 transition-opacity", mode === "emergency" && "opacity-75")} data-testid={`card-asset-${asset.id}`}>
       <div className="corner-accents" aria-hidden="true" />
 
       <div>
@@ -286,15 +286,15 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
               </div>
             </div>
             <div>
-              <h3 className={cn("text-sm font-semibold", isOff && "text-neutral-teal-700")}>{asset.name}</h3>
-              <p className={cn("text-sm mt-0.5", isOff ? "text-neutral-teal-700" : "text-neutral-teal-300")}>{asset.code}</p>
+              <h3 className={cn("text-sm font-semibold", isOff && "text-neutral-teal-400")}>{asset.name}</h3>
+              <p className={cn("text-sm mt-0.5", isOff ? "text-neutral-teal-400" : "text-neutral-teal-300")}>{asset.code}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <span className={cn(
               "px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] border",
               isOff
-                ? "bg-neutral-teal-800/50 text-neutral-teal-700 border-neutral-teal-800"
+                ? "bg-neutral-teal-800/50 text-neutral-teal-400 border-neutral-teal-800"
                 : mode === "emergency"
                   ? "bg-red-500/10 text-red-500 border-red-500/25"
                   : statusColor(asset.status)
@@ -314,24 +314,24 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
             <p className="status-label mb-1">Capacity</p>
-            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : "text-foreground")}>{asset.capacityMW} <span className={cn("text-xs font-heading font-normal", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>MW</span></p>
+            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{asset.capacityMW} <span className={cn("text-xs font-heading font-normal", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>MW</span></p>
           </div>
           <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
             <p className="status-label mb-1">Current Output</p>
-            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : mode === "emergency" ? "text-red-500" : asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
-              {isOff ? "0.0" : mode === "emergency" ? "0.0" : asset.currentOutputMW} <span className={cn("text-xs font-heading font-normal", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>MW</span>
+            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : mode === "emergency" ? "text-red-500" : asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
+              {isOff ? "0.0" : mode === "emergency" ? "0.0" : asset.currentOutputMW} <span className={cn("text-xs font-heading font-normal", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>MW</span>
             </p>
           </div>
           <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
             <p className="status-label mb-1">Efficiency</p>
-            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : "text-foreground")}>{isOff ? "—" : mode === "emergency" ? "—" : `${asset.efficiency}%`}</p>
+            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? "—" : mode === "emergency" ? "—" : `${asset.efficiency}%`}</p>
           </div>
         </div>
 
         <div className={cn("p-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : isSliderDisabled ? "bg-muted/10" : "bg-muted/20")}>
           <div className="flex items-center justify-between mb-[4px]">
-            <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>Output Setpoint</span>
-            <span className={cn("text-base font-bold font-display tabular-nums", isOff && "text-neutral-teal-700")}>{effectiveSetpoint}%</span>
+            <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Output Setpoint</span>
+            <span className={cn("text-base font-bold font-display tabular-nums", isOff && "text-neutral-teal-400")}>{effectiveSetpoint}%</span>
           </div>
           <input
             type="range"
@@ -344,7 +344,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
             disabled={isSliderDisabled || isOff}
             data-testid={`slider-setpoint-${asset.id}`}
           />
-          <div className={cn("flex items-center justify-between text-xs mt-[12px]", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>
+          <div className={cn("flex items-center justify-between text-xs mt-[12px]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>
             <span className="text-[14px] font-medium">0% (Curtail)</span>
             <span className="text-[14px] font-medium">100% (Max)</span>
           </div>
@@ -357,12 +357,12 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         ) : (
           <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
             <div className="flex items-center justify-between mb-[4px]">
-              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>State of Charge</span>
-              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : "text-foreground")}>{effectiveSetpoint}%</span>
+              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>State of Charge</span>
+              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{effectiveSetpoint}%</span>
             </div>
             <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
               <div
-                className={cn("absolute top-0 left-0 h-full rounded-full", isOff ? "bg-neutral-teal-800" : "bg-muted-foreground/30")}
+                className={cn("absolute top-0 left-0 h-full rounded-full", isOff ? "bg-neutral-teal-700" : "bg-muted-foreground/30")}
                 style={{ width: `${effectiveSetpoint}%` }}
               />
             </div>
