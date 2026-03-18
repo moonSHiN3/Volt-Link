@@ -1,0 +1,75 @@
+# VoltLink Design System v1.0
+
+> Comprehensive design tokens, component patterns, and visual guidelines for the VoltLink platform.
+> Use this document as the single source of truth to replicate the VoltLink visual identity across any project (web, mobile, companion apps).
+
+---
+
+## 1. Brand Identity
+
+**Platform**: VoltLink — Grid-Aware EV Charging Intelligence
+**Design Philosophy**: Swedish Minimalism — clean, functional, confidence-inspiring. Dark-only UI with subtle glassmorphism, restrained gradients, and purposeful motion.
+**Theme Mode**: Dark only. No light mode toggle.
+
+---
+
+## 2. Color System
+
+### 2.1 Brand Colors
+
+| Name       | Hex       | Usage                                      |
+|------------|-----------|---------------------------------------------|
+| EcoGreen   | `#04eaaa` | Primary brand color, success states, CTAs    |
+| EcoBlue    | `#10a6de` | Secondary brand color, info states, accents  |
+| EcoTeal    | `#207071` | Tertiary, muted accents, chart fills         |
+
+### 2.2 Brand Color Scales
+
+**EcoGreen (emerald)**
+| Stop | Hex       |
+|------|-----------|
+| 50   | `#e6fff8` |
+| 100  | `#b3ffec` |
+| 200  | `#80ffe0` |
+| 300  | `#4dffd4` |
+| 400  | `#1affc8` |
+| 500  | `#04eaaa` |
+| 600  | `#03bb88` |
+| 700  | `#028c66` |
+| 800  | `#025d44` |
+| 900  | `#014433` |
+| 950  | `#002e22` |
+
+**EcoBlue (cyan)**
+| Stop | Hex       |
+|------|-----------|
+| 50   | `#e6f7fd` |
+| 100  | `#b3e8fa` |
+| 200  | `#80d9f7` |
+| 300  | `#4dcaf4` |
+| 400  | `#1abaf1` |
+| 500  | `#10a6de` |
+| 600  | `#0d85b2` |
+| 700  | `#0a6486` |
+| 800  | `#074359` |
+| 900  | `#053244` |
+| 950  | `#03212d` |
+
+**EcoTeal (teal)**
+| Stop | Hex       |
+|------|-----------|
+| 50   | `#e8f4f4` |
+| 100  | `#bfe0e0` |
+| 200  | `#96cccd` |
+| 300  | `#6db8b9` |
+| 400  | `#44a4a6` |
+| 500  | `#207071` |
+| 600  | `#1a5a5b` |
+| 700  | `#144345` |
+| 800  | `#0d2d2e` |
+| 900  | `#0a2223` |
+| 950  | `#071617` |
+
+### 2.3 Neutral-Teal Scale (UI Grays)
+
+Desaturated blue-gray scale (hue locked at ~200 degrees). These replace standard grays throughout the UI.
