@@ -86,7 +86,7 @@ function statusColor(status: AssetStatus) {
     case "CHARGING":
       return "bg-eco-blue-500/10 text-eco-blue-500 border-eco-blue-500/25";
     case "DISCHARGING":
-      return "bg-eco-blue-500/10 text-eco-blue-500 border-eco-blue-500/25";
+      return "bg-amber-500/10 text-amber-500 border-amber-500/25";
     case "LOW WIND":
       return "bg-red-500/10 text-red-500 border-red-500/25";
     default:
