@@ -341,9 +341,22 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         </div>
       </div>
 
-      {asset.soc !== undefined && (
+      {asset.soc !== undefined ? (
         <div className="mt-3">
           <SoCProgressBar soc={mode === "emergency" ? 0 : asset.soc} />
+        </div>
+      ) : (
+        <div className="mt-3 pt-3 pb-4 px-4 rounded-lg bg-muted/20 border border-border/30">
+          <div className="flex items-center justify-between mb-[4px]">
+            <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">Efficiency</span>
+            <span className="text-base font-bold font-display tabular-nums text-foreground">{mode === "emergency" ? "0" : asset.efficiency}%</span>
+          </div>
+          <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+            <div
+              className="absolute top-0 left-0 h-full rounded-full bg-muted-foreground/30"
+              style={{ width: `${mode === "emergency" ? 0 : asset.efficiency}%` }}
+            />
+          </div>
         </div>
       )}
 
