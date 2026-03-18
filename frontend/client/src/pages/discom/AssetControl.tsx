@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
+import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import {
   SolarPanel,
   BatteryCharging,
@@ -144,20 +145,12 @@ function AssetCard({ asset }: { asset: DERAsset }) {
           <span className={cn("px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] border", statusColor(asset.status))}>
             {asset.status}
           </span>
-          <button
-            onClick={() => setEnabled(!enabled)}
-            className={cn(
-              "relative w-10 h-[22px] rounded-full transition-colors",
-              enabled ? "bg-eco-green-500" : "bg-neutral-teal-700"
-            )}
+          <ToggleSwitch
+            enabled={enabled}
+            onChange={setEnabled}
             data-testid={`toggle-asset-${asset.id}`}
             aria-label={`Toggle ${asset.name}`}
-          >
-            <span className={cn(
-              "absolute top-[3px] w-4 h-4 rounded-full bg-white transition-transform",
-              enabled ? "left-[22px]" : "left-[3px]"
-            )} />
-          </button>
+          />
         </div>
       </div>
 
