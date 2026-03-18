@@ -179,7 +179,7 @@ function AssetCard({ asset }: { asset: DERAsset }) {
       </div>
 
       <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-[4px]">
           <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">Output Setpoint</span>
           <span className="text-base font-bold font-display tabular-nums">{setpoint}%</span>
         </div>
