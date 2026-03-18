@@ -140,7 +140,7 @@ function AssetCard({ asset }: { asset: DERAsset }) {
             <p className="text-sm text-neutral-teal-300 mt-0.5">{asset.code}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <span className={cn("px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] border", statusColor(asset.status))}>
             {asset.status}
           </span>
