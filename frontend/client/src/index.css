@@ -654,9 +654,21 @@
     padding: 0.375rem;
   }
 
+  .stepper-value-input {
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: none !important;
+    --tw-ring-offset-shadow: none !important;
+    background: transparent !important;
+  }
+
   .stepper-value-input:focus,
   .stepper-value-input:focus-visible {
     outline: none !important;
+    border: none !important;
     --tw-ring-shadow: none !important;
     --tw-ring-offset-shadow: none !important;
     box-shadow: none !important;
