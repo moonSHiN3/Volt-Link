@@ -164,18 +164,18 @@ function AssetCard({ asset }: { asset: DERAsset }) {
 
       <div className="grid grid-cols-3 gap-2 mb-4">
         <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-heading mb-1">Capacity</p>
-          <p className="text-sm font-bold font-display tabular-nums text-foreground">{asset.capacityMW} <span className="text-xs text-muted-foreground font-heading">MW</span></p>
+          <p className="status-label mb-1">Capacity</p>
+          <p className="text-lg font-bold font-display tabular-nums text-foreground">{asset.capacityMW} <span className="text-xs text-muted-foreground font-heading font-normal">MW</span></p>
         </div>
         <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-heading mb-1">Current Output</p>
-          <p className={cn("text-sm font-bold font-display tabular-nums", asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
-            {asset.currentOutputMW} <span className="text-xs text-muted-foreground font-heading">MW</span>
+          <p className="status-label mb-1">Current Output</p>
+          <p className={cn("text-lg font-bold font-display tabular-nums", asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
+            {asset.currentOutputMW} <span className="text-xs text-muted-foreground font-heading font-normal">MW</span>
           </p>
         </div>
         <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-heading mb-1">Efficiency</p>
-          <p className="text-sm font-bold font-display tabular-nums text-foreground">{asset.efficiency}%</p>
+          <p className="status-label mb-1">Efficiency</p>
+          <p className="text-lg font-bold font-display tabular-nums text-foreground">{asset.efficiency}%</p>
         </div>
       </div>
 
