@@ -672,7 +672,13 @@
     appearance: none;
     height: 8px;
     border-radius: 9999px;
-    background: hsl(var(--muted) / 0.4);
+    background: linear-gradient(
+      to right,
+      #04eaaa 0%,
+      #04eaaa var(--slider-fill, 0%),
+      hsl(var(--muted) / 0.4) var(--slider-fill, 0%),
+      hsl(var(--muted) / 0.4) 100%
+    );
     outline: none;
     cursor: pointer;
   }
@@ -708,6 +714,12 @@
     height: 8px;
     border-radius: 9999px;
     background: hsl(var(--muted) / 0.4);
+  }
+
+  .stepper-range-slider::-moz-range-progress {
+    height: 8px;
+    border-radius: 9999px;
+    background: #04eaaa;
   }
 
   .tab-button svg {

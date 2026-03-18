@@ -303,6 +303,7 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
         value={value}
         onChange={handleSliderChange}
         className="stepper-range-slider w-full"
+        style={{ "--slider-fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
         disabled={disabled}
       />
       <div className="flex items-center justify-between text-xs text-muted-foreground mt-[12px]">

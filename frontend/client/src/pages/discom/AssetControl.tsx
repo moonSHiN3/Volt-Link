@@ -180,6 +180,7 @@ function AssetCard({ asset }: { asset: DERAsset }) {
             value={setpoint}
             onChange={(e) => setSetpoint(Number(e.target.value))}
             className="stepper-range-slider w-full"
+            style={{ "--slider-fill": `${setpoint}%` } as React.CSSProperties}
             data-testid={`slider-setpoint-${asset.id}`}
           />
           <div className="flex items-center justify-between mt-1">
