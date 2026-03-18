@@ -372,7 +372,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         {mode === "auto" && !isOff && (
           <div className="mt-3 flex items-center gap-1.5">
             <Sparkle className="w-3.5 h-3.5 text-eco-green-500 shrink-0" weight="duotone" />
-            <span className="text-[#a8b8c2] tracking-wide text-[14px] font-medium">AI Optimization Active — setpoint managed automatically</span>
+            <span className="text-[#a8b8c2] tracking-wide text-[14px] font-medium">AI Optimization Active: setpoint managed automatically</span>
           </div>
         )}
 
