@@ -269,110 +269,120 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
   const [setpoint, setSetpoint] = useState(asset.outputSetpoint);
 
   const isSliderDisabled = mode !== "manual";
-  const effectiveSetpoint = mode === "emergency" ? 0 : setpoint;
   const isToggleDisabled = mode === "emergency";
+  const isOff = !enabled && !isToggleDisabled;
+  const effectiveSetpoint = mode === "emergency" || isOff ? 0 : setpoint;
 
   return (
-    <div className={cn("card-with-corners p-5", mode === "emergency" && "opacity-75")} data-testid={`card-asset-${asset.id}`}>
+    <div className={cn("card-with-corners p-5 transition-opacity", (mode === "emergency" || isOff) && "opacity-75")} data-testid={`card-asset-${asset.id}`}>
       <div className="corner-accents" aria-hidden="true" />
 
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className={assetIconVariant(asset.type)}>
-            <div className="status-icon-minimal">
-              <AssetIcon type={asset.type} />
+      <div className={cn(isOff && "grayscale")}>
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className={assetIconVariant(asset.type)}>
+              <div className="status-icon-minimal">
+                <AssetIcon type={asset.type} />
+              </div>
+            </div>
+            <div>
+              <h3 className={cn("text-sm font-semibold", isOff && "text-neutral-teal-700")}>{asset.name}</h3>
+              <p className={cn("text-sm mt-0.5", isOff ? "text-neutral-teal-700" : "text-neutral-teal-300")}>{asset.code}</p>
             </div>
           </div>
-          <div>
-            <h3 className="text-sm font-semibold">{asset.name}</h3>
-            <p className="text-sm text-neutral-teal-300 mt-0.5">{asset.code}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={cn("px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] border", mode === "emergency" ? "bg-red-500/10 text-red-500 border-red-500/25" : statusColor(asset.status))}>
-            {mode === "emergency" ? "STOPPED" : asset.status}
-          </span>
-          <ToggleSwitch
-            enabled={mode === "emergency" ? false : enabled}
-            onChange={setEnabled}
-            data-testid={`toggle-asset-${asset.id}`}
-            aria-label={`Toggle ${asset.name}`}
-            className={isToggleDisabled ? "opacity-40 pointer-events-none" : ""}
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-2 mb-4">
-        <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
-          <p className="status-label mb-1">Capacity</p>
-          <p className="text-lg font-bold font-display tabular-nums text-foreground">{asset.capacityMW} <span className="text-xs text-muted-foreground font-heading font-normal">MW</span></p>
-        </div>
-        <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
-          <p className="status-label mb-1">Current Output</p>
-          <p className={cn("text-lg font-bold font-display tabular-nums", mode === "emergency" ? "text-red-500" : asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
-            {mode === "emergency" ? "0.0" : asset.currentOutputMW} <span className="text-xs text-muted-foreground font-heading font-normal">MW</span>
-          </p>
-        </div>
-        <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
-          <p className="status-label mb-1">Efficiency</p>
-          <p className="text-lg font-bold font-display tabular-nums text-foreground">{mode === "emergency" ? "—" : `${asset.efficiency}%`}</p>
-        </div>
-      </div>
-
-      <div className={cn("p-4 rounded-lg border border-border/30", isSliderDisabled ? "bg-muted/10" : "bg-muted/20")}>
-        <div className="flex items-center justify-between mb-[4px]">
-          <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">Output Setpoint</span>
-          <span className="text-base font-bold font-display tabular-nums">{effectiveSetpoint}%</span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={effectiveSetpoint}
-          onChange={(e) => setSetpoint(Number(e.target.value))}
-          className={cn("stepper-range-slider w-full", isSliderDisabled && "opacity-50 pointer-events-none")}
-          style={{ "--slider-fill": `${effectiveSetpoint}%` } as React.CSSProperties}
-          disabled={isSliderDisabled}
-          data-testid={`slider-setpoint-${asset.id}`}
-        />
-        <div className="flex items-center justify-between text-xs text-muted-foreground mt-[12px]">
-          <span className="text-[14px] font-medium">0% (Curtail)</span>
-          <span className="text-[14px] font-medium">100% (Max)</span>
-        </div>
-      </div>
-
-      {asset.soc !== undefined ? (
-        <div className="mt-3">
-          <SoCProgressBar soc={mode === "emergency" ? 0 : asset.soc} />
-        </div>
-      ) : (
-        <div className="mt-3 pt-3 pb-4 px-4 rounded-lg bg-muted/20 border border-border/30">
-          <div className="flex items-center justify-between mb-[4px]">
-            <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">State of Charge</span>
-            <span className="text-base font-bold font-display tabular-nums text-foreground">{mode === "emergency" ? "0" : effectiveSetpoint}%</span>
-          </div>
-          <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
-            <div
-              className="absolute top-0 left-0 h-full rounded-full bg-muted-foreground/30"
-              style={{ width: `${mode === "emergency" ? 0 : effectiveSetpoint}%` }}
+          <div className="flex items-center gap-3">
+            <span className={cn(
+              "px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] border",
+              isOff
+                ? "bg-neutral-teal-800/50 text-neutral-teal-700 border-neutral-teal-800"
+                : mode === "emergency"
+                  ? "bg-red-500/10 text-red-500 border-red-500/25"
+                  : statusColor(asset.status)
+            )}>
+              {isOff ? "OFFLINE" : mode === "emergency" ? "STOPPED" : asset.status}
+            </span>
+            <ToggleSwitch
+              enabled={mode === "emergency" ? false : enabled}
+              onChange={setEnabled}
+              data-testid={`toggle-asset-${asset.id}`}
+              aria-label={`Toggle ${asset.name}`}
+              className={isToggleDisabled ? "opacity-40 pointer-events-none" : ""}
             />
           </div>
         </div>
-      )}
 
-      {mode === "auto" && (
-        <div className="mt-3 flex items-center gap-1.5">
-          <Sparkle className="w-3.5 h-3.5 text-eco-green-500 shrink-0" weight="duotone" />
-          <span className="text-[#a8b8c2] tracking-wide text-[14px] font-medium">AI Optimization Active — setpoint managed automatically</span>
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
+            <p className="status-label mb-1">Capacity</p>
+            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : "text-foreground")}>{asset.capacityMW} <span className={cn("text-xs font-heading font-normal", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>MW</span></p>
+          </div>
+          <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
+            <p className="status-label mb-1">Current Output</p>
+            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : mode === "emergency" ? "text-red-500" : asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
+              {isOff ? "0.0" : mode === "emergency" ? "0.0" : asset.currentOutputMW} <span className={cn("text-xs font-heading font-normal", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>MW</span>
+            </p>
+          </div>
+          <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
+            <p className="status-label mb-1">Efficiency</p>
+            <p className={cn("text-lg font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : "text-foreground")}>{isOff ? "—" : mode === "emergency" ? "—" : `${asset.efficiency}%`}</p>
+          </div>
         </div>
-      )}
 
-      {mode === "emergency" && (
-        <div className="mt-3 p-2.5 rounded-lg bg-red-500/5 border border-red-500/20 flex items-center gap-2">
-          <Warning className="w-3.5 h-3.5 text-red-500 flex-shrink-0" weight="duotone" />
-          <span className="text-xs text-red-400 font-heading">Emergency Stop — all output curtailed to 0%</span>
+        <div className={cn("p-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : isSliderDisabled ? "bg-muted/10" : "bg-muted/20")}>
+          <div className="flex items-center justify-between mb-[4px]">
+            <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>Output Setpoint</span>
+            <span className={cn("text-base font-bold font-display tabular-nums", isOff && "text-neutral-teal-700")}>{effectiveSetpoint}%</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={effectiveSetpoint}
+            onChange={(e) => setSetpoint(Number(e.target.value))}
+            className={cn("stepper-range-slider w-full", (isSliderDisabled || isOff) && "opacity-50 pointer-events-none")}
+            style={{ "--slider-fill": `${effectiveSetpoint}%` } as React.CSSProperties}
+            disabled={isSliderDisabled || isOff}
+            data-testid={`slider-setpoint-${asset.id}`}
+          />
+          <div className={cn("flex items-center justify-between text-xs mt-[12px]", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>
+            <span className="text-[14px] font-medium">0% (Curtail)</span>
+            <span className="text-[14px] font-medium">100% (Max)</span>
+          </div>
         </div>
-      )}
+
+        {asset.soc !== undefined ? (
+          <div className="mt-3">
+            <SoCProgressBar soc={isOff ? 0 : mode === "emergency" ? 0 : asset.soc} />
+          </div>
+        ) : (
+          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
+            <div className="flex items-center justify-between mb-[4px]">
+              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-700" : "text-muted-foreground")}>State of Charge</span>
+              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-700" : "text-foreground")}>{effectiveSetpoint}%</span>
+            </div>
+            <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+              <div
+                className={cn("absolute top-0 left-0 h-full rounded-full", isOff ? "bg-neutral-teal-800" : "bg-muted-foreground/30")}
+                style={{ width: `${effectiveSetpoint}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {mode === "auto" && !isOff && (
+          <div className="mt-3 flex items-center gap-1.5">
+            <Sparkle className="w-3.5 h-3.5 text-eco-green-500 shrink-0" weight="duotone" />
+            <span className="text-[#a8b8c2] tracking-wide text-[14px] font-medium">AI Optimization Active — setpoint managed automatically</span>
+          </div>
+        )}
+
+        {mode === "emergency" && (
+          <div className="mt-3 p-2.5 rounded-lg bg-red-500/5 border border-red-500/20 flex items-center gap-2">
+            <Warning className="w-3.5 h-3.5 text-red-500 flex-shrink-0" weight="duotone" />
+            <span className="text-xs text-red-400 font-heading">Emergency Stop — all output curtailed to 0%</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
