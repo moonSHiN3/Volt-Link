@@ -778,8 +778,8 @@
      Matches search-input focus: subtle EcoGreen border + glow
      ============================================ */
 
-  input:focus-visible,
-  input:focus,
+  input:not(.stepper-value-input):not(.stepper-range-slider):focus-visible,
+  input:not(.stepper-value-input):not(.stepper-range-slider):focus,
   textarea:focus-visible,
   textarea:focus,
   .select-trigger:focus,
@@ -791,8 +791,8 @@
     border-color: rgba(2, 140, 102, 0.4) !important;
   }
 
-  .dark input:focus-visible,
-  .dark input:focus,
+  .dark input:not(.stepper-value-input):not(.stepper-range-slider):focus-visible,
+  .dark input:not(.stepper-value-input):not(.stepper-range-slider):focus,
   .dark textarea:focus-visible,
   .dark textarea:focus,
   .dark .select-trigger:focus,
