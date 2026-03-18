@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   CurrencyInr,
   WarningCircle,
-  Check,
   UploadSimple,
   DownloadSimple,
   Lightning,
@@ -452,9 +451,9 @@ export default function PricingManagement() {
     setIsSaving(false);
 
     if (applyNow) {
-      toast({ title: "Pricing Applied", description: `New pricing applied to all ${selectedCity} stations under ${selectedDiscom.shortName}.` });
+      toast({ variant: "success", title: "Pricing Applied", description: `New pricing applied to all ${selectedCity} stations under ${selectedDiscom.shortName}.` });
     } else {
-      toast({ title: "Draft Saved", description: "Pricing configuration saved as draft." });
+      toast({ variant: "success", title: "Draft Saved", description: "Pricing configuration saved as draft." });
     }
   };
 
@@ -866,7 +865,7 @@ export default function PricingManagement() {
 
                   <div>
                     <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
-                      Configuration
+                      Your Configuration
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
@@ -888,7 +887,7 @@ export default function PricingManagement() {
 
                   <div>
                     <div className="text-sm text-muted-foreground font-heading font-medium tracking-[0.02em] mb-2">
-                      Active Discounts
+                      Fleet Partner Discounts
                     </div>
                     <div className="space-y-2">
                       {FLEET_PARTNERS.map((p) => (
@@ -902,7 +901,7 @@ export default function PricingManagement() {
 
                 </div>
 
-                <div className="border-t border-[#243038] pt-4 mt-4">
+                <div className="mt-4 -mx-5 -mb-5 px-5 py-4 border-t border-[#243038] bg-[rgba(10,20,25,0.75)] backdrop-blur-[12px]">
                   <Button className="w-full" onClick={() => handleSave(true)} disabled={!isValid || isSaving} data-testid="button-apply">
                     {isSaving ? (
                       <>
@@ -910,10 +909,7 @@ export default function PricingManagement() {
                         Applying...
                       </>
                     ) : (
-                      <>
-                        <Check className="w-4 h-4" weight="bold" />
-                        Apply Pricing
-                      </>
+                      "Apply Price"
                     )}
                   </Button>
                 </div>
@@ -946,10 +942,7 @@ export default function PricingManagement() {
                         Applying...
                       </>
                     ) : (
-                      <>
-                        <Check className="w-4 h-4" weight="bold" />
-                        Apply Pricing
-                      </>
+                      "Apply Price"
                     )}
                   </Button>
                 </div>
