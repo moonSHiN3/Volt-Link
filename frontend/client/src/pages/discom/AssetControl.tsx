@@ -148,7 +148,7 @@ function AssetCard({ asset }: { asset: DERAsset }) {
             onClick={() => setEnabled(!enabled)}
             className={cn(
               "relative w-10 h-[22px] rounded-full transition-colors",
-              enabled ? "bg-eco-blue-500" : "bg-neutral-teal-700"
+              enabled ? "bg-eco-green-500" : "bg-neutral-teal-700"
             )}
             data-testid={`toggle-asset-${asset.id}`}
             aria-label={`Toggle ${asset.name}`}
