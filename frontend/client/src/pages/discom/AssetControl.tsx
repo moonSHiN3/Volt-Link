@@ -383,24 +383,6 @@ export default function AssetControl() {
 
   return (
     <div className="page-container space-y-6">
-      <div className="card-with-corners p-4" data-testid="banner-simulation-context">
-        <div className="corner-accents" aria-hidden="true" />
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-eco-green-500/10 border border-eco-green-500/25 flex items-center justify-center">
-              <Lightning className="w-5 h-5 text-eco-green-500" weight="duotone" />
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-heading">Current Simulation Context</p>
-              <p className="text-sm font-semibold font-heading text-foreground">Karnataka DISCOM (BESCOM)</p>
-            </div>
-          </div>
-          <span className="px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] bg-eco-green-500/10 text-eco-green-500 border border-eco-green-500/25">
-            Live Data Stream
-          </span>
-        </div>
-      </div>
-
       <div className="mb-2">
         <h1 className="text-heading-2xl font-heading">Asset Control Center</h1>
         <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
@@ -408,31 +390,44 @@ export default function AssetControl() {
         </p>
       </div>
 
-      <div className="flex items-center gap-1">
-        <button
-          className={cn("tab-button flex items-center gap-1", mode === "auto" && "active")}
-          onClick={() => setMode("auto")}
-          data-testid="tab-auto-optimized"
-        >
-          <Robot className="w-4 h-4" weight="duotone" />
-          Auto-Optimized
-        </button>
-        <button
-          className={cn("tab-button flex items-center gap-1", mode === "manual" && "active")}
-          onClick={() => setMode("manual")}
-          data-testid="tab-manual-override"
-        >
-          <Hand className="w-4 h-4" weight="duotone" />
-          Manual Override
-        </button>
-        <button
-          className={cn("tab-button flex items-center gap-1", mode === "emergency" && "active")}
-          onClick={() => setMode("emergency")}
-          data-testid="tab-emergency-stop"
-        >
-          <Warning className="w-4 h-4" weight="duotone" />
-          Emergency Stop
-        </button>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30" data-testid="badge-discom-context">
+          <Lightning weight="duotone" className="w-4 h-4 text-muted-foreground" />
+          <span className="text-sm font-heading text-foreground">Karnataka DISCOM (BESCOM)</span>
+        </div>
+
+        <div className="tab-group">
+          <button
+            className={cn("tab-button", mode === "auto" && "active")}
+            onClick={() => setMode("auto")}
+            data-testid="tab-auto-optimized"
+          >
+            <span className="inline-flex items-center gap-1">
+              <Robot className="w-4 h-4" weight="duotone" />
+              Auto-Optimized
+            </span>
+          </button>
+          <button
+            className={cn("tab-button", mode === "manual" && "active")}
+            onClick={() => setMode("manual")}
+            data-testid="tab-manual-override"
+          >
+            <span className="inline-flex items-center gap-1">
+              <Hand className="w-4 h-4" weight="duotone" />
+              Manual Override
+            </span>
+          </button>
+          <button
+            className={cn("tab-button", mode === "emergency" && "active")}
+            onClick={() => setMode("emergency")}
+            data-testid="tab-emergency-stop"
+          >
+            <span className="inline-flex items-center gap-1">
+              <Warning className="w-4 h-4" weight="duotone" />
+              Emergency Stop
+            </span>
+          </button>
+        </div>
       </div>
 
       {mode === "manual" && (
