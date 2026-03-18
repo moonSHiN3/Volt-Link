@@ -345,7 +345,7 @@ function ConnectedAssetsList() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold font-heading text-foreground truncate">{asset.name}</div>
-                  <div className="text-muted-foreground font-heading mt-[2px] mb-[2px] text-[14px]">
+                  <div className="text-muted-foreground font-heading mt-[2px] mb-[2px] text-[14px] font-medium">
                     ID: {asset.code} · {asset.capacityMW} MW
                   </div>
                 </div>
