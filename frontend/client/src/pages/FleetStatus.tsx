@@ -197,11 +197,10 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
     });
 
     tileLayerRef.current = L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&scale=2",
       {
         maxZoom: 19,
         detectRetina: true,
-        subdomains: "abcd",
       }
     ).addTo(map.current);
 
