@@ -189,16 +189,19 @@ function DERMapSection() {
     if (!map.current) return;
     clearMarkers();
 
+    const assetSvg: Record<AssetType, string> = {
+      solar: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M164,128a36,36,0,1,1-36-36A36,36,0,0,1,164,128Zm76-8H213.65A86.15,86.15,0,0,0,136,42.35V16a8,8,0,0,0-16,0V42.35A86.15,86.15,0,0,0,42.35,120H16a8,8,0,0,0,0,16H42.35A86.15,86.15,0,0,0,120,213.65V240a8,8,0,0,0,16,0V213.65A86.15,86.15,0,0,0,213.65,136H240a8,8,0,0,0,0-16Zm-112,70a62,62,0,1,1,62-62A62.07,62.07,0,0,1,128,190Z"/></svg>`,
+      battery: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8Zm-24-56a8,8,0,0,1-8,8H148.94l13.72,24a8,8,0,1,1-13.88,8L128,124.88,107.22,160a8,8,0,0,1-13.88-8L107.06,128H80a8,8,0,0,1,0-16h27.06L93.34,88a8,8,0,0,1,13.88-8L128,107.12,148.78,72a8,8,0,1,1,13.88,8L148.94,104H176A8,8,0,0,1,184,120Zm64-24v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></svg>`,
+      "fleet-hub": `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg>`,
+      wind: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C138.13,196.09,146.28,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80A32,32,0,1,0,152,72c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C138.13,91.91,146.28,88,152,88a16,16,0,0,1,0,32H40a8,8,0,0,0,0,16H152A32.06,32.06,0,0,0,120,104Zm88,0a40,40,0,0,0-40-40c-15.49,0-31.32,9.25-37.55,21.94a8,8,0,0,0,14.31,7.12C149.18,84.59,160.46,80,168,80a24,24,0,0,1,0,48H40a8,8,0,0,0,0,16H168A40,40,0,0,0,208,104Z"/></svg>`,
+    };
+
     filteredAssets.forEach(asset => {
       const color = markerColor(asset.type);
+      const svg = assetSvg[asset.type];
       const icon = L.divIcon({
-        className: "der-map-marker",
-        html: `<div style="
-          width: 32px; height: 32px; border-radius: 50%;
-          background: ${color}20; border: 2px solid ${color};
-          display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 0 12px ${color}40;
-        "><div style="width: 10px; height: 10px; border-radius: 50%; background: ${color};"></div></div>`,
+        className: "fleet-marker-container",
+        html: `<div class="fleet-vehicle-icon" style="border:2px solid ${color}; box-shadow: 0 0 8px 3px ${color}66; color: ${color};" data-testid="marker-asset-${asset.id}">${svg}</div>`,
         iconSize: [32, 32],
         iconAnchor: [16, 16],
       });
