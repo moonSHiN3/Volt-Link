@@ -7,7 +7,6 @@ import {
   Lightning,
   Wind,
   Info,
-  Wrench,
 } from "@phosphor-icons/react";
 
 type AssetStatus = "ACTIVE" | "CHARGING" | "DISCHARGING" | "LOW WIND";
@@ -179,30 +178,26 @@ function AssetCard({ asset }: { asset: DERAsset }) {
         </div>
       </div>
 
-      <div className="mb-1">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5">
-            <Wrench className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
-            <span className="text-sm text-muted-foreground font-heading">Output Setpoint</span>
+      <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">Output Setpoint</span>
+          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2 stepper-input-wrap">
+            <span className="stepper-value-input w-full bg-transparent text-center text-base font-bold font-display tabular-nums">{setpoint}%</span>
           </div>
-          <span className={cn("text-sm font-bold font-display tabular-nums", setpoint < 50 ? "text-red-500" : "text-eco-green-500")}>{setpoint}%</span>
         </div>
-        <div className="relative">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={setpoint}
-            onChange={(e) => setSetpoint(Number(e.target.value))}
-            className="stepper-range-slider w-full"
-            style={{ "--slider-fill": `${setpoint}%` } as React.CSSProperties}
-            data-testid={`slider-setpoint-${asset.id}`}
-          />
-          <div className="flex items-center justify-between mt-1">
-            <span className="text-[10px] text-muted-foreground font-heading">0% (Curtail)</span>
-            <span className="text-[10px] text-muted-foreground font-heading">50%</span>
-            <span className="text-[10px] text-muted-foreground font-heading">100% (Max)</span>
-          </div>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={setpoint}
+          onChange={(e) => setSetpoint(Number(e.target.value))}
+          className="stepper-range-slider w-full"
+          style={{ "--slider-fill": `${setpoint}%` } as React.CSSProperties}
+          data-testid={`slider-setpoint-${asset.id}`}
+        />
+        <div className="flex items-center justify-between text-xs text-muted-foreground mt-[12px]">
+          <span className="text-[14px] font-medium">0% (Curtail)</span>
+          <span className="text-[14px] font-medium">100% (Max)</span>
         </div>
       </div>
 
