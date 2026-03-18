@@ -352,7 +352,7 @@ function ConnectedAssetsList() {
               </div>
               <div className="flex items-center gap-4 shrink-0">
                 <div className="text-right">
-                  <div className="text-xs text-muted-foreground font-heading uppercase tracking-wider">Output</div>
+                  <div className="text-xs text-muted-foreground font-heading uppercase tracking-wider font-medium">Output</div>
                   <div className={cn("text-sm font-bold font-display tabular-nums", outputColor(asset.currentOutputMW))}>
                     {asset.currentOutputMW} MW
                   </div>
