@@ -22,7 +22,7 @@ export function ToggleSwitch({
       onClick={() => onChange(!enabled)}
       className={cn(
         "relative w-10 h-[22px] rounded-full transition-colors",
-        enabled ? "bg-[#208081]" : "bg-neutral-teal-700",
+        enabled ? "bg-[#2ba19f]" : "bg-neutral-teal-700",
         className
       )}
       {...props}
