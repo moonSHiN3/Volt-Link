@@ -181,9 +181,7 @@ function AssetCard({ asset }: { asset: DERAsset }) {
       <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
         <div className="flex items-center justify-between mb-4">
           <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">Output Setpoint</span>
-          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2 stepper-input-wrap">
-            <span className="stepper-value-input w-full bg-transparent text-center text-base font-bold font-display tabular-nums">{setpoint}%</span>
-          </div>
+          <span className="text-base font-bold font-display tabular-nums">{setpoint}%</span>
         </div>
         <input
           type="range"
