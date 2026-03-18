@@ -7,13 +7,14 @@ import { format, subDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
   Lightning,
-  TrendUp,
   CheckCircle,
   Leaf,
   CalendarBlank,
   Clock,
   CaretDown,
+  TrendUp,
 } from "@phosphor-icons/react";
+import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 
 const TOTAL_ASSETS = 4;
 
@@ -93,7 +94,6 @@ export default function DiscomDashboard() {
 
   const totalCapacity = 10.5;
   const currentLoad = 8.55;
-  const loadPercent = Math.round((currentLoad / totalCapacity) * 100);
   const activeAssets = TOTAL_ASSETS;
   const carbonOffset = 12.4;
 
@@ -128,59 +128,43 @@ export default function DiscomDashboard() {
         </div>
       </div>
 
-      <div className="status-cards-grid" data-testid="section-metric-cards">
-        <div className="status-card-gradient variant-success" data-testid="card-total-capacity">
-          <div className="flex items-center justify-between">
-            <div className="status-label">Total Capacity</div>
-            <div className="status-icon-minimal">
-              <Lightning className="w-5 h-5" weight="duotone" />
-            </div>
-          </div>
-          <div className="status-value">{totalCapacity} <span className="text-base text-muted-foreground font-heading font-normal">MW</span></div>
-          <p className="text-sm text-eco-green-500 mt-1 flex items-center gap-1">
-            <TrendUp className="w-3.5 h-3.5" weight="bold" />
-            +2.4% vs last hour
-          </p>
-        </div>
-
-        <div className="status-card-gradient variant-warning" data-testid="card-current-load">
-          <div className="flex items-center justify-between">
-            <div className="status-label">Current Load</div>
-            <div className="status-icon-minimal">
-              <TrendUp className="w-5 h-5" weight="duotone" />
-            </div>
-          </div>
-          <div className="status-value">{currentLoad} <span className="text-base text-muted-foreground font-heading font-normal">MW</span></div>
-          <p className="text-sm text-muted-foreground mt-1">{loadPercent}% of capacity</p>
-        </div>
-
-        <div className="status-card-gradient variant-success" data-testid="card-active-assets">
-          <div className="flex items-center justify-between">
-            <div className="status-label">Active Assets</div>
-            <div className="status-icon-minimal">
-              <CheckCircle className="w-5 h-5" weight="duotone" />
-            </div>
-          </div>
-          <div className="status-value">{activeAssets}</div>
-          <p className="text-sm text-eco-green-500 mt-1 flex items-center gap-1">
-            <TrendUp className="w-3.5 h-3.5" weight="bold" />
-            100% operational
-          </p>
-        </div>
-
-        <div className="status-card-gradient variant-success" data-testid="card-carbon-offset">
-          <div className="flex items-center justify-between">
-            <div className="status-label">Carbon Offset</div>
-            <div className="status-icon-minimal">
-              <Leaf className="w-5 h-5" weight="duotone" />
-            </div>
-          </div>
-          <div className="status-value">{carbonOffset} <span className="text-base text-muted-foreground font-heading font-normal">Tons</span></div>
-          <p className="text-sm text-eco-green-500 mt-1 flex items-center gap-1">
-            <TrendUp className="w-3.5 h-3.5" weight="bold" />
-            +1.2 Tons today
-          </p>
-        </div>
+      <div className="grid grid-cols-4 gap-4" data-testid="section-metric-cards">
+        <SummaryStatCard
+          label="Total Capacity"
+          value={totalCapacity.toString()}
+          suffix="MW"
+          icon={<Lightning className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: 2.4, periodLabel: "vs last hour" }}
+          tooltip="Total generation capacity across all DER assets"
+          testId="card-total-capacity"
+        />
+        <SummaryStatCard
+          label="Current Load"
+          value={currentLoad.toString()}
+          suffix="MW"
+          icon={<TrendUp className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: -3.1, periodLabel: "vs last hour" }}
+          invertColor
+          tooltip="Current power draw across the distribution network"
+          testId="card-current-load"
+        />
+        <SummaryStatCard
+          label="Active Assets"
+          value={activeAssets.toString()}
+          icon={<CheckCircle className="w-5 h-5" weight="duotone" />}
+          subtitle="100% operational"
+          tooltip="Number of DER assets currently online and dispatching"
+          testId="card-active-assets"
+        />
+        <SummaryStatCard
+          label="Carbon Offset"
+          value={carbonOffset.toString()}
+          suffix="Tons"
+          icon={<Leaf className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: 10.7, periodLabel: "vs yesterday" }}
+          tooltip="Total CO₂ emissions avoided through clean energy dispatch"
+          testId="card-carbon-offset"
+        />
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
