@@ -28,7 +28,7 @@ import { Link } from "wouter";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import L from "leaflet";
 
-const TOTAL_ASSETS = 4;
+const TOTAL_ASSETS = 8;
 
 type AssetStatus = "OFFLINE" | "LOW WIND" | "CHARGING" | "DISCHARGING" | "ACTIVE";
 type AssetType = "solar" | "battery" | "fleet-hub" | "wind";
@@ -59,6 +59,10 @@ const ASSETS: DERAsset[] = [
   { id: "DER-002", name: "Grid Storage B1", code: "DER-002", status: "CHARGING", capacityMW: 5, currentOutputMW: -1.2, type: "battery", lat: 28.5355, lng: 77.3910 },
   { id: "DER-003", name: "Zypp Fleet Hub", code: "DER-003", status: "DISCHARGING", capacityMW: 1.2, currentOutputMW: 0.8, type: "fleet-hub", lat: 28.4595, lng: 77.0266 },
   { id: "DER-004", name: "Wind Turbine X", code: "DER-004", status: "LOW WIND", capacityMW: 1.8, currentOutputMW: 0.4, type: "wind", lat: 28.7041, lng: 77.1025 },
+  { id: "DER-005", name: "Solar Farm Beta", code: "DER-005", status: "ACTIVE", capacityMW: 3.2, currentOutputMW: 2.8, type: "solar", lat: 28.5500, lng: 77.2500 },
+  { id: "DER-006", name: "Grid Storage C2", code: "DER-006", status: "DISCHARGING", capacityMW: 4.0, currentOutputMW: 2.4, type: "battery", lat: 28.6300, lng: 77.3200 },
+  { id: "DER-007", name: "Wind Cluster South", code: "DER-007", status: "ACTIVE", capacityMW: 6.0, currentOutputMW: 4.2, type: "wind", lat: 28.4100, lng: 77.1500 },
+  { id: "DER-008", name: "BluSmart Fleet Hub", code: "DER-008", status: "CHARGING", capacityMW: 2.0, currentOutputMW: -0.6, type: "fleet-hub", lat: 28.6800, lng: 77.0800 },
 ];
 
 const ASSET_FILTER_LABELS: { id: AssetFilter; label: string }[] = [
@@ -422,10 +426,10 @@ export default function DiscomDashboard() {
     new Set((revenueData || []).map(d => d.grid_name || (d.grid_location_id ? `Grid ${d.grid_location_id}` : d.cpo_name || `CPO ${d.cpo_location_id}`)))
   );
 
-  const totalCapacity = 10.5;
-  const currentLoad = 8.55;
+  const totalCapacity = 25.7;
+  const currentLoad = 13.9;
   const activeAssets = TOTAL_ASSETS;
-  const carbonOffset = 12.4;
+  const carbonOffset = 28.6;
 
   return (
     <div className="page-container space-y-6">
