@@ -277,7 +277,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
     <div className={cn("card-with-corners p-5 transition-opacity", (mode === "emergency" || isOff) && "opacity-75")} data-testid={`card-asset-${asset.id}`}>
       <div className="corner-accents" aria-hidden="true" />
 
-      <div className={cn(isOff && "grayscale")}>
+      <div>
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className={assetIconVariant(asset.type)}>
