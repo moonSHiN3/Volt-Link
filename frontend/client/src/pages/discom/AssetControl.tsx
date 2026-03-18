@@ -8,6 +8,9 @@ import {
   Lightning,
   Wind,
   Info,
+  Robot,
+  Hand,
+  Warning,
 } from "@phosphor-icons/react";
 
 type AssetStatus = "ACTIVE" | "CHARGING" | "DISCHARGING" | "LOW WIND";
@@ -121,12 +124,36 @@ function AssetIcon({ type }: { type: DERAsset["type"] }) {
   }
 }
 
-function AssetCard({ asset }: { asset: DERAsset }) {
+function SoCProgressBar({ soc }: { soc: number }) {
+  const barColor = soc < 20 ? "bg-red-500" : soc < 50 ? "bg-amber-500" : "bg-eco-green-500";
+  const textColor = soc < 20 ? "text-red-500" : soc < 50 ? "text-amber-500" : "text-eco-green-500";
+
+  return (
+    <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="status-label">State of Charge</span>
+        <span className={cn("text-xs font-bold font-display tabular-nums", textColor)}>{soc}%</span>
+      </div>
+      <div className="w-full h-2 rounded-full bg-neutral-teal-800 overflow-hidden">
+        <div
+          className={cn("h-full rounded-full transition-all", barColor)}
+          style={{ width: `${soc}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
   const [enabled, setEnabled] = useState(true);
   const [setpoint, setSetpoint] = useState(asset.outputSetpoint);
 
+  const isSliderDisabled = mode !== "manual";
+  const effectiveSetpoint = mode === "emergency" ? 0 : setpoint;
+  const isToggleDisabled = mode === "emergency";
+
   return (
-    <div className="card-with-corners p-5" data-testid={`card-asset-${asset.id}`}>
+    <div className={cn("card-with-corners p-5", mode === "emergency" && "opacity-75")} data-testid={`card-asset-${asset.id}`}>
       <div className="corner-accents" aria-hidden="true" />
 
       <div className="flex items-start justify-between mb-4">
@@ -142,14 +169,15 @@ function AssetCard({ asset }: { asset: DERAsset }) {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className={cn("px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] border", statusColor(asset.status))}>
-            {asset.status}
+          <span className={cn("px-2.5 py-1 rounded-md text-xs font-semibold font-heading tracking-[0.02em] border", mode === "emergency" ? "bg-red-500/10 text-red-500 border-red-500/25" : statusColor(asset.status))}>
+            {mode === "emergency" ? "STOPPED" : asset.status}
           </span>
           <ToggleSwitch
-            enabled={enabled}
+            enabled={mode === "emergency" ? false : enabled}
             onChange={setEnabled}
             data-testid={`toggle-asset-${asset.id}`}
             aria-label={`Toggle ${asset.name}`}
+            className={isToggleDisabled ? "opacity-40 pointer-events-none" : ""}
           />
         </div>
       </div>
@@ -161,29 +189,30 @@ function AssetCard({ asset }: { asset: DERAsset }) {
         </div>
         <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
           <p className="status-label mb-1">Current Output</p>
-          <p className={cn("text-lg font-bold font-display tabular-nums", asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
-            {asset.currentOutputMW} <span className="text-xs text-muted-foreground font-heading font-normal">MW</span>
+          <p className={cn("text-lg font-bold font-display tabular-nums", mode === "emergency" ? "text-red-500" : asset.currentOutputMW < 0 ? "text-eco-blue-500" : "text-eco-green-500")}>
+            {mode === "emergency" ? "0.0" : asset.currentOutputMW} <span className="text-xs text-muted-foreground font-heading font-normal">MW</span>
           </p>
         </div>
         <div className="p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 text-center">
           <p className="status-label mb-1">Efficiency</p>
-          <p className="text-lg font-bold font-display tabular-nums text-foreground">{asset.efficiency}%</p>
+          <p className="text-lg font-bold font-display tabular-nums text-foreground">{mode === "emergency" ? "—" : `${asset.efficiency}%`}</p>
         </div>
       </div>
 
-      <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+      <div className={cn("p-4 rounded-lg border border-border/30", isSliderDisabled ? "bg-muted/10" : "bg-muted/20")}>
         <div className="flex items-center justify-between mb-[4px]">
           <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">Output Setpoint</span>
-          <span className="text-base font-bold font-display tabular-nums">{setpoint}%</span>
+          <span className="text-base font-bold font-display tabular-nums">{effectiveSetpoint}%</span>
         </div>
         <input
           type="range"
           min={0}
           max={100}
-          value={setpoint}
+          value={effectiveSetpoint}
           onChange={(e) => setSetpoint(Number(e.target.value))}
-          className="stepper-range-slider w-full"
-          style={{ "--slider-fill": `${setpoint}%` } as React.CSSProperties}
+          className={cn("stepper-range-slider w-full", isSliderDisabled && "opacity-50 pointer-events-none")}
+          style={{ "--slider-fill": `${effectiveSetpoint}%` } as React.CSSProperties}
+          disabled={isSliderDisabled}
           data-testid={`slider-setpoint-${asset.id}`}
         />
         <div className="flex items-center justify-between text-xs text-muted-foreground mt-[12px]">
@@ -193,27 +222,22 @@ function AssetCard({ asset }: { asset: DERAsset }) {
       </div>
 
       {asset.soc !== undefined && (
-        <div className="mt-3 p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-1.5">
-              <BatteryCharging className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
-              <span className="text-xs text-muted-foreground font-heading">State of Charge</span>
-            </div>
-            <span className="text-xs font-bold font-display tabular-nums text-eco-green-500">{asset.soc}%</span>
-          </div>
-          <div className="w-full h-1.5 rounded-full bg-neutral-teal-800 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-eco-green-500 transition-all"
-              style={{ width: `${asset.soc}%` }}
-            />
-          </div>
+        <div className="mt-3">
+          <SoCProgressBar soc={mode === "emergency" ? 0 : asset.soc} />
         </div>
       )}
 
-      {asset.aiOptimized && (
+      {mode === "auto" && (
         <div className="mt-3 p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20 flex items-center gap-2">
           <Info className="w-3.5 h-3.5 text-eco-blue-500 flex-shrink-0" weight="duotone" />
-          <span className="text-xs text-muted-foreground font-heading">AI Optimization Active: Setpoint managed automatically</span>
+          <span className="text-xs text-muted-foreground font-heading">AI Optimization Active — setpoint managed automatically</span>
+        </div>
+      )}
+
+      {mode === "emergency" && (
+        <div className="mt-3 p-2.5 rounded-lg bg-red-500/5 border border-red-500/20 flex items-center gap-2">
+          <Warning className="w-3.5 h-3.5 text-red-500 flex-shrink-0" weight="duotone" />
+          <span className="text-xs text-red-400 font-heading">Emergency Stop — all output curtailed to 0%</span>
         </div>
       )}
     </div>
@@ -257,6 +281,7 @@ export default function AssetControl() {
           onClick={() => setMode("auto")}
           data-testid="tab-auto-optimized"
         >
+          <Robot className="w-4 h-4" weight="duotone" />
           Auto-Optimized
         </button>
         <button
@@ -264,6 +289,7 @@ export default function AssetControl() {
           onClick={() => setMode("manual")}
           data-testid="tab-manual-override"
         >
+          <Hand className="w-4 h-4" weight="duotone" />
           Manual Override
         </button>
         <button
@@ -271,13 +297,28 @@ export default function AssetControl() {
           onClick={() => setMode("emergency")}
           data-testid="tab-emergency-stop"
         >
+          <Warning className="w-4 h-4" weight="duotone" />
           Emergency Stop
         </button>
       </div>
 
+      {mode === "manual" && (
+        <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/20 flex items-center gap-2">
+          <Hand className="w-4 h-4 text-amber-500 flex-shrink-0" weight="duotone" />
+          <span className="text-sm text-muted-foreground font-heading">Manual Override — you have direct control over asset setpoints</span>
+        </div>
+      )}
+
+      {mode === "emergency" && (
+        <div className="p-3 rounded-lg bg-red-500/5 border border-red-500/20 flex items-center gap-2">
+          <Warning className="w-4 h-4 text-red-500 flex-shrink-0" weight="duotone" />
+          <span className="text-sm text-red-400 font-heading">Emergency Stop Active — all assets curtailed to 0% output</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {ASSETS.map((asset) => (
-          <AssetCard key={asset.id} asset={asset} />
+          <AssetCard key={asset.id} asset={asset} mode={mode} />
         ))}
       </div>
     </div>
