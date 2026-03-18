@@ -137,8 +137,8 @@ function AssetCard({ asset }: { asset: DERAsset }) {
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-semibold font-heading text-foreground">{asset.name}</h3>
-            <p className="text-xs text-muted-foreground font-display tabular-nums">{asset.code}</p>
+            <h3 className="text-sm font-semibold">{asset.name}</h3>
+            <p className="text-sm text-neutral-teal-300 mt-0.5">{asset.code}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
