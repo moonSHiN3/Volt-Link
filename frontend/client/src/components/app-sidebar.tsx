@@ -64,6 +64,7 @@ const discomMainNav = [
 ];
 
 const discomInsightNav = [
+  { title: "Asset Control", url: "/discom/assets", icon: Gauge },
   { title: "Rate Config", url: "/discom/rates", icon: Sliders },
   { title: "Credits", url: "/discom/credits", icon: CurrencyCircleDollar },
 ];

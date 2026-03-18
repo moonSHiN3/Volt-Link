@@ -10,7 +10,7 @@ Key capabilities include:
 - **CPO Station Management**: Overview and detailed views of charging stations, including status, charging points, and amenities.
 - **CPO Pricing Management**: Bulk and per-station pricing configuration with DISCOM rate integration, guardrails, real-time preview, and CSV upload.
 - **Fleet Management**: Tracking and managing vehicle fleets, including detailed vehicle information, logs, and charging recommendations.
-- **DISCOM Management**: Dashboards for power generation, consumption, revenue, demand forecasting, and load drill-down.
+- **DISCOM Management**: Dashboards for power generation, consumption, revenue, demand forecasting, load drill-down, and DER asset control.
 - **B2C Features**: User profiles, sustainability scores, active sessions, energy credit management, and station ratings/issues.
 
 The project aims to demonstrate advanced decision intelligence for EV charging infrastructure, catering to various stakeholders in the EV ecosystem.
@@ -76,6 +76,7 @@ The project aims to demonstrate advanced decision intelligence for EV charging i
 - **Alert Management (`/alerts`)**: System alerts with filtering and status management.
 - **App Settings (`/settings`)**: Configuration options for the application.
 - **CPO Tenant**: Dedicated pages for CPO operations — Station Status dashboard, Station Management, three Insights pages (Performance, Revenue & Cost, Bookings), and Pricing Management.
+- **DISCOM Asset Control (`/discom/assets`)**: DER asset management with Solar, Battery, Fleet Hub, and Wind cards; output setpoint sliders, toggle switches, SoC bars, AI optimization banner, and simulation context.
 - **CPO Pricing Management (`/pricing`)**: Single-page inline editor (no wizard/stepper). Sections: Region & DISCOM (with inline 7-day demand forecast bar chart), Margins & Multipliers (with inline resulting rates preview), Customer Discounts (with inline discount impact cards), Bulk Update (CSV), and Summary (final pricing + Save Draft / Apply Pricing buttons). All pricing config is local (CITY_DISCOMS map, no backend API). Max width `max-w-4xl`.
 - **Fleet Logs (`/fleet/logs`)**: Tracking AI recommendation outcomes with detailed logs, filters, and export options.
 

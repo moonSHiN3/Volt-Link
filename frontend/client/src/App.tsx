@@ -28,6 +28,7 @@ import DiscomPowerGeneration from "@/pages/discom/DiscomPowerGeneration";
 import DiscomDemand from "@/pages/discom/DiscomDemand";
 import DiscomRates from "@/pages/discom/DiscomRates";
 import DiscomCredits from "@/pages/discom/DiscomCredits";
+import AssetControl from "@/pages/discom/AssetControl";
 // CPO Pages
 import CPODashboard from "@/pages/cpo/CPODashboard";
 import CPOStations from "@/pages/cpo/CPOStations";
@@ -76,6 +77,7 @@ function Router() {
         <Route path="/discom/demand" component={DiscomDemand} />
         <Route path="/discom/rates" component={DiscomRates} />
         <Route path="/discom/credits" component={DiscomCredits} />
+        <Route path="/discom/assets" component={AssetControl} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>
