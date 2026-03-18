@@ -128,9 +128,68 @@ function useGridFrequency() {
   return freq;
 }
 
+interface AssetTooltipData {
+  name: string;
+  code: string;
+  type: AssetType;
+  status: AssetStatus;
+  capacityMW: number;
+  currentOutputMW: number;
+  x: number;
+  y: number;
+}
+
+function AssetMapTooltip({ data }: { data: AssetTooltipData }) {
+  const color = markerColor(data.type);
+  const statusBg = `${color}26`;
+  const typeLabel: Record<AssetType, string> = {
+    solar: "Solar",
+    battery: "Battery",
+    "fleet-hub": "Fleet Hub",
+    wind: "Wind",
+  };
+
+  return (
+    <div
+      className="absolute z-[2000] pointer-events-none"
+      style={{ left: data.x, top: data.y, transform: "translate(-50%, -100%)" }}
+    >
+      <div className="map-tooltip-glass map-tooltip-arrow soc-healthy rounded-sm min-w-[200px] mb-3" data-testid={`tooltip-map-${data.code}`}>
+        <div className="px-4 pt-3 pb-3">
+          <div className="flex items-center justify-between gap-6 mb-3">
+            <span className="vdt-emphasis text-sm font-bold font-heading">{data.name}</span>
+            <span
+              className="px-2 py-0.5 rounded-md text-sm font-semibold font-heading"
+              style={{ background: statusBg, color }}
+            >
+              {data.status}
+            </span>
+          </div>
+          <div
+            className="vdt-divider pt-3"
+            style={{ borderTopWidth: "1px" }}
+          >
+            <div className="grid gap-y-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+              <span className="vdt-muted text-sm pr-6">Type</span>
+              <span className="vdt-value text-sm font-semibold font-heading">{typeLabel[data.type]}</span>
+              <span className="vdt-muted text-sm pr-6">ID</span>
+              <span className="vdt-value text-sm font-semibold font-heading">{data.code}</span>
+              <span className="vdt-muted text-sm pr-6">Capacity</span>
+              <span className="vdt-value text-sm font-semibold font-heading">{data.capacityMW} MW</span>
+              <span className="vdt-muted text-sm pr-6">Output</span>
+              <span className="vdt-value text-sm font-semibold font-heading" style={{ color }}>{data.currentOutputMW} MW</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DERMapSection() {
   const [assetFilter, setAssetFilter] = useState<AssetFilter>("all");
   const [mapFullscreen, setMapFullscreen] = useState(false);
+  const [tooltipData, setTooltipData] = useState<AssetTooltipData | null>(null);
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
@@ -143,6 +202,21 @@ function DERMapSection() {
   const clearMarkers = useCallback(() => {
     markersRef.current.forEach(m => m.remove());
     markersRef.current = [];
+  }, []);
+
+  const showTooltipForAsset = useCallback((asset: DERAsset, marker: L.Marker) => {
+    if (!map.current) return;
+    const point = map.current.latLngToContainerPoint(marker.getLatLng());
+    setTooltipData({
+      name: asset.name,
+      code: asset.code,
+      type: asset.type,
+      status: asset.status,
+      capacityMW: asset.capacityMW,
+      currentOutputMW: asset.currentOutputMW,
+      x: point.x,
+      y: point.y - 8,
+    });
   }, []);
 
   const fitMapToAssets = useCallback((assets: DERAsset[]) => {
@@ -171,6 +245,9 @@ function DERMapSection() {
       { maxZoom: 19, detectRetina: true }
     ).addTo(map.current);
 
+    map.current.on("movestart", () => setTooltipData(null));
+    map.current.on("zoomstart", () => setTooltipData(null));
+
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) setMapFullscreen(false);
       setTimeout(() => map.current?.invalidateSize(), 200);
@@ -188,12 +265,13 @@ function DERMapSection() {
   useEffect(() => {
     if (!map.current) return;
     clearMarkers();
+    setTooltipData(null);
 
     const assetSvg: Record<AssetType, string> = {
-      solar: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M164,128a36,36,0,1,1-36-36A36,36,0,0,1,164,128Zm76-8H213.65A86.15,86.15,0,0,0,136,42.35V16a8,8,0,0,0-16,0V42.35A86.15,86.15,0,0,0,42.35,120H16a8,8,0,0,0,0,16H42.35A86.15,86.15,0,0,0,120,213.65V240a8,8,0,0,0,16,0V213.65A86.15,86.15,0,0,0,213.65,136H240a8,8,0,0,0,0-16Zm-112,70a62,62,0,1,1,62-62A62.07,62.07,0,0,1,128,190Z"/></svg>`,
-      battery: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8Zm-24-56a8,8,0,0,1-8,8H148.94l13.72,24a8,8,0,1,1-13.88,8L128,124.88,107.22,160a8,8,0,0,1-13.88-8L107.06,128H80a8,8,0,0,1,0-16h27.06L93.34,88a8,8,0,0,1,13.88-8L128,107.12,148.78,72a8,8,0,1,1,13.88,8L148.94,104H176A8,8,0,0,1,184,120Zm64-24v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></svg>`,
-      "fleet-hub": `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg>`,
-      wind: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C138.13,196.09,146.28,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80A32,32,0,1,0,152,72c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C138.13,91.91,146.28,88,152,88a16,16,0,0,1,0,32H40a8,8,0,0,0,0,16H152A32.06,32.06,0,0,0,120,104Zm88,0a40,40,0,0,0-40-40c-15.49,0-31.32,9.25-37.55,21.94a8,8,0,0,0,14.31,7.12C149.18,84.59,160.46,80,168,80a24,24,0,0,1,0,48H40a8,8,0,0,0,0,16H168A40,40,0,0,0,208,104Z"/></svg>`,
+      solar: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M208,128a80,80,0,1,1-80-80A80,80,0,0,1,208,128Z" opacity="0.2"/><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>`,
+      battery: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M216,80v96a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V80A16,16,0,0,1,32,64H200A16,16,0,0,1,216,80Z" opacity="0.2"/><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8Zm-24-48a8,8,0,0,1-8,8H148.94l13.72,24a8,8,0,1,1-13.88,8L128,131.12,107.22,168a8,8,0,0,1-13.88-8l13.72-24H80a8,8,0,0,1,0-16h27.06L93.34,96a8,8,0,0,1,13.88-8L128,116.88,148.78,80a8,8,0,1,1,13.88,8L148.94,112H176A8,8,0,0,1,184,128Zm64-32v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></svg>`,
+      "fleet-hub": `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,13Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg>`,
+      wind: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M222.47,152.63A40,40,0,0,1,168,184H40a8,8,0,0,1,0-16H168a24,24,0,1,0-17.2-40.63,8,8,0,0,1-11.44-11.18A40,40,0,0,1,222.47,152.63ZM184,96a40,40,0,0,0-6.47-21.8,8,8,0,0,0-11.44,11.18A24,24,0,1,1,152,120H40a8,8,0,0,0,0,16H152A40,40,0,0,0,184,96Z" opacity="0.2"/><path d="M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C138.13,196.09,146.28,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80A32,32,0,1,0,152,72c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C138.13,91.91,146.28,88,152,88a16,16,0,0,1,0,32H40a8,8,0,0,0,0,16H152A32.06,32.06,0,0,0,120,104Zm88,0a40,40,0,0,0-40-40c-15.49,0-31.32,9.25-37.55,21.94a8,8,0,0,0,14.31,7.12C149.18,84.59,160.46,80,168,80a24,24,0,0,1,0,48H40a8,8,0,0,0,0,16H168A40,40,0,0,0,208,104Z"/></svg>`,
     };
 
     filteredAssets.forEach(asset => {
@@ -207,19 +285,13 @@ function DERMapSection() {
       });
 
       const marker = L.marker([asset.lat, asset.lng], { icon }).addTo(map.current!);
-      marker.bindTooltip(
-        `<div style="font-family: Montserrat, sans-serif; font-size: 13px; padding: 4px 2px;">
-          <strong>${asset.name}</strong><br/>
-          <span style="color: #7A8D9A;">ID: ${asset.code} · ${asset.capacityMW} MW</span><br/>
-          <span style="color: ${color}; font-weight: 600;">${asset.status}</span>
-        </div>`,
-        { direction: "top", offset: [0, -20], className: "der-tooltip" }
-      );
+      marker.on("mouseover", () => showTooltipForAsset(asset, marker));
+      marker.on("mouseout", () => setTooltipData(null));
       markersRef.current.push(marker);
     });
 
     fitMapToAssets(filteredAssets);
-  }, [assetFilter, clearMarkers, filteredAssets, fitMapToAssets]);
+  }, [assetFilter, clearMarkers, filteredAssets, showTooltipForAsset, fitMapToAssets]);
 
   const legendItems = [
     { label: "Solar Generation", color: markerColor("solar") },
@@ -251,6 +323,7 @@ function DERMapSection() {
           </div>
         </div>
         <div ref={mapContainer} className="w-full h-full rounded-lg overflow-hidden" role="img" aria-label="DER asset map showing asset locations" />
+        {tooltipData && <AssetMapTooltip data={tooltipData} />}
         <div className="absolute top-3 right-3 z-[1000]">
           <div className="tab-group tab-group-glass" role="tablist" aria-label="Filter assets by type">
             {ASSET_FILTER_LABELS.map(f => (
