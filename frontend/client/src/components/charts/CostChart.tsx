@@ -76,8 +76,8 @@ export function CostChart({ data }: CostChartProps) {
           className="h-full"
           data={chartData}
           index="date"
-          categories={["Actual", "Predicted"]}
-          colors={["emerald", "slate"]}
+          categories={["Predicted", "Actual"]}
+          colors={["slate", "emerald"]}
           curveType="natural"
           valueFormatter={(v) => `₹${v}`}
           showLegend={true}

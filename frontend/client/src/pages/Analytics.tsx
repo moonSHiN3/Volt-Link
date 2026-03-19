@@ -18,11 +18,11 @@ import { createChartTooltip } from "@/components/ui/data-tooltip";
 const statusColorMap: Record<string, string> = {
   Active: "bg-emerald-500",
   Charging: "bg-cyan-500",
-  Idle: "bg-amber-500",
+  Idle: "bg-slate-500",
   Maintenance: "bg-red-500",
 };
 
-const tremorColors = ["emerald", "cyan", "amber", "red"];
+const tremorColors = ["emerald", "cyan", "slate", "red"];
 
 export default function Analytics() {
   useDocumentTitle("Analytics");
