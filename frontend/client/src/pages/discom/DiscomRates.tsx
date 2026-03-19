@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { StepperField } from "@/components/ui/stepper-field";
 import {
   CalendarBlank,
   Fire,
@@ -18,7 +19,6 @@ import {
   Drop,
   Sliders,
   ArrowsOutSimple,
-  Minus,
 } from "@phosphor-icons/react";
 import {
   Select,
@@ -78,70 +78,6 @@ const INITIAL_GUARDRAILS: Guardrails = {
   fleetDiscountMax: 25,
 };
 
-function InlineNumberField({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step = 1,
-  unit = "₹",
-  disabled,
-  fieldId,
-}: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  min: number;
-  max: number;
-  step?: number;
-  unit?: string;
-  disabled?: boolean;
-  fieldId: string;
-}) {
-  const fmt = (v: number) => (step < 1 ? v.toFixed(2) : String(v));
-  const decrement = () => onChange(Math.max(min, Number((value - step).toFixed(2))));
-  const increment = () => onChange(Math.min(max, Number((value + step).toFixed(2))));
-
-  return (
-    <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
-      <div className="flex items-center justify-between">
-        <span id={`label-${fieldId}`} className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">{label}</span>
-        <div className="flex items-center gap-2" role="group" aria-labelledby={`label-${fieldId}`}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={decrement}
-            disabled={value <= min}
-            className="h-8 w-8 p-0"
-            aria-label={`Decrease ${label}`}
-            data-testid={`button-decrement-${fieldId}`}
-          >
-            <Minus className="w-3.5 h-3.5" weight="bold" />
-          </Button>
-          <div className="min-w-[70px] text-center px-2 py-1.5 rounded-md bg-neutral-teal-800 border border-border/40" aria-live="polite">
-            <span className="text-sm font-bold font-display tabular-nums text-foreground">
-              {unit === "₹" ? `₹${fmt(value)}` : `${fmt(value)}${unit}`}
-            </span>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={increment}
-            disabled={value >= max}
-            className="h-8 w-8 p-0"
-            aria-label={`Increase ${label}`}
-            data-testid={`button-increment-${fieldId}`}
-          >
-            <Plus className="w-3.5 h-3.5" weight="bold" />
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function DiscomRates() {
   usePageEnter();
@@ -322,7 +258,7 @@ export default function DiscomRates() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                      <InlineNumberField
+                      <StepperField
                         label="Base Rate"
                         fieldId={`base-rate-${source.id}`}
                         value={source.baseRate}
@@ -331,8 +267,9 @@ export default function DiscomRates() {
                         max={20}
                         step={0.10}
                         unit="₹"
+                        precision={2}
                       />
-                      <InlineNumberField
+                      <StepperField
                         label="Peak Rate"
                         fieldId={`peak-rate-${source.id}`}
                         value={source.peakRate}
@@ -341,6 +278,7 @@ export default function DiscomRates() {
                         max={30}
                         step={0.10}
                         unit="₹"
+                        precision={2}
                       />
                     </div>
                   </div>
@@ -370,7 +308,7 @@ export default function DiscomRates() {
                   <span className="text-sm font-semibold font-heading text-foreground">CPO Margin Range</span>
                 </div>
                 <div className="space-y-3">
-                  <InlineNumberField
+                  <StepperField
                     label="Min"
                     fieldId="margin-min"
                     value={guardrails.marginMin}
@@ -380,7 +318,7 @@ export default function DiscomRates() {
                     step={1}
                     unit="%"
                   />
-                  <InlineNumberField
+                  <StepperField
                     label="Max"
                     fieldId="margin-max"
                     value={guardrails.marginMax}
@@ -399,7 +337,7 @@ export default function DiscomRates() {
                   <span className="text-sm font-semibold font-heading text-foreground">AC Multiplier Range</span>
                 </div>
                 <div className="space-y-3">
-                  <InlineNumberField
+                  <StepperField
                     label="Min"
                     fieldId="ac-multiplier-min"
                     value={guardrails.acMultiplierMin}
@@ -408,8 +346,9 @@ export default function DiscomRates() {
                     max={1.2}
                     step={0.05}
                     unit="x"
+                    precision={2}
                   />
-                  <InlineNumberField
+                  <StepperField
                     label="Max"
                     fieldId="ac-multiplier-max"
                     value={guardrails.acMultiplierMax}
@@ -418,6 +357,7 @@ export default function DiscomRates() {
                     max={2.5}
                     step={0.05}
                     unit="x"
+                    precision={2}
                   />
                 </div>
               </div>
@@ -428,7 +368,7 @@ export default function DiscomRates() {
                   <span className="text-sm font-semibold font-heading text-foreground">DC Multiplier Range</span>
                 </div>
                 <div className="space-y-3">
-                  <InlineNumberField
+                  <StepperField
                     label="Min"
                     fieldId="dc-multiplier-min"
                     value={guardrails.dcMultiplierMin}
@@ -437,8 +377,9 @@ export default function DiscomRates() {
                     max={1.5}
                     step={0.05}
                     unit="x"
+                    precision={2}
                   />
-                  <InlineNumberField
+                  <StepperField
                     label="Max"
                     fieldId="dc-multiplier-max"
                     value={guardrails.dcMultiplierMax}
@@ -447,12 +388,13 @@ export default function DiscomRates() {
                     max={3.0}
                     step={0.05}
                     unit="x"
+                    precision={2}
                   />
                 </div>
               </div>
             </div>
 
-            <InlineNumberField
+            <StepperField
               label="Max Fleet Partner Discount"
               fieldId="fleet-discount-max"
               value={guardrails.fleetDiscountMax}

@@ -22,6 +22,7 @@ import {
   Clock,
 } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
+import { StepperField } from "@/components/ui/stepper-field";
 import { useCpoBookingsAnalytics } from "@/hooks/useApi";
 import { calculateNewPricing } from "@/shared/pricing-utils";
 import {
@@ -189,130 +190,6 @@ const FLEET_PARTNERS = [
   { id: "lithium-urban", name: "Lithium Urban" },
 ];
 
-interface StepperFieldProps {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  min: number;
-  max: number;
-  step?: number;
-  unit?: string;
-  icon?: typeof Leaf;
-  tooltip?: string;
-  disabled?: boolean;
-}
-
-function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", icon: Icon, tooltip, disabled }: StepperFieldProps) {
-  const fmt = (v: number) => (step < 1 ? v.toFixed(1) : String(v));
-  const [inputValue, setInputValue] = useState(fmt(value));
-  const [isFocused, setIsFocused] = useState(false);
-
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(e.target.value);
-  }, []);
-
-  const handleInputBlur = useCallback(() => {
-    setIsFocused(false);
-    const parsed = parseFloat(inputValue);
-    if (!isNaN(parsed)) {
-      const clamped = Math.min(max, Math.max(min, Number(parsed.toFixed(2))));
-      onChange(clamped);
-      setInputValue(fmt(clamped));
-    } else {
-      setInputValue(fmt(value));
-    }
-  }, [inputValue, min, max, value, onChange, fmt]);
-
-  const handleInputKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-  }, []);
-
-  useEffect(() => {
-    if (!isFocused) setInputValue(fmt(value));
-  }, [value, isFocused]);
-
-  const decrement = useCallback(() => {
-    const next = Math.max(min, Number((value - step).toFixed(2)));
-    onChange(next);
-  }, [value, min, step, onChange]);
-
-  const increment = useCallback(() => {
-    const next = Math.min(max, Number((value + step).toFixed(2)));
-    onChange(next);
-  }, [value, max, step, onChange]);
-
-  const handleSliderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const v = Number(parseFloat(e.target.value).toFixed(2));
-    onChange(v);
-  }, [onChange]);
-
-  return (
-    <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-muted-foreground tracking-[0.02em]">{label}</span>
-          {tooltip && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" className="inline-flex" aria-label={`Info about ${label}`}>
-                  <Info className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-[220px] text-left">{tooltip}</TooltipContent>
-            </Tooltip>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={decrement}
-            disabled={disabled || value <= min}
-            aria-label={`Decrease ${label}`}
-            className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-            data-testid={`btn-dec-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
-          >
-            <Minus className="w-3.5 h-3.5" weight="bold" />
-          </button>
-          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2 stepper-input-wrap" aria-live="polite">
-            <input
-              type="text"
-              value={isFocused ? inputValue : `${fmt(value)}${unit}`}
-              onChange={handleInputChange}
-              onFocus={(e) => { setIsFocused(true); setInputValue(fmt(value)); e.target.select(); }}
-              onBlur={handleInputBlur}
-              onKeyDown={handleInputKeyDown}
-              className="stepper-value-input w-full bg-transparent text-center text-base font-bold font-display tabular-nums outline-none border-none"
-              data-testid={`input-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
-            />
-          </div>
-          <button
-            onClick={increment}
-            disabled={disabled || value >= max}
-            aria-label={`Increase ${label}`}
-            className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-            data-testid={`btn-inc-${label.toLowerCase().replace(/[\s/]+/g, "-")}`}
-          >
-            <Plus className="w-3.5 h-3.5" weight="bold" />
-          </button>
-        </div>
-      </div>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={handleSliderChange}
-        className="stepper-range-slider w-full"
-        style={{ "--slider-fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
-        disabled={disabled}
-      />
-      <div className="flex items-center justify-between text-xs text-muted-foreground mt-[12px]">
-        <span className="text-[14px] font-medium">{fmt(min)}{unit}</span>
-        <span className="text-[14px] font-medium">DISCOM max: {fmt(max)}{unit}</span>
-      </div>
-    </div>
-  );
-}
 
 type SourceColor = "slate" | "eco-green" | "cyan" | "teal";
 
@@ -707,6 +584,8 @@ export default function PricingManagement() {
                 max={guardrails.marginMax}
                 tooltip="Margin on coal (Non-RE) base rate"
                 disabled={!selectedDiscom}
+                showSlider
+                sliderMaxLabel="DISCOM max"
               />
               <StepperField
                 label="Solar Margin"
@@ -716,6 +595,8 @@ export default function PricingManagement() {
                 max={guardrails.marginMax}
                 tooltip="Margin on solar (RE) base rate"
                 disabled={!selectedDiscom}
+                showSlider
+                sliderMaxLabel="DISCOM max"
               />
               <StepperField
                 label="Wind Margin"
@@ -725,6 +606,8 @@ export default function PricingManagement() {
                 max={guardrails.marginMax}
                 tooltip="Margin on wind (RE) base rate"
                 disabled={!selectedDiscom}
+                showSlider
+                sliderMaxLabel="DISCOM max"
               />
               <StepperField
                 label="Hydro Margin"
@@ -734,6 +617,8 @@ export default function PricingManagement() {
                 max={guardrails.marginMax}
                 tooltip="Margin on hydro (RE) base rate"
                 disabled={!selectedDiscom}
+                showSlider
+                sliderMaxLabel="DISCOM max"
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -745,9 +630,10 @@ export default function PricingManagement() {
                 max={guardrails.acMultiplierMax}
                 step={0.1}
                 unit="x"
-                icon={Lightning}
                 tooltip="Multiplier for AC (Type 2) connectors"
                 disabled={!selectedDiscom}
+                showSlider
+                sliderMaxLabel="DISCOM max"
               />
               <StepperField
                 label="DC Fast Charging"
@@ -757,9 +643,10 @@ export default function PricingManagement() {
                 max={guardrails.dcMultiplierMax}
                 step={0.1}
                 unit="x"
-                icon={Lightning}
                 tooltip="Multiplier for DC (CCS/CHAdeMO) connectors"
                 disabled={!selectedDiscom}
+                showSlider
+                sliderMaxLabel="DISCOM max"
               />
             </div>
           </div>
