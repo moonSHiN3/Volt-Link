@@ -601,7 +601,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-success" data-testid="card-status-online">
             <div className="flex items-center justify-between">
-              <div className="status-label">Active Vehicles</div>
+              <div className="status-label text-[14px]">Active Vehicles</div>
               <div className="status-icon-minimal">
                 <PhCheckCircle className="w-5 h-5" weight="duotone" />
               </div>
