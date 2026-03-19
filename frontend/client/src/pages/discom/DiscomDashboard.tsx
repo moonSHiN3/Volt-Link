@@ -7,7 +7,7 @@ import { format, subDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
   Lightning,
-  CheckCircle,
+  CurrencyInr,
   Leaf,
   CalendarBlank,
   CaretDown,
@@ -504,7 +504,7 @@ export default function DiscomDashboard() {
 
   const totalCapacity = 25.7;
   const currentLoad = 13.9;
-  const activeAssets = TOTAL_ASSETS;
+  const todayRevenue = 4.82;
   const carbonOffset = 28.6;
 
   return (
@@ -553,12 +553,13 @@ export default function DiscomDashboard() {
           testId="card-current-load"
         />
         <SummaryStatCard
-          label="Active Assets"
-          value={activeAssets.toString()}
-          icon={<CheckCircle className="w-5 h-5" weight="duotone" />}
-          subtitle="100% operational"
-          tooltip="Number of DER assets currently online and dispatching"
-          testId="card-active-assets"
+          label="Today's Revenue"
+          value={`₹${todayRevenue}`}
+          suffix="L"
+          icon={<CurrencyInr className="w-5 h-5" weight="duotone" />}
+          comparison={{ percent: 6.3, periodLabel: "vs yesterday" }}
+          tooltip="Total revenue earned today from energy dispatch and grid services"
+          testId="card-today-revenue"
         />
         <SummaryStatCard
           label="Carbon Offset"
