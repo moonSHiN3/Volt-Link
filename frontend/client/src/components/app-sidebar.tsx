@@ -12,7 +12,6 @@ import {
   Users,
   FileText,
   Sliders,
-  CoinVertical,
   Wallet,
   CurrencyInr,
   CurrencyCircleDollar,
@@ -63,7 +62,7 @@ const discomMainNav = [
   { title: "Dashboard", url: "/", icon: SquaresFour },
   { title: "AI Forecasting", url: "/discom/demand", icon: Brain },
   { title: "Asset Control", url: "/discom/assets", icon: Gauge },
-  { title: "Rate Configuration", url: "/discom/rates", icon: CoinVertical },
+  { title: "Rate Configuration", url: "/discom/rates", icon: CurrencyInr },
 ];
 
 const discomInsightNav = [
