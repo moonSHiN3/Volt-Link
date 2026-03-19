@@ -189,18 +189,18 @@ export default function DiscomRates() {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground font-heading">Start</span>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={() => setPeakStart(Math.max(0, peakStart - 1))}
                         disabled={peakStart <= 0}
                         aria-label="Decrease start time"
-                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="w-7 h-7 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         data-testid="btn-dec-peak-start"
                       >
-                        <Minus className="w-3 h-3" weight="bold" />
+                        <Minus className="w-3.5 h-3.5" weight="bold" />
                       </button>
                       <Select value={String(peakStart)} onValueChange={(v) => setPeakStart(Number(v))}>
-                        <SelectTrigger className="h-7 w-[72px] text-sm font-display tabular-nums font-bold bg-background border-border/50 px-2 [&>svg]:h-3 [&>svg]:w-3" data-testid="select-peak-start">
+                        <SelectTrigger className="h-8 min-w-[60px] text-base font-display tabular-nums font-bold bg-background border-border/50 px-2 [&>svg]:h-3.5 [&>svg]:w-3.5" data-testid="select-peak-start">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="max-h-[200px]">
@@ -215,28 +215,28 @@ export default function DiscomRates() {
                         onClick={() => setPeakStart(Math.min(23, peakStart + 1))}
                         disabled={peakStart >= 23}
                         aria-label="Increase start time"
-                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="w-7 h-7 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         data-testid="btn-inc-peak-start"
                       >
-                        <Plus className="w-3 h-3" weight="bold" />
+                        <Plus className="w-3.5 h-3.5" weight="bold" />
                       </button>
                     </div>
                   </div>
                   <span className="text-muted-foreground">–</span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground font-heading">End</span>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={() => setPeakEnd(Math.max(0, peakEnd - 1))}
                         disabled={peakEnd <= 0}
                         aria-label="Decrease end time"
-                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="w-7 h-7 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         data-testid="btn-dec-peak-end"
                       >
-                        <Minus className="w-3 h-3" weight="bold" />
+                        <Minus className="w-3.5 h-3.5" weight="bold" />
                       </button>
                       <Select value={String(peakEnd)} onValueChange={(v) => setPeakEnd(Number(v))}>
-                        <SelectTrigger className="h-7 w-[72px] text-sm font-display tabular-nums font-bold bg-background border-border/50 px-2 [&>svg]:h-3 [&>svg]:w-3" data-testid="select-peak-end">
+                        <SelectTrigger className="h-8 min-w-[60px] text-base font-display tabular-nums font-bold bg-background border-border/50 px-2 [&>svg]:h-3.5 [&>svg]:w-3.5" data-testid="select-peak-end">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="max-h-[200px]">
@@ -251,10 +251,10 @@ export default function DiscomRates() {
                         onClick={() => setPeakEnd(Math.min(23, peakEnd + 1))}
                         disabled={peakEnd >= 23}
                         aria-label="Increase end time"
-                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="w-7 h-7 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         data-testid="btn-inc-peak-end"
                       >
-                        <Plus className="w-3 h-3" weight="bold" />
+                        <Plus className="w-3.5 h-3.5" weight="bold" />
                       </button>
                     </div>
                   </div>
