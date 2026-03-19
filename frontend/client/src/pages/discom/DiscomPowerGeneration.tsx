@@ -4,7 +4,6 @@ import { useDiscomPowerGeneration } from "@/hooks/useApi";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import { BarChart, DonutChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
-import { format } from "date-fns";
 import {
   Lightning,
   SolarPanel,
@@ -100,7 +99,7 @@ export default function DiscomPowerGeneration() {
     };
   }, [generationData]);
 
-  const todayStr = format(new Date(), "dd MMM yyyy");
+  const todayStr = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const sourceColorMap: Record<string, string> = {};
   sources.forEach((s, i) => {
     const colorName = colors[i];
