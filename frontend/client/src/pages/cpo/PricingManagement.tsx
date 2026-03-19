@@ -455,7 +455,7 @@ export default function PricingManagement() {
                     <p className="text-sm font-semibold text-slate-400 font-heading">Coal (Non-RE)</p>
                     <div className="flex items-baseline gap-2 mt-0.5">
                       <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.coal.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
-                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.coalPeak - discomRates.coal).toFixed(2)} peak</span>
+                      <span className="font-display tabular-nums text-amber-500 text-[16px] font-medium">+₹{(discomRates.coalPeak - discomRates.coal).toFixed(2)} peak</span>
                     </div>
                   </div>
                 </div>
@@ -467,7 +467,7 @@ export default function PricingManagement() {
                     <p className="text-sm font-semibold text-eco-green-500 font-heading">Solar (RE)</p>
                     <div className="flex items-baseline gap-2 mt-0.5">
                       <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.solar.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
-                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.solarPeak - discomRates.solar).toFixed(2)} peak</span>
+                      <span className="font-display tabular-nums text-amber-500 text-[16px] font-medium">+₹{(discomRates.solarPeak - discomRates.solar).toFixed(2)} peak</span>
                     </div>
                   </div>
                 </div>
@@ -479,7 +479,7 @@ export default function PricingManagement() {
                     <p className="text-sm font-semibold text-cyan-500 font-heading">Wind (RE)</p>
                     <div className="flex items-baseline gap-2 mt-0.5">
                       <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.wind.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
-                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.windPeak - discomRates.wind).toFixed(2)} peak</span>
+                      <span className="font-display tabular-nums text-amber-500 text-[16px] font-medium">+₹{(discomRates.windPeak - discomRates.wind).toFixed(2)} peak</span>
                     </div>
                   </div>
                 </div>
@@ -491,7 +491,7 @@ export default function PricingManagement() {
                     <p className="text-sm font-semibold text-teal-500 font-heading">Hydro (RE)</p>
                     <div className="flex items-baseline gap-2 mt-0.5">
                       <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.hydro.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
-                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.hydroPeak - discomRates.hydro).toFixed(2)} peak</span>
+                      <span className="font-display tabular-nums text-amber-500 text-[16px] font-medium">+₹{(discomRates.hydroPeak - discomRates.hydro).toFixed(2)} peak</span>
                     </div>
                   </div>
                 </div>
