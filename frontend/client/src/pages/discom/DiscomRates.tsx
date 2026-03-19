@@ -223,7 +223,7 @@ export default function DiscomRates() {
                     className="p-4 rounded-lg bg-muted/20 border border-border/30"
                     data-testid={`source-card-${source.id}`}
                   >
-                    <div className="flex items-center gap-2 mb-[4px]">
+                    <div className="flex items-center gap-2 mb-4">
                       <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
                       <span className={cn(
                         "px-2 py-0.5 rounded text-xs font-heading font-medium",
