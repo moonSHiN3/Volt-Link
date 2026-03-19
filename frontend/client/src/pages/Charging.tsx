@@ -10,22 +10,19 @@ import {
   CurrencyInr,
   MapPin,
   CalendarBlank,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { useVehicles, useSessions, useFleetSessions } from "@/hooks/useApi";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function Charging() {
   useDocumentTitle("Charging Sessions");
   usePageEnter();
 
   const [selectedCity, setSelectedCity] = useState<string>("all");
+  const [showCityMenu, setShowCityMenu] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -150,18 +147,44 @@ export default function Charging() {
                 {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
               </span>
             </div>
-            <Select value={selectedCity} onValueChange={setSelectedCity}>
-              <SelectTrigger className="w-[160px] rounded-lg border-border bg-muted/30" data-testid="select-city-filter">
-                <MapPin weight="duotone" className="w-4 h-4 text-muted-foreground shrink-0" />
-                <SelectValue placeholder="All Cities" />
-              </SelectTrigger>
-              <SelectContent data-testid="dropdown-city-options">
-                <SelectItem value="all">All Cities</SelectItem>
-                {cities.map((city) => (
-                  <SelectItem key={city} value={city}>{city}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="relative">
+              <Button
+                variant="outline"
+                onClick={() => setShowCityMenu(v => !v)}
+                data-testid="select-city-filter"
+              >
+                <MapPin weight="duotone" className="w-4 h-4" />
+                <span className="max-w-[200px] truncate">{selectedCity === "all" ? "All Cities" : selectedCity}</span>
+                <CaretDown className="w-3.5 h-3.5" weight="bold" />
+              </Button>
+              {showCityMenu && (
+                <>
+                  <div className="fixed inset-0 z-[999]" onClick={() => setShowCityMenu(false)} />
+                  <div className="absolute top-full right-0 mt-2 z-[1000] min-w-[180px]">
+                    <div className="card-with-corners p-2">
+                      <div className="corner-accents" aria-hidden="true" />
+                      <button
+                        className={cn("action-menu-item", selectedCity === "all" && "bg-white/10")}
+                        onClick={() => { setSelectedCity("all"); setShowCityMenu(false); }}
+                        data-testid="option-city-all"
+                      >
+                        All Cities
+                      </button>
+                      {cities.map((city) => (
+                        <button
+                          key={city}
+                          className={cn("action-menu-item", selectedCity === city && "bg-white/10")}
+                          onClick={() => { setSelectedCity(city); setShowCityMenu(false); }}
+                          data-testid={`option-city-${city}`}
+                        >
+                          {city}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
