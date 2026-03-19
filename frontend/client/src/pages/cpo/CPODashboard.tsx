@@ -10,7 +10,6 @@ import {
   Info,
   Gauge,
   WarningCircle,
-  Clock,
   MagnifyingGlass,
   TrendUp,
   ArrowsDownUp,
@@ -462,12 +461,6 @@ export default function CPODashboard() {
             <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-heading text-foreground">
               {liveTime.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
-            <Clock weight="duotone" className="w-4 h-4 text-muted-foreground" />
-            <span className="text-sm font-heading text-foreground">
-              {liveTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
             </span>
           </div>
         </div>
