@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import {
   Brain,
-  ChartLineUp,
+  Crosshair,
   Sun,
   Wind,
   CaretDown,
@@ -164,7 +164,7 @@ export default function DiscomDemand() {
         <SummaryStatCard
           label="MAPE (Load)"
           value="1.2%"
-          icon={<ChartLineUp className="w-5 h-5" weight="duotone" />}
+          icon={<Crosshair className="w-5 h-5" weight="duotone" />}
           subtitle="Mean Absolute Percentage Error"
           tooltip="Average percentage deviation between predicted and actual load values"
           testId="card-mape-load"
