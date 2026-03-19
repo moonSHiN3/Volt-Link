@@ -10,6 +10,7 @@ import {
   Lightning,
   Clock,
   Plus,
+  Minus,
   Warning,
   Sliders,
 } from "@phosphor-icons/react";
@@ -186,31 +187,77 @@ export default function DiscomRates() {
                   <span className="text-sm text-muted-foreground font-heading">(applies to all sources)</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <StepperField
-                    label="Start"
-                    fieldId="peak-start"
-                    value={peakStart}
-                    onChange={setPeakStart}
-                    min={0}
-                    max={23}
-                    step={1}
-                    unit=":00"
-                    precision={0}
-                    compact
-                  />
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground font-heading">Start</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setPeakStart(Math.max(0, peakStart - 1))}
+                        disabled={peakStart <= 0}
+                        aria-label="Decrease start time"
+                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        data-testid="btn-dec-peak-start"
+                      >
+                        <Minus className="w-3 h-3" weight="bold" />
+                      </button>
+                      <Select value={String(peakStart)} onValueChange={(v) => setPeakStart(Number(v))}>
+                        <SelectTrigger className="h-7 w-[72px] text-sm font-display tabular-nums font-bold bg-background border-border/50 px-2 [&>svg]:h-3 [&>svg]:w-3" data-testid="select-peak-start">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-[200px]">
+                          {Array.from({ length: 24 }, (_, i) => (
+                            <SelectItem key={i} value={String(i)} data-testid={`option-peak-start-${i}`}>
+                              {String(i).padStart(2, "0")}:00
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <button
+                        onClick={() => setPeakStart(Math.min(23, peakStart + 1))}
+                        disabled={peakStart >= 23}
+                        aria-label="Increase start time"
+                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        data-testid="btn-inc-peak-start"
+                      >
+                        <Plus className="w-3 h-3" weight="bold" />
+                      </button>
+                    </div>
+                  </div>
                   <span className="text-muted-foreground">–</span>
-                  <StepperField
-                    label="End"
-                    fieldId="peak-end"
-                    value={peakEnd}
-                    onChange={setPeakEnd}
-                    min={0}
-                    max={23}
-                    step={1}
-                    unit=":00"
-                    precision={0}
-                    compact
-                  />
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground font-heading">End</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setPeakEnd(Math.max(0, peakEnd - 1))}
+                        disabled={peakEnd <= 0}
+                        aria-label="Decrease end time"
+                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        data-testid="btn-dec-peak-end"
+                      >
+                        <Minus className="w-3 h-3" weight="bold" />
+                      </button>
+                      <Select value={String(peakEnd)} onValueChange={(v) => setPeakEnd(Number(v))}>
+                        <SelectTrigger className="h-7 w-[72px] text-sm font-display tabular-nums font-bold bg-background border-border/50 px-2 [&>svg]:h-3 [&>svg]:w-3" data-testid="select-peak-end">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-[200px]">
+                          {Array.from({ length: 24 }, (_, i) => (
+                            <SelectItem key={i} value={String(i)} data-testid={`option-peak-end-${i}`}>
+                              {String(i).padStart(2, "0")}:00
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <button
+                        onClick={() => setPeakEnd(Math.min(23, peakEnd + 1))}
+                        disabled={peakEnd >= 23}
+                        aria-label="Increase end time"
+                        className="w-6 h-6 rounded border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        data-testid="btn-inc-peak-end"
+                      >
+                        <Plus className="w-3 h-3" weight="bold" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
