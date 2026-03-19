@@ -515,7 +515,7 @@ export default function PricingManagement() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 lg:items-start">
         <div className="min-w-0 space-y-6">
 
         <div className="card-with-corners p-5" data-testid="section-region">
@@ -883,8 +883,8 @@ export default function PricingManagement() {
 
         </div>
 
-        <div className="hidden lg:block">
-          <div className="sticky top-0 pt-0" style={{ maxHeight: '100vh', overflowY: 'auto' }}>
+        <div className="hidden lg:block self-start" style={{ position: 'sticky', top: '0.5rem', maxHeight: 'calc(100vh - 1rem)', overflowY: 'auto' }}>
+          <div>
             <div className="card-with-corners p-5 flex flex-col" data-testid="sidebar-live-preview">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-5">
