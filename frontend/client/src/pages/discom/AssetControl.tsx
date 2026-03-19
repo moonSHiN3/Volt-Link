@@ -414,42 +414,40 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         )}
 
         {asset.type === "solar" && asset.irradiance !== undefined && (
-          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-dashed border-border/40", isOff ? "bg-transparent" : "bg-transparent")}>
-            <div className="flex items-center gap-1.5 mb-2">
+          <div className={cn("mt-3 pt-3 pb-3 px-4 rounded-lg border border-dashed border-border/40")}>
+            <div className="flex items-center gap-1.5 mb-3">
               <SolarPanel className={cn("w-3.5 h-3.5", isOff ? "text-neutral-teal-400" : "text-amber-500/60")} weight="duotone" />
-              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental</span>
+              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental Conditions</span>
             </div>
-            <div className="flex items-center justify-between mb-[4px]">
-              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Solar Irradiance</span>
-              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.irradiance} W/m²</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Irradiance</span>
+                <span className={cn("text-[15px] font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.irradiance} <span className="text-xs font-normal text-muted-foreground">W/m²</span></span>
+              </div>
+              <div>
+                <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Sky Condition</span>
+                <span className={cn("text-[15px] font-semibold font-heading", isOff ? "text-neutral-teal-400" : asset.irradiance > 700 ? "text-eco-green-500" : asset.irradiance > 400 ? "text-amber-500" : "text-red-500")}>{isOff ? "—" : asset.irradiance > 700 ? "Clear" : asset.irradiance > 400 ? "Partly Cloudy" : "Overcast"}</span>
+              </div>
             </div>
-            <div className="relative h-1.5 bg-white/5 rounded-full overflow-hidden">
-              <div
-                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : (asset.irradiance / 1000) > 0.7 ? "bg-amber-500/50" : (asset.irradiance / 1000) > 0.4 ? "bg-amber-500/30" : "bg-amber-500/15")}
-                style={{ width: `${isOff ? 0 : Math.min((asset.irradiance / 1000) * 100, 100)}%` }}
-              />
-            </div>
-            <span className={cn("mt-1 block text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Peak ~1,000 W/m²</span>
           </div>
         )}
 
         {asset.type === "wind" && asset.windSpeed !== undefined && (
-          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-dashed border-border/40", isOff ? "bg-transparent" : "bg-transparent")}>
-            <div className="flex items-center gap-1.5 mb-2">
+          <div className={cn("mt-3 pt-3 pb-3 px-4 rounded-lg border border-dashed border-border/40")}>
+            <div className="flex items-center gap-1.5 mb-3">
               <Wind className={cn("w-3.5 h-3.5", isOff ? "text-neutral-teal-400" : "text-eco-blue-500/60")} weight="duotone" />
-              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental</span>
+              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental Conditions</span>
             </div>
-            <div className="flex items-center justify-between mb-[4px]">
-              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Wind Speed</span>
-              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.windSpeed} km/h</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Wind Speed</span>
+                <span className={cn("text-[15px] font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.windSpeed} <span className="text-xs font-normal text-muted-foreground">km/h</span></span>
+              </div>
+              <div>
+                <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Conditions</span>
+                <span className={cn("text-[15px] font-semibold font-heading", isOff ? "text-neutral-teal-400" : asset.windSpeed > 15 ? "text-eco-green-500" : asset.windSpeed > 8 ? "text-amber-500" : "text-red-500")}>{isOff ? "—" : asset.windSpeed > 15 ? "Strong" : asset.windSpeed > 8 ? "Moderate" : "Low"}</span>
+              </div>
             </div>
-            <div className="relative h-1.5 bg-white/5 rounded-full overflow-hidden">
-              <div
-                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : asset.windSpeed > 15 ? "bg-eco-blue-500/50" : asset.windSpeed > 8 ? "bg-eco-blue-500/30" : "bg-eco-blue-500/15")}
-                style={{ width: `${isOff ? 0 : Math.min((asset.windSpeed / 25) * 100, 100)}%` }}
-              />
-            </div>
-            <span className={cn("mt-1 block text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Optimal: 12–25 km/h</span>
           </div>
         )}
 
