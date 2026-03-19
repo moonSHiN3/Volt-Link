@@ -495,14 +495,6 @@ export default function CPODashboard() {
               </div>
             </div>
             <div className="status-value" data-testid="text-available-chargers">{stationOverview.activeChargers}/{stationOverview.totalChargers}</div>
-            <Button
-              variant="link"
-              onClick={() => navigate("/stations?status=online")}
-              className="status-action p-0 h-auto no-underline justify-start"
-              data-testid="link-view-active-chargers"
-            >
-              View →
-            </Button>
           </div>
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-bookings-today">
@@ -524,14 +516,6 @@ export default function CPODashboard() {
               </div>
             </div>
             <div className="status-value" data-testid="text-avg-utilization">{stationOverview.avgUtilization}%</div>
-            <Button
-              variant="link"
-              onClick={() => navigate("/stations")}
-              className="status-action p-0 h-auto no-underline justify-start"
-              data-testid="link-view-utilization"
-            >
-              View →
-            </Button>
           </div>
         </div>
 
