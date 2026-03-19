@@ -6,19 +6,26 @@ export interface SourceRates {
   peakSurcharge: number;
 }
 
+export interface SourceMargins {
+  coal: number;
+  solar: number;
+  wind: number;
+  hydro: number;
+}
+
 export function calculateNewPricing(config: {
   discomRates: SourceRates;
-  baseMargin: number;
+  sourceMargins: SourceMargins;
   acMultiplier: number;
   dcMultiplier: number;
   fleetDiscount: number;
 }) {
-  const { discomRates, baseMargin, acMultiplier, dcMultiplier } = config;
+  const { discomRates, sourceMargins, acMultiplier, dcMultiplier } = config;
 
-  const coalWithMargin = discomRates.coal * (1 + baseMargin / 100);
-  const solarWithMargin = discomRates.solar * (1 + baseMargin / 100);
-  const windWithMargin = discomRates.wind * (1 + baseMargin / 100);
-  const hydroWithMargin = discomRates.hydro * (1 + baseMargin / 100);
+  const coalWithMargin = discomRates.coal * (1 + sourceMargins.coal / 100);
+  const solarWithMargin = discomRates.solar * (1 + sourceMargins.solar / 100);
+  const windWithMargin = discomRates.wind * (1 + sourceMargins.wind / 100);
+  const hydroWithMargin = discomRates.hydro * (1 + sourceMargins.hydro / 100);
 
   return {
     acCoal: Number((coalWithMargin * acMultiplier).toFixed(2)),

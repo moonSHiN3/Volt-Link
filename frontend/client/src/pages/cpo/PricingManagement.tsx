@@ -374,7 +374,7 @@ export default function PricingManagement() {
   const [forecastRange, setForecastRange] = useState<"7d" | "30d">("7d");
   const [isSaving, setIsSaving] = useState(false);
 
-  const [baseMargin, setBaseMargin] = useState(35);
+  const [sourceMargins, setSourceMargins] = useState({ coal: 40, solar: 28, wind: 26, hydro: 30 });
   const [acMultiplier, setAcMultiplier] = useState(1.0);
   const [dcMultiplier, setDcMultiplier] = useState(1.5);
   const [fleetPartnerDiscounts, setFleetPartnerDiscounts] = useState<Record<string, number>>(
@@ -401,7 +401,13 @@ export default function PricingManagement() {
     const discom = (CITY_DISCOMS[selectedCity] ?? []).find((d) => d.id === discomId);
     if (discom) {
       const g = discom.guardrails;
-      setBaseMargin(Math.round((g.marginMin + g.marginMax) / 2));
+      const midMargin = Math.round((g.marginMin + g.marginMax) / 2);
+      setSourceMargins({
+        coal: Math.min(g.marginMax, midMargin + 5),
+        solar: Math.max(g.marginMin, midMargin - 7),
+        wind: Math.max(g.marginMin, midMargin - 9),
+        hydro: Math.max(g.marginMin, midMargin - 5),
+      });
       setAcMultiplier(Number(((g.acMultiplierMin + g.acMultiplierMax) / 2).toFixed(1)));
       setDcMultiplier(Number(((g.dcMultiplierMin + g.dcMultiplierMax) / 2).toFixed(1)));
       const baseFleet = Math.round(g.fleetDiscountMax / 2);
@@ -433,15 +439,23 @@ export default function PricingManagement() {
   }, [selectedDiscom]);
 
   const newPricing = useMemo(() => {
-    return calculateNewPricing({ discomRates, baseMargin, acMultiplier, dcMultiplier, fleetDiscount });
-  }, [discomRates, baseMargin, acMultiplier, dcMultiplier, fleetDiscount]);
+    return calculateNewPricing({ discomRates, sourceMargins, acMultiplier, dcMultiplier, fleetDiscount });
+  }, [discomRates, sourceMargins, acMultiplier, dcMultiplier, fleetDiscount]);
 
   const validationErrors = useMemo(() => {
     if (!selectedDiscom) return [];
     const g = guardrails;
     const errors: string[] = [];
-    if (baseMargin < g.marginMin) errors.push(`Base margin must be at least ${g.marginMin}%`);
-    if (baseMargin > g.marginMax) errors.push(`Base margin cannot exceed ${g.marginMax}%`);
+    const marginSources = [
+      { name: "Coal", value: sourceMargins.coal },
+      { name: "Solar", value: sourceMargins.solar },
+      { name: "Wind", value: sourceMargins.wind },
+      { name: "Hydro", value: sourceMargins.hydro },
+    ];
+    marginSources.forEach(({ name, value }) => {
+      if (value < g.marginMin) errors.push(`${name} margin must be at least ${g.marginMin}%`);
+      if (value > g.marginMax) errors.push(`${name} margin cannot exceed ${g.marginMax}%`);
+    });
     if (acMultiplier < g.acMultiplierMin) errors.push(`AC multiplier must be at least ${g.acMultiplierMin}x`);
     if (acMultiplier > g.acMultiplierMax) errors.push(`AC multiplier cannot exceed ${g.acMultiplierMax}x`);
     if (dcMultiplier < g.dcMultiplierMin) errors.push(`DC multiplier must be at least ${g.dcMultiplierMin}x`);
@@ -449,7 +463,7 @@ export default function PricingManagement() {
     const overLimitPartners = FLEET_PARTNERS.filter((p) => (fleetPartnerDiscounts[p.id] ?? 0) > g.fleetDiscountMax);
     if (overLimitPartners.length > 0) errors.push(`Fleet partner discount cannot exceed ${g.fleetDiscountMax}%`);
     return errors;
-  }, [selectedDiscom, guardrails, baseMargin, acMultiplier, dcMultiplier, fleetPartnerDiscounts]);
+  }, [selectedDiscom, guardrails, sourceMargins, acMultiplier, dcMultiplier, fleetPartnerDiscounts]);
 
   const isValid = validationErrors.length === 0;
 
@@ -684,15 +698,44 @@ export default function PricingManagement() {
           </p>
 
           <div className="space-y-4 pl-7">
-            <StepperField
-              label="Base Margin"
-              value={baseMargin}
-              onChange={setBaseMargin}
-              min={guardrails.marginMin}
-              max={guardrails.marginMax}
-              tooltip={selectedDiscom ? `${selectedDiscom.shortName} allows ${guardrails.marginMin}%–${guardrails.marginMax}% margin` : undefined}
-              disabled={!selectedDiscom}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <StepperField
+                label="Coal Margin"
+                value={sourceMargins.coal}
+                onChange={(v) => setSourceMargins((p) => ({ ...p, coal: v }))}
+                min={guardrails.marginMin}
+                max={guardrails.marginMax}
+                tooltip="Margin on coal (Non-RE) base rate"
+                disabled={!selectedDiscom}
+              />
+              <StepperField
+                label="Solar Margin"
+                value={sourceMargins.solar}
+                onChange={(v) => setSourceMargins((p) => ({ ...p, solar: v }))}
+                min={guardrails.marginMin}
+                max={guardrails.marginMax}
+                tooltip="Margin on solar (RE) base rate"
+                disabled={!selectedDiscom}
+              />
+              <StepperField
+                label="Wind Margin"
+                value={sourceMargins.wind}
+                onChange={(v) => setSourceMargins((p) => ({ ...p, wind: v }))}
+                min={guardrails.marginMin}
+                max={guardrails.marginMax}
+                tooltip="Margin on wind (RE) base rate"
+                disabled={!selectedDiscom}
+              />
+              <StepperField
+                label="Hydro Margin"
+                value={sourceMargins.hydro}
+                onChange={(v) => setSourceMargins((p) => ({ ...p, hydro: v }))}
+                min={guardrails.marginMin}
+                max={guardrails.marginMax}
+                tooltip="Margin on hydro (RE) base rate"
+                disabled={!selectedDiscom}
+              />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <StepperField
                 label="AC Charging"
@@ -900,8 +943,20 @@ export default function PricingManagement() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
-                        <span className="text-sm text-muted-foreground font-heading">Base Margin</span>
-                        <span className="text-sm font-bold font-display tabular-nums text-foreground">{baseMargin}%</span>
+                        <span className="text-sm text-muted-foreground font-heading">Coal Margin</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-foreground">{sourceMargins.coal}%</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                        <span className="text-sm text-muted-foreground font-heading">Solar Margin</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-eco-green-500">{sourceMargins.solar}%</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                        <span className="text-sm text-muted-foreground font-heading">Wind Margin</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-cyan-500">{sourceMargins.wind}%</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
+                        <span className="text-sm text-muted-foreground font-heading">Hydro Margin</span>
+                        <span className="text-sm font-bold font-display tabular-nums text-teal-500">{sourceMargins.hydro}%</span>
                       </div>
                       <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
                         <span className="text-sm text-muted-foreground font-heading">AC Multiplier</span>
