@@ -571,7 +571,7 @@ export default function FleetStatus() {
             </p>
           </div>
           <div className="flex items-center gap-3" data-testid="badge-live-datetime">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-muted/30">
               <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-heading text-foreground">
                 {liveTime.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}

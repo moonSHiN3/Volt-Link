@@ -481,13 +481,13 @@ export default function DiscomDashboard() {
           </p>
         </div>
         <div className="flex items-center gap-3 flex-shrink-0" data-testid="badge-live-datetime">
-          <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-muted/30">
             <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-heading text-foreground">
               {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-muted/30">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-muted/30">
             <Lightning weight="duotone" className="w-4 h-4 text-eco-green-500" />
             <span className="text-sm font-heading tabular-nums text-eco-green-500 font-semibold" data-testid="text-grid-freq">
               {gridFreq.toFixed(3)} Hz
