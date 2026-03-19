@@ -149,7 +149,7 @@ function TopBarProfile() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex items-center gap-2.5 cursor-pointer hover:bg-muted/50 rounded-lg px-2 py-1.5 transition-colors" data-testid="button-user-profile">
+        <button className="flex items-center gap-2.5 cursor-pointer hover:bg-muted/50 rounded-lg px-2 py-1.5 transition-colors outline-none focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0" data-testid="button-user-profile">
           <div className="w-8 h-8 shrink-0 rounded-full bg-muted flex items-center justify-center">
             <span className="text-xs font-semibold text-muted-foreground">
               {getInitials(user?.name)}

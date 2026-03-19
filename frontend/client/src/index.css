@@ -232,6 +232,7 @@
   [role="dialog"]:focus-visible,
   [role="menu"]:focus-visible,
   [data-radix-popper-content-wrapper] *:focus-visible,
+  [data-testid="button-user-profile"]:focus-visible,
   .select-trigger:focus-visible {
     @apply outline-none ring-0 ring-offset-0;
   }
