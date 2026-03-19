@@ -437,7 +437,7 @@ function ConnectedAssetsList() {
                         style={{ width: `${Math.min(100, Math.max(0, (Math.abs(asset.currentOutputMW) / asset.capacityMW) * 100))}%`, opacity: 0.8 }}
                       />
                     </div>
-                    <span className="text-xs text-muted-foreground font-heading tabular-nums">
+                    <span className="text-muted-foreground font-heading tabular-nums text-[14px] font-medium">
                       {Math.round((Math.abs(asset.currentOutputMW) / asset.capacityMW) * 100)}%
                     </span>
                   </div>
