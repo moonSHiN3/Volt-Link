@@ -260,8 +260,9 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       const lightningSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,13Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg>`;
       const markerSvg = isCharging ? lightningSvg : carSvg;
 
+      const glowStyle = markerCategory === "critical" ? `box-shadow: 0 0 8px 3px ${markerColor}66;` : "";
       const icon = L.divIcon({
-        html: `<div class="fleet-vehicle-icon ${markerClass}" style="border:2px solid ${markerColor}; box-shadow: 0 0 8px 3px ${markerColor}66; color: ${markerColor};" data-testid="marker-vehicle-${vehicle.id}">${markerSvg}</div>`,
+        html: `<div class="fleet-vehicle-icon ${markerClass}" style="border:2px solid ${markerColor}; ${glowStyle} color: ${markerColor};" data-testid="marker-vehicle-${vehicle.id}">${markerSvg}</div>`,
         className: "fleet-marker-container",
         iconSize: [32, 32],
         iconAnchor: [16, 16],
