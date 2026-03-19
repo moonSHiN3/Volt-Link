@@ -153,16 +153,6 @@ export default function DiscomRates() {
             <span className="text-sm font-heading text-foreground">{todayStr}</span>
           </div>
         </div>
-        <Button onClick={handleApplyAll} disabled={isSaving} data-testid="button-publish-rates">
-          {isSaving ? (
-            <>
-              <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
-              Publishing...
-            </>
-          ) : (
-            "Publish Rates"
-          )}
-        </Button>
       </div>
 
       <div className="space-y-6">
@@ -446,6 +436,18 @@ export default function DiscomRates() {
           </div>
         </div>
 
+        <div className="flex justify-end">
+          <Button onClick={handleApplyAll} disabled={isSaving} data-testid="button-publish-rates">
+            {isSaving ? (
+              <>
+                <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                Publishing...
+              </>
+            ) : (
+              "Publish Rates"
+            )}
+          </Button>
+        </div>
 
       </div>
 
