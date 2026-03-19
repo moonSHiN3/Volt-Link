@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { usePageEnter } from '@/hooks/usePageEnter';
 import { useLocation } from 'wouter';
 import { LayoutGrid, List } from 'lucide-react';
@@ -18,6 +18,10 @@ import {
   Star,
   Check as PhCheck,
   MagnifyingGlass,
+  SpinnerGap as PhSpinner,
+  WarningCircle as PhWarning,
+  Trash as PhTrash,
+  CheckCircle as PhCheckCircle,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -27,6 +31,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import { VehiclePagination } from '@/components/ui/VehiclePagination';
 import { cn } from '@/lib/utils';
@@ -595,9 +600,7 @@ export default function CPOStations() {
         </>
       )}
 
-      {showImportModal && (
-        <ImportStationsModal onClose={() => setShowImportModal(false)} />
-      )}
+      <ImportStationsModal open={showImportModal} onOpenChange={setShowImportModal} />
 
       <Dialog open={filterModalOpen} onOpenChange={setFilterModalOpen}>
         <DialogContent className="sm:max-w-[640px] p-0 gap-0">
@@ -838,127 +841,344 @@ function StationFilterBody({
   );
 }
 
-function ImportStationsModal({ onClose }: { onClose: () => void }) {
-  const [file, setFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+interface ParsedStation {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+  acPoints: number;
+  dcPoints: number;
+  type: string;
+}
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+interface StationParseResult {
+  valid: ParsedStation[];
+  errors: { row: number; message: string }[];
+}
+
+const STATION_REQUIRED_HEADERS = [
+  'station_name', 'address', 'city', 'ac_points', 'dc_points',
+];
+
+const STATION_CSV_TEMPLATE = `station_name,address,city,state,postal_code,latitude,longitude,ac_points,dc_points,type,amenities
+Tech Park Station,123 Tech Park Rd,Bangalore,Karnataka,560001,12.9716,77.5946,4,2,public,"WiFi,Cafe,Restroom"
+Mall Road Station,456 Mall Rd,Mumbai,Maharashtra,400001,19.0760,72.8777,6,3,public,"WiFi,Shopping"`;
+
+function parseStationCSV(text: string): StationParseResult {
+  const lines = text.trim().split('\n').map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) {
+    return { valid: [], errors: [{ row: 0, message: 'CSV must have a header row and at least one data row.' }] };
+  }
+
+  const headerLine = lines[0].toLowerCase().replace(/\r/g, '');
+  const headers = headerLine.split(',').map(h => h.trim());
+  const missing = STATION_REQUIRED_HEADERS.filter(h => !headers.includes(h));
+  if (missing.length > 0) {
+    return { valid: [], errors: [{ row: 0, message: `Missing required columns: ${missing.join(', ')}` }] };
+  }
+
+  const valid: ParsedStation[] = [];
+  const errors: { row: number; message: string }[] = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].replace(/\r/g, '').split(',').map(c => c.trim());
+    const row: Record<string, string> = {};
+    headers.forEach((h, idx) => { row[h] = cols[idx] || ''; });
+
+    const rowErrors: string[] = [];
+    if (!row.station_name) rowErrors.push('station_name is empty');
+    if (!row.address) rowErrors.push('address is empty');
+    if (!row.city) rowErrors.push('city is empty');
+
+    const ac = Number(row.ac_points);
+    if (isNaN(ac) || ac < 0) rowErrors.push('ac_points must be >= 0');
+    const dc = Number(row.dc_points);
+    if (isNaN(dc) || dc < 0) rowErrors.push('dc_points must be >= 0');
+
+    if (rowErrors.length > 0) {
+      errors.push({ row: i + 1, message: rowErrors.join('; ') });
+    } else {
+      valid.push({
+        name: row.station_name,
+        address: row.address,
+        city: row.city,
+        state: row.state || '',
+        postalCode: row.postal_code || '',
+        latitude: Number(row.latitude) || 0,
+        longitude: Number(row.longitude) || 0,
+        acPoints: ac,
+        dcPoints: dc,
+        type: row.type || 'public',
+      });
     }
+  }
+
+  return { valid, errors };
+}
+
+function isValidCSVFile(f: File): boolean {
+  return f.name.toLowerCase().endsWith('.csv') || f.type === 'text/csv';
+}
+
+function getFileExtension(name: string): string {
+  const parts = name.split('.');
+  return parts.length > 1 ? `.${parts[parts.length - 1]}` : 'unknown';
+}
+
+function ImportStationsModal({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [parseResult, setParseResult] = useState<StationParseResult | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = async (selectedFile: File) => {
+    setFileError(null);
+    if (!isValidCSVFile(selectedFile)) {
+      const ext = getFileExtension(selectedFile.name);
+      setFileError(`Invalid file type (${ext}). Only .csv files are supported.`);
+      setFile(null);
+      setParseResult(null);
+      return;
+    }
+    setFile(selectedFile);
+    const text = await selectedFile.text();
+    const result = parseStationCSV(text);
+    setParseResult(result);
   };
 
-  const handleUpload = async () => {
-    if (!file) return;
-    setIsUploading(true);
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setIsUploading(false);
-    onClose();
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    const droppedFile = e.dataTransfer.files[0];
+    if (droppedFile) handleFileSelect(droppedFile);
   };
 
   const handleDownloadTemplate = () => {
-    const csvContent = `Station Name,Address,City,State,Postal Code,Latitude,Longitude,AC Points,DC Points,Public/Private,Amenities
-Tech Park Station,123 Tech Park Rd,Bangalore,Karnataka,560001,12.9716,77.5946,4,2,Public,"WiFi,Cafe,Restroom"
-Mall Road Station,456 Mall Rd,Mumbai,Maharashtra,400001,19.0760,72.8777,6,3,Public,"WiFi,Shopping"`;
-    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const blob = new Blob([STATION_CSV_TEMPLATE], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'station-import-template.csv';
-    link.click();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'station_import_template.csv';
+    a.click();
     URL.revokeObjectURL(url);
   };
 
+  const handleImport = async () => {
+    if (!parseResult || parseResult.valid.length === 0) return;
+    setSubmitting(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setSubmitting(false);
+    handleOpenChange(false);
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setFile(null);
+      setParseResult(null);
+      setFileError(null);
+      setIsDragOver(false);
+    }
+    onOpenChange(nextOpen);
+  };
+
+  const handleClearFile = () => {
+    setFile(null);
+    setParseResult(null);
+    setFileError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   return (
-    <>
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998]" onClick={onClose} />
-      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl z-[9999]">
-        <div className="card-with-corners p-8">
-          <div className="corner-accents" />
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-[680px] p-0 gap-0" data-testid="modal-import-stations">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-neutral-teal-800/50">
+          <Buildings weight="duotone" className="w-8 h-8 text-muted-foreground mb-3" />
+          <DialogTitle className="text-base font-semibold font-heading">
+            Import Stations
+          </DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground mt-2">
+            Bulk import charging stations from a CSV file.
+          </DialogDescription>
+        </DialogHeader>
 
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold font-heading">Import Stations</h2>
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" data-testid="button-close-import">
-              <X className="w-5 h-5" weight="bold" />
+        <div className="px-6 py-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-muted-foreground">
+              Required columns: station_name, address, city, ac_points, dc_points
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDownloadTemplate}
+              className="text-eco-green-500 hover:text-eco-green-400 gap-1.5 h-8"
+              data-testid="button-download-template"
+            >
+              <DownloadSimple weight="regular" className="w-4 h-4" />
+              Template
             </Button>
           </div>
 
-          <div className="space-y-6">
-            <div className="p-4 rounded-lg bg-eco-blue-500/10 border border-eco-blue-500/30">
-              <h3 className="text-sm font-semibold mb-2 text-eco-blue-500">Import Instructions</h3>
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>Download the CSV template below</li>
-                <li>Fill in your station data</li>
-                <li>Upload the completed CSV file</li>
-                <li>Required: Station Name, Address, City, Charging Points</li>
-              </ul>
-            </div>
-
-            <Button variant="outline" className="w-full" onClick={handleDownloadTemplate} data-testid="button-download-template">
-              <DownloadSimple className="w-4 h-4" weight="bold" />
-              Download CSV Template
-            </Button>
-
+          {!file ? (
             <div>
-              <label className="block text-sm font-semibold mb-3">Upload CSV File</label>
-              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-muted-foreground/50 transition-colors">
-                <input
-                  type="file"
-                  accept=".csv"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  id="station-file-upload"
-                  data-testid="input-file-upload"
-                />
-                {!file ? (
-                  <label htmlFor="station-file-upload" className="cursor-pointer">
-                    <UploadSimple className="w-12 h-12 mx-auto mb-4 text-muted-foreground" weight="duotone" />
-                    <p className="text-sm font-medium mb-1">Click to upload or drag and drop</p>
-                    <p className="text-sm text-muted-foreground">CSV file only (max 10MB)</p>
-                  </label>
-                ) : (
-                  <div className="flex items-center justify-center gap-3">
-                    <PhFileText className="w-8 h-8 text-eco-green-500" weight="duotone" />
-                    <div className="text-left">
-                      <p className="text-sm font-medium">{file.name}</p>
-                      <p className="text-sm text-muted-foreground font-display tabular-nums">
-                        {(file.size / 1024).toFixed(2)} KB
-                      </p>
-                    </div>
-                    <Button variant="ghost" size="icon" onClick={() => setFile(null)} data-testid="button-clear-file">
-                      <X className="w-4 h-4" weight="bold" />
-                    </Button>
-                  </div>
+              <div
+                className={cn(
+                  'border-2 border-dashed rounded-xl p-8',
+                  'flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors',
+                  fileError
+                    ? 'border-red-400/60 bg-red-400/5'
+                    : isDragOver
+                      ? 'border-eco-green-500/60 bg-eco-green-500/5'
+                      : 'border-neutral-teal-700 hover:border-eco-green-500/50 hover:bg-eco-green-500/5'
                 )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 pt-4">
-              <Button variant="outline" className="flex-1" onClick={onClose} data-testid="button-cancel-import">
-                Cancel
-              </Button>
-              <Button
-                className="flex-1"
-                onClick={handleUpload}
-                disabled={!file || isUploading}
-                data-testid="button-confirm-import"
+                onClick={() => { setFileError(null); fileInputRef.current?.click(); }}
+                onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleDrop}
+                data-testid="dropzone-csv"
               >
-                {isUploading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Importing...
-                  </>
+                {fileError ? (
+                  <PhWarning weight="duotone" className="w-8 h-8 text-red-400" />
                 ) : (
-                  <>
-                    <UploadSimple className="w-4 h-4" weight="bold" />
-                    Import Stations
-                  </>
+                  <UploadSimple weight="regular" className="w-8 h-8 text-muted-foreground" />
                 )}
-              </Button>
+                <p className="text-sm text-muted-foreground text-center">
+                  Drop your CSV file here, or <span className="text-eco-green-500 font-medium">browse</span>
+                </p>
+                <p className="text-xs text-muted-foreground/60">Only .csv files are supported</p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleFileSelect(f);
+                    if (fileInputRef.current) fileInputRef.current.value = '';
+                  }}
+                  data-testid="input-csv-file"
+                />
+              </div>
+              {fileError && (
+                <div className="flex items-center gap-2 mt-3 px-1" data-testid="file-error">
+                  <PhWarning weight="duotone" className="w-4 h-4 text-red-400 shrink-0" />
+                  <p className="text-sm text-red-400">{fileError}</p>
+                </div>
+              )}
             </div>
-          </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-neutral-teal-900/50 border border-neutral-teal-800/50">
+                <div className="flex items-center gap-2.5">
+                  <PhFileText weight="duotone" className="w-5 h-5 text-eco-green-500" />
+                  <div>
+                    <p className="text-sm font-medium truncate max-w-[280px]">{file.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {(file.size / 1024).toFixed(1)} KB
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleClearFile}
+                  className="p-1 rounded hover:bg-neutral-teal-800 transition-colors"
+                  data-testid="button-clear-file"
+                >
+                  <PhTrash weight="duotone" className="w-4 h-4 text-muted-foreground" />
+                </button>
+              </div>
+
+              {parseResult && (
+                <div className="space-y-2">
+                  {parseResult.valid.length > 0 && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <PhCheckCircle weight="duotone" className="w-4 h-4 text-eco-green-500" />
+                      <span className="text-eco-green-400">
+                        {parseResult.valid.length} station{parseResult.valid.length !== 1 ? 's' : ''} ready to import
+                      </span>
+                    </div>
+                  )}
+                  {parseResult.errors.length > 0 && (
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-sm">
+                        <PhWarning weight="duotone" className="w-4 h-4 text-red-400" />
+                        <span className="text-red-400">
+                          {parseResult.errors.length} row{parseResult.errors.length !== 1 ? 's' : ''} with errors
+                        </span>
+                      </div>
+                      <div className="max-h-24 overflow-y-auto rounded-md bg-neutral-teal-950/50 border border-neutral-teal-800/30 p-2.5">
+                        {parseResult.errors.map((err, i) => (
+                          <p key={i} className="text-xs text-red-400/80 leading-relaxed">
+                            Row {err.row}: {err.message}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {parseResult.valid.length > 0 && (
+                    <div className="rounded-lg border border-neutral-teal-800/30 overflow-hidden">
+                      <div className="max-h-[180px] overflow-y-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="border-b border-neutral-teal-800/30 bg-neutral-teal-900/30">
+                              <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Name</th>
+                              <th className="px-3 py-2 text-left font-semibold text-muted-foreground">City</th>
+                              <th className="px-3 py-2 text-left font-semibold text-muted-foreground">AC</th>
+                              <th className="px-3 py-2 text-left font-semibold text-muted-foreground">DC</th>
+                              <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Type</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {parseResult.valid.map((s, i) => (
+                              <tr key={i} className="border-b border-neutral-teal-800/20 last:border-0">
+                                <td className="px-3 py-1.5">{s.name}</td>
+                                <td className="px-3 py-1.5">{s.city}</td>
+                                <td className="px-3 py-1.5 font-display">{s.acPoints}</td>
+                                <td className="px-3 py-1.5 font-display">{s.dcPoints}</td>
+                                <td className="px-3 py-1.5 capitalize">{s.type}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      </div>
-    </>
+
+        <DialogFooter className="px-6 py-4 border-t border-neutral-teal-800/50 flex-row gap-3 sm:justify-between">
+          <Button
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+            data-testid="button-cancel-import"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleImport}
+            disabled={submitting || !parseResult || parseResult.valid.length === 0}
+            data-testid="button-submit-import"
+          >
+            {submitting ? (
+              <>
+                <PhSpinner weight="bold" className="w-4 h-4 animate-spin" />
+                Importing...
+              </>
+            ) : (
+              <>
+                Import {parseResult?.valid.length || 0} Station{(parseResult?.valid.length || 0) !== 1 ? 's' : ''}
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
