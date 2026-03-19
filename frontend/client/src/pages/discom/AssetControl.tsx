@@ -414,11 +414,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         )}
 
         {asset.type === "solar" && asset.irradiance !== undefined && (
-          <div className={cn("mt-3 pt-3 pb-3 px-4 rounded-lg border border-dashed border-border/40")}>
-            <div className="flex items-center gap-1.5 mb-3">
-              <SolarPanel className={cn("w-3.5 h-3.5", isOff ? "text-neutral-teal-400" : "text-amber-500/60")} weight="duotone" />
-              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental Conditions</span>
-            </div>
+          <div className={cn("mt-3 py-3 px-4 rounded-lg border border-dashed border-border/40")}>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Irradiance</span>
@@ -433,11 +429,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         )}
 
         {asset.type === "wind" && asset.windSpeed !== undefined && (
-          <div className={cn("mt-3 pt-3 pb-3 px-4 rounded-lg border border-dashed border-border/40")}>
-            <div className="flex items-center gap-1.5 mb-3">
-              <Wind className={cn("w-3.5 h-3.5", isOff ? "text-neutral-teal-400" : "text-eco-blue-500/60")} weight="duotone" />
-              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental Conditions</span>
-            </div>
+          <div className={cn("mt-3 py-3 px-4 rounded-lg border border-dashed border-border/40")}>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Wind Speed</span>
