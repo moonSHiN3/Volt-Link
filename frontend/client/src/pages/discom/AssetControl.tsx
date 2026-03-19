@@ -418,11 +418,11 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <span className={cn("font-heading tracking-wide block mb-0.5 text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Irradiance</span>
-                <span className={cn("text-[15px] font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.irradiance} <span className="text-xs font-normal text-muted-foreground">W/m²</span></span>
+                <span className={cn("font-bold font-display tabular-nums text-[14px]", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.irradiance} <span className="text-xs font-normal text-muted-foreground">W/m²</span></span>
               </div>
               <div>
                 <span className={cn("font-heading tracking-wide block mb-0.5 text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Sky Condition</span>
-                <span className={cn("text-[15px] font-semibold font-heading", isOff ? "text-neutral-teal-400" : asset.irradiance > 700 ? "text-eco-green-500" : asset.irradiance > 400 ? "text-amber-500" : "text-red-500")}>{isOff ? "—" : asset.irradiance > 700 ? "Clear" : asset.irradiance > 400 ? "Partly Cloudy" : "Overcast"}</span>
+                <span className={cn("font-semibold font-heading text-[14px]", isOff ? "text-neutral-teal-400" : asset.irradiance > 700 ? "text-eco-green-500" : asset.irradiance > 400 ? "text-amber-500" : "text-red-500")}>{isOff ? "—" : asset.irradiance > 700 ? "Clear" : asset.irradiance > 400 ? "Partly Cloudy" : "Overcast"}</span>
               </div>
             </div>
           </div>
@@ -433,11 +433,11 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <span className={cn("font-heading tracking-wide block mb-0.5 text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Wind Speed</span>
-                <span className={cn("text-[15px] font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.windSpeed} <span className="text-xs font-normal text-muted-foreground">km/h</span></span>
+                <span className={cn("font-bold font-display tabular-nums text-[14px]", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.windSpeed} <span className="text-xs font-normal text-muted-foreground">km/h</span></span>
               </div>
               <div>
                 <span className={cn("font-heading tracking-wide block mb-0.5 text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Conditions</span>
-                <span className={cn("text-[15px] font-semibold font-heading", isOff ? "text-neutral-teal-400" : asset.windSpeed > 15 ? "text-eco-green-500" : asset.windSpeed > 8 ? "text-amber-500" : "text-red-500")}>{isOff ? "—" : asset.windSpeed > 15 ? "Strong" : asset.windSpeed > 8 ? "Moderate" : "Low"}</span>
+                <span className={cn("font-semibold font-heading text-[14px]", isOff ? "text-neutral-teal-400" : asset.windSpeed > 15 ? "text-eco-green-500" : asset.windSpeed > 8 ? "text-amber-500" : "text-red-500")}>{isOff ? "—" : asset.windSpeed > 15 ? "Strong" : asset.windSpeed > 8 ? "Moderate" : "Low"}</span>
               </div>
             </div>
           </div>
