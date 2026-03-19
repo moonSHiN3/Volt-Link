@@ -9,7 +9,7 @@ import {
   TrendUp,
   Clock,
 } from "@phosphor-icons/react";
-import { AreaChart } from "@tremor/react";
+import { LineChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
@@ -261,7 +261,7 @@ export default function StationPerformance() {
                   ))}
                 </div>
               </div>
-              <AreaChart
+              <LineChart
                 className="h-72"
                 data={utilizationTrendData.data}
                 index="date"
