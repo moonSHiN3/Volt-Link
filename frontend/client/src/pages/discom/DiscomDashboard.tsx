@@ -86,6 +86,12 @@ function outputColor(output: number) {
   return "text-eco-green-500";
 }
 
+function outputBarColor(output: number) {
+  if (output < 0) return "bg-eco-blue-500";
+  if (output === 0) return "bg-neutral-teal-400";
+  return "bg-eco-green-500";
+}
+
 function AssetIcon({ type }: { type: AssetType }) {
   switch (type) {
     case "solar": return <SolarPanel className="w-5 h-5" weight="duotone" />;
@@ -419,10 +425,21 @@ function ConnectedAssetsList() {
                 <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", assetIconBg(asset.type))}>
                   <AssetIcon type={asset.type} />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold font-heading text-foreground truncate">{asset.name}</div>
-                  <div className="text-muted-foreground font-heading mt-[2px] mb-[2px] text-[14px] font-medium">
+                  <div className="text-muted-foreground font-heading mt-[2px] text-[14px] font-medium">
                     {asset.code} · {asset.capacityMW} MW cap · <span className={cn(outputColor(asset.currentOutputMW))}>{asset.currentOutputMW} MW</span> output
+                  </div>
+                  <div className="flex items-center gap-2 mt-1.5">
+                    <div className="h-1.5 flex-1 max-w-[140px] rounded-full bg-muted/40 overflow-hidden">
+                      <div
+                        className={cn("h-full rounded-full transition-all", outputBarColor(asset.currentOutputMW))}
+                        style={{ width: `${Math.min(100, Math.max(0, (Math.abs(asset.currentOutputMW) / asset.capacityMW) * 100))}%`, opacity: 0.8 }}
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground font-heading tabular-nums">
+                      {Math.round((Math.abs(asset.currentOutputMW) / asset.capacityMW) * 100)}%
+                    </span>
                   </div>
                 </div>
               </div>
