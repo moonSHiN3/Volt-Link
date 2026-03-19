@@ -38,7 +38,7 @@ interface CostChartProps {
 export function CostChart({ data }: CostChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>("7d");
-  const tooltip = useMemo(() => createChartTooltip((v) => `₹${v}`, ["emerald", "slate"]), []);
+  const tooltip = useMemo(() => createChartTooltip((v) => `₹${v}`, ["emerald", "cyan"]), []);
 
   const chartData = useMemo(
     () => generateCostSeries(data, DAY_COUNTS[timeRange]).map((d) => ({
@@ -77,7 +77,7 @@ export function CostChart({ data }: CostChartProps) {
           data={chartData}
           index="date"
           categories={["Actual", "Predicted"]}
-          colors={["emerald", "slate"]}
+          colors={["emerald", "cyan"]}
           curveType="natural"
           valueFormatter={(v) => `₹${v}`}
           showLegend={true}
