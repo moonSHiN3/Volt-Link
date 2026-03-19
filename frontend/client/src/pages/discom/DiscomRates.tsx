@@ -18,6 +18,8 @@ import {
   SolarPanel,
   Wind as WindIcon,
   Drop,
+  Sliders,
+  ArrowsOutSimple,
 } from "@phosphor-icons/react";
 import {
   Select,
@@ -59,6 +61,36 @@ const AVAILABLE_SOURCES = [
   { value: "natural-gas", label: "Natural Gas", type: "non-renewable" as const, icon: "coal" as const },
 ];
 
+interface Guardrails {
+  marginMin: number;
+  marginMax: number;
+  acMultiplierMin: number;
+  acMultiplierMax: number;
+  dcMultiplierMin: number;
+  dcMultiplierMax: number;
+  fleetDiscountMax: number;
+}
+
+const INITIAL_GUARDRAILS: Guardrails = {
+  marginMin: 20,
+  marginMax: 50,
+  acMultiplierMin: 0.8,
+  acMultiplierMax: 1.5,
+  dcMultiplierMin: 1.2,
+  dcMultiplierMax: 2.0,
+  fleetDiscountMax: 25,
+};
+
+const GUARDRAIL_FIELDS: { key: keyof Guardrails; label: string; unit: string; step: number; absMin: number; absMax: number }[] = [
+  { key: "marginMin", label: "Margin Floor", unit: "%", step: 1, absMin: 5, absMax: 40 },
+  { key: "marginMax", label: "Margin Ceiling", unit: "%", step: 1, absMin: 30, absMax: 80 },
+  { key: "acMultiplierMin", label: "AC Multiplier Floor", unit: "x", step: 0.05, absMin: 0.5, absMax: 1.2 },
+  { key: "acMultiplierMax", label: "AC Multiplier Ceiling", unit: "x", step: 0.05, absMin: 1.0, absMax: 2.5 },
+  { key: "dcMultiplierMin", label: "DC Multiplier Floor", unit: "x", step: 0.05, absMin: 0.8, absMax: 1.5 },
+  { key: "dcMultiplierMax", label: "DC Multiplier Ceiling", unit: "x", step: 0.05, absMin: 1.0, absMax: 3.0 },
+  { key: "fleetDiscountMax", label: "Max Fleet Discount", unit: "%", step: 1, absMin: 5, absMax: 50 },
+];
+
 export default function DiscomRates() {
   usePageEnter();
   const { toast } = useToast();
@@ -68,6 +100,9 @@ export default function DiscomRates() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newSourceType, setNewSourceType] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [guardrails, setGuardrails] = useState<Guardrails>(INITIAL_GUARDRAILS);
+  const [isGuardrailsEditOpen, setIsGuardrailsEditOpen] = useState(false);
+  const [editingGuardrails, setEditingGuardrails] = useState<Guardrails>(INITIAL_GUARDRAILS);
 
   const todayStr = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -104,6 +139,30 @@ export default function DiscomRates() {
     toast({ variant: "success", title: "Source Added", description: `${template.label} added as a new energy source.` });
     setIsAddOpen(false);
     setNewSourceType("");
+  };
+
+  const openGuardrailsEdit = () => {
+    setEditingGuardrails({ ...guardrails });
+    setIsGuardrailsEditOpen(true);
+  };
+
+  const handleGuardrailsSave = () => {
+    const g = editingGuardrails;
+    if (g.marginMin >= g.marginMax) {
+      toast({ variant: "destructive", title: "Validation Error", description: "Margin floor must be less than margin ceiling." });
+      return;
+    }
+    if (g.acMultiplierMin >= g.acMultiplierMax) {
+      toast({ variant: "destructive", title: "Validation Error", description: "AC multiplier floor must be less than ceiling." });
+      return;
+    }
+    if (g.dcMultiplierMin >= g.dcMultiplierMax) {
+      toast({ variant: "destructive", title: "Validation Error", description: "DC multiplier floor must be less than ceiling." });
+      return;
+    }
+    setGuardrails({ ...g });
+    setIsGuardrailsEditOpen(false);
+    toast({ variant: "success", title: "Guardrails Updated", description: "CPO pricing guardrails have been updated." });
   };
 
   const handleApplyAll = async () => {
@@ -226,6 +285,94 @@ export default function DiscomRates() {
           </div>
         </div>
 
+        <div className="card-with-corners p-5" data-testid="section-guardrails">
+          <div className="corner-accents" aria-hidden="true" />
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading flex items-center gap-2">
+              <Sliders className="w-5 h-5 text-muted-foreground" weight="duotone" />
+              CPO Pricing Guardrails
+            </h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={openGuardrailsEdit}
+              data-testid="button-edit-guardrails"
+              className="gap-1.5"
+            >
+              <PencilSimple className="w-4 h-4" weight="duotone" />
+              Edit Guardrails
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground mb-5 pl-7">
+            Define the min/max bounds CPOs must stay within when setting their retail pricing.
+          </p>
+
+          <div className="space-y-3 pl-7">
+            <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+              <div className="flex items-center gap-2 mb-4">
+                <ArrowsOutSimple className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                <span className="text-sm font-semibold font-heading text-foreground">CPO Margin Range</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
+                  <span className="text-sm text-muted-foreground font-heading">Floor</span>
+                  <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.marginMin}%</span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
+                  <span className="text-sm text-muted-foreground font-heading">Ceiling</span>
+                  <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.marginMax}%</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                <div className="flex items-center gap-2 mb-4">
+                  <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                  <span className="text-sm font-semibold font-heading text-foreground">AC Multiplier Range</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
+                    <span className="text-sm text-muted-foreground font-heading">Floor</span>
+                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.acMultiplierMin.toFixed(2)}x</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
+                    <span className="text-sm text-muted-foreground font-heading">Ceiling</span>
+                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.acMultiplierMax.toFixed(2)}x</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                <div className="flex items-center gap-2 mb-4">
+                  <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                  <span className="text-sm font-semibold font-heading text-foreground">DC Multiplier Range</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
+                    <span className="text-sm text-muted-foreground font-heading">Floor</span>
+                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.dcMultiplierMin.toFixed(2)}x</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
+                    <span className="text-sm text-muted-foreground font-heading">Ceiling</span>
+                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.dcMultiplierMax.toFixed(2)}x</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Leaf className="w-4 h-4 text-eco-green-500" weight="duotone" />
+                  <span className="text-sm font-semibold font-heading text-foreground">Max Fleet Partner Discount</span>
+                </div>
+                <span className="text-lg font-bold font-display tabular-nums text-eco-green-500">{guardrails.fleetDiscountMax}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="card-with-corners p-4 bg-amber-500/5 border border-amber-500/20" data-testid="notice-banner">
           <div className="corner-accents" aria-hidden="true" />
           <div className="flex items-start gap-3">
@@ -324,6 +471,52 @@ export default function DiscomRates() {
               <Button onClick={handleAddSource} disabled={!newSourceType}>Add Source</Button>
             </DialogFooter>
           </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isGuardrailsEditOpen} onOpenChange={setIsGuardrailsEditOpen}>
+        <DialogContent className="sm:max-w-[520px] p-8">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Edit CPO Pricing Guardrails</DialogTitle>
+            <DialogDescription className="mt-2">
+              Set the allowable ranges for CPO pricing configuration. CPOs cannot set values outside these bounds.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            {GUARDRAIL_FIELDS.map((field) => {
+              const val = editingGuardrails[field.key];
+              const fmt = field.step < 1 ? val.toFixed(2) : String(val);
+              return (
+                <div key={field.key} className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor={`guardrail-${field.key}`} className="text-right text-sm">
+                    {field.label}
+                  </Label>
+                  <div className="col-span-3 flex items-center gap-2">
+                    <Input
+                      id={`guardrail-${field.key}`}
+                      type="number"
+                      step={field.step}
+                      min={field.absMin}
+                      max={field.absMax}
+                      value={fmt}
+                      onChange={(e) => {
+                        const parsed = parseFloat(e.target.value);
+                        if (!isNaN(parsed)) {
+                          setEditingGuardrails((prev) => ({ ...prev, [field.key]: parsed }));
+                        }
+                      }}
+                      className="flex-1"
+                      data-testid={`input-guardrail-${field.key}`}
+                    />
+                    <span className="text-sm text-muted-foreground font-display w-6 text-right">{field.unit}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <DialogFooter className="pt-4">
+            <Button type="button" variant="outline" onClick={() => setIsGuardrailsEditOpen(false)}>Cancel</Button>
+            <Button onClick={handleGuardrailsSave} data-testid="button-save-guardrails">Save Guardrails</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
