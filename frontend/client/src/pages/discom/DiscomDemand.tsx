@@ -98,9 +98,8 @@ export default function DiscomDemand() {
   return (
     <div className="page-container space-y-6">
       <div className="mb-2">
-        <h1 className="text-heading-2xl font-heading flex items-center gap-3">
-          <Brain className="w-8 h-8 text-eco-green-500" weight="duotone" />
-          AI Forecasting Engine
+        <h1 className="text-heading-2xl font-heading">
+          AI Forecasting
         </h1>
         <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
           Predictive analytics for load, generation, and market prices.
