@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { Search } from 'lucide-react';
 import {
   DownloadSimple,
   CaretDown,
@@ -16,6 +15,7 @@ import {
   Gauge,
   CurrencyInr,
   ChartBar,
+  MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { format } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
@@ -864,7 +864,7 @@ export default function FleetLogs() {
         </div>
 
         <div className="relative w-[22rem]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" weight="duotone" />
           <input
             type="search"
             placeholder="Search by Number Plate or Driver"

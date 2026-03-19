@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { usePageEnter } from '@/hooks/usePageEnter';
 import { useLocation } from 'wouter';
-import { Search, LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List } from 'lucide-react';
 import {
   Buildings,
   UploadSimple,
@@ -17,6 +17,7 @@ import {
   Plug,
   Star,
   Check as PhCheck,
+  MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -328,7 +329,7 @@ export default function CPOStations() {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <div className="relative w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" weight="duotone" />
               <input
                 type="search"
                 placeholder="Search stations..."

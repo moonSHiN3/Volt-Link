@@ -18,7 +18,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  Search,
   LayoutGrid,
   List,
 } from "lucide-react";
@@ -35,6 +34,7 @@ import {
   Faders as PhFaders,
   X as PhX,
   Sparkle as PhSparkle,
+  MagnifyingGlass,
 } from "@phosphor-icons/react";
 import {
   Tooltip,
@@ -527,7 +527,7 @@ export default function Fleet() {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <div className="relative w-[22rem]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" weight="duotone" />
               <input
                 type="search"
                 placeholder="Search by Number Plate or Driver"

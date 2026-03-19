@@ -11,7 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, MapPin, Filter, Plug, IndianRupee, Navigation, Loader2 } from "lucide-react";
+import { MapPin, Filter, Plug, IndianRupee, Navigation, Loader2 } from "lucide-react";
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import { AreaChart } from "@tremor/react";
 import { createChartTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useStationForecast } from "@/hooks/useApi";
@@ -62,7 +63,7 @@ export default function Stations() {
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
+            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" weight="duotone" />
             <input
               placeholder="Search stations..."
               value={searchQuery}

@@ -12,7 +12,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import {
-  Search,
   LayoutGrid,
   List,
   Loader2,
@@ -30,6 +29,7 @@ import {
   ArrowsDownUp as PhArrowsDownUp,
   UserCircle as PhUserCircle,
   Check as PhCheck,
+  MagnifyingGlass,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useDrivers, useVehicles } from "@/hooks/useApi";
@@ -318,7 +318,7 @@ export default function Drivers() {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <div className="relative w-[22rem]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" weight="duotone" />
               <input
                 type="search"
                 placeholder="Search by Driver Name or ID"
