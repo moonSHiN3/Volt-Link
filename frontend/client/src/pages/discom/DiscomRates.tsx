@@ -477,7 +477,7 @@ export default function DiscomRates() {
         <DialogContent className="sm:max-w-[520px] p-8">
           <DialogHeader>
             <DialogTitle className="font-heading">Edit CPO Pricing Guardrails</DialogTitle>
-            <DialogDescription className="mt-2">
+            <DialogDescription className="mt-[8px]">
               Set the allowable ranges for CPO pricing configuration. CPOs cannot set values outside these bounds.
             </DialogDescription>
           </DialogHeader>
