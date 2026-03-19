@@ -414,7 +414,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         )}
 
         {asset.type === "solar" && asset.irradiance !== undefined && (
-          <div className={cn("mt-3 py-3 px-4 rounded-lg border border-dashed border-border/40")}>
+          <div className={cn("mt-3 py-3 px-4 rounded-lg border border-dashed border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Irradiance</span>
@@ -429,7 +429,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         )}
 
         {asset.type === "wind" && asset.windSpeed !== undefined && (
-          <div className={cn("mt-3 py-3 px-4 rounded-lg border border-dashed border-border/40")}>
+          <div className={cn("mt-3 py-3 px-4 rounded-lg border border-dashed border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <span className={cn("text-xs font-heading tracking-wide block mb-0.5", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Wind Speed</span>
