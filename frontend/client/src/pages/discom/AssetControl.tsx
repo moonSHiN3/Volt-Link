@@ -425,7 +425,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
                 style={{ width: `${isOff ? 0 : Math.min((asset.irradiance / 1000) * 100, 100)}%` }}
               />
             </div>
-            <span className={cn("text-xs mt-1 block", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Peak ~1,000 W/m²</span>
+            <span className={cn("mt-1 block text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Peak ~1,000 W/m²</span>
           </div>
         )}
 
@@ -441,7 +441,7 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
                 style={{ width: `${isOff ? 0 : Math.min((asset.windSpeed / 25) * 100, 100)}%` }}
               />
             </div>
-            <span className={cn("text-xs mt-1 block", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Optimal: 12–25 km/h</span>
+            <span className={cn("mt-1 block text-[14px] font-medium", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Optimal: 12–25 km/h</span>
           </div>
         )}
 
