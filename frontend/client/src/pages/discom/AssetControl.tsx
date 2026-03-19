@@ -414,14 +414,18 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         )}
 
         {asset.type === "solar" && asset.irradiance !== undefined && (
-          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
+          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-dashed border-border/40", isOff ? "bg-transparent" : "bg-transparent")}>
+            <div className="flex items-center gap-1.5 mb-2">
+              <SolarPanel className={cn("w-3.5 h-3.5", isOff ? "text-neutral-teal-400" : "text-amber-500/60")} weight="duotone" />
+              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental</span>
+            </div>
             <div className="flex items-center justify-between mb-[4px]">
               <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Solar Irradiance</span>
               <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.irradiance} W/m²</span>
             </div>
-            <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+            <div className="relative h-1.5 bg-white/5 rounded-full overflow-hidden">
               <div
-                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : (asset.irradiance / 1000) > 0.7 ? "bg-amber-500" : (asset.irradiance / 1000) > 0.4 ? "bg-amber-500/60" : "bg-amber-500/30")}
+                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : (asset.irradiance / 1000) > 0.7 ? "bg-amber-500/50" : (asset.irradiance / 1000) > 0.4 ? "bg-amber-500/30" : "bg-amber-500/15")}
                 style={{ width: `${isOff ? 0 : Math.min((asset.irradiance / 1000) * 100, 100)}%` }}
               />
             </div>
@@ -430,14 +434,18 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
         )}
 
         {asset.type === "wind" && asset.windSpeed !== undefined && (
-          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
+          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-dashed border-border/40", isOff ? "bg-transparent" : "bg-transparent")}>
+            <div className="flex items-center gap-1.5 mb-2">
+              <Wind className={cn("w-3.5 h-3.5", isOff ? "text-neutral-teal-400" : "text-eco-blue-500/60")} weight="duotone" />
+              <span className={cn("text-xs uppercase tracking-wider font-heading", isOff ? "text-neutral-teal-400" : "text-muted-foreground/60")}>Environmental</span>
+            </div>
             <div className="flex items-center justify-between mb-[4px]">
               <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Wind Speed</span>
               <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.windSpeed} km/h</span>
             </div>
-            <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+            <div className="relative h-1.5 bg-white/5 rounded-full overflow-hidden">
               <div
-                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : asset.windSpeed > 15 ? "bg-eco-blue-500" : asset.windSpeed > 8 ? "bg-eco-blue-500/60" : "bg-eco-blue-500/30")}
+                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : asset.windSpeed > 15 ? "bg-eco-blue-500/50" : asset.windSpeed > 8 ? "bg-eco-blue-500/30" : "bg-eco-blue-500/15")}
                 style={{ width: `${isOff ? 0 : Math.min((asset.windSpeed / 25) * 100, 100)}%` }}
               />
             </div>
