@@ -1,5 +1,13 @@
+export interface SourceRates {
+  coal: number;
+  solar: number;
+  wind: number;
+  hydro: number;
+  peakSurcharge: number;
+}
+
 export function calculateNewPricing(config: {
-  discomRates: { grid: number; renewable: number; peakSurcharge: number };
+  discomRates: SourceRates;
   baseMargin: number;
   acMultiplier: number;
   dcMultiplier: number;
@@ -7,18 +15,19 @@ export function calculateNewPricing(config: {
 }) {
   const { discomRates, baseMargin, acMultiplier, dcMultiplier } = config;
 
-  const gridWithMargin = discomRates.grid * (1 + baseMargin / 100);
-  const renewableWithMargin = discomRates.renewable * (1 + baseMargin / 100);
-
-  const acGrid = gridWithMargin * acMultiplier;
-  const acRenewable = renewableWithMargin * acMultiplier;
-  const dcGrid = gridWithMargin * dcMultiplier;
-  const dcRenewable = renewableWithMargin * dcMultiplier;
+  const coalWithMargin = discomRates.coal * (1 + baseMargin / 100);
+  const solarWithMargin = discomRates.solar * (1 + baseMargin / 100);
+  const windWithMargin = discomRates.wind * (1 + baseMargin / 100);
+  const hydroWithMargin = discomRates.hydro * (1 + baseMargin / 100);
 
   return {
-    acGrid: Number(acGrid.toFixed(2)),
-    acRenewable: Number(acRenewable.toFixed(2)),
-    dcGrid: Number(dcGrid.toFixed(2)),
-    dcRenewable: Number(dcRenewable.toFixed(2)),
+    acCoal: Number((coalWithMargin * acMultiplier).toFixed(2)),
+    acSolar: Number((solarWithMargin * acMultiplier).toFixed(2)),
+    acWind: Number((windWithMargin * acMultiplier).toFixed(2)),
+    acHydro: Number((hydroWithMargin * acMultiplier).toFixed(2)),
+    dcCoal: Number((coalWithMargin * dcMultiplier).toFixed(2)),
+    dcSolar: Number((solarWithMargin * dcMultiplier).toFixed(2)),
+    dcWind: Number((windWithMargin * dcMultiplier).toFixed(2)),
+    dcHydro: Number((hydroWithMargin * dcMultiplier).toFixed(2)),
   };
 }

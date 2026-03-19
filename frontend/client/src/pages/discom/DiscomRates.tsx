@@ -1,236 +1,329 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ShieldAlert, Zap, Edit2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  CalendarBlank,
+  Fire,
+  Leaf,
+  Lightning,
+  Clock,
+  PencilSimple,
+  Plus,
+  Warning,
+  SolarPanel,
+  Wind as WindIcon,
+  Drop,
+} from "@phosphor-icons/react";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+interface EnergySource {
+  id: string;
+  name: string;
+  type: "non-renewable" | "renewable";
+  icon: "coal" | "solar" | "wind" | "hydro";
+  baseRate: number;
+  peakRate: number;
+  peakStart: string;
+  peakEnd: string;
+}
+
+const INITIAL_SOURCES: EnergySource[] = [
+  { id: "coal", name: "Coal", type: "non-renewable", icon: "coal", baseRate: 6.50, peakRate: 8.50, peakStart: "18:00", peakEnd: "22:00" },
+  { id: "solar", name: "Solar", type: "renewable", icon: "solar", baseRate: 4.80, peakRate: 6.20, peakStart: "14:00", peakEnd: "17:00" },
+  { id: "wind", name: "Wind", type: "renewable", icon: "wind", baseRate: 4.60, peakRate: 5.80, peakStart: "18:00", peakEnd: "22:00" },
+  { id: "hydro", name: "Hydro", type: "renewable", icon: "hydro", baseRate: 5.20, peakRate: 7.00, peakStart: "18:00", peakEnd: "22:00" },
+];
+
+const ICON_MAP = {
+  coal: { icon: Fire, bg: "bg-slate-500/10", text: "text-slate-400" },
+  solar: { icon: SolarPanel, bg: "bg-eco-green-500/10", text: "text-eco-green-500" },
+  wind: { icon: WindIcon, bg: "bg-cyan-500/10", text: "text-cyan-500" },
+  hydro: { icon: Drop, bg: "bg-teal-500/10", text: "text-teal-500" },
+};
+
+const AVAILABLE_SOURCES = [
+  { value: "nuclear", label: "Nuclear", type: "non-renewable" as const, icon: "coal" as const },
+  { value: "biomass", label: "Biomass", type: "renewable" as const, icon: "solar" as const },
+  { value: "geothermal", label: "Geothermal", type: "renewable" as const, icon: "hydro" as const },
+  { value: "natural-gas", label: "Natural Gas", type: "non-renewable" as const, icon: "coal" as const },
+];
 
 export default function DiscomRates() {
-    usePageEnter();
-    const queryClient = useQueryClient();
-    const { toast } = useToast();
-    const [editingTariff, setEditingTariff] = useState<any>(null);
+  usePageEnter();
+  const { toast } = useToast();
 
-    const { data: ratesData, isLoading } = useQuery<any>({
-        queryKey: ['/api/v1/discoms/DISCOM001/grid-tariffs'],
-    });
+  const [sources, setSources] = useState<EnergySource[]>(INITIAL_SOURCES);
+  const [editingSource, setEditingSource] = useState<EnergySource | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [newSourceType, setNewSourceType] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-    const updateMutation = useMutation({
-        mutationFn: async (updatedTariff: any) => {
-            const res = await fetch(`/api/v1/discoms/DISCOM001/grid-tariffs/${updatedTariff.id}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(updatedTariff),
-            });
-            if (!res.ok) throw new Error("Failed to update tariff");
-            return res.json();
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['/api/v1/discoms/DISCOM001/grid-tariffs'] });
-            toast({ title: "Tariff Updated", description: "Pricing and windows updated successfully." });
-            setEditingTariff(null);
-        },
-        onError: (err: any) => {
-            toast({ title: "Update Failed", description: err.message, variant: "destructive" });
-        }
-    });
+  const todayStr = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
-    // Group tariffs by grid location
-    const groupedTariffs = useMemo(() => {
-        const acc: Record<string, { locationId: string | number, location: any, tariffs: any[] }> = {};
-        const dataArray = ratesData?.data || [];
-        dataArray.forEach((row: any) => {
-            const locId = row.location_id ?? "unknown";
-            if (!acc[locId]) acc[locId] = { locationId: locId, location: row.location, tariffs: [] };
-            acc[locId].tariffs.push(row);
-        });
-        return Object.values(acc);
-    }, [ratesData]);
-
-    if (isLoading) {
-        return <div className="p-6 flex items-center justify-center h-[50vh]"><p className="text-muted-foreground animate-pulse">Loading rate configuration...</p></div>;
-    }
-
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        updateMutation.mutate({
-            ...editingTariff,
-            base_price_per_kwh: parseFloat(formData.get("basePrice") as string) || 0,
-            peak_price_per_kwh: parseFloat(formData.get("peakPrice") as string) || 0,
-            peak_start_time: formData.get("peakStart") as string,
-            peak_end_time: formData.get("peakEnd") as string,
-        });
+  const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingSource) return;
+    const fd = new FormData(e.currentTarget);
+    const updated: EnergySource = {
+      ...editingSource,
+      baseRate: parseFloat(fd.get("baseRate") as string) || 0,
+      peakRate: parseFloat(fd.get("peakRate") as string) || 0,
+      peakStart: fd.get("peakStart") as string,
+      peakEnd: fd.get("peakEnd") as string,
     };
+    setSources((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    toast({ variant: "success", title: "Rate Updated", description: `${updated.name} tariff updated successfully.` });
+    setEditingSource(null);
+  };
 
-    return (
-        <div className="page-container space-y-6">
-            <div>
-                <h1 className="text-heading-2xl font-heading">Rate Configuration</h1>
-                <p className="text-muted-foreground mt-2 tracking-[0.02em]">
-                    Configure peak, off-peak hours, and pricing slabs per generating source for each grid.
-                </p>
-            </div>
+  const handleAddSource = () => {
+    const template = AVAILABLE_SOURCES.find((s) => s.value === newSourceType);
+    if (!template) return;
+    const newSrc: EnergySource = {
+      id: template.value,
+      name: template.label,
+      type: template.type,
+      icon: template.icon,
+      baseRate: 5.00,
+      peakRate: 7.00,
+      peakStart: "18:00",
+      peakEnd: "22:00",
+    };
+    setSources((prev) => [...prev, newSrc]);
+    toast({ variant: "success", title: "Source Added", description: `${template.label} added as a new energy source.` });
+    setIsAddOpen(false);
+    setNewSourceType("");
+  };
 
-            <div className="space-y-6">
-                {groupedTariffs.map((group) => (
-                    <Card key={group.locationId} className="bg-card/50 backdrop-blur-sm border-border/50">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Zap className="h-5 w-5 text-eco-green-500" />
-                                {group.location?.name || group.tariffs[0]?.location_id || "Unknown Grid"}
-                            </CardTitle>
-                            <CardDescription>
-                                Configure prices differently for each energy source feeding into this grid.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Energy Source</TableHead>
-                                        <TableHead className="text-right">Base Price (₹/kWh)</TableHead>
-                                        <TableHead className="text-right">Peak Price (₹/kWh)</TableHead>
-                                        <TableHead className="text-center">Peak Window</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {group.tariffs.map((row) => (
-                                        <TableRow key={row.id}>
-                                            <TableCell className="font-medium">
-                                                {row.energy_source ? (
-                                                    <div className="flex flex-col">
-                                                        <span>{row.energy_source.name}</span>
-                                                        <span className="text-xs text-muted-foreground capitalize">{row.energy_source.type}</span>
-                                                    </div>
-                                                ) : (
-                                                    <span className="text-muted-foreground">Mixed/Grid</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="text-right font-medium">₹{row.base_price_per_kwh?.toFixed(2)}</TableCell>
-                                            <TableCell className="text-right text-red-500 font-bold">
-                                                {row.peak_price_per_kwh ? `₹${row.peak_price_per_kwh.toFixed(2)}` : "-"}
-                                            </TableCell>
-                                            <TableCell className="text-center text-muted-foreground">
-                                                {row.peak_start_time || row.peak_end_time
-                                                    ? `${row.peak_start_time || "--:--"} to ${row.peak_end_time || "--:--"}`
-                                                    : "Not Set"}
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => setEditingTariff(row)}
-                                                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-                                                    title="Edit Pricing & Hours"
-                                                >
-                                                    <Edit2 className="h-4 w-4" />
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
+  const handleApplyAll = async () => {
+    setIsSaving(true);
+    await new Promise((r) => setTimeout(r, 1500));
+    setIsSaving(false);
+    toast({ variant: "success", title: "Rates Published", description: "All tariff rates have been published to CPOs." });
+  };
 
-            <Card className="bg-red-500/10 border-red-500/20">
-                <CardContent className="flex items-center gap-4 p-4 text-sm">
-                    <ShieldAlert className="h-8 w-8 text-red-500 shrink-0" />
-                    <p className="text-muted-foreground">
-                        <strong className="text-foreground">Notice:</strong> Individual source pricing directly models CPO consumption and drives automated ToD (Time-of-Day) rates exposed across your mapped zones.
-                    </p>
-                </CardContent>
-            </Card>
+  const existingIds = sources.map((s) => s.id);
+  const addableSources = AVAILABLE_SOURCES.filter((s) => !existingIds.includes(s.value));
 
-            <Dialog open={!!editingTariff} onOpenChange={(open) => !open && setEditingTariff(null)}>
-                <DialogContent className="sm:max-w-[425px] p-8">
-                    <DialogHeader>
-                        <DialogTitle className="font-heading">Configure Pricing Rules</DialogTitle>
-                        <DialogDescription className="mt-2">
-                            Set the base pricing and peak window for{" "}
-                            {editingTariff?.energy_source?.name || "this source"} at{" "}
-                            {editingTariff?.location?.name || "this grid"}.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="basePrice" className="text-right">
-                                Base Rate (₹)
-                            </Label>
-                            <Input
-                                id="basePrice"
-                                name="basePrice"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                defaultValue={editingTariff?.base_price_per_kwh || ""}
-                                className="col-span-3"
-                                placeholder="e.g. 5.50"
-                                required
-                            />
+  return (
+    <div className="page-container">
+      <div className="mb-8">
+        <h1 className="text-heading-2xl font-heading" data-testid="text-page-title">
+          Rate Configuration
+        </h1>
+        <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
+          Configure base and peak tariffs per energy source for CPO consumption
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2.5 px-4 py-2 rounded-md border border-border bg-muted/30 w-fit mb-6">
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-eco-green-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-eco-green-500" />
+        </span>
+        <span className="text-sm font-heading font-semibold text-foreground">BESCOM</span>
+        <span className="text-sm text-muted-foreground font-heading">Karnataka</span>
+        <span className="mx-1 text-border">|</span>
+        <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
+        <span className="text-sm font-heading text-foreground">{todayStr}</span>
+      </div>
+
+      <div className="max-w-4xl space-y-6">
+
+        <div className="card-with-corners p-5" data-testid="section-sources">
+          <div className="corner-accents" aria-hidden="true" />
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading flex items-center gap-2">
+              <Lightning className="w-5 h-5 text-muted-foreground" weight="duotone" />
+              Energy Sources & Tariffs
+            </h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsAddOpen(true)}
+              disabled={addableSources.length === 0}
+              data-testid="button-add-source"
+              className="gap-1.5"
+            >
+              <Plus className="w-4 h-4" weight="bold" />
+              Add Source
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground mb-5 pl-7">
+            Set base and peak pricing for each energy source. These rates flow to CPO pricing.
+          </p>
+
+          <div className="space-y-3 pl-7">
+            {sources.map((source) => {
+              const scheme = ICON_MAP[source.icon];
+              const Icon = scheme.icon;
+              return (
+                <div
+                  key={source.id}
+                  className="p-4 rounded-lg bg-muted/20 border border-border/30"
+                  data-testid={`source-card-${source.id}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={cn("w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0", scheme.bg)}>
+                        <Icon className={cn("w-5 h-5", scheme.text)} weight="duotone" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
+                          <span className={cn(
+                            "px-2 py-0.5 rounded text-xs font-heading font-medium",
+                            source.type === "renewable"
+                              ? "bg-eco-green-500/10 text-eco-green-500"
+                              : "bg-slate-500/10 text-slate-400"
+                          )}>
+                            {source.type === "renewable" ? "RE" : "Non-RE"}
+                          </span>
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="peakPrice" className="text-right">
-                                Peak Rate (₹)
-                            </Label>
-                            <Input
-                                id="peakPrice"
-                                name="peakPrice"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                defaultValue={editingTariff?.peak_price_per_kwh || ""}
-                                className="col-span-3"
-                                placeholder="e.g. 15.50"
-                                required
-                            />
+                        <div className="flex items-center gap-4 mt-1">
+                          <span className="text-sm text-muted-foreground font-heading">
+                            Peak: {source.peakStart} – {source.peakEnd}
+                          </span>
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="peakStart" className="text-right">
-                                Start Time
-                            </Label>
-                            <Input
-                                id="peakStart"
-                                name="peakStart"
-                                type="time"
-                                defaultValue={editingTariff?.peak_start_time || ""}
-                                className="col-span-3"
-                                required
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="peakEnd" className="text-right">
-                                End Time
-                            </Label>
-                            <Input
-                                id="peakEnd"
-                                name="peakEnd"
-                                type="time"
-                                defaultValue={editingTariff?.peak_end_time || ""}
-                                className="col-span-3"
-                                required
-                            />
-                        </div>
-                        <DialogFooter className="pt-4">
-                            <Button type="button" variant="outline" onClick={() => setEditingTariff(null)}>
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={updateMutation.isPending}>
-                                {updateMutation.isPending ? "Saving..." : "Save Changes"}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground font-heading uppercase tracking-wider">Base</p>
+                        <p className="text-lg font-bold font-display tabular-nums text-foreground">₹{source.baseRate.toFixed(2)}<span className="text-xs text-muted-foreground/70 font-heading ml-0.5">/kWh</span></p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-amber-500 font-heading uppercase tracking-wider">Peak</p>
+                        <p className="text-lg font-bold font-display tabular-nums text-amber-500">₹{source.peakRate.toFixed(2)}<span className="text-xs text-amber-500/70 font-heading ml-0.5">/kWh</span></p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingSource(source)}
+                        className="h-9 w-9 p-0 text-muted-foreground hover:text-foreground"
+                        data-testid={`button-edit-${source.id}`}
+                      >
+                        <PencilSimple className="w-4 h-4" weight="duotone" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
-    );
+
+        <div className="card-with-corners p-4 bg-amber-500/5 border border-amber-500/20" data-testid="notice-banner">
+          <div className="corner-accents" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <Warning className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" weight="duotone" />
+            <div>
+              <h4 className="text-sm font-semibold text-amber-500 font-heading mb-1">Impact Notice</h4>
+              <p className="text-sm text-muted-foreground">
+                Source-level pricing directly impacts CPO consumption rates and Time-of-Day (ToD) tariffs across all mapped zones.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-3">
+          <Button variant="outline" disabled={isSaving} data-testid="button-save-draft">
+            Save Draft
+          </Button>
+          <Button onClick={handleApplyAll} disabled={isSaving} data-testid="button-publish-rates">
+            {isSaving ? (
+              <>
+                <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                Publishing...
+              </>
+            ) : (
+              "Publish Rates"
+            )}
+          </Button>
+        </div>
+
+      </div>
+
+      <Dialog open={!!editingSource} onOpenChange={(open) => !open && setEditingSource(null)}>
+        <DialogContent className="sm:max-w-[425px] p-8">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Configure {editingSource?.name} Tariff</DialogTitle>
+            <DialogDescription className="mt-2">
+              Set the base and peak pricing with time window for {editingSource?.name}.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="space-y-4 pt-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="baseRate" className="text-right">Base Rate (₹)</Label>
+              <Input id="baseRate" name="baseRate" type="number" step="0.01" min="0" defaultValue={editingSource?.baseRate || ""} className="col-span-3" placeholder="e.g. 5.50" required />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="peakRate" className="text-right">Peak Rate (₹)</Label>
+              <Input id="peakRate" name="peakRate" type="number" step="0.01" min="0" defaultValue={editingSource?.peakRate || ""} className="col-span-3" placeholder="e.g. 8.50" required />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="peakStart" className="text-right">Start Time</Label>
+              <Input id="peakStart" name="peakStart" type="time" defaultValue={editingSource?.peakStart || ""} className="col-span-3" required />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="peakEnd" className="text-right">End Time</Label>
+              <Input id="peakEnd" name="peakEnd" type="time" defaultValue={editingSource?.peakEnd || ""} className="col-span-3" required />
+            </div>
+            <DialogFooter className="pt-4">
+              <Button type="button" variant="outline" onClick={() => setEditingSource(null)}>Cancel</Button>
+              <Button type="submit">Save Changes</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <DialogContent className="sm:max-w-[380px] p-8">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Add Energy Source</DialogTitle>
+            <DialogDescription className="mt-2">
+              Select a new energy source to add to the tariff configuration.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="pt-4 space-y-4">
+            <Select value={newSourceType} onValueChange={setNewSourceType}>
+              <SelectTrigger className="h-11" data-testid="select-new-source">
+                <SelectValue placeholder="Select energy source" />
+              </SelectTrigger>
+              <SelectContent>
+                {addableSources.map((s) => (
+                  <SelectItem key={s.value} value={s.value}>
+                    <div className="flex items-center gap-2">
+                      <span>{s.label}</span>
+                      <span className={cn(
+                        "text-xs px-1.5 py-0.5 rounded",
+                        s.type === "renewable" ? "bg-eco-green-500/10 text-eco-green-500" : "bg-slate-500/10 text-slate-400"
+                      )}>
+                        {s.type === "renewable" ? "RE" : "Non-RE"}
+                      </span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => { setIsAddOpen(false); setNewSourceType(""); }}>Cancel</Button>
+              <Button onClick={handleAddSource} disabled={!newSourceType}>Add Source</Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 }

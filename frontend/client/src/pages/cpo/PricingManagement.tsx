@@ -37,7 +37,7 @@ interface DiscomProfile {
   id: string;
   name: string;
   shortName: string;
-  rates: { grid: number; renewable: number; peakSurcharge: number };
+  rates: { coal: number; solar: number; wind: number; hydro: number; peakSurcharge: number };
   peakHours: string;
   guardrails: {
     marginMin: number;
@@ -60,7 +60,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BESCOM",
       name: "Bangalore Electricity Supply Company",
       shortName: "BESCOM",
-      rates: { grid: 6.50, renewable: 5.20, peakSurcharge: 2.00 },
+      rates: { coal: 6.50, solar: 4.80, wind: 4.60, hydro: 5.20, peakSurcharge: 2.00 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -68,7 +68,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "HESCOM",
       name: "Hubli Electricity Supply Company",
       shortName: "HESCOM",
-      rates: { grid: 5.80, renewable: 4.60, peakSurcharge: 1.80 },
+      rates: { coal: 5.80, solar: 4.20, wind: 4.00, hydro: 4.60, peakSurcharge: 1.80 },
       peakHours: "17:00 – 21:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
@@ -78,7 +78,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BSES-Y",
       name: "BSES Yamuna Power Limited",
       shortName: "BSES Yamuna",
-      rates: { grid: 7.20, renewable: 5.80, peakSurcharge: 2.50 },
+      rates: { coal: 7.20, solar: 5.40, wind: 5.20, hydro: 5.80, peakSurcharge: 2.50 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
       guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.9, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, fleetDiscountMax: 28 },
     },
@@ -86,7 +86,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BSES-R",
       name: "BSES Rajdhani Power Limited",
       shortName: "BSES Rajdhani",
-      rates: { grid: 7.00, renewable: 5.60, peakSurcharge: 2.30 },
+      rates: { coal: 7.00, solar: 5.20, wind: 5.00, hydro: 5.60, peakSurcharge: 2.30 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
       guardrails: { marginMin: 20, marginMax: 52, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -94,7 +94,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "TPDDL",
       name: "Tata Power Delhi Distribution",
       shortName: "TPDDL",
-      rates: { grid: 6.80, renewable: 5.40, peakSurcharge: 2.10 },
+      rates: { coal: 6.80, solar: 5.00, wind: 4.80, hydro: 5.40, peakSurcharge: 2.10 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -104,7 +104,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "MSEDCL",
       name: "Maharashtra State Electricity Distribution",
       shortName: "MSEDCL",
-      rates: { grid: 7.50, renewable: 6.00, peakSurcharge: 2.50 },
+      rates: { coal: 7.50, solar: 5.60, wind: 5.40, hydro: 6.00, peakSurcharge: 2.50 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.85, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, fleetDiscountMax: 28 },
     },
@@ -112,7 +112,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BEST",
       name: "Brihanmumbai Electric Supply",
       shortName: "BEST",
-      rates: { grid: 7.10, renewable: 5.70, peakSurcharge: 2.20 },
+      rates: { coal: 7.10, solar: 5.30, wind: 5.10, hydro: 5.70, peakSurcharge: 2.20 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -122,7 +122,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "TANGEDCO",
       name: "Tamil Nadu Generation and Distribution",
       shortName: "TANGEDCO",
-      rates: { grid: 6.00, renewable: 4.80, peakSurcharge: 1.80 },
+      rates: { coal: 6.00, solar: 4.40, wind: 4.20, hydro: 4.80, peakSurcharge: 1.80 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
@@ -132,7 +132,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "TSSPDCL",
       name: "Telangana Southern Power Distribution",
       shortName: "TSSPDCL",
-      rates: { grid: 6.20, renewable: 4.90, peakSurcharge: 1.90 },
+      rates: { coal: 6.20, solar: 4.50, wind: 4.30, hydro: 4.90, peakSurcharge: 1.90 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
@@ -142,7 +142,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "MSEDCL-P",
       name: "MSEDCL Pune Circle",
       shortName: "MSEDCL Pune",
-      rates: { grid: 7.00, renewable: 5.60, peakSurcharge: 2.20 },
+      rates: { coal: 7.00, solar: 5.20, wind: 5.00, hydro: 5.60, peakSurcharge: 2.20 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -152,7 +152,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "WBSEDCL",
       name: "West Bengal State Electricity Distribution",
       shortName: "WBSEDCL",
-      rates: { grid: 6.40, renewable: 4.90, peakSurcharge: 1.90 },
+      rates: { coal: 6.40, solar: 4.50, wind: 4.30, hydro: 4.90, peakSurcharge: 1.90 },
       peakHours: "17:00 – 21:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 20 },
     },
@@ -162,7 +162,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "PVVNL",
       name: "Purvanchal Vidyut Vitaran Nigam",
       shortName: "PVVNL",
-      rates: { grid: 6.60, renewable: 5.10, peakSurcharge: 2.00 },
+      rates: { coal: 6.60, solar: 4.70, wind: 4.50, hydro: 5.10, peakSurcharge: 2.00 },
       peakHours: "17:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 22 },
     },
@@ -172,7 +172,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "DHBVN",
       name: "Dakshin Haryana Bijli Vitran Nigam",
       shortName: "DHBVN",
-      rates: { grid: 7.10, renewable: 5.50, peakSurcharge: 2.30 },
+      rates: { coal: 7.10, solar: 5.10, wind: 4.90, hydro: 5.50, peakSurcharge: 2.30 },
       peakHours: "14:00 – 17:00, 19:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -314,27 +314,31 @@ function StepperField({ label, value, onChange, min, max, step = 1, unit = "%", 
   );
 }
 
+type SourceColor = "slate" | "eco-green" | "cyan" | "teal";
+
+const SOURCE_COLOR_MAP: Record<SourceColor, { bg: string; text: string; icon: typeof Fire | typeof Leaf }> = {
+  slate: { bg: "bg-slate-500/10", text: "text-slate-400", icon: Fire },
+  "eco-green": { bg: "bg-eco-green-500/10", text: "text-eco-green-500", icon: Leaf },
+  cyan: { bg: "bg-cyan-500/10", text: "text-cyan-500", icon: Leaf },
+  teal: { bg: "bg-teal-500/10", text: "text-teal-500", icon: Leaf },
+};
+
 function InlinePriceRow({
   label,
   newPrice,
-  isGreen = false,
+  color = "slate",
 }: {
   label: string;
-  oldPrice?: number;
   newPrice: number;
-  isGreen?: boolean;
+  color?: SourceColor;
 }) {
+  const scheme = SOURCE_COLOR_MAP[color];
+  const Icon = scheme.icon;
   return (
     <div className="flex items-center justify-between p-2.5 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/20">
       <div className="flex items-center gap-2">
-        <div className={cn(
-          "w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0",
-          isGreen ? "bg-eco-green-500/10" : "bg-slate-500/10"
-        )}>
-          {isGreen
-            ? <Leaf className="w-3.5 h-3.5 text-eco-green-500" weight="duotone" />
-            : <Fire className="w-3.5 h-3.5 text-slate-400" weight="duotone" />
-          }
+        <div className={cn("w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0", scheme.bg)}>
+          <Icon className={cn("w-3.5 h-3.5", scheme.text)} weight="duotone" />
         </div>
         <span className="text-sm font-heading text-[#a8b8c2]">{label}</span>
       </div>
@@ -407,20 +411,24 @@ export default function PricingManagement() {
     }
   }, [selectedCity]);
 
-  const discomRates = selectedDiscom?.rates ?? { grid: 0, renewable: 0, peakSurcharge: 0 };
+  const discomRates = selectedDiscom?.rates ?? { coal: 0, solar: 0, wind: 0, hydro: 0, peakSurcharge: 0 };
   const guardrails = selectedDiscom?.guardrails ?? {
     marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5,
     dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25,
   };
 
   const currentPricing = useMemo(() => {
-    if (!selectedDiscom) return { acGrid: 0, acRenewable: 0, dcGrid: 0, dcRenewable: 0 };
+    if (!selectedDiscom) return { acCoal: 0, acSolar: 0, acWind: 0, acHydro: 0, dcCoal: 0, dcSolar: 0, dcWind: 0, dcHydro: 0 };
     const r = selectedDiscom.rates;
     return {
-      acGrid: Number((r.grid * 1.35 * 1.0).toFixed(2)),
-      acRenewable: Number((r.renewable * 1.35 * 0.9).toFixed(2)),
-      dcGrid: Number((r.grid * 1.35 * 1.5).toFixed(2)),
-      dcRenewable: Number((r.renewable * 1.35 * 1.5 * 0.9).toFixed(2)),
+      acCoal: Number((r.coal * 1.35 * 1.0).toFixed(2)),
+      acSolar: Number((r.solar * 1.35 * 0.9).toFixed(2)),
+      acWind: Number((r.wind * 1.35 * 0.9).toFixed(2)),
+      acHydro: Number((r.hydro * 1.35 * 0.9).toFixed(2)),
+      dcCoal: Number((r.coal * 1.35 * 1.5).toFixed(2)),
+      dcSolar: Number((r.solar * 1.35 * 1.5 * 0.9).toFixed(2)),
+      dcWind: Number((r.wind * 1.35 * 1.5 * 0.9).toFixed(2)),
+      dcHydro: Number((r.hydro * 1.35 * 1.5 * 0.9).toFixed(2)),
     };
   }, [selectedDiscom]);
 
@@ -548,14 +556,14 @@ export default function PricingManagement() {
 
           {selectedDiscom && (
             <div className="mt-5 pt-5 border-t border-border/30 pl-7">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-slate-500/10 flex items-center justify-center">
                     <Fire weight="duotone" className="w-4 h-4 text-slate-400" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-400 font-heading">Non-RE</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.grid.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                    <p className="text-sm font-semibold text-slate-400 font-heading">Coal (Non-RE)</p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.coal.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
@@ -563,8 +571,26 @@ export default function PricingManagement() {
                     <Leaf weight="duotone" className="w-4 h-4 text-eco-green-500" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-eco-green-500 font-heading">RE</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.renewable.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                    <p className="text-sm font-semibold text-eco-green-500 font-heading">Solar (RE)</p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.solar.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                  </div>
+                </div>
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
+                    <Leaf weight="duotone" className="w-4 h-4 text-cyan-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-cyan-500 font-heading">Wind (RE)</p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.wind.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                  </div>
+                </div>
+                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-teal-500/10 flex items-center justify-center">
+                    <Leaf weight="duotone" className="w-4 h-4 text-teal-500" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-teal-500 font-heading">Hydro (RE)</p>
+                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.hydro.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
@@ -837,7 +863,7 @@ export default function PricingManagement() {
                 <>
                 <div className="space-y-4 overflow-y-auto max-h-[calc(100vh-400px)] pr-1">
                   <div className="text-muted-foreground uppercase tracking-wide font-heading text-[14px] font-medium">
-                    {selectedDiscom.shortName} · ₹{selectedDiscom.rates.grid.toFixed(2)}/kWh Non-RE base
+                    {selectedDiscom.shortName} · Source-level rates
                   </div>
 
                   <div>
@@ -845,8 +871,10 @@ export default function PricingManagement() {
                       AC Charging
                     </div>
                     <div className="space-y-2">
-                      <InlinePriceRow label="Non-RE" oldPrice={currentPricing.acGrid} newPrice={newPricing.acGrid} />
-                      <InlinePriceRow label="RE" oldPrice={currentPricing.acRenewable} newPrice={newPricing.acRenewable} isGreen />
+                      <InlinePriceRow label="Coal" newPrice={newPricing.acCoal} color="slate" />
+                      <InlinePriceRow label="Solar" newPrice={newPricing.acSolar} color="eco-green" />
+                      <InlinePriceRow label="Wind" newPrice={newPricing.acWind} color="cyan" />
+                      <InlinePriceRow label="Hydro" newPrice={newPricing.acHydro} color="teal" />
                     </div>
                   </div>
 
@@ -857,8 +885,10 @@ export default function PricingManagement() {
                       DC Fast Charging
                     </div>
                     <div className="space-y-2">
-                      <InlinePriceRow label="Non-RE" oldPrice={currentPricing.dcGrid} newPrice={newPricing.dcGrid} />
-                      <InlinePriceRow label="RE" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
+                      <InlinePriceRow label="Coal" newPrice={newPricing.dcCoal} color="slate" />
+                      <InlinePriceRow label="Solar" newPrice={newPricing.dcSolar} color="eco-green" />
+                      <InlinePriceRow label="Wind" newPrice={newPricing.dcWind} color="cyan" />
+                      <InlinePriceRow label="Hydro" newPrice={newPricing.dcHydro} color="teal" />
                     </div>
                   </div>
 
@@ -930,10 +960,14 @@ export default function PricingManagement() {
               </summary>
               <div className="px-4 pb-4 space-y-4">
                 <div className="space-y-2">
-                  <InlinePriceRow label="AC Non-RE" oldPrice={currentPricing.acGrid} newPrice={newPricing.acGrid} />
-                  <InlinePriceRow label="AC RE" oldPrice={currentPricing.acRenewable} newPrice={newPricing.acRenewable} isGreen />
-                  <InlinePriceRow label="DC Non-RE" oldPrice={currentPricing.dcGrid} newPrice={newPricing.dcGrid} />
-                  <InlinePriceRow label="DC RE" oldPrice={currentPricing.dcRenewable} newPrice={newPricing.dcRenewable} isGreen />
+                  <InlinePriceRow label="AC Coal" newPrice={newPricing.acCoal} color="slate" />
+                  <InlinePriceRow label="AC Solar" newPrice={newPricing.acSolar} color="eco-green" />
+                  <InlinePriceRow label="AC Wind" newPrice={newPricing.acWind} color="cyan" />
+                  <InlinePriceRow label="AC Hydro" newPrice={newPricing.acHydro} color="teal" />
+                  <InlinePriceRow label="DC Coal" newPrice={newPricing.dcCoal} color="slate" />
+                  <InlinePriceRow label="DC Solar" newPrice={newPricing.dcSolar} color="eco-green" />
+                  <InlinePriceRow label="DC Wind" newPrice={newPricing.dcWind} color="cyan" />
+                  <InlinePriceRow label="DC Hydro" newPrice={newPricing.dcHydro} color="teal" />
                 </div>
                 <div className="space-y-2">
                   <Button className="w-full" onClick={() => handleSave(true)} disabled={!isValid || isSaving} data-testid="button-apply-mobile">
