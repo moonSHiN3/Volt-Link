@@ -637,7 +637,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
             <div className="flex items-center justify-between">
-              <div className="status-label">Avg. Efficiency</div>
+              <div className="status-label text-[14px]">Avg. Efficiency</div>
               <div className="status-icon-minimal">
                 <Pulse className="w-5 h-5" weight="duotone" />
               </div>
