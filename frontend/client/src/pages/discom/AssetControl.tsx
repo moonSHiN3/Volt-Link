@@ -70,6 +70,7 @@ const ASSETS: DERAsset[] = [
     outputSetpoint: 90,
     aiOptimized: false,
     type: "fleet-hub",
+    soc: 54,
   },
   {
     id: "DER-004",
