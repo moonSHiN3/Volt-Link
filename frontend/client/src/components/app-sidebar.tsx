@@ -16,7 +16,6 @@ import {
   Wallet,
   CurrencyInr,
   CurrencyCircleDollar,
-  CaretUp,
   Coins,
   CalendarCheck,
 } from "@phosphor-icons/react";
@@ -33,12 +32,6 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useRole } from "@/providers/RoleProvider";
 
 const mainNav = [
@@ -83,27 +76,9 @@ const cpoInsightNav = [
   { title: "Bookings", url: "/bookings", icon: CalendarCheck },
 ];
 
-function getInitials(name: string | undefined): string {
-  if (!name) return "??";
-  const parts = name.split(" ").filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
-}
-
-function getRoleLabel(role: string): string {
-  switch (role) {
-    case "FLEET_MANAGER": return "Fleet Manager";
-    case "DISCOM_MANAGER": return "DISCOM Manager";
-    case "CPO": return "CPO Manager";
-    default: return role;
-  }
-}
-
 export function AppSidebar() {
-  const [location, navigate] = useLocation();
-  const { role, user, setRole } = useRole();
+  const [location] = useLocation();
+  const { role } = useRole();
 
   const currentMainNav = role === "DISCOM_MANAGER" ? discomMainNav : role === "CPO" ? cpoMainNav : mainNav;
   const currentInsightNav = role === "DISCOM_MANAGER" ? discomInsightNav : role === "CPO" ? cpoInsightNav : insightNav;
@@ -189,59 +164,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2 transition-all duration-200">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <div className="flex flex-col cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
-              <span className="text-sm uppercase tracking-wider text-muted-foreground font-medium transition-all duration-200 overflow-hidden mb-2 leading-normal group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:mb-0">
-                {getRoleLabel(role)}
-              </span>
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 shrink-0 rounded-lg bg-muted flex items-center justify-center">
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    {getInitials(user?.name)}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col overflow-hidden transition-all duration-200 group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
-                  <span className="text-base font-medium whitespace-nowrap">
-                    {user?.name || "Loading..."}
-                  </span>
-                  <span className="text-sm text-muted-foreground whitespace-nowrap">
-                    Manager 1
-                  </span>
-                </div>
-                <CaretUp className="w-4 h-4 text-muted-foreground ml-auto transition-all duration-200 group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0" weight="duotone" />
-              </div>
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-[200px]">
-            <DropdownMenuItem
-              onClick={() => {
-                setRole("FLEET_MANAGER");
-                navigate("/");
-              }}
-            >
-              Fleet Manager
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                setRole("DISCOM_MANAGER");
-                navigate("/");
-              }}
-            >
-              DISCOM Manager
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                setRole("CPO");
-                navigate("/");
-              }}
-            >
-              CPO Manager
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarFooter>
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2" />
     </Sidebar>
   );
 }

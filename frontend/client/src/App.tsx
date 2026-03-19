@@ -39,7 +39,34 @@ import PricingManagement from "@/pages/cpo/PricingManagement";
 import Bookings from "@/pages/cpo/Bookings";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 import { Bell, Zap } from "lucide-react";
+import { CaretDown } from "@phosphor-icons/react";
+
+function getInitials(name: string | undefined): string {
+  if (!name) return "??";
+  const parts = name.split(" ").filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function getRoleLabel(role: string): string {
+  switch (role) {
+    case "FLEET_MANAGER": return "Fleet Manager";
+    case "DISCOM_MANAGER": return "DISCOM Manager";
+    case "CPO": return "CPO Manager";
+    default: return role;
+  }
+}
 
 function Router() {
   const { role } = useRole();
@@ -115,6 +142,56 @@ const sidebarStyle = {
   "--sidebar-width-icon": "4.5rem",
 };
 
+function TopBarProfile() {
+  const { role, user, setRole } = useRole();
+  const [, navigate] = useLocation();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="flex items-center gap-2.5 cursor-pointer hover:bg-muted/50 rounded-lg px-2 py-1.5 transition-colors" data-testid="button-user-profile">
+          <div className="w-8 h-8 shrink-0 rounded-full bg-muted flex items-center justify-center">
+            <span className="text-xs font-semibold text-muted-foreground">
+              {getInitials(user?.name)}
+            </span>
+          </div>
+          <div className="hidden sm:flex flex-col items-start">
+            <span className="text-sm font-medium whitespace-nowrap leading-tight">
+              {user?.name || "Loading..."}
+            </span>
+            <span className="text-xs text-muted-foreground whitespace-nowrap leading-tight">
+              {getRoleLabel(role)}
+            </span>
+          </div>
+          <CaretDown className="w-3.5 h-3.5 text-muted-foreground hidden sm:block" weight="duotone" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="bottom" align="end" className="w-[200px]">
+        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">Switch Role</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={() => { setRole("FLEET_MANAGER"); navigate("/"); }}
+          className={role === "FLEET_MANAGER" ? "text-eco-green-500" : ""}
+        >
+          Fleet Manager
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => { setRole("DISCOM_MANAGER"); navigate("/"); }}
+          className={role === "DISCOM_MANAGER" ? "text-eco-green-500" : ""}
+        >
+          DISCOM Manager
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => { setRole("CPO"); navigate("/"); }}
+          className={role === "CPO" ? "text-eco-green-500" : ""}
+        >
+          CPO Manager
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function App() {
   useGlobalCardHover();
 
@@ -145,6 +222,7 @@ function App() {
                         <Bell className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                         <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" aria-label="New notifications available" />
                       </Button>
+                      <TopBarProfile />
                     </div>
                   </header>
                   <ScrollToTop />
