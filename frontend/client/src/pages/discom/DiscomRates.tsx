@@ -224,7 +224,7 @@ export default function DiscomRates() {
                     data-testid={`source-card-${source.id}`}
                   >
                     <div className="flex items-center gap-2 mb-4">
-                      <span className="font-semibold font-heading text-foreground text-[14px]">{source.name}</span>
+                      <span className="text-sm font-semibold font-heading text-foreground">{source.name}</span>
                       <span className={cn(
                         "px-2 py-0.5 rounded text-xs font-heading font-medium",
                         source.type === "renewable"
