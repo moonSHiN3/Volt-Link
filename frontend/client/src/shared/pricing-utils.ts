@@ -3,7 +3,10 @@ export interface SourceRates {
   solar: number;
   wind: number;
   hydro: number;
-  peakSurcharge: number;
+  coalPeak: number;
+  solarPeak: number;
+  windPeak: number;
+  hydroPeak: number;
 }
 
 export interface SourceMargins {

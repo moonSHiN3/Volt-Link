@@ -234,7 +234,8 @@ export interface CpoPricingBase {
   discomRates: {
     grid: number;
     renewable: number;
-    peakSurcharge: number;
+    gridPeak: number;
+    renewablePeak: number;
   };
 }
 

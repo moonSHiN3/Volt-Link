@@ -7,7 +7,6 @@ import {
   WarningCircle,
   UploadSimple,
   DownloadSimple,
-  Lightning,
   Leaf,
   UsersThree,
   MapPin,
@@ -38,7 +37,7 @@ interface DiscomProfile {
   id: string;
   name: string;
   shortName: string;
-  rates: { coal: number; solar: number; wind: number; hydro: number; peakSurcharge: number };
+  rates: { coal: number; solar: number; wind: number; hydro: number; coalPeak: number; solarPeak: number; windPeak: number; hydroPeak: number };
   peakHours: string;
   guardrails: {
     marginMin: number;
@@ -61,7 +60,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BESCOM",
       name: "Bangalore Electricity Supply Company",
       shortName: "BESCOM",
-      rates: { coal: 6.50, solar: 4.80, wind: 4.60, hydro: 5.20, peakSurcharge: 2.00 },
+      rates: { coal: 6.50, solar: 4.80, wind: 4.60, hydro: 5.20, coalPeak: 8.50, solarPeak: 6.20, windPeak: 5.80, hydroPeak: 7.00 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -69,7 +68,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "HESCOM",
       name: "Hubli Electricity Supply Company",
       shortName: "HESCOM",
-      rates: { coal: 5.80, solar: 4.20, wind: 4.00, hydro: 4.60, peakSurcharge: 1.80 },
+      rates: { coal: 5.80, solar: 4.20, wind: 4.00, hydro: 4.60, coalPeak: 7.60, solarPeak: 5.40, windPeak: 5.00, hydroPeak: 6.20 },
       peakHours: "17:00 – 21:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
@@ -79,7 +78,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BSES-Y",
       name: "BSES Yamuna Power Limited",
       shortName: "BSES Yamuna",
-      rates: { coal: 7.20, solar: 5.40, wind: 5.20, hydro: 5.80, peakSurcharge: 2.50 },
+      rates: { coal: 7.20, solar: 5.40, wind: 5.20, hydro: 5.80, coalPeak: 9.70, solarPeak: 7.20, windPeak: 6.80, hydroPeak: 7.90 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
       guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.9, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, fleetDiscountMax: 28 },
     },
@@ -87,7 +86,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BSES-R",
       name: "BSES Rajdhani Power Limited",
       shortName: "BSES Rajdhani",
-      rates: { coal: 7.00, solar: 5.20, wind: 5.00, hydro: 5.60, peakSurcharge: 2.30 },
+      rates: { coal: 7.00, solar: 5.20, wind: 5.00, hydro: 5.60, coalPeak: 9.30, solarPeak: 6.80, windPeak: 6.40, hydroPeak: 7.50 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
       guardrails: { marginMin: 20, marginMax: 52, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -95,7 +94,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "TPDDL",
       name: "Tata Power Delhi Distribution",
       shortName: "TPDDL",
-      rates: { coal: 6.80, solar: 5.00, wind: 4.80, hydro: 5.40, peakSurcharge: 2.10 },
+      rates: { coal: 6.80, solar: 5.00, wind: 4.80, hydro: 5.40, coalPeak: 8.90, solarPeak: 6.50, windPeak: 6.10, hydroPeak: 7.20 },
       peakHours: "14:00 – 17:00, 22:00 – 01:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -105,7 +104,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "MSEDCL",
       name: "Maharashtra State Electricity Distribution",
       shortName: "MSEDCL",
-      rates: { coal: 7.50, solar: 5.60, wind: 5.40, hydro: 6.00, peakSurcharge: 2.50 },
+      rates: { coal: 7.50, solar: 5.60, wind: 5.40, hydro: 6.00, coalPeak: 10.00, solarPeak: 7.40, windPeak: 7.00, hydroPeak: 8.20 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 22, marginMax: 55, acMultiplierMin: 0.85, acMultiplierMax: 1.6, dcMultiplierMin: 1.3, dcMultiplierMax: 2.2, fleetDiscountMax: 28 },
     },
@@ -113,7 +112,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "BEST",
       name: "Brihanmumbai Electric Supply",
       shortName: "BEST",
-      rates: { coal: 7.10, solar: 5.30, wind: 5.10, hydro: 5.70, peakSurcharge: 2.20 },
+      rates: { coal: 7.10, solar: 5.30, wind: 5.10, hydro: 5.70, coalPeak: 9.30, solarPeak: 6.90, windPeak: 6.50, hydroPeak: 7.60 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -123,7 +122,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "TANGEDCO",
       name: "Tamil Nadu Generation and Distribution",
       shortName: "TANGEDCO",
-      rates: { coal: 6.00, solar: 4.40, wind: 4.20, hydro: 4.80, peakSurcharge: 1.80 },
+      rates: { coal: 6.00, solar: 4.40, wind: 4.20, hydro: 4.80, coalPeak: 7.80, solarPeak: 5.60, windPeak: 5.20, hydroPeak: 6.40 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
@@ -133,7 +132,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "TSSPDCL",
       name: "Telangana Southern Power Distribution",
       shortName: "TSSPDCL",
-      rates: { coal: 6.20, solar: 4.50, wind: 4.30, hydro: 4.90, peakSurcharge: 1.90 },
+      rates: { coal: 6.20, solar: 4.50, wind: 4.30, hydro: 4.90, coalPeak: 8.10, solarPeak: 5.70, windPeak: 5.30, hydroPeak: 6.50 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 22 },
     },
@@ -143,7 +142,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "MSEDCL-P",
       name: "MSEDCL Pune Circle",
       shortName: "MSEDCL Pune",
-      rates: { coal: 7.00, solar: 5.20, wind: 5.00, hydro: 5.60, peakSurcharge: 2.20 },
+      rates: { coal: 7.00, solar: 5.20, wind: 5.00, hydro: 5.60, coalPeak: 9.20, solarPeak: 6.80, windPeak: 6.40, hydroPeak: 7.50 },
       peakHours: "18:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -153,7 +152,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "WBSEDCL",
       name: "West Bengal State Electricity Distribution",
       shortName: "WBSEDCL",
-      rates: { coal: 6.40, solar: 4.50, wind: 4.30, hydro: 4.90, peakSurcharge: 1.90 },
+      rates: { coal: 6.40, solar: 4.50, wind: 4.30, hydro: 4.90, coalPeak: 8.30, solarPeak: 5.70, windPeak: 5.30, hydroPeak: 6.50 },
       peakHours: "17:00 – 21:00",
       guardrails: { marginMin: 18, marginMax: 45, acMultiplierMin: 0.8, acMultiplierMax: 1.4, dcMultiplierMin: 1.1, dcMultiplierMax: 1.8, fleetDiscountMax: 20 },
     },
@@ -163,7 +162,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "PVVNL",
       name: "Purvanchal Vidyut Vitaran Nigam",
       shortName: "PVVNL",
-      rates: { coal: 6.60, solar: 4.70, wind: 4.50, hydro: 5.10, peakSurcharge: 2.00 },
+      rates: { coal: 6.60, solar: 4.70, wind: 4.50, hydro: 5.10, coalPeak: 8.60, solarPeak: 6.10, windPeak: 5.70, hydroPeak: 6.80 },
       peakHours: "17:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 48, acMultiplierMin: 0.8, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 22 },
     },
@@ -173,7 +172,7 @@ const CITY_DISCOMS: CityDiscomMap = {
       id: "DHBVN",
       name: "Dakshin Haryana Bijli Vitran Nigam",
       shortName: "DHBVN",
-      rates: { coal: 7.10, solar: 5.10, wind: 4.90, hydro: 5.50, peakSurcharge: 2.30 },
+      rates: { coal: 7.10, solar: 5.10, wind: 4.90, hydro: 5.50, coalPeak: 9.40, solarPeak: 6.80, windPeak: 6.40, hydroPeak: 7.50 },
       peakHours: "14:00 – 17:00, 19:00 – 22:00",
       guardrails: { marginMin: 20, marginMax: 50, acMultiplierMin: 0.85, acMultiplierMax: 1.5, dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25 },
     },
@@ -294,7 +293,7 @@ export default function PricingManagement() {
     }
   }, [selectedCity]);
 
-  const discomRates = selectedDiscom?.rates ?? { coal: 0, solar: 0, wind: 0, hydro: 0, peakSurcharge: 0 };
+  const discomRates = selectedDiscom?.rates ?? { coal: 0, solar: 0, wind: 0, hydro: 0, coalPeak: 0, solarPeak: 0, windPeak: 0, hydroPeak: 0 };
   const guardrails = selectedDiscom?.guardrails ?? {
     marginMin: 20, marginMax: 50, acMultiplierMin: 0.8, acMultiplierMax: 1.5,
     dcMultiplierMin: 1.2, dcMultiplierMax: 2.0, fleetDiscountMax: 25,
@@ -447,60 +446,63 @@ export default function PricingManagement() {
 
           {selectedDiscom && (
             <div className="mt-5 pt-5 border-t border-border/30 pl-7">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-slate-500/10 flex items-center justify-center">
                     <Fire weight="duotone" className="w-4 h-4 text-slate-400" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-400 font-heading">Coal (Non-RE)</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.coal.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.coal.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.coalPeak - discomRates.coal).toFixed(2)} peak</span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-eco-green-500/10 flex items-center justify-center">
                     <Leaf weight="duotone" className="w-4 h-4 text-eco-green-500" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-eco-green-500 font-heading">Solar (RE)</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.solar.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.solar.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.solarPeak - discomRates.solar).toFixed(2)} peak</span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
                     <Leaf weight="duotone" className="w-4 h-4 text-cyan-500" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-cyan-500 font-heading">Wind (RE)</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.wind.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.wind.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.windPeak - discomRates.wind).toFixed(2)} peak</span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
                   <div className="flex-shrink-0 w-8 h-8 rounded-md bg-teal-500/10 flex items-center justify-center">
                     <Leaf weight="duotone" className="w-4 h-4 text-teal-500" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-teal-500 font-heading">Hydro (RE)</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.hydro.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <p className="text-muted-foreground"><span className="text-base font-bold font-display tabular-nums">₹{discomRates.hydro.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
+                      <span className="text-xs font-display tabular-nums text-amber-500">+₹{(discomRates.hydroPeak - discomRates.hydro).toFixed(2)} peak</span>
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center">
-                    <Lightning weight="duotone" className="w-4 h-4 text-amber-500" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-amber-500 font-heading">Peak Surcharge</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">+₹{discomRates.peakSurcharge.toFixed(2)}</span><span className="text-xs font-heading text-muted-foreground/70 ml-0.5">/kWh</span></p>
-                  </div>
+              </div>
+              <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30 mt-3">
+                <div className="flex-shrink-0 w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center">
+                  <Clock weight="duotone" className="w-4 h-4 text-amber-500" />
                 </div>
-                <div className="flex gap-3 p-3 rounded-lg bg-[rgba(4,12,16,0.5)] border border-border/30">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-md bg-cyan-500/10 flex items-center justify-center">
-                    <Clock weight="duotone" className="w-4 h-4 text-cyan-500" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-cyan-500 font-heading">Peak Hours</p>
-                    <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">{selectedDiscom.peakHours}</span></p>
-                  </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-amber-500 font-heading">Peak Hours</p>
+                  <p className="text-muted-foreground mt-0.5"><span className="text-base font-bold font-display tabular-nums">{selectedDiscom.peakHours}</span></p>
                 </div>
               </div>
             </div>
