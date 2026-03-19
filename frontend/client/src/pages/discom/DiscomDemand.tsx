@@ -84,6 +84,11 @@ export default function DiscomDemand() {
 
   const models = ["Ensemble (LSTM + XGI)", "LSTM Only", "XGBoost", "Prophet"];
 
+  const confidenceColor = (level: string) =>
+    level === "High" ? "text-eco-green-500" :
+    level === "Low" ? "text-red-500" :
+    "text-amber-500";
+
   const tabs: { key: ForecastTab; label: string }[] = [
     { key: "load", label: "Load Forecasting" },
     { key: "generation", label: "Generation Forecasting" },
@@ -172,7 +177,7 @@ export default function DiscomDemand() {
         <SummaryStatCard
           label="Solar Confidence"
           value="High"
-          valueClassName="text-eco-green-500"
+          valueClassName={confidenceColor("High")}
           icon={<Sun className="w-5 h-5" weight="duotone" />}
           subtitle="Clear sky conditions predicted"
           tooltip="Confidence level for solar generation forecasts based on weather data"
@@ -181,6 +186,7 @@ export default function DiscomDemand() {
         <SummaryStatCard
           label="Wind Confidence"
           value="Medium"
+          valueClassName={confidenceColor("Medium")}
           icon={<Wind className="w-5 h-5" weight="duotone" />}
           subtitle="Gust variability detected"
           tooltip="Confidence level for wind generation forecasts — variability may affect accuracy"
