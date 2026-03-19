@@ -10,7 +10,7 @@ Key capabilities include:
 - **CPO Station Management**: Overview and detailed views of charging stations, including status, charging points, and amenities.
 - **CPO Pricing Management**: Bulk and per-station pricing configuration with DISCOM rate integration, guardrails, real-time preview, and CSV upload.
 - **Fleet Management**: Tracking and managing vehicle fleets, including detailed vehicle information, logs, and charging recommendations.
-- **DISCOM Management**: Dashboards for power generation, consumption, revenue, demand forecasting, load drill-down, and DER asset control.
+- **DISCOM Management**: Dashboards for power generation, AI forecasting engine (load/generation/price prediction), and DER asset control.
 - **B2C Features**: User profiles, sustainability scores, active sessions, energy credit management, and station ratings/issues.
 
 The project aims to demonstrate advanced decision intelligence for EV charging infrastructure, catering to various stakeholders in the EV ecosystem.
