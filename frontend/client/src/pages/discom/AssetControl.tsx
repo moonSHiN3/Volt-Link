@@ -28,6 +28,8 @@ interface DERAsset {
   aiOptimized: boolean;
   type: "solar" | "battery" | "fleet-hub" | "wind";
   soc?: number;
+  irradiance?: number;
+  windSpeed?: number;
 }
 
 const ASSETS: DERAsset[] = [
@@ -42,6 +44,7 @@ const ASSETS: DERAsset[] = [
     outputSetpoint: 100,
     aiOptimized: true,
     type: "solar",
+    irradiance: 820,
   },
   {
     id: "DER-002",
@@ -79,6 +82,7 @@ const ASSETS: DERAsset[] = [
     outputSetpoint: 100,
     aiOptimized: false,
     type: "wind",
+    windSpeed: 8.2,
   },
   {
     id: "DER-005",
@@ -91,6 +95,7 @@ const ASSETS: DERAsset[] = [
     outputSetpoint: 100,
     aiOptimized: true,
     type: "solar",
+    irradiance: 910,
   },
   {
     id: "DER-006",
@@ -116,6 +121,7 @@ const ASSETS: DERAsset[] = [
     outputSetpoint: 100,
     aiOptimized: true,
     type: "wind",
+    windSpeed: 18.6,
   },
   {
     id: "DER-008",
@@ -400,22 +406,41 @@ function AssetCard({ asset, mode }: { asset: DERAsset; mode: ControlMode }) {
           </div>
         </div>
 
-        {asset.soc !== undefined ? (
+        {asset.soc !== undefined && (
           <div className="mt-3">
             <SoCProgressBar soc={isOff ? 0 : mode === "emergency" ? 0 : asset.soc} />
           </div>
-        ) : (
+        )}
+
+        {asset.type === "solar" && asset.irradiance !== undefined && (
           <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
             <div className="flex items-center justify-between mb-[4px]">
-              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>State of Charge</span>
-              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{effectiveSetpoint}%</span>
+              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Solar Irradiance</span>
+              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.irradiance} W/m²</span>
             </div>
             <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
               <div
-                className={cn("absolute top-0 left-0 h-full rounded-full", isOff ? "bg-neutral-teal-700" : "bg-muted-foreground/30")}
-                style={{ width: `${effectiveSetpoint}%` }}
+                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : (asset.irradiance / 1000) > 0.7 ? "bg-amber-500" : (asset.irradiance / 1000) > 0.4 ? "bg-amber-500/60" : "bg-amber-500/30")}
+                style={{ width: `${isOff ? 0 : Math.min((asset.irradiance / 1000) * 100, 100)}%` }}
               />
             </div>
+            <span className={cn("text-xs mt-1 block", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Peak ~1,000 W/m²</span>
+          </div>
+        )}
+
+        {asset.type === "wind" && asset.windSpeed !== undefined && (
+          <div className={cn("mt-3 pt-3 pb-4 px-4 rounded-lg border border-border/30", isOff ? "bg-muted/5" : "bg-muted/20")}>
+            <div className="flex items-center justify-between mb-[4px]">
+              <span className={cn("text-sm font-semibold tracking-[0.02em]", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Wind Speed</span>
+              <span className={cn("text-base font-bold font-display tabular-nums", isOff ? "text-neutral-teal-400" : "text-foreground")}>{isOff ? 0 : asset.windSpeed} km/h</span>
+            </div>
+            <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+              <div
+                className={cn("absolute top-0 left-0 h-full rounded-full transition-all", isOff ? "bg-neutral-teal-700" : asset.windSpeed > 15 ? "bg-eco-blue-500" : asset.windSpeed > 8 ? "bg-eco-blue-500/60" : "bg-eco-blue-500/30")}
+                style={{ width: `${isOff ? 0 : Math.min((asset.windSpeed / 25) * 100, 100)}%` }}
+              />
+            </div>
+            <span className={cn("text-xs mt-1 block", isOff ? "text-neutral-teal-400" : "text-muted-foreground")}>Optimal: 12–25 km/h</span>
           </div>
         )}
 
