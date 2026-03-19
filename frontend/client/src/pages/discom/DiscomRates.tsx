@@ -4,14 +4,12 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import {
   CalendarBlank,
   Fire,
   Leaf,
   Lightning,
-  Clock,
   PencilSimple,
   Plus,
   Warning,
@@ -20,6 +18,7 @@ import {
   Drop,
   Sliders,
   ArrowsOutSimple,
+  Minus,
 } from "@phosphor-icons/react";
 import {
   Select,
@@ -81,45 +80,89 @@ const INITIAL_GUARDRAILS: Guardrails = {
   fleetDiscountMax: 25,
 };
 
-const GUARDRAIL_FIELDS: { key: keyof Guardrails; label: string; unit: string; step: number; absMin: number; absMax: number }[] = [
-  { key: "marginMin", label: "Margin Floor", unit: "%", step: 1, absMin: 5, absMax: 40 },
-  { key: "marginMax", label: "Margin Ceiling", unit: "%", step: 1, absMin: 30, absMax: 80 },
-  { key: "acMultiplierMin", label: "AC Multiplier Floor", unit: "x", step: 0.05, absMin: 0.5, absMax: 1.2 },
-  { key: "acMultiplierMax", label: "AC Multiplier Ceiling", unit: "x", step: 0.05, absMin: 1.0, absMax: 2.5 },
-  { key: "dcMultiplierMin", label: "DC Multiplier Floor", unit: "x", step: 0.05, absMin: 0.8, absMax: 1.5 },
-  { key: "dcMultiplierMax", label: "DC Multiplier Ceiling", unit: "x", step: 0.05, absMin: 1.0, absMax: 3.0 },
-  { key: "fleetDiscountMax", label: "Max Fleet Discount", unit: "%", step: 1, absMin: 5, absMax: 50 },
-];
+function InlineNumberField({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  unit = "₹",
+  disabled,
+  fieldId,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+  disabled?: boolean;
+  fieldId: string;
+}) {
+  const fmt = (v: number) => (step < 1 ? v.toFixed(2) : String(v));
+  const decrement = () => onChange(Math.max(min, Number((value - step).toFixed(2))));
+  const increment = () => onChange(Math.min(max, Number((value + step).toFixed(2))));
+
+  return (
+    <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
+      <div className="flex items-center justify-between">
+        <span id={`label-${fieldId}`} className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">{label}</span>
+        <div className="flex items-center gap-2" role="group" aria-labelledby={`label-${fieldId}`}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={decrement}
+            disabled={value <= min}
+            className="h-8 w-8 p-0"
+            aria-label={`Decrease ${label}`}
+            data-testid={`button-decrement-${fieldId}`}
+          >
+            <Minus className="w-3.5 h-3.5" weight="bold" />
+          </Button>
+          <div className="min-w-[70px] text-center px-2 py-1.5 rounded-md bg-neutral-teal-800 border border-border/40" aria-live="polite">
+            <span className="text-sm font-bold font-display tabular-nums text-foreground">
+              {unit === "₹" ? `₹${fmt(value)}` : `${fmt(value)}${unit}`}
+            </span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={increment}
+            disabled={value >= max}
+            className="h-8 w-8 p-0"
+            aria-label={`Increase ${label}`}
+            data-testid={`button-increment-${fieldId}`}
+          >
+            <Plus className="w-3.5 h-3.5" weight="bold" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function DiscomRates() {
   usePageEnter();
   const { toast } = useToast();
 
   const [sources, setSources] = useState<EnergySource[]>(INITIAL_SOURCES);
-  const [editingSource, setEditingSource] = useState<EnergySource | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newSourceType, setNewSourceType] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [guardrails, setGuardrails] = useState<Guardrails>(INITIAL_GUARDRAILS);
-  const [isGuardrailsEditOpen, setIsGuardrailsEditOpen] = useState(false);
-  const [editingGuardrails, setEditingGuardrails] = useState<Guardrails>(INITIAL_GUARDRAILS);
 
   const todayStr = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
-  const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!editingSource) return;
-    const fd = new FormData(e.currentTarget);
-    const updated: EnergySource = {
-      ...editingSource,
-      baseRate: parseFloat(fd.get("baseRate") as string) || 0,
-      peakRate: parseFloat(fd.get("peakRate") as string) || 0,
-      peakStart: fd.get("peakStart") as string,
-      peakEnd: fd.get("peakEnd") as string,
-    };
-    setSources((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-    toast({ variant: "success", title: "Rate Updated", description: `${updated.name} tariff updated successfully.` });
-    setEditingSource(null);
+  const updateSource = (id: string, field: keyof EnergySource, value: number | string) => {
+    setSources((prev) => prev.map((s) => (s.id === id ? { ...s, [field]: value } : s)));
+  };
+
+  const updateGuardrail = (key: keyof Guardrails, value: number) => {
+    setGuardrails((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleAddSource = () => {
@@ -141,35 +184,23 @@ export default function DiscomRates() {
     setNewSourceType("");
   };
 
-  const openGuardrailsEdit = () => {
-    setEditingGuardrails({ ...guardrails });
-    setIsGuardrailsEditOpen(true);
-  };
-
-  const handleGuardrailsSave = () => {
-    const g = editingGuardrails;
-    if (g.marginMin >= g.marginMax) {
-      toast({ variant: "destructive", title: "Validation Error", description: "Margin floor must be less than margin ceiling." });
-      return;
-    }
-    if (g.acMultiplierMin >= g.acMultiplierMax) {
-      toast({ variant: "destructive", title: "Validation Error", description: "AC multiplier floor must be less than ceiling." });
-      return;
-    }
-    if (g.dcMultiplierMin >= g.dcMultiplierMax) {
-      toast({ variant: "destructive", title: "Validation Error", description: "DC multiplier floor must be less than ceiling." });
-      return;
-    }
-    setGuardrails({ ...g });
-    setIsGuardrailsEditOpen(false);
-    toast({ variant: "success", title: "Guardrails Updated", description: "CPO pricing guardrails have been updated." });
-  };
-
   const handleApplyAll = async () => {
+    if (guardrails.marginMin >= guardrails.marginMax) {
+      toast({ variant: "destructive", title: "Validation Error", description: "Margin min must be less than margin max." });
+      return;
+    }
+    if (guardrails.acMultiplierMin >= guardrails.acMultiplierMax) {
+      toast({ variant: "destructive", title: "Validation Error", description: "AC multiplier min must be less than max." });
+      return;
+    }
+    if (guardrails.dcMultiplierMin >= guardrails.dcMultiplierMax) {
+      toast({ variant: "destructive", title: "Validation Error", description: "DC multiplier min must be less than max." });
+      return;
+    }
     setIsSaving(true);
     await new Promise((r) => setTimeout(r, 1500));
     setIsSaving(false);
-    toast({ variant: "success", title: "Rates Published", description: "All tariff rates have been published to CPOs." });
+    toast({ variant: "success", title: "Rates Published", description: "All tariff rates and guardrails have been published to CPOs." });
   };
 
   const existingIds = sources.map((s) => s.id);
@@ -235,48 +266,82 @@ export default function DiscomRates() {
                   className="p-4 rounded-lg bg-muted/20 border border-border/30"
                   data-testid={`source-card-${source.id}`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className={cn("w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0", scheme.bg)}>
-                        <Icon className={cn("w-5 h-5", scheme.text)} weight="duotone" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
-                          <span className={cn(
-                            "px-2 py-0.5 rounded text-xs font-heading font-medium",
-                            source.type === "renewable"
-                              ? "bg-eco-green-500/10 text-eco-green-500"
-                              : "bg-slate-500/10 text-slate-400"
-                          )}>
-                            {source.type === "renewable" ? "RE" : "Non-RE"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-4 mt-1">
-                          <span className="text-sm text-muted-foreground font-heading">
-                            Peak: {source.peakStart} – {source.peakEnd}
-                          </span>
-                        </div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={cn("w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0", scheme.bg)}>
+                      <Icon className={cn("w-5 h-5", scheme.text)} weight="duotone" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
+                        <span className={cn(
+                          "px-2 py-0.5 rounded text-xs font-heading font-medium",
+                          source.type === "renewable"
+                            ? "bg-eco-green-500/10 text-eco-green-500"
+                            : "bg-slate-500/10 text-slate-400"
+                        )}>
+                          {source.type === "renewable" ? "RE" : "Non-RE"}
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
-                        <p className="text-xs text-muted-foreground font-heading uppercase tracking-wider">Base</p>
-                        <p className="text-lg font-bold font-display tabular-nums text-foreground">₹{source.baseRate.toFixed(2)}<span className="text-xs text-muted-foreground/70 font-heading ml-0.5">/kWh</span></p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs text-amber-500 font-heading uppercase tracking-wider">Peak</p>
-                        <p className="text-lg font-bold font-display tabular-nums text-amber-500">₹{source.peakRate.toFixed(2)}<span className="text-xs text-amber-500/70 font-heading ml-0.5">/kWh</span></p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setEditingSource(source)}
-                        className="h-9 w-9 p-0 text-muted-foreground hover:text-foreground"
-                        data-testid={`button-edit-${source.id}`}
-                      >
-                        <PencilSimple className="w-4 h-4" weight="duotone" />
-                      </Button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                      <label htmlFor={`base-rate-${source.id}`} className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1.5 block">Base Rate (₹/kWh)</label>
+                      <Input
+                        id={`base-rate-${source.id}`}
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={source.baseRate}
+                        onChange={(e) => {
+                          const v = parseFloat(e.target.value);
+                          if (!isNaN(v)) updateSource(source.id, "baseRate", v);
+                        }}
+                        className="h-10 font-display tabular-nums"
+                        data-testid={`input-base-rate-${source.id}`}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`peak-rate-${source.id}`} className="text-xs text-amber-500 font-heading uppercase tracking-wider mb-1.5 block">Peak Rate (₹/kWh)</label>
+                      <Input
+                        id={`peak-rate-${source.id}`}
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={source.peakRate}
+                        onChange={(e) => {
+                          const v = parseFloat(e.target.value);
+                          if (!isNaN(v)) updateSource(source.id, "peakRate", v);
+                        }}
+                        className="h-10 font-display tabular-nums"
+                        data-testid={`input-peak-rate-${source.id}`}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor={`peak-start-${source.id}`} className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1.5 block">Peak Start</label>
+                      <Input
+                        id={`peak-start-${source.id}`}
+                        type="time"
+                        value={source.peakStart}
+                        onChange={(e) => updateSource(source.id, "peakStart", e.target.value)}
+                        className="h-10 font-display"
+                        data-testid={`input-peak-start-${source.id}`}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`peak-end-${source.id}`} className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1.5 block">Peak End</label>
+                      <Input
+                        id={`peak-end-${source.id}`}
+                        type="time"
+                        value={source.peakEnd}
+                        onChange={(e) => updateSource(source.id, "peakEnd", e.target.value)}
+                        className="h-10 font-display"
+                        data-testid={`input-peak-end-${source.id}`}
+                      />
                     </div>
                   </div>
                 </div>
@@ -292,54 +357,68 @@ export default function DiscomRates() {
               <Sliders className="w-5 h-5 text-muted-foreground" weight="duotone" />
               CPO Pricing Guardrails
             </h3>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={openGuardrailsEdit}
-              data-testid="button-edit-guardrails"
-              className="gap-1.5"
-            >
-              <PencilSimple className="w-4 h-4" weight="duotone" />
-              Edit Guardrails
-            </Button>
           </div>
           <p className="text-sm text-muted-foreground mb-5 pl-7">
             Define the min/max bounds CPOs must stay within when setting their retail pricing.
           </p>
 
-          <div className="space-y-3 pl-7">
+          <div className="space-y-4 pl-7">
             <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
               <div className="flex items-center gap-2 mb-4">
                 <ArrowsOutSimple className="w-4 h-4 text-muted-foreground" weight="duotone" />
                 <span className="text-sm font-semibold font-heading text-foreground">CPO Margin Range</span>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
-                  <span className="text-sm text-muted-foreground font-heading">Floor</span>
-                  <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.marginMin}%</span>
-                </div>
-                <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
-                  <span className="text-sm text-muted-foreground font-heading">Ceiling</span>
-                  <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.marginMax}%</span>
-                </div>
+                <InlineNumberField
+                  label="Min"
+                  fieldId="margin-min"
+                  value={guardrails.marginMin}
+                  onChange={(v) => updateGuardrail("marginMin", v)}
+                  min={5}
+                  max={40}
+                  step={1}
+                  unit="%"
+                />
+                <InlineNumberField
+                  label="Max"
+                  fieldId="margin-max"
+                  value={guardrails.marginMax}
+                  onChange={(v) => updateGuardrail("marginMax", v)}
+                  min={30}
+                  max={80}
+                  step={1}
+                  unit="%"
+                />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
                 <div className="flex items-center gap-2 mb-4">
                   <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
                   <span className="text-sm font-semibold font-heading text-foreground">AC Multiplier Range</span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
-                    <span className="text-sm text-muted-foreground font-heading">Floor</span>
-                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.acMultiplierMin.toFixed(2)}x</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
-                    <span className="text-sm text-muted-foreground font-heading">Ceiling</span>
-                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.acMultiplierMax.toFixed(2)}x</span>
-                  </div>
+                <div className="space-y-3">
+                  <InlineNumberField
+                    label="Min"
+                    fieldId="ac-multiplier-min"
+                    value={guardrails.acMultiplierMin}
+                    onChange={(v) => updateGuardrail("acMultiplierMin", v)}
+                    min={0.5}
+                    max={1.2}
+                    step={0.05}
+                    unit="x"
+                  />
+                  <InlineNumberField
+                    label="Max"
+                    fieldId="ac-multiplier-max"
+                    value={guardrails.acMultiplierMax}
+                    onChange={(v) => updateGuardrail("acMultiplierMax", v)}
+                    min={1.0}
+                    max={2.5}
+                    step={0.05}
+                    unit="x"
+                  />
                 </div>
               </div>
 
@@ -348,28 +427,41 @@ export default function DiscomRates() {
                   <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
                   <span className="text-sm font-semibold font-heading text-foreground">DC Multiplier Range</span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
-                    <span className="text-sm text-muted-foreground font-heading">Floor</span>
-                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.dcMultiplierMin.toFixed(2)}x</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 rounded-md bg-[rgba(4,12,16,0.4)] border border-border/20">
-                    <span className="text-sm text-muted-foreground font-heading">Ceiling</span>
-                    <span className="text-sm font-bold font-display tabular-nums text-foreground">{guardrails.dcMultiplierMax.toFixed(2)}x</span>
-                  </div>
+                <div className="space-y-3">
+                  <InlineNumberField
+                    label="Min"
+                    fieldId="dc-multiplier-min"
+                    value={guardrails.dcMultiplierMin}
+                    onChange={(v) => updateGuardrail("dcMultiplierMin", v)}
+                    min={0.8}
+                    max={1.5}
+                    step={0.05}
+                    unit="x"
+                  />
+                  <InlineNumberField
+                    label="Max"
+                    fieldId="dc-multiplier-max"
+                    value={guardrails.dcMultiplierMax}
+                    onChange={(v) => updateGuardrail("dcMultiplierMax", v)}
+                    min={1.0}
+                    max={3.0}
+                    step={0.05}
+                    unit="x"
+                  />
                 </div>
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Leaf className="w-4 h-4 text-eco-green-500" weight="duotone" />
-                  <span className="text-sm font-semibold font-heading text-foreground">Max Fleet Partner Discount</span>
-                </div>
-                <span className="text-lg font-bold font-display tabular-nums text-eco-green-500">{guardrails.fleetDiscountMax}%</span>
-              </div>
-            </div>
+            <InlineNumberField
+              label="Max Fleet Partner Discount"
+              fieldId="fleet-discount-max"
+              value={guardrails.fleetDiscountMax}
+              onChange={(v) => updateGuardrail("fleetDiscountMax", v)}
+              min={5}
+              max={50}
+              step={1}
+              unit="%"
+            />
           </div>
         </div>
 
@@ -404,44 +496,11 @@ export default function DiscomRates() {
 
       </div>
 
-      <Dialog open={!!editingSource} onOpenChange={(open) => !open && setEditingSource(null)}>
-        <DialogContent className="sm:max-w-[425px] p-8">
-          <DialogHeader>
-            <DialogTitle className="font-heading">Configure {editingSource?.name} Tariff</DialogTitle>
-            <DialogDescription className="mt-2">
-              Set the base and peak pricing with time window for {editingSource?.name}.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleEditSubmit} className="space-y-4 pt-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="baseRate" className="text-right">Base Rate (₹)</Label>
-              <Input id="baseRate" name="baseRate" type="number" step="0.01" min="0" defaultValue={editingSource?.baseRate || ""} className="col-span-3" placeholder="e.g. 5.50" required />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="peakRate" className="text-right">Peak Rate (₹)</Label>
-              <Input id="peakRate" name="peakRate" type="number" step="0.01" min="0" defaultValue={editingSource?.peakRate || ""} className="col-span-3" placeholder="e.g. 8.50" required />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="peakStart" className="text-right">Start Time</Label>
-              <Input id="peakStart" name="peakStart" type="time" defaultValue={editingSource?.peakStart || ""} className="col-span-3" required />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="peakEnd" className="text-right">End Time</Label>
-              <Input id="peakEnd" name="peakEnd" type="time" defaultValue={editingSource?.peakEnd || ""} className="col-span-3" required />
-            </div>
-            <DialogFooter className="pt-4">
-              <Button type="button" variant="outline" onClick={() => setEditingSource(null)}>Cancel</Button>
-              <Button type="submit">Save Changes</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
         <DialogContent className="sm:max-w-[380px] p-8">
           <DialogHeader>
             <DialogTitle className="font-heading">Add Energy Source</DialogTitle>
-            <DialogDescription className="mt-2">
+            <DialogDescription className="mt-[8px]">
               Select a new energy source to add to the tariff configuration.
             </DialogDescription>
           </DialogHeader>
@@ -471,52 +530,6 @@ export default function DiscomRates() {
               <Button onClick={handleAddSource} disabled={!newSourceType}>Add Source</Button>
             </DialogFooter>
           </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={isGuardrailsEditOpen} onOpenChange={setIsGuardrailsEditOpen}>
-        <DialogContent className="sm:max-w-[520px] p-8">
-          <DialogHeader>
-            <DialogTitle className="font-heading">Edit CPO Pricing Guardrails</DialogTitle>
-            <DialogDescription className="mt-[8px]">
-              Set the allowable ranges for CPO pricing configuration. CPOs cannot set values outside these bounds.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 pt-4">
-            {GUARDRAIL_FIELDS.map((field) => {
-              const val = editingGuardrails[field.key];
-              const fmt = field.step < 1 ? val.toFixed(2) : String(val);
-              return (
-                <div key={field.key} className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor={`guardrail-${field.key}`} className="text-right text-sm">
-                    {field.label}
-                  </Label>
-                  <div className="col-span-3 flex items-center gap-2">
-                    <Input
-                      id={`guardrail-${field.key}`}
-                      type="number"
-                      step={field.step}
-                      min={field.absMin}
-                      max={field.absMax}
-                      value={fmt}
-                      onChange={(e) => {
-                        const parsed = parseFloat(e.target.value);
-                        if (!isNaN(parsed)) {
-                          setEditingGuardrails((prev) => ({ ...prev, [field.key]: parsed }));
-                        }
-                      }}
-                      className="flex-1"
-                      data-testid={`input-guardrail-${field.key}`}
-                    />
-                    <span className="text-sm text-muted-foreground font-display w-6 text-right">{field.unit}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <DialogFooter className="pt-4">
-            <Button type="button" variant="outline" onClick={() => setIsGuardrailsEditOpen(false)}>Cancel</Button>
-            <Button onClick={handleGuardrailsSave} data-testid="button-save-guardrails">Save Guardrails</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
