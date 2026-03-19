@@ -8,17 +8,11 @@ import { useToast } from "@/hooks/use-toast";
 import { StepperField } from "@/components/ui/stepper-field";
 import {
   CalendarBlank,
-  Fire,
-  Leaf,
   Lightning,
   Clock,
   Plus,
   Warning,
-  SolarPanel,
-  Wind as WindIcon,
-  Drop,
   Sliders,
-  ArrowsOutSimple,
 } from "@phosphor-icons/react";
 import {
   Select,
@@ -44,12 +38,6 @@ const INITIAL_SOURCES: EnergySource[] = [
   { id: "hydro", name: "Hydro", type: "renewable", icon: "hydro", baseRate: 5.20, peakRate: 7.00 },
 ];
 
-const ICON_MAP = {
-  coal: { icon: Fire, bg: "bg-slate-500/10", text: "text-slate-400" },
-  solar: { icon: SolarPanel, bg: "bg-eco-green-500/10", text: "text-eco-green-500" },
-  wind: { icon: WindIcon, bg: "bg-cyan-500/10", text: "text-cyan-500" },
-  hydro: { icon: Drop, bg: "bg-teal-500/10", text: "text-teal-500" },
-};
 
 const AVAILABLE_SOURCES = [
   { value: "nuclear", label: "Nuclear", type: "non-renewable" as const, icon: "coal" as const },
@@ -229,32 +217,22 @@ export default function DiscomRates() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {sources.map((source) => {
-                const scheme = ICON_MAP[source.icon];
-                const Icon = scheme.icon;
-                return (
+              {sources.map((source) => (
                   <div
                     key={source.id}
                     className="p-4 rounded-lg bg-muted/20 border border-border/30"
                     data-testid={`source-card-${source.id}`}
                   >
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className={cn("w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0", scheme.bg)}>
-                        <Icon className={cn("w-5 h-5", scheme.text)} weight="duotone" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
-                          <span className={cn(
-                            "px-2 py-0.5 rounded text-xs font-heading font-medium",
-                            source.type === "renewable"
-                              ? "bg-eco-green-500/10 text-eco-green-500"
-                              : "bg-slate-500/10 text-slate-400"
-                          )}>
-                            {source.type === "renewable" ? "RE" : "Non-RE"}
-                          </span>
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-2 mb-4">
+                      <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
+                      <span className={cn(
+                        "px-2 py-0.5 rounded text-xs font-heading font-medium",
+                        source.type === "renewable"
+                          ? "bg-eco-green-500/10 text-eco-green-500"
+                          : "bg-slate-500/10 text-slate-400"
+                      )}>
+                        {source.type === "renewable" ? "RE" : "Non-RE"}
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -282,8 +260,7 @@ export default function DiscomRates() {
                       />
                     </div>
                   </div>
-                );
-              })}
+              ))}
             </div>
           </div>
         </div>
@@ -303,10 +280,7 @@ export default function DiscomRates() {
           <div className="space-y-4 pl-7">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-                <div className="flex items-center gap-2 mb-4">
-                  <ArrowsOutSimple className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                  <span className="text-sm font-semibold font-heading text-foreground">CPO Margin Range</span>
-                </div>
+                <span className="text-sm font-semibold font-heading text-foreground mb-4 block">CPO Margin Range</span>
                 <div className="space-y-3">
                   <StepperField
                     label="Min"
@@ -332,10 +306,7 @@ export default function DiscomRates() {
               </div>
 
               <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-                <div className="flex items-center gap-2 mb-4">
-                  <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                  <span className="text-sm font-semibold font-heading text-foreground">AC Multiplier Range</span>
-                </div>
+                <span className="text-sm font-semibold font-heading text-foreground mb-4 block">AC Multiplier Range</span>
                 <div className="space-y-3">
                   <StepperField
                     label="Min"
@@ -363,10 +334,7 @@ export default function DiscomRates() {
               </div>
 
               <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-                <div className="flex items-center gap-2 mb-4">
-                  <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                  <span className="text-sm font-semibold font-heading text-foreground">DC Multiplier Range</span>
-                </div>
+                <span className="text-sm font-semibold font-heading text-foreground mb-4 block">DC Multiplier Range</span>
                 <div className="space-y-3">
                   <StepperField
                     label="Min"
