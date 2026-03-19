@@ -11,7 +11,7 @@ import {
   Sun,
   TrendUp,
 } from "@phosphor-icons/react";
-import { AreaChart, DonutChart } from "@tremor/react";
+import { LineChart, DonutChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { TimeRangeFilter, type TimeRange } from "@/components/ui/time-range-filter";
 import { useChargingStations, useCpoRevenueAnalytics } from "@/hooks/useApi";
@@ -381,7 +381,7 @@ export default function RevenueUtilization() {
                   ))}
                 </div>
               </div>
-              <AreaChart
+              <LineChart
                 className="h-72"
                 data={revenueTrendChart.data}
                 index="date"
