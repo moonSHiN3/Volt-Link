@@ -1893,7 +1893,7 @@
 
 .dark .recharts-cartesian-axis line,
 .dark .recharts-cartesian-grid line {
-  stroke: #A8B8C2 !important;
+  stroke: #243038 !important;
 }
 
 :root [data-tremor-id] text,
