@@ -12,6 +12,7 @@ import {
   Users,
   FileText,
   Sliders,
+  CoinVertical,
   Wallet,
   CurrencyInr,
   CurrencyCircleDollar,
@@ -67,7 +68,7 @@ const discomMainNav = [
 
 const discomInsightNav = [
   { title: "Power Generation", url: "/discom/power", icon: Lightning },
-  { title: "Credits", url: "/discom/credits", icon: CurrencyCircleDollar },
+  { title: "Credits", url: "/discom/credits", icon: CoinVertical },
 ];
 
 const cpoMainNav = [
