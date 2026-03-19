@@ -1641,10 +1641,6 @@
     animation: glow-critical 2s ease-in-out infinite;
   }
 
-  .fleet-vehicle-icon.marker-low {
-    animation: glow-low 2.5s ease-in-out infinite;
-  }
-
   .fleet-vehicle-icon.marker-charging {
     animation: glow-charging 2s ease-in-out infinite;
   }
