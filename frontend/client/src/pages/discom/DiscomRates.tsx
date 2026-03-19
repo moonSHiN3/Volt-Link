@@ -10,7 +10,7 @@ import {
   Fire,
   Leaf,
   Lightning,
-  PencilSimple,
+  Clock,
   Plus,
   Warning,
   SolarPanel,
@@ -231,7 +231,7 @@ export default function DiscomRates() {
         </div>
       </div>
 
-      <div className="max-w-4xl space-y-6">
+      <div className="space-y-6">
 
         <div className="card-with-corners p-5" data-testid="section-sources">
           <div className="corner-accents" aria-hidden="true" />
@@ -285,63 +285,60 @@ export default function DiscomRates() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 mb-3">
-                    <div>
-                      <label htmlFor={`base-rate-${source.id}`} className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1.5 block">Base Rate (₹/kWh)</label>
-                      <Input
-                        id={`base-rate-${source.id}`}
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={source.baseRate}
-                        onChange={(e) => {
-                          const v = parseFloat(e.target.value);
-                          if (!isNaN(v)) updateSource(source.id, "baseRate", v);
-                        }}
-                        className="h-10 font-display tabular-nums"
-                        data-testid={`input-base-rate-${source.id}`}
-                      />
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <InlineNumberField
+                      label="Base Rate"
+                      fieldId={`base-rate-${source.id}`}
+                      value={source.baseRate}
+                      onChange={(v) => updateSource(source.id, "baseRate", v)}
+                      min={0}
+                      max={20}
+                      step={0.10}
+                      unit="₹"
+                    />
+                    <InlineNumberField
+                      label="Peak Rate"
+                      fieldId={`peak-rate-${source.id}`}
+                      value={source.peakRate}
+                      onChange={(v) => updateSource(source.id, "peakRate", v)}
+                      min={0}
+                      max={30}
+                      step={0.10}
+                      unit="₹"
+                    />
+                    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                      <div className="flex items-center justify-between">
+                        <span id={`label-peak-start-${source.id}`} className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">Peak Start</span>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
+                          <Input
+                            id={`peak-start-${source.id}`}
+                            aria-labelledby={`label-peak-start-${source.id}`}
+                            type="time"
+                            value={source.peakStart}
+                            onChange={(e) => updateSource(source.id, "peakStart", e.target.value)}
+                            className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
+                            data-testid={`input-peak-start-${source.id}`}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <label htmlFor={`peak-rate-${source.id}`} className="text-xs text-amber-500 font-heading uppercase tracking-wider mb-1.5 block">Peak Rate (₹/kWh)</label>
-                      <Input
-                        id={`peak-rate-${source.id}`}
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={source.peakRate}
-                        onChange={(e) => {
-                          const v = parseFloat(e.target.value);
-                          if (!isNaN(v)) updateSource(source.id, "peakRate", v);
-                        }}
-                        className="h-10 font-display tabular-nums"
-                        data-testid={`input-peak-rate-${source.id}`}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label htmlFor={`peak-start-${source.id}`} className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1.5 block">Peak Start</label>
-                      <Input
-                        id={`peak-start-${source.id}`}
-                        type="time"
-                        value={source.peakStart}
-                        onChange={(e) => updateSource(source.id, "peakStart", e.target.value)}
-                        className="h-10 font-display"
-                        data-testid={`input-peak-start-${source.id}`}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor={`peak-end-${source.id}`} className="text-xs text-muted-foreground font-heading uppercase tracking-wider mb-1.5 block">Peak End</label>
-                      <Input
-                        id={`peak-end-${source.id}`}
-                        type="time"
-                        value={source.peakEnd}
-                        onChange={(e) => updateSource(source.id, "peakEnd", e.target.value)}
-                        className="h-10 font-display"
-                        data-testid={`input-peak-end-${source.id}`}
-                      />
+                    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                      <div className="flex items-center justify-between">
+                        <span id={`label-peak-end-${source.id}`} className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">Peak End</span>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
+                          <Input
+                            id={`peak-end-${source.id}`}
+                            aria-labelledby={`label-peak-end-${source.id}`}
+                            type="time"
+                            value={source.peakEnd}
+                            onChange={(e) => updateSource(source.id, "peakEnd", e.target.value)}
+                            className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
+                            data-testid={`input-peak-end-${source.id}`}
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -363,36 +360,36 @@ export default function DiscomRates() {
           </p>
 
           <div className="space-y-4 pl-7">
-            <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-              <div className="flex items-center gap-2 mb-4">
-                <ArrowsOutSimple className="w-4 h-4 text-muted-foreground" weight="duotone" />
-                <span className="text-sm font-semibold font-heading text-foreground">CPO Margin Range</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                <div className="flex items-center gap-2 mb-4">
+                  <ArrowsOutSimple className="w-4 h-4 text-muted-foreground" weight="duotone" />
+                  <span className="text-sm font-semibold font-heading text-foreground">CPO Margin Range</span>
+                </div>
+                <div className="space-y-3">
+                  <InlineNumberField
+                    label="Min"
+                    fieldId="margin-min"
+                    value={guardrails.marginMin}
+                    onChange={(v) => updateGuardrail("marginMin", v)}
+                    min={5}
+                    max={40}
+                    step={1}
+                    unit="%"
+                  />
+                  <InlineNumberField
+                    label="Max"
+                    fieldId="margin-max"
+                    value={guardrails.marginMax}
+                    onChange={(v) => updateGuardrail("marginMax", v)}
+                    min={30}
+                    max={80}
+                    step={1}
+                    unit="%"
+                  />
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <InlineNumberField
-                  label="Min"
-                  fieldId="margin-min"
-                  value={guardrails.marginMin}
-                  onChange={(v) => updateGuardrail("marginMin", v)}
-                  min={5}
-                  max={40}
-                  step={1}
-                  unit="%"
-                />
-                <InlineNumberField
-                  label="Max"
-                  fieldId="margin-max"
-                  value={guardrails.marginMax}
-                  onChange={(v) => updateGuardrail("marginMax", v)}
-                  min={30}
-                  max={80}
-                  step={1}
-                  unit="%"
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
                 <div className="flex items-center gap-2 mb-4">
                   <Lightning className="w-4 h-4 text-muted-foreground" weight="duotone" />
