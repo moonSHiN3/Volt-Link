@@ -21,6 +21,7 @@ interface StepperFieldProps {
   sliderMaxLabel?: string;
   fieldId?: string;
   precision?: number;
+  compact?: boolean;
 }
 
 export function StepperField({
@@ -37,6 +38,7 @@ export function StepperField({
   sliderMaxLabel,
   fieldId,
   precision,
+  compact = false,
 }: StepperFieldProps) {
   const decimals = precision !== undefined ? precision : (step < 1 ? 1 : 0);
   const fmt = (v: number) => (decimals > 0 ? v.toFixed(decimals) : String(v));
@@ -85,8 +87,8 @@ export function StepperField({
   const testId = fieldId || label.toLowerCase().replace(/[\s/]+/g, "-");
 
   return (
-    <div className={cn("p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
-      <div className={cn("flex items-center justify-between", showSlider && "mb-4")}>
+    <div className={cn(!compact && "p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
+      <div className={cn("flex items-center justify-between", showSlider && "mb-4", compact && "gap-2")}>
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">{label}</span>
           {tooltip && (

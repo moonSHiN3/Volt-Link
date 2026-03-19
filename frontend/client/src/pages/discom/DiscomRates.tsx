@@ -3,7 +3,6 @@ import { usePageEnter } from "@/hooks/usePageEnter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { StepperField } from "@/components/ui/stepper-field";
 import {
@@ -72,8 +71,8 @@ export default function DiscomRates() {
   const { toast } = useToast();
 
   const [sources, setSources] = useState<EnergySource[]>(INITIAL_SOURCES);
-  const [peakStart, setPeakStart] = useState("18:00");
-  const [peakEnd, setPeakEnd] = useState("22:00");
+  const [peakStart, setPeakStart] = useState(18);
+  const [peakEnd, setPeakEnd] = useState(22);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newSourceType, setNewSourceType] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -187,31 +186,31 @@ export default function DiscomRates() {
                   <span className="text-sm text-muted-foreground font-heading">(applies to all sources)</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    <span id="label-peak-start" className="text-sm text-muted-foreground font-heading">Start</span>
-                    <Input
-                      id="peak-start"
-                      aria-labelledby="label-peak-start"
-                      type="time"
-                      value={peakStart}
-                      onChange={(e) => setPeakStart(e.target.value)}
-                      className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
-                      data-testid="input-peak-start"
-                    />
-                  </div>
+                  <StepperField
+                    label="Start"
+                    fieldId="peak-start"
+                    value={peakStart}
+                    onChange={setPeakStart}
+                    min={0}
+                    max={23}
+                    step={1}
+                    unit=":00"
+                    precision={0}
+                    compact
+                  />
                   <span className="text-muted-foreground">–</span>
-                  <div className="flex items-center gap-2">
-                    <span id="label-peak-end" className="text-sm text-muted-foreground font-heading">End</span>
-                    <Input
-                      id="peak-end"
-                      aria-labelledby="label-peak-end"
-                      type="time"
-                      value={peakEnd}
-                      onChange={(e) => setPeakEnd(e.target.value)}
-                      className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
-                      data-testid="input-peak-end"
-                    />
-                  </div>
+                  <StepperField
+                    label="End"
+                    fieldId="peak-end"
+                    value={peakEnd}
+                    onChange={setPeakEnd}
+                    min={0}
+                    max={23}
+                    step={1}
+                    unit=":00"
+                    precision={0}
+                    compact
+                  />
                 </div>
               </div>
             </div>
