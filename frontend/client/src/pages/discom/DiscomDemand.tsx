@@ -172,6 +172,7 @@ export default function DiscomDemand() {
         <SummaryStatCard
           label="Solar Confidence"
           value="High"
+          valueClassName="text-eco-green-500"
           icon={<Sun className="w-5 h-5" weight="duotone" />}
           subtitle="Clear sky conditions predicted"
           tooltip="Confidence level for solar generation forecasts based on weather data"

@@ -23,9 +23,10 @@ interface SummaryStatCardProps {
   tooltip?: string;
   testId?: string;
   variant?: 'default' | 'warning';
+  valueClassName?: string;
 }
 
-export function SummaryStatCard({ label, value, suffix, subtitle, icon, onClick, comparison, invertColor = false, tooltip, testId, variant = 'default' }: SummaryStatCardProps) {
+export function SummaryStatCard({ label, value, suffix, subtitle, icon, onClick, comparison, invertColor = false, tooltip, testId, variant = 'default', valueClassName }: SummaryStatCardProps) {
   const isUp = comparison ? comparison.percent >= 0 : true;
   const isGood = invertColor ? !isUp : isUp;
   const showComparison = comparison !== undefined && comparison !== null;
@@ -61,7 +62,8 @@ export function SummaryStatCard({ label, value, suffix, subtitle, icon, onClick,
       </div>
       <div className={cn(
         "text-3xl font-bold font-display tabular-nums",
-        variant === 'warning' && "text-red-500"
+        variant === 'warning' && "text-red-500",
+        valueClassName
       )}>
         {value}
         {suffix && <span className="text-sm text-muted-foreground font-heading font-normal ml-2">{suffix}</span>}
