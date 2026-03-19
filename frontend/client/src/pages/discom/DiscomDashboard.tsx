@@ -422,17 +422,11 @@ function ConnectedAssetsList() {
                 <div className="min-w-0">
                   <div className="text-sm font-semibold font-heading text-foreground truncate">{asset.name}</div>
                   <div className="text-muted-foreground font-heading mt-[2px] mb-[2px] text-[14px] font-medium">
-                    ID: {asset.code} · {asset.capacityMW} MW
+                    {asset.code} · {asset.capacityMW} MW cap · <span className={cn(outputColor(asset.currentOutputMW))}>{asset.currentOutputMW} MW</span> output
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-4 shrink-0">
-                <div className="text-right">
-                  <div className="text-xs text-muted-foreground font-heading uppercase tracking-wider font-medium">Output</div>
-                  <div className={cn("text-sm font-bold font-display tabular-nums", outputColor(asset.currentOutputMW))}>
-                    {asset.currentOutputMW} MW
-                  </div>
-                </div>
                 <span className={cn("text-xs font-heading font-semibold px-2.5 py-1 rounded-full border", statusColor(asset.status))}>
                   {asset.status}
                 </span>
