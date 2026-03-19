@@ -68,12 +68,21 @@ export default function DiscomPowerGeneration() {
 
   return (
     <div className="page-container space-y-6">
-      <header className="flex flex-col gap-1 mb-2">
-        <h1 className="text-heading-2xl font-heading">Power Generation</h1>
-        <p className="text-base text-neutral-teal-300 tracking-[0.02em]">
-          Real-time power generation from different sources and time-of-day metrics.
-        </p>
-      </header>
+      <div className="flex items-start justify-between gap-4 mb-2">
+        <div>
+          <h1 className="text-heading-2xl font-heading">Power Generation</h1>
+          <p className="text-base text-neutral-teal-300 mt-1 tracking-[0.02em]">
+            Real-time power generation from different sources and time-of-day metrics.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5 px-4 py-2 rounded-md border border-border bg-muted/30 flex-shrink-0" data-testid="badge-discom-context">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-eco-green-500 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-eco-green-500" />
+          </span>
+          <span className="text-sm font-heading text-foreground">Karnataka DISCOM (BESCOM)</span>
+        </div>
+      </div>
 
       <div className="card-with-corners p-6" data-testid="chart-generation-by-source">
         <div className="corner-accents" aria-hidden="true" />

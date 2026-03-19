@@ -481,6 +481,13 @@ export default function DiscomDashboard() {
           </p>
         </div>
         <div className="flex items-center gap-3 flex-shrink-0" data-testid="badge-live-datetime">
+          <div className="flex items-center gap-2.5 px-4 py-2 rounded-md border border-border bg-muted/30" data-testid="badge-discom-context">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-eco-green-500 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-eco-green-500" />
+            </span>
+            <span className="text-sm font-heading text-foreground">Karnataka DISCOM (BESCOM)</span>
+          </div>
           <div className="flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-muted/30">
             <CalendarBlank weight="duotone" className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-heading text-foreground">
