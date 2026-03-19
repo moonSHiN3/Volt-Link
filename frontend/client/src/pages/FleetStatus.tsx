@@ -235,20 +235,20 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
       const isCharging = vehicle.status === "charging";
 
       let markerClass = "marker-healthy";
-      let borderStyle = "border:2px solid rgba(4,234,170,0.5)";
+      let markerColor = "#04eaaa";
       let markerCategory: "healthy" | "low" | "critical" | "charging" = "healthy";
 
       if (isCharging) {
         markerClass = "marker-charging";
-        borderStyle = "border:2px solid rgba(16,166,222,0.9)";
+        markerColor = "#10a6de";
         markerCategory = "charging";
       } else if (vehicle.currentSoc <= 20) {
         markerClass = "marker-critical";
-        borderStyle = "border:2px solid rgba(239,68,68,0.9)";
+        markerColor = "#ef4444";
         markerCategory = "critical";
       } else if (vehicle.currentSoc <= 40) {
         markerClass = "marker-low";
-        borderStyle = "border:2px solid rgba(245,158,11,0.7)";
+        markerColor = "#f59e0b";
         markerCategory = "low";
       }
 
@@ -256,12 +256,12 @@ function FleetMapSection({ vehicles, stations }: { vehicles: Vehicle[]; stations
 
       renderedVehicles.push(vehicle);
 
-      const carSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg>`;
-      const lightningSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg>`;
+      const carSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M240,112H229.2L201.42,49.5A16,16,0,0,0,186.8,40H69.2a16,16,0,0,0-14.62,9.5L26.8,112H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-16h96v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V128h8a8,8,0,0,0,0-16Z" opacity="0.2"/><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg>`;
+      const lightningSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,13Z" opacity="0.2"/><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg>`;
       const markerSvg = isCharging ? lightningSvg : carSvg;
 
       const icon = L.divIcon({
-        html: `<div class="fleet-vehicle-icon ${markerClass}" style="${borderStyle}" data-testid="marker-vehicle-${vehicle.id}">${markerSvg}</div>`,
+        html: `<div class="fleet-vehicle-icon ${markerClass}" style="border:2px solid ${markerColor}; box-shadow: 0 0 8px 3px ${markerColor}66; color: ${markerColor};" data-testid="marker-vehicle-${vehicle.id}">${markerSvg}</div>`,
         className: "fleet-marker-container",
         iconSize: [32, 32],
         iconAnchor: [16, 16],
