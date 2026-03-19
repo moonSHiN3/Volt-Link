@@ -583,7 +583,7 @@ export default function FleetStatus() {
         <div className="status-cards-grid" data-testid="section-status-cards">
           <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
             <div className="flex items-center justify-between">
-              <div className="status-label text-[14px]">Battery Critical</div>
+              <div className="status-label">Battery Critical</div>
               <div className="status-icon-minimal">
                 <WarningCircle className="w-5 h-5" weight="duotone" />
               </div>
@@ -601,7 +601,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-success" data-testid="card-status-online">
             <div className="flex items-center justify-between">
-              <div className="status-label text-[14px]">Active Vehicles</div>
+              <div className="status-label">Active Vehicles</div>
               <div className="status-icon-minimal">
                 <PhCheckCircle className="w-5 h-5" weight="duotone" />
               </div>
@@ -619,7 +619,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
             <div className="flex items-center justify-between">
-              <div className="status-label text-[14px]">Attention Required</div>
+              <div className="status-label">Attention Required</div>
               <div className="status-icon-minimal">
                 <PhWrench className="w-5 h-5" weight="duotone" />
               </div>
@@ -637,7 +637,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-efficiency">
             <div className="flex items-center justify-between">
-              <div className="status-label text-[14px]">Avg. Efficiency</div>
+              <div className="status-label">Avg. Efficiency</div>
               <div className="status-icon-minimal">
                 <Pulse className="w-5 h-5" weight="duotone" />
               </div>
