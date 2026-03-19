@@ -88,8 +88,8 @@ export function StepperField({
 
   return (
     <div className={cn(!compact && "p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
-      <div className={cn("flex items-center justify-between", showSlider && "mb-4", compact && "gap-2")}>
-        <div className="flex items-center gap-2">
+      <div className={cn("flex items-center justify-between gap-4", showSlider && "mb-4")}>
+        <div className="flex items-center gap-2 shrink-0">
           <span className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">{label}</span>
           {tooltip && (
             <Tooltip>
