@@ -10,7 +10,13 @@ import {
   Lightning,
 } from "@phosphor-icons/react";
 
-const TOD_ORDER = ["Morning", "Afternoon", "Evening", "Night"];
+const TOD_ORDER = ["Morning (6AM–12PM)", "Afternoon (12PM–5PM)", "Evening (5PM–9PM)", "Night (9PM–6AM)"];
+const TOD_MAP: Record<string, string> = {
+  Morning: "Morning (6AM–12PM)",
+  Afternoon: "Afternoon (12PM–5PM)",
+  Evening: "Evening (5PM–9PM)",
+  Night: "Night (9PM–6AM)",
+};
 const COLOR_POOL = ["emerald", "cyan", "teal", "amber", "slate"];
 
 export default function DiscomPowerGeneration() {
@@ -25,7 +31,7 @@ export default function DiscomPowerGeneration() {
 
     generationData.forEach((d) => {
       const sourceName = d.energy_source?.name || "Unknown";
-      const tod = d.time_of_day || "Unknown";
+      const tod = TOD_MAP[d.time_of_day] || d.time_of_day || "Unknown";
       sourceSet.add(sourceName);
 
       if (!todMap.has(tod)) todMap.set(tod, {});
