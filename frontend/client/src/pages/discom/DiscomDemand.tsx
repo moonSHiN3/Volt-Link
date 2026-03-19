@@ -10,8 +10,8 @@ import {
   Sun,
   Wind,
   CaretDown,
-  Export,
-  Lightning,
+  DownloadSimple,
+  CalendarBlank,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
@@ -112,20 +112,26 @@ export default function DiscomDemand() {
         </div>
 
         <div className="flex items-center gap-3">
+          <Button variant="outline" data-testid="button-export-report">
+            <DownloadSimple className="w-4 h-4" weight="bold" />
+            Export
+            <CaretDown className="w-3.5 h-3.5" weight="bold" />
+          </Button>
+
           <div className="relative">
             <Button
               variant="outline"
-              className="rounded-md gap-2"
               onClick={() => setShowHorizonMenu(v => !v)}
               data-testid="button-horizon"
             >
-              <span>{horizonLabels[horizon]}</span>
-              <CaretDown className="w-4 h-4 text-muted-foreground" weight="bold" />
+              <CalendarBlank className="w-4 h-4" weight="duotone" />
+              <span className="max-w-[200px] truncate">{horizonLabels[horizon]}</span>
+              <CaretDown className="w-3.5 h-3.5" weight="bold" />
             </Button>
             {showHorizonMenu && (
               <>
                 <div className="fixed inset-0 z-[999]" onClick={() => setShowHorizonMenu(false)} />
-                <div className="absolute top-full right-0 mt-2 z-[1000] min-w-[160px]">
+                <div className="absolute top-full right-0 mt-2 z-[1000] min-w-[180px]">
                   <div className="card-with-corners p-2">
                     <div className="corner-accents" />
                     {(["24h", "48h", "7d"] as const).map(h => (
@@ -136,7 +142,6 @@ export default function DiscomDemand() {
                         data-testid={`option-horizon-${h}`}
                       >
                         {horizonLabels[h]}
-                        {horizon === h && <span className="ml-auto text-eco-green-500">✓</span>}
                       </button>
                     ))}
                   </div>
@@ -144,11 +149,6 @@ export default function DiscomDemand() {
               </>
             )}
           </div>
-
-          <Button variant="outline" className="rounded-md gap-2" data-testid="button-export-report">
-            <Export className="w-4 h-4" weight="duotone" />
-            Export Report
-          </Button>
         </div>
       </div>
 
