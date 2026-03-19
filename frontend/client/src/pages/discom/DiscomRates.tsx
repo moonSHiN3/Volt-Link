@@ -35,15 +35,13 @@ interface EnergySource {
   icon: "coal" | "solar" | "wind" | "hydro";
   baseRate: number;
   peakRate: number;
-  peakStart: string;
-  peakEnd: string;
 }
 
 const INITIAL_SOURCES: EnergySource[] = [
-  { id: "coal", name: "Coal", type: "non-renewable", icon: "coal", baseRate: 6.50, peakRate: 8.50, peakStart: "18:00", peakEnd: "22:00" },
-  { id: "solar", name: "Solar", type: "renewable", icon: "solar", baseRate: 4.80, peakRate: 6.20, peakStart: "14:00", peakEnd: "17:00" },
-  { id: "wind", name: "Wind", type: "renewable", icon: "wind", baseRate: 4.60, peakRate: 5.80, peakStart: "18:00", peakEnd: "22:00" },
-  { id: "hydro", name: "Hydro", type: "renewable", icon: "hydro", baseRate: 5.20, peakRate: 7.00, peakStart: "18:00", peakEnd: "22:00" },
+  { id: "coal", name: "Coal", type: "non-renewable", icon: "coal", baseRate: 6.50, peakRate: 8.50 },
+  { id: "solar", name: "Solar", type: "renewable", icon: "solar", baseRate: 4.80, peakRate: 6.20 },
+  { id: "wind", name: "Wind", type: "renewable", icon: "wind", baseRate: 4.60, peakRate: 5.80 },
+  { id: "hydro", name: "Hydro", type: "renewable", icon: "hydro", baseRate: 5.20, peakRate: 7.00 },
 ];
 
 const ICON_MAP = {
@@ -150,6 +148,8 @@ export default function DiscomRates() {
   const { toast } = useToast();
 
   const [sources, setSources] = useState<EnergySource[]>(INITIAL_SOURCES);
+  const [peakStart, setPeakStart] = useState("18:00");
+  const [peakEnd, setPeakEnd] = useState("22:00");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newSourceType, setNewSourceType] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -175,8 +175,6 @@ export default function DiscomRates() {
       icon: template.icon,
       baseRate: 5.00,
       peakRate: 7.00,
-      peakStart: "18:00",
-      peakEnd: "22:00",
     };
     setSources((prev) => [...prev, newSrc]);
     toast({ variant: "success", title: "Source Added", description: `${template.label} added as a new energy source.` });
@@ -256,94 +254,99 @@ export default function DiscomRates() {
             Set base and peak pricing for each energy source. These rates flow to CPO pricing.
           </p>
 
-          <div className="space-y-3 pl-7">
-            {sources.map((source) => {
-              const scheme = ICON_MAP[source.icon];
-              const Icon = scheme.icon;
-              return (
-                <div
-                  key={source.id}
-                  className="p-4 rounded-lg bg-muted/20 border border-border/30"
-                  data-testid={`source-card-${source.id}`}
-                >
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={cn("w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0", scheme.bg)}>
-                      <Icon className={cn("w-5 h-5", scheme.text)} weight="duotone" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
-                        <span className={cn(
-                          "px-2 py-0.5 rounded text-xs font-heading font-medium",
-                          source.type === "renewable"
-                            ? "bg-eco-green-500/10 text-eco-green-500"
-                            : "bg-slate-500/10 text-slate-400"
-                        )}>
-                          {source.type === "renewable" ? "RE" : "Non-RE"}
-                        </span>
-                      </div>
-                    </div>
+          <div className="space-y-4 pl-7">
+            <div className="p-4 rounded-lg bg-muted/20 border border-border/30" data-testid="peak-hours-config">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-amber-500" weight="duotone" />
+                  <span className="text-sm font-semibold font-heading text-foreground">Peak Hours Window</span>
+                  <span className="text-xs text-muted-foreground font-heading">(applies to all sources)</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <span id="label-peak-start" className="text-sm text-muted-foreground font-heading">Start</span>
+                    <Input
+                      id="peak-start"
+                      aria-labelledby="label-peak-start"
+                      type="time"
+                      value={peakStart}
+                      onChange={(e) => setPeakStart(e.target.value)}
+                      className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
+                      data-testid="input-peak-start"
+                    />
                   </div>
-
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <InlineNumberField
-                      label="Base Rate"
-                      fieldId={`base-rate-${source.id}`}
-                      value={source.baseRate}
-                      onChange={(v) => updateSource(source.id, "baseRate", v)}
-                      min={0}
-                      max={20}
-                      step={0.10}
-                      unit="₹"
+                  <span className="text-muted-foreground">–</span>
+                  <div className="flex items-center gap-2">
+                    <span id="label-peak-end" className="text-sm text-muted-foreground font-heading">End</span>
+                    <Input
+                      id="peak-end"
+                      aria-labelledby="label-peak-end"
+                      type="time"
+                      value={peakEnd}
+                      onChange={(e) => setPeakEnd(e.target.value)}
+                      className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
+                      data-testid="input-peak-end"
                     />
-                    <InlineNumberField
-                      label="Peak Rate"
-                      fieldId={`peak-rate-${source.id}`}
-                      value={source.peakRate}
-                      onChange={(v) => updateSource(source.id, "peakRate", v)}
-                      min={0}
-                      max={30}
-                      step={0.10}
-                      unit="₹"
-                    />
-                    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-                      <div className="flex items-center justify-between">
-                        <span id={`label-peak-start-${source.id}`} className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">Peak Start</span>
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
-                          <Input
-                            id={`peak-start-${source.id}`}
-                            aria-labelledby={`label-peak-start-${source.id}`}
-                            type="time"
-                            value={source.peakStart}
-                            onChange={(e) => updateSource(source.id, "peakStart", e.target.value)}
-                            className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
-                            data-testid={`input-peak-start-${source.id}`}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
-                      <div className="flex items-center justify-between">
-                        <span id={`label-peak-end-${source.id}`} className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">Peak End</span>
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-muted-foreground" weight="duotone" />
-                          <Input
-                            id={`peak-end-${source.id}`}
-                            aria-labelledby={`label-peak-end-${source.id}`}
-                            type="time"
-                            value={source.peakEnd}
-                            onChange={(e) => updateSource(source.id, "peakEnd", e.target.value)}
-                            className="h-8 w-[100px] font-display tabular-nums text-sm bg-neutral-teal-800 border-border/40"
-                            data-testid={`input-peak-end-${source.id}`}
-                          />
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {sources.map((source) => {
+                const scheme = ICON_MAP[source.icon];
+                const Icon = scheme.icon;
+                return (
+                  <div
+                    key={source.id}
+                    className="p-4 rounded-lg bg-muted/20 border border-border/30"
+                    data-testid={`source-card-${source.id}`}
+                  >
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className={cn("w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0", scheme.bg)}>
+                        <Icon className={cn("w-5 h-5", scheme.text)} weight="duotone" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-base font-semibold font-heading text-foreground">{source.name}</span>
+                          <span className={cn(
+                            "px-2 py-0.5 rounded text-xs font-heading font-medium",
+                            source.type === "renewable"
+                              ? "bg-eco-green-500/10 text-eco-green-500"
+                              : "bg-slate-500/10 text-slate-400"
+                          )}>
+                            {source.type === "renewable" ? "RE" : "Non-RE"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <InlineNumberField
+                        label="Base Rate"
+                        fieldId={`base-rate-${source.id}`}
+                        value={source.baseRate}
+                        onChange={(v) => updateSource(source.id, "baseRate", v)}
+                        min={0}
+                        max={20}
+                        step={0.10}
+                        unit="₹"
+                      />
+                      <InlineNumberField
+                        label="Peak Rate"
+                        fieldId={`peak-rate-${source.id}`}
+                        value={source.peakRate}
+                        onChange={(v) => updateSource(source.id, "peakRate", v)}
+                        min={0}
+                        max={30}
+                        step={0.10}
+                        unit="₹"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
