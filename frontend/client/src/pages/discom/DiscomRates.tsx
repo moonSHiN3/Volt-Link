@@ -184,7 +184,7 @@ export default function DiscomRates() {
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-500" weight="duotone" />
                   <span className="text-sm font-semibold font-heading text-foreground">Peak Hours Window</span>
-                  <span className="text-xs text-muted-foreground font-heading">(applies to all sources)</span>
+                  <span className="text-muted-foreground font-heading text-[14px]">(applies to all sources)</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
