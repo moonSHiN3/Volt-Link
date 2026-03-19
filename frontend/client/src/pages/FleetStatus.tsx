@@ -619,7 +619,7 @@ export default function FleetStatus() {
 
           <div className="status-card-gradient variant-warning" data-testid="card-status-maintenance">
             <div className="flex items-center justify-between">
-              <div className="status-label">Attention Required</div>
+              <div className="status-label text-[14px]">Attention Required</div>
               <div className="status-icon-minimal">
                 <PhWrench className="w-5 h-5" weight="duotone" />
               </div>
