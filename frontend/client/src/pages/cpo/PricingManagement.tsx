@@ -884,7 +884,7 @@ export default function PricingManagement() {
         </div>
 
         <div className="hidden lg:block">
-          <div className="sticky top-6">
+          <div className="sticky top-0 pt-0" style={{ maxHeight: '100vh', overflowY: 'auto' }}>
             <div className="card-with-corners p-5 flex flex-col" data-testid="sidebar-live-preview">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-5">
