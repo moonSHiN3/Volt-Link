@@ -88,7 +88,7 @@ export function StepperField({
 
   return (
     <div className={cn(!compact && "p-4 rounded-lg bg-muted/20 border border-border/30", disabled && "opacity-50 pointer-events-none")}>
-      <div className={cn("flex items-center justify-between gap-4", showSlider && "mb-4")}>
+      <div className={cn("flex items-center justify-between gap-3", showSlider && "mb-4")}>
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-sm font-semibold text-muted-foreground font-heading tracking-[0.02em]">{label}</span>
           {tooltip && (
@@ -107,12 +107,12 @@ export function StepperField({
             onClick={decrement}
             disabled={disabled || value <= min}
             aria-label={`Decrease ${label}`}
-            className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-7 h-7 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             data-testid={`btn-dec-${testId}`}
           >
             <Minus className="w-3.5 h-3.5" weight="bold" />
           </button>
-          <div className="min-w-[72px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-2 stepper-input-wrap" aria-live="polite">
+          <div className="min-w-[60px] h-8 rounded-md border border-border/50 bg-background flex items-center justify-center px-1.5 stepper-input-wrap" aria-live="polite">
             <input
               type="text"
               value={isFocused ? inputValue : `${fmt(value)}${unit}`}
@@ -128,7 +128,7 @@ export function StepperField({
             onClick={increment}
             disabled={disabled || value >= max}
             aria-label={`Increase ${label}`}
-            className="w-8 h-8 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-7 h-7 rounded-md border border-border/50 bg-muted/30 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             data-testid={`btn-inc-${testId}`}
           >
             <Plus className="w-3.5 h-3.5" weight="bold" />
