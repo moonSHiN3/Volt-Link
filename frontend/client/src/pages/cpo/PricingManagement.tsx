@@ -883,7 +883,7 @@ export default function PricingManagement() {
 
         </div>
 
-        <div className="hidden lg:block self-start" style={{ position: 'sticky', top: '3.5rem', maxHeight: 'calc(100vh - 4rem)', overflowY: 'auto' }}>
+        <div className="hidden lg:block self-start" style={{ position: 'sticky', top: '4rem', maxHeight: 'calc(100vh - 4.5rem)', overflowY: 'auto' }}>
           <div>
             <div className="card-with-corners p-5 flex flex-col" data-testid="sidebar-live-preview">
               <div className="corner-accents" aria-hidden="true" />
