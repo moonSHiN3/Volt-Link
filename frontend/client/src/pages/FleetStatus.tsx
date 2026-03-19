@@ -583,7 +583,7 @@ export default function FleetStatus() {
         <div className="status-cards-grid" data-testid="section-status-cards">
           <div className="status-card-gradient variant-critical" data-testid="card-status-critical">
             <div className="flex items-center justify-between">
-              <div className="status-label">Battery Critical</div>
+              <div className="status-label text-[14px]">Battery Critical</div>
               <div className="status-icon-minimal">
                 <WarningCircle className="w-5 h-5" weight="duotone" />
               </div>
