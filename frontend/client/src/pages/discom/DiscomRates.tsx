@@ -139,7 +139,7 @@ export default function DiscomRates() {
         </p>
       </div>
 
-      <div className="flex items-center justify-between gap-3 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2.5 px-4 py-2 rounded-md border border-border bg-muted/30" data-testid="badge-discom-context">
           <span className="relative flex h-2.5 w-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-eco-green-500 opacity-75" />
@@ -157,9 +157,9 @@ export default function DiscomRates() {
 
         <div className="card-with-corners p-5" data-testid="section-sources">
           <div className="corner-accents" aria-hidden="true" />
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h3 className="text-lg font-semibold leading-none tracking-tight font-heading flex items-center gap-2">
-              <Lightning className="w-5 h-5 text-muted-foreground" weight="duotone" />
+              <Lightning className="w-5 h-5 text-muted-foreground shrink-0" weight="duotone" />
               Energy Sources & Tariffs
             </h3>
             <Button
@@ -174,17 +174,17 @@ export default function DiscomRates() {
               Add Source
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground mb-5 pl-7">
+          <p className="text-sm text-muted-foreground mb-5 sm:pl-7">
             Set base and peak pricing for each energy source. These rates flow to CPO pricing.
           </p>
 
-          <div className="space-y-4 pl-7">
+          <div className="space-y-4 sm:pl-7">
             <div className="p-4 rounded-lg bg-muted/20 border border-border/30" data-testid="peak-hours-config">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-amber-500" weight="duotone" />
-                  <span className="text-sm font-semibold font-heading text-foreground">Peak Hours Window</span>
-                  <span className="text-sm text-muted-foreground font-heading">(applies to all sources)</span>
+                  <Clock className="w-4 h-4 text-amber-500 shrink-0" weight="duotone" />
+                  <span className="text-sm font-semibold font-heading text-foreground whitespace-nowrap">Peak Hours Window</span>
+                  <span className="text-sm text-muted-foreground font-heading whitespace-nowrap">(applies to all sources)</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
@@ -281,7 +281,7 @@ export default function DiscomRates() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <StepperField
                         label="Base Rate"
                         fieldId={`base-rate-${source.id}`}
@@ -319,11 +319,11 @@ export default function DiscomRates() {
               CPO Pricing Guardrails
             </h3>
           </div>
-          <p className="text-sm text-muted-foreground mb-5 pl-7">
+          <p className="text-sm text-muted-foreground mb-5 sm:pl-7">
             Define the min/max bounds CPOs must stay within when setting their retail pricing.
           </p>
 
-          <div className="space-y-4 pl-7">
+          <div className="space-y-4 sm:pl-7">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
                 <span className="text-sm font-semibold font-heading text-foreground mb-4 block">CPO Margin Range</span>
