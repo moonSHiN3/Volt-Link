@@ -193,7 +193,7 @@ export function AppSidebar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <div className="flex flex-col cursor-pointer hover:bg-muted/50 p-2 rounded-md transition-colors w-full">
-              <span className="text-micro uppercase tracking-wider text-muted-foreground font-medium transition-all duration-200 overflow-hidden mb-2 leading-normal group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:mb-0">
+              <span className="text-sm uppercase tracking-wider text-muted-foreground font-medium transition-all duration-200 overflow-hidden mb-2 leading-normal group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:mb-0">
                 {getRoleLabel(role)}
               </span>
               <div className="flex items-center gap-3">
@@ -203,11 +203,11 @@ export function AppSidebar() {
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col overflow-hidden transition-all duration-200 group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0">
-                  <span className="text-xs font-medium whitespace-nowrap">
+                  <span className="text-base font-medium whitespace-nowrap">
                     {user?.name || "Loading..."}
                   </span>
-                  <span className="text-micro text-muted-foreground font-display whitespace-nowrap">
-                    {user?.email || "—"}
+                  <span className="text-sm text-muted-foreground whitespace-nowrap">
+                    Manager 1
                   </span>
                 </div>
                 <CaretUp className="w-4 h-4 text-muted-foreground ml-auto transition-all duration-200 group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0" weight="duotone" />
