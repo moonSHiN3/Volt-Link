@@ -505,7 +505,7 @@ export default function CPODashboard() {
               </div>
             </div>
             <div className="status-value" data-testid="text-bookings-today">{bookingsToday}</div>
-            <span className="text-xs text-muted-foreground">Across all stations</span>
+            <span className="text-muted-foreground text-[14px]">Across all stations</span>
           </div>
 
           <div className="status-card-gradient variant-neutral" data-testid="card-status-utilization">
