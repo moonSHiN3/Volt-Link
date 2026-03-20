@@ -985,8 +985,46 @@ func seedSessions(db *gorm.DB) {
 		}
 	}
 
-	// Note: We intentionally do not seed any "active" sessions.
-	// Active sessions should only exist when created by runtime flows (e.g., /sessions create/start).
+	// Add 4 active sessions for web
+	activeSeeds := []struct {
+		id          string
+		vhCode      string
+		connectorID string
+		userID      int64
+		startOffset time.Duration
+		rate        float64
+	}{
+		{"SES-ACT-01", "VH016", "CON001", 17, -45 * time.Minute, 50.0},
+		{"SES-ACT-02", "VH017", "CON004", 18, -30 * time.Minute, 22.0},
+		{"SES-ACT-03", "VH018", "CON006", 19, -15 * time.Minute, 60.0},
+		{"SES-ACT-04", "VH022", "CON009", 25, -5 * time.Minute, 50.0},
+	}
+
+	for _, as := range activeSeeds {
+		startOff := as.startOffset
+		s := newSession(
+			as.id,
+			"",
+			as.vhCode,
+			as.connectorID,
+			"FLEET001",
+			"45m remaining",
+			"CHARGING",
+			"active",
+			as.userID,
+			&startOff,
+			nil,
+			as.rate,
+			12.5,
+			150.0,
+			2.5,
+		)
+		if s != nil {
+			sessions = append(sessions, *s)
+		}
+	}
+
+	// Note: We intentionally do not seed any "active" sessions for users 4 and 5.
 
 	for _, s := range sessions {
 		var existing models.Session
