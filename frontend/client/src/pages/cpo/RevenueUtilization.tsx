@@ -9,6 +9,8 @@ import {
   Lightning,
   Receipt,
   Sun,
+  Wind,
+  Drop,
   TrendUp,
 } from "@phosphor-icons/react";
 import { LineChart, DonutChart } from "@tremor/react";
@@ -539,28 +541,46 @@ export default function RevenueUtilization() {
                     </div>
                   </div>
                 </div>
-                <div className="space-y-3 pb-2 ml-auto">
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                      <span className="text-sm text-muted-foreground">Renewable</span>
+                <div className="space-y-2 pb-2 ml-auto min-w-[200px]">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="text-sm text-muted-foreground font-heading">Renewable</span>
                     </div>
-                    <span className="text-sm font-heading tabular-nums font-semibold ml-5">₹{revenueBySourceData.reRevenue.toLocaleString("en-IN")}</span>
-                    <p className="text-xs text-muted-foreground/70 font-heading tabular-nums ml-5 mt-1">Avg. ₹{revenueBySourceData.reRate}/kWh</p>
-                    <div className="ml-5 mt-1 space-y-0.5">
-                      <p className="text-xs text-muted-foreground/70 font-heading tabular-nums">Solar: ₹{revenueBySourceData.breakdown.solar.toLocaleString("en-IN")}</p>
-                      <p className="text-xs text-muted-foreground/70 font-heading tabular-nums">Wind: ₹{revenueBySourceData.breakdown.wind.toLocaleString("en-IN")}</p>
-                      <p className="text-xs text-muted-foreground/70 font-heading tabular-nums">Hydro: ₹{revenueBySourceData.breakdown.hydro.toLocaleString("en-IN")}</p>
+                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">₹{revenueBySourceData.reRevenue.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="ml-[18px] space-y-1">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5">
+                        <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
+                        <span className="text-sm text-muted-foreground font-heading">Solar</span>
+                      </div>
+                      <span className="text-sm text-foreground font-heading tabular-nums">₹{revenueBySourceData.breakdown.solar.toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5">
+                        <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+                        <span className="text-sm text-muted-foreground font-heading">Wind</span>
+                      </div>
+                      <span className="text-sm text-foreground font-heading tabular-nums">₹{revenueBySourceData.breakdown.wind.toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5">
+                        <Drop weight="duotone" className="w-3.5 h-3.5 text-blue-400" />
+                        <span className="text-sm text-muted-foreground font-heading">Hydro</span>
+                      </div>
+                      <span className="text-sm text-foreground font-heading tabular-nums">₹{revenueBySourceData.breakdown.hydro.toLocaleString("en-IN")}</span>
                     </div>
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-1">
-                      <div className="w-2.5 h-2.5 rounded-full bg-slate-500" />
-                      <span className="text-sm text-muted-foreground">Non-Renewable</span>
+                  <p className="text-xs text-muted-foreground/70 font-heading tabular-nums ml-[18px]">Avg. ₹{revenueBySourceData.reRate}/kWh</p>
+                  <div className="flex items-center justify-between gap-4 pt-1">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
+                      <span className="text-sm text-muted-foreground font-heading">Non-Renewable</span>
                     </div>
-                    <span className="text-sm font-heading tabular-nums font-semibold ml-5">₹{revenueBySourceData.nonReRevenue.toLocaleString("en-IN")}</span>
-                    <p className="text-xs text-muted-foreground/70 font-heading tabular-nums ml-5 mt-1">Avg. ₹{revenueBySourceData.nonReRate}/kWh</p>
+                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">₹{revenueBySourceData.nonReRevenue.toLocaleString("en-IN")}</span>
                   </div>
+                  <p className="text-xs text-muted-foreground/70 font-heading tabular-nums ml-[18px]">Avg. ₹{revenueBySourceData.nonReRate}/kWh</p>
                 </div>
               </div>
             </div>
