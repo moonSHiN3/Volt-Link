@@ -2258,6 +2258,17 @@
   overflow: visible !important;
 }
 
+[data-testid="chart-energy-mix"] .recharts-tooltip-wrapper,
+[data-testid="chart-re-revenue"] .recharts-tooltip-wrapper {
+  transform: translate(-50%, -120%) !important;
+  z-index: 50;
+}
+
+[data-testid="chart-energy-mix"] .recharts-surface,
+[data-testid="chart-re-revenue"] .recharts-surface {
+  overflow: visible !important;
+}
+
 /* ─── Sidebar Collapsed State Overrides ─── */
 
 /* Group labels: keep height, hide text */

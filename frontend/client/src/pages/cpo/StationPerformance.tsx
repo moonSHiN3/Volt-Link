@@ -13,6 +13,7 @@ import { LineChart, DonutChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
+import { TimeRangeFilter } from "@/components/ui/time-range-filter";
 
 const TIME_OPTIONS = [
   { value: "7d", label: "7D" },
@@ -43,6 +44,7 @@ export default function StationPerformance() {
 
   const [trendRange, setTrendRange] = useState<TimeRange>("7d");
   const [stationRange, setStationRange] = useState<TimeRange>("7d");
+  const [energyMixRange, setEnergyMixRange] = useState<TimeRange>("7d");
 
   const weeklyPercent = (thisWeek: number, lastWeek: number) =>
     lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
@@ -132,14 +134,17 @@ export default function StationPerformance() {
   }, [stations, stationRange]);
 
   const energyMixData = useMemo(() => {
-    const totalEnergy = energy.thisWeek || 1;
-    const reSeed = deterministicRandom(totalEnergy * 7 + 31);
+    const days = DAY_COUNTS[energyMixRange];
+    const scale = days / 7;
+    const baseEnergy = energy.thisWeek || 1;
+    const totalEnergy = Math.round(baseEnergy * scale);
+    const reSeed = deterministicRandom(totalEnergy * 7 + 31 + days);
     const rePercent = 62 + Math.round(reSeed * 12);
     const reEnergy = Math.round(totalEnergy * rePercent / 100);
     const nonReEnergy = totalEnergy - reEnergy;
 
-    const solarShare = 0.42 + deterministicRandom(totalEnergy * 3) * 0.08;
-    const windShare = 0.32 + deterministicRandom(totalEnergy * 5) * 0.06;
+    const solarShare = 0.42 + deterministicRandom(totalEnergy * 3 + days) * 0.08;
+    const windShare = 0.32 + deterministicRandom(totalEnergy * 5 + days) * 0.06;
     const hydroShare = 1 - solarShare - windShare;
 
     return {
@@ -156,7 +161,7 @@ export default function StationPerformance() {
         hydro: Math.round(reEnergy * hydroShare),
       },
     };
-  }, [energy.thisWeek]);
+  }, [energy.thisWeek, energyMixRange]);
 
   const peakHours = useMemo(() => {
     const trends = analytics?.historicalTrends || [];
@@ -275,18 +280,7 @@ export default function StationPerformance() {
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Charger Utilization Trend</h3>
                   <p className="text-sm text-muted-foreground mt-2">How each region's charger usage is trending over time</p>
                 </div>
-                <div className="flex items-center gap-1" data-testid="filter-trend-timerange">
-                  {TIME_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.value}
-                      className={cn("tab-button", trendRange === opt.value && "active")}
-                      onClick={() => setTrendRange(opt.value)}
-                      data-testid={`filter-trend-${opt.value}`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <TimeRangeFilter value={trendRange} onChange={setTrendRange} variant="dropdown" testId="filter-trend-timerange" />
               </div>
               <LineChart
                 className="h-72"
@@ -302,15 +296,18 @@ export default function StationPerformance() {
             </div>
           </div>
           <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-energy-mix">
+            <div className="card-with-corners p-6 h-full flex flex-col overflow-visible" data-testid="chart-energy-mix">
               <div className="corner-accents" aria-hidden="true" />
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Energy Mix</h3>
-                <p className="text-sm text-muted-foreground mt-2">RE vs Non-RE energy dispensed across the network</p>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Energy Mix</h3>
+                  <p className="text-sm text-muted-foreground mt-2">RE vs Non-RE energy dispensed across the network</p>
+                </div>
+                <TimeRangeFilter value={energyMixRange} onChange={setEnergyMixRange} variant="dropdown" testId="filter-energy-mix-timerange" />
               </div>
               <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
-                  <div className="relative">
+                  <div className="relative" style={{ zIndex: 10 }}>
                     <DonutChart
                       className="h-[220px] w-[220px]"
                       data={energyMixData.donut}
@@ -318,7 +315,7 @@ export default function StationPerformance() {
                       index="name"
                       colors={["emerald", "slate"]}
                       showLabel={false}
-                      customTooltip={createChartTooltip((v) => `${v.toLocaleString()} kWh`, ["emerald", "slate"])}
+                      customTooltip={createChartTooltip((v) => `${v.toLocaleString()} kWh`, ["emerald", "slate"], undefined, { x: 0, y: -80 })}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{energyMixData.rePercent}%</span>
