@@ -17,6 +17,7 @@ import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 import { TimeRangeFilter } from "@/components/ui/time-range-filter";
+import { PlugCharging } from "@phosphor-icons/react";
 
 const TIME_OPTIONS = [
   { value: "7d", label: "7D" },
@@ -48,6 +49,7 @@ export default function StationPerformance() {
   const [trendRange, setTrendRange] = useState<TimeRange>("7d");
   const [stationRange, setStationRange] = useState<TimeRange>("7d");
   const [energyMixRange, setEnergyMixRange] = useState<TimeRange>("7d");
+  const [acDcRange, setAcDcRange] = useState<TimeRange>("7d");
 
   const weeklyPercent = (thisWeek: number, lastWeek: number) =>
     lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
@@ -166,6 +168,36 @@ export default function StationPerformance() {
     };
   }, [energy.thisWeek, energyMixRange]);
 
+  const acDcData = useMemo(() => {
+    const days = DAY_COUNTS[acDcRange];
+    const scale = days / 7;
+    const totalEnergy = Math.round((energy.thisWeek || 1) * scale);
+    const totalSessions = Math.round((sessions.thisWeek || 1) * scale);
+    const dcSeed = deterministicRandom(totalEnergy * 11 + days * 3 + 41);
+    const dcEnergyPercent = 58 + Math.round(dcSeed * 16);
+    const dcEnergy = Math.round(totalEnergy * dcEnergyPercent / 100);
+    const acEnergy = totalEnergy - dcEnergy;
+    const dcSessionPercent = 32 + Math.round(deterministicRandom(totalSessions * 7 + days) * 14);
+    const dcSessions = Math.round(totalSessions * dcSessionPercent / 100);
+    const acSessions = totalSessions - dcSessions;
+    const dcAvgPower = 50 + Math.round(deterministicRandom(dcEnergy * 5) * 100);
+    const acAvgPower = 7 + Math.round(deterministicRandom(acEnergy * 3) * 15);
+
+    return {
+      donut: [
+        { name: "DC Fast", value: dcEnergy },
+        { name: "AC Slow", value: acEnergy },
+      ],
+      dcEnergyPercent,
+      dcEnergy,
+      acEnergy,
+      dcSessions,
+      acSessions,
+      dcAvgPower,
+      acAvgPower,
+    };
+  }, [energy.thisWeek, sessions.thisWeek, acDcRange]);
+
   const peakHours = useMemo(() => {
     const trends = analytics?.historicalTrends || [];
     if (!trends.length) return "—";
@@ -275,7 +307,7 @@ export default function StationPerformance() {
         </div>
 
         <div className="dashboard-grid">
-          <div className="card-span-6">
+          <div className="card-span-12">
             <div className="card-with-corners p-6 h-full" data-testid="chart-utilization-trend">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-6">
@@ -283,7 +315,7 @@ export default function StationPerformance() {
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Charger Utilization Trend</h3>
                   <p className="text-sm text-muted-foreground mt-2">How each region's charger usage is trending over time</p>
                 </div>
-                <TimeRangeFilter value={trendRange} onChange={setTrendRange} variant="dropdown" testId="filter-trend-timerange" />
+                <TimeRangeFilter value={trendRange} onChange={setTrendRange} variant="tabs" testId="filter-trend-timerange" />
               </div>
               <LineChart
                 className="h-72"
@@ -363,6 +395,86 @@ export default function StationPerformance() {
                       <span className="text-sm text-muted-foreground font-heading">Non-Renewable</span>
                     </div>
                     <span className="text-sm font-bold text-foreground font-heading tabular-nums">{energyMixData.nonReEnergy.toLocaleString()} kWh</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="card-span-6">
+            <div className="card-with-corners p-6 h-full flex flex-col overflow-visible" data-testid="chart-ac-dc-split">
+              <div className="corner-accents" aria-hidden="true" />
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">AC vs DC Split</h3>
+                  <p className="text-sm text-muted-foreground mt-2">Energy dispensed by charger type</p>
+                </div>
+                <TimeRangeFilter value={acDcRange} onChange={setAcDcRange} variant="dropdown" testId="filter-ac-dc-timerange" />
+              </div>
+              <div className="flex items-end gap-6 flex-1">
+                <div className="flex justify-start">
+                  <div className="relative" style={{ zIndex: 10 }}>
+                    <DonutChart
+                      className="h-[220px] w-[220px]"
+                      data={acDcData.donut}
+                      category="value"
+                      index="name"
+                      colors={["cyan", "teal"]}
+                      showLabel={false}
+                      customTooltip={createChartTooltip((v) => `${v.toLocaleString()} kWh`, ["cyan", "teal"], undefined, { x: 0, y: -80 })}
+                    />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <span className="text-3xl font-bold font-display tabular-nums">{acDcData.dcEnergyPercent}%</span>
+                      <span className="text-sm text-muted-foreground font-heading">DC Fast</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-2 pb-2 ml-auto min-w-[180px]">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" />
+                      <span className="text-sm text-muted-foreground font-heading">DC Fast</span>
+                    </div>
+                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">{acDcData.dcEnergy.toLocaleString()} kWh</span>
+                  </div>
+                  <div className="ml-[18px] space-y-1">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5">
+                        <Lightning weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+                        <span className="text-sm text-muted-foreground font-heading">Sessions</span>
+                      </div>
+                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.dcSessions.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5">
+                        <TrendUp weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+                        <span className="text-sm text-muted-foreground font-heading">Avg. Power</span>
+                      </div>
+                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.dcAvgPower} kW</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 pt-1">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0" />
+                      <span className="text-sm text-muted-foreground font-heading">AC Slow</span>
+                    </div>
+                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">{acDcData.acEnergy.toLocaleString()} kWh</span>
+                  </div>
+                  <div className="ml-[18px] space-y-1">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5">
+                        <PlugCharging weight="duotone" className="w-3.5 h-3.5 text-teal-400" />
+                        <span className="text-sm text-muted-foreground font-heading">Sessions</span>
+                      </div>
+                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.acSessions.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-1.5">
+                        <TrendUp weight="duotone" className="w-3.5 h-3.5 text-teal-400" />
+                        <span className="text-sm text-muted-foreground font-heading">Avg. Power</span>
+                      </div>
+                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.acAvgPower} kW</span>
+                    </div>
                   </div>
                 </div>
               </div>
