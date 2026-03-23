@@ -580,7 +580,7 @@ export default function RevenueUtilization() {
                     </div>
                     <span className="text-sm font-bold text-foreground font-heading tabular-nums">₹{revenueBySourceData.nonReRevenue.toLocaleString("en-IN")}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground/70 font-heading tabular-nums ml-[18px]">Avg. ₹{revenueBySourceData.nonReRate}/kWh</p>
+                  <p className="font-heading tabular-nums ml-[18px] text-[14px] text-[#a8b8c2] font-medium">Avg. ₹{revenueBySourceData.nonReRate}/kWh</p>
                 </div>
               </div>
             </div>
