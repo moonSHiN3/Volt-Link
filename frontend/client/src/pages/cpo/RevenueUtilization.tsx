@@ -655,7 +655,7 @@ export default function RevenueUtilization() {
                 </div>
                 <TimeRangeFilter value={revenueBySourceRange} onChange={setRevenueBySourceRange} variant="dropdown" testId="filter-re-revenue-timerange" />
               </div>
-              <div className="flex items-center gap-6 flex-1">
+              <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
                   <div className="relative">
                     <DonutChart
@@ -669,22 +669,22 @@ export default function RevenueUtilization() {
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{revenueBySourceData.rePercent}%</span>
-                      <span className="text-sm text-muted-foreground font-heading">Renewable</span>
+                      <span className="text-sm text-muted-foreground font-heading">RE</span>
                     </div>
                   </div>
                 </div>
                 <div className="space-y-4 pb-2 ml-auto">
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                      <span className="text-sm text-muted-foreground">Renewable</span>
+                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="text-sm text-muted-foreground">RE</span>
                     </div>
                     <span className="text-sm font-heading tabular-nums font-semibold">₹{revenueBySourceData.reRevenue.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-slate-500" />
-                      <span className="text-sm text-muted-foreground">Non-Renewable</span>
+                      <div className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
+                      <span className="text-sm text-muted-foreground">Non-RE</span>
                     </div>
                     <span className="text-sm font-heading tabular-nums font-semibold">₹{revenueBySourceData.nonReRevenue.toLocaleString("en-IN")}</span>
                   </div>
@@ -703,7 +703,7 @@ export default function RevenueUtilization() {
                 </div>
                 <TimeRangeFilter value={acDcRevenueRange} onChange={setAcDcRevenueRange} variant="dropdown" testId="filter-ac-dc-revenue-timerange" />
               </div>
-              <div className="flex items-center gap-6 flex-1">
+              <div className="flex items-end gap-6 flex-1">
                 <div className="flex justify-start">
                   <div className="relative">
                     <DonutChart
@@ -724,14 +724,14 @@ export default function RevenueUtilization() {
                 <div className="space-y-4 pb-2 ml-auto">
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" />
                       <span className="text-sm text-muted-foreground">DC Fast</span>
                     </div>
                     <span className="text-sm font-heading tabular-nums font-semibold">₹{acDcRevenueData.dcRevenue.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex items-center justify-between gap-6">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0" />
                       <span className="text-sm text-muted-foreground">AC Slow</span>
                     </div>
                     <span className="text-sm font-heading tabular-nums font-semibold">₹{acDcRevenueData.acRevenue.toLocaleString("en-IN")}</span>
