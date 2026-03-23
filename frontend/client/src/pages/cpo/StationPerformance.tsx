@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { SummaryStatCard } from "@/components/ui/SummaryStatCard";
 import {
@@ -11,13 +12,13 @@ import {
   Sun,
   Wind,
   Drop,
+  PlugCharging,
 } from "@phosphor-icons/react";
 import { LineChart, DonutChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 import { TimeRangeFilter } from "@/components/ui/time-range-filter";
-import { PlugCharging } from "@phosphor-icons/react";
 
 const TIME_OPTIONS = [
   { value: "7d", label: "7D" },
@@ -39,6 +40,135 @@ const BAR_COLORS = [
 function deterministicRandom(seed: number) {
   const x = Math.sin(seed) * 10000;
   return x - Math.floor(x);
+}
+
+const ENERGY_MIX_COLORS: Record<string, { dot: string }> = {
+  Renewable: { dot: "bg-emerald-500" },
+  "Non-Renewable": { dot: "bg-slate-500" },
+};
+
+function EnergyMixTooltipInner({ payload, active }: any) {
+  if (!active || !payload || payload.length === 0) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+  const color = ENERGY_MIX_COLORS[data.name] ?? ENERGY_MIX_COLORS["Renewable"];
+
+  return (
+    <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+      <div className="px-3 py-2 border-b vdt-divider">
+        <div className="flex items-center gap-2">
+          <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", color.dot)} />
+          <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
+        </div>
+      </div>
+      <div className="px-3 py-2 space-y-1.5">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm vdt-muted font-heading">Energy</span>
+          <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{data.value.toLocaleString()} kWh</span>
+        </div>
+        {data.name === "Renewable" && (
+          <>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-1.5">
+                <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-sm vdt-muted font-heading">Solar</span>
+              </div>
+              <span className="text-sm vdt-value font-heading tabular-nums">{data.solar?.toLocaleString()} kWh</span>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-1.5">
+                <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-sm vdt-muted font-heading">Wind</span>
+              </div>
+              <span className="text-sm vdt-value font-heading tabular-nums">{data.wind?.toLocaleString()} kWh</span>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-1.5">
+                <Drop weight="duotone" className="w-3.5 h-3.5 text-blue-400" />
+                <span className="text-sm vdt-muted font-heading">Hydro</span>
+              </div>
+              <span className="text-sm vdt-value font-heading tabular-nums">{data.hydro?.toLocaleString()} kWh</span>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function EnergyMixTooltip({ active, payload, label }: any) {
+  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const handler = (e: MouseEvent) => setMouse({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", handler);
+    return () => window.removeEventListener("mousemove", handler);
+  }, []);
+  if (!active || !payload || payload.length === 0 || !mouse) return null;
+  return createPortal(
+    <div style={{ position: "fixed", left: mouse.x + 40, top: mouse.y - 20, zIndex: 9999, pointerEvents: "none" }}>
+      <EnergyMixTooltipInner active={active} payload={payload} label={label} />
+    </div>,
+    document.body,
+  );
+}
+
+const AC_DC_COLORS: Record<string, { dot: string }> = {
+  "DC Fast": { dot: "bg-cyan-500" },
+  "AC Slow": { dot: "bg-teal-500" },
+};
+
+function AcDcSplitTooltipInner({ payload, active }: any) {
+  if (!active || !payload || payload.length === 0) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+  const color = AC_DC_COLORS[data.name] ?? AC_DC_COLORS["DC Fast"];
+
+  return (
+    <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+      <div className="px-3 py-2 border-b vdt-divider">
+        <div className="flex items-center gap-2">
+          <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", color.dot)} />
+          <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
+        </div>
+      </div>
+      <div className="px-3 py-2 space-y-1.5">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm vdt-muted font-heading">Energy</span>
+          <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{data.value.toLocaleString()} kWh</span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5">
+            {data.name === "DC Fast" ? <Lightning weight="duotone" className="w-3.5 h-3.5 text-cyan-400" /> : <PlugCharging weight="duotone" className="w-3.5 h-3.5 text-teal-400" />}
+            <span className="text-sm vdt-muted font-heading">Sessions</span>
+          </div>
+          <span className="text-sm vdt-value font-heading tabular-nums">{data.sessions?.toLocaleString()}</span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5">
+            <TrendUp weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="text-sm vdt-muted font-heading">Avg. Power</span>
+          </div>
+          <span className="text-sm vdt-value font-heading tabular-nums">{data.avgPower} kW</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AcDcSplitTooltip({ active, payload, label }: any) {
+  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const handler = (e: MouseEvent) => setMouse({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", handler);
+    return () => window.removeEventListener("mousemove", handler);
+  }, []);
+  if (!active || !payload || payload.length === 0 || !mouse) return null;
+  return createPortal(
+    <div style={{ position: "fixed", left: mouse.x + 40, top: mouse.y - 20, zIndex: 9999, pointerEvents: "none" }}>
+      <AcDcSplitTooltipInner active={active} payload={payload} label={label} />
+    </div>,
+    document.body,
+  );
 }
 
 export default function StationPerformance() {
@@ -152,19 +282,18 @@ export default function StationPerformance() {
     const windShare = 0.32 + deterministicRandom(totalEnergy * 5 + days) * 0.06;
     const hydroShare = 1 - solarShare - windShare;
 
+    const solar = Math.round(reEnergy * solarShare);
+    const wind = Math.round(reEnergy * windShare);
+    const hydro = Math.round(reEnergy * hydroShare);
+
     return {
       donut: [
-        { name: "Renewable", value: reEnergy },
+        { name: "Renewable", value: reEnergy, solar, wind, hydro },
         { name: "Non-Renewable", value: nonReEnergy },
       ],
       rePercent,
       reEnergy,
       nonReEnergy,
-      breakdown: {
-        solar: Math.round(reEnergy * solarShare),
-        wind: Math.round(reEnergy * windShare),
-        hydro: Math.round(reEnergy * hydroShare),
-      },
     };
   }, [energy.thisWeek, energyMixRange]);
 
@@ -185,16 +314,12 @@ export default function StationPerformance() {
 
     return {
       donut: [
-        { name: "DC Fast", value: dcEnergy },
-        { name: "AC Slow", value: acEnergy },
+        { name: "DC Fast", value: dcEnergy, sessions: dcSessions, avgPower: dcAvgPower },
+        { name: "AC Slow", value: acEnergy, sessions: acSessions, avgPower: acAvgPower },
       ],
       dcEnergyPercent,
       dcEnergy,
       acEnergy,
-      dcSessions,
-      acSessions,
-      dcAvgPower,
-      acAvgPower,
     };
   }, [energy.thisWeek, sessions.thisWeek, acDcRange]);
 
