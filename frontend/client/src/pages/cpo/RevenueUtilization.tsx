@@ -572,7 +572,7 @@ export default function RevenueUtilization() {
                       <span className="text-sm text-foreground font-heading tabular-nums">₹{revenueBySourceData.breakdown.hydro.toLocaleString("en-IN")}</span>
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground/70 font-heading tabular-nums ml-[18px]">Avg. ₹{revenueBySourceData.reRate}/kWh</p>
+                  <p className="font-heading tabular-nums ml-[18px] text-[14px] font-medium text-[#a8b8c2]">Avg. ₹{revenueBySourceData.reRate}/kWh</p>
                   <div className="flex items-center justify-between gap-4 pt-1">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
