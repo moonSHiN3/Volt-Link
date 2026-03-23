@@ -42,130 +42,107 @@ function deterministicRandom(seed: number) {
   return x - Math.floor(x);
 }
 
-const ENERGY_MIX_COLORS: Record<string, { dot: string }> = {
-  Renewable: { dot: "bg-emerald-500" },
-  "Non-Renewable": { dot: "bg-slate-500" },
-};
-
-function EnergyMixTooltipInner({ payload, active }: any) {
-  if (!active || !payload || payload.length === 0) return null;
-  const data = payload[0]?.payload;
-  if (!data) return null;
-  const color = ENERGY_MIX_COLORS[data.name] ?? ENERGY_MIX_COLORS["Renewable"];
-
-  return (
-    <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
-      <div className="px-3 py-2 border-b vdt-divider">
-        <div className="flex items-center gap-2">
-          <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", color.dot)} />
-          <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
-        </div>
-      </div>
-      <div className="px-3 py-2 space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-sm vdt-muted font-heading">Energy</span>
-          <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{data.value.toLocaleString()} kWh</span>
-        </div>
-        {data.name === "Renewable" && (
-          <>
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-1.5">
-                <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-sm vdt-muted font-heading">Solar</span>
-              </div>
-              <span className="text-sm vdt-value font-heading tabular-nums">{data.solar?.toLocaleString()} kWh</span>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-1.5">
-                <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="text-sm vdt-muted font-heading">Wind</span>
-              </div>
-              <span className="text-sm vdt-value font-heading tabular-nums">{data.wind?.toLocaleString()} kWh</span>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-1.5">
-                <Drop weight="duotone" className="w-3.5 h-3.5 text-blue-400" />
-                <span className="text-sm vdt-muted font-heading">Hydro</span>
-              </div>
-              <span className="text-sm vdt-value font-heading tabular-nums">{data.hydro?.toLocaleString()} kWh</span>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function EnergyMixTooltip({ active, payload, label }: any) {
+function useMousePortalTooltip(active: boolean, payload: any) {
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const handler = (e: MouseEvent) => setMouse({ x: e.clientX, y: e.clientY });
     window.addEventListener("mousemove", handler);
     return () => window.removeEventListener("mousemove", handler);
   }, []);
-  if (!active || !payload || payload.length === 0 || !mouse) return null;
+  const show = active && payload?.length > 0 && mouse;
+  return { mouse, show };
+}
+
+function EnergyMixTooltip({ active, payload }: any) {
+  const { mouse, show } = useMousePortalTooltip(active, payload);
+  if (!show || !mouse) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+  const isRE = data.name === "Renewable";
+
   return createPortal(
     <div style={{ position: "fixed", left: mouse.x + 40, top: mouse.y - 20, zIndex: 9999, pointerEvents: "none" }}>
-      <EnergyMixTooltipInner active={active} payload={payload} label={label} />
+      <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+        <div className="px-3 py-2 border-b vdt-divider">
+          <div className="flex items-center gap-2">
+            <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", isRE ? "bg-emerald-500" : "bg-slate-500")} />
+            <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
+          </div>
+        </div>
+        <div className="px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm vdt-muted font-heading">Energy</span>
+            <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{data.value.toLocaleString()} kWh</span>
+          </div>
+          {isRE && (
+            <>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-sm vdt-muted font-heading">Solar</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">{data.solar?.toLocaleString()} kWh</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="text-sm vdt-muted font-heading">Wind</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">{data.wind?.toLocaleString()} kWh</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Drop weight="duotone" className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="text-sm vdt-muted font-heading">Hydro</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">{data.hydro?.toLocaleString()} kWh</span>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
     </div>,
     document.body,
   );
 }
 
-const AC_DC_COLORS: Record<string, { dot: string }> = {
-  "DC Fast": { dot: "bg-cyan-500" },
-  "AC Slow": { dot: "bg-teal-500" },
-};
-
-function AcDcSplitTooltipInner({ payload, active }: any) {
-  if (!active || !payload || payload.length === 0) return null;
+function AcDcSplitTooltip({ active, payload }: any) {
+  const { mouse, show } = useMousePortalTooltip(active, payload);
+  if (!show || !mouse) return null;
   const data = payload[0]?.payload;
   if (!data) return null;
-  const color = AC_DC_COLORS[data.name] ?? AC_DC_COLORS["DC Fast"];
+  const isDC = data.name === "DC Fast";
 
-  return (
-    <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
-      <div className="px-3 py-2 border-b vdt-divider">
-        <div className="flex items-center gap-2">
-          <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", color.dot)} />
-          <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
-        </div>
-      </div>
-      <div className="px-3 py-2 space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-sm vdt-muted font-heading">Energy</span>
-          <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{data.value.toLocaleString()} kWh</span>
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5">
-            {data.name === "DC Fast" ? <Lightning weight="duotone" className="w-3.5 h-3.5 text-cyan-400" /> : <PlugCharging weight="duotone" className="w-3.5 h-3.5 text-teal-400" />}
-            <span className="text-sm vdt-muted font-heading">Sessions</span>
-          </div>
-          <span className="text-sm vdt-value font-heading tabular-nums">{data.sessions?.toLocaleString()}</span>
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5">
-            <TrendUp weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-sm vdt-muted font-heading">Avg. Power</span>
-          </div>
-          <span className="text-sm vdt-value font-heading tabular-nums">{data.avgPower} kW</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AcDcSplitTooltip({ active, payload, label }: any) {
-  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
-  useEffect(() => {
-    const handler = (e: MouseEvent) => setMouse({ x: e.clientX, y: e.clientY });
-    window.addEventListener("mousemove", handler);
-    return () => window.removeEventListener("mousemove", handler);
-  }, []);
-  if (!active || !payload || payload.length === 0 || !mouse) return null;
   return createPortal(
     <div style={{ position: "fixed", left: mouse.x + 40, top: mouse.y - 20, zIndex: 9999, pointerEvents: "none" }}>
-      <AcDcSplitTooltipInner active={active} payload={payload} label={label} />
+      <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+        <div className="px-3 py-2 border-b vdt-divider">
+          <div className="flex items-center gap-2">
+            <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", isDC ? "bg-cyan-500" : "bg-teal-500")} />
+            <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
+          </div>
+        </div>
+        <div className="px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm vdt-muted font-heading">Energy</span>
+            <span className="text-sm font-semibold vdt-value font-heading tabular-nums">{data.value.toLocaleString()} kWh</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              {isDC ? <Lightning weight="duotone" className="w-3.5 h-3.5 text-cyan-400" /> : <PlugCharging weight="duotone" className="w-3.5 h-3.5 text-teal-400" />}
+              <span className="text-sm vdt-muted font-heading">Sessions</span>
+            </div>
+            <span className="text-sm vdt-value font-heading tabular-nums">{data.sessions?.toLocaleString()}</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              <TrendUp weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-sm vdt-muted font-heading">Avg. Power</span>
+            </div>
+            <span className="text-sm vdt-value font-heading tabular-nums">{data.avgPower} kW</span>
+          </div>
+        </div>
+      </div>
     </div>,
     document.body,
   );
@@ -465,17 +442,17 @@ export default function StationPerformance() {
                 </div>
                 <TimeRangeFilter value={energyMixRange} onChange={setEnergyMixRange} variant="dropdown" testId="filter-energy-mix-timerange" />
               </div>
-              <div className="flex items-end gap-6 flex-1">
+              <div className="flex items-center gap-6 flex-1">
                 <div className="flex justify-start">
-                  <div className="relative" style={{ zIndex: 10 }}>
+                  <div className="relative">
                     <DonutChart
-                      className="h-[220px] w-[220px]"
+                      className="h-[260px] w-[260px]"
                       data={energyMixData.donut}
                       category="value"
                       index="name"
                       colors={["emerald", "slate"]}
                       showLabel={false}
-                      customTooltip={createChartTooltip((v) => `${v.toLocaleString()} kWh`, ["emerald", "slate"], undefined, { x: 0, y: -80 })}
+                      customTooltip={EnergyMixTooltip}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{energyMixData.rePercent}%</span>
@@ -483,43 +460,20 @@ export default function StationPerformance() {
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2 pb-2 ml-auto min-w-[180px]">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">Renewable</span>
+                <div className="space-y-4 pb-2 ml-auto">
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                      <span className="text-sm text-muted-foreground">Renewable</span>
                     </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">{energyMixData.reEnergy.toLocaleString()} kWh</span>
+                    <span className="text-sm font-heading tabular-nums font-semibold">{energyMixData.reEnergy.toLocaleString()} kWh</span>
                   </div>
-                  <div className="ml-[18px] space-y-1">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Solar</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{energyMixData.breakdown.solar.toLocaleString()} kWh</span>
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+                      <span className="text-sm text-muted-foreground">Non-Renewable</span>
                     </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Wind</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{energyMixData.breakdown.wind.toLocaleString()} kWh</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Drop weight="duotone" className="w-3.5 h-3.5 text-blue-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Hydro</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{energyMixData.breakdown.hydro.toLocaleString()} kWh</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">Non-Renewable</span>
-                    </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">{energyMixData.nonReEnergy.toLocaleString()} kWh</span>
+                    <span className="text-sm font-heading tabular-nums font-semibold">{energyMixData.nonReEnergy.toLocaleString()} kWh</span>
                   </div>
                 </div>
               </div>
@@ -536,17 +490,17 @@ export default function StationPerformance() {
                 </div>
                 <TimeRangeFilter value={acDcRange} onChange={setAcDcRange} variant="dropdown" testId="filter-ac-dc-timerange" />
               </div>
-              <div className="flex items-end gap-6 flex-1">
+              <div className="flex items-center gap-6 flex-1">
                 <div className="flex justify-start">
-                  <div className="relative" style={{ zIndex: 10 }}>
+                  <div className="relative">
                     <DonutChart
-                      className="h-[220px] w-[220px]"
+                      className="h-[260px] w-[260px]"
                       data={acDcData.donut}
                       category="value"
                       index="name"
                       colors={["cyan", "teal"]}
                       showLabel={false}
-                      customTooltip={createChartTooltip((v) => `${v.toLocaleString()} kWh`, ["cyan", "teal"], undefined, { x: 0, y: -80 })}
+                      customTooltip={AcDcSplitTooltip}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{acDcData.dcEnergyPercent}%</span>
@@ -554,52 +508,20 @@ export default function StationPerformance() {
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2 pb-2 ml-auto min-w-[180px]">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">DC Fast</span>
+                <div className="space-y-4 pb-2 ml-auto">
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
+                      <span className="text-sm text-muted-foreground">DC Fast</span>
                     </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">{acDcData.dcEnergy.toLocaleString()} kWh</span>
+                    <span className="text-sm font-heading tabular-nums font-semibold">{acDcData.dcEnergy.toLocaleString()} kWh</span>
                   </div>
-                  <div className="ml-[18px] space-y-1">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Lightning weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Sessions</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.dcSessions.toLocaleString()}</span>
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+                      <span className="text-sm text-muted-foreground">AC Slow</span>
                     </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <TrendUp weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Avg. Power</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.dcAvgPower} kW</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">AC Slow</span>
-                    </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">{acDcData.acEnergy.toLocaleString()} kWh</span>
-                  </div>
-                  <div className="ml-[18px] space-y-1">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <PlugCharging weight="duotone" className="w-3.5 h-3.5 text-teal-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Sessions</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.acSessions.toLocaleString()}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <TrendUp weight="duotone" className="w-3.5 h-3.5 text-teal-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Avg. Power</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcData.acAvgPower} kW</span>
-                    </div>
+                    <span className="text-sm font-heading tabular-nums font-semibold">{acDcData.acEnergy.toLocaleString()} kWh</span>
                   </div>
                 </div>
               </div>

@@ -95,6 +95,117 @@ function PeakTooltip({ active, payload, label }: any) {
   );
 }
 
+function useMousePortalTooltip(active: boolean, payload: any) {
+  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const handler = (e: MouseEvent) => setMouse({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", handler);
+    return () => window.removeEventListener("mousemove", handler);
+  }, []);
+  const show = active && payload?.length > 0 && mouse;
+  return { mouse, show };
+}
+
+function ReRevenueTooltip({ active, payload }: any) {
+  const { mouse, show } = useMousePortalTooltip(active, payload);
+  if (!show || !mouse) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+  const isRE = data.name === "Renewable";
+
+  return createPortal(
+    <div style={{ position: "fixed", left: mouse.x + 40, top: mouse.y - 20, zIndex: 9999, pointerEvents: "none" }}>
+      <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+        <div className="px-3 py-2 border-b vdt-divider">
+          <div className="flex items-center gap-2">
+            <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", isRE ? "bg-emerald-500" : "bg-slate-500")} />
+            <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
+          </div>
+        </div>
+        <div className="px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm vdt-muted font-heading">Revenue</span>
+            <span className="text-sm font-semibold vdt-value font-heading tabular-nums">₹{data.value.toLocaleString("en-IN")}</span>
+          </div>
+          {isRE && (
+            <>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-sm vdt-muted font-heading">Solar</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">₹{data.solar?.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="text-sm vdt-muted font-heading">Wind</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">₹{data.wind?.toLocaleString("en-IN")}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <Drop weight="duotone" className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="text-sm vdt-muted font-heading">Hydro</span>
+                </div>
+                <span className="text-sm vdt-value font-heading tabular-nums">₹{data.hydro?.toLocaleString("en-IN")}</span>
+              </div>
+            </>
+          )}
+          {data.avgRate && (
+            <div className="flex items-center justify-between gap-4 pt-0.5 border-t vdt-divider">
+              <span className="text-sm vdt-muted font-heading">Avg. Rate</span>
+              <span className="text-sm vdt-value font-heading tabular-nums">₹{data.avgRate}/kWh</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function AcDcRevenueTooltip({ active, payload }: any) {
+  const { mouse, show } = useMousePortalTooltip(active, payload);
+  if (!show || !mouse) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+  const isDC = data.name === "DC Fast";
+
+  return createPortal(
+    <div style={{ position: "fixed", left: mouse.x + 40, top: mouse.y - 20, zIndex: 9999, pointerEvents: "none" }}>
+      <div className="voltlink-data-tooltip rounded-sm overflow-hidden min-w-[200px]">
+        <div className="px-3 py-2 border-b vdt-divider">
+          <div className="flex items-center gap-2">
+            <span className={cn("w-2.5 h-2.5 rounded-full shrink-0", isDC ? "bg-cyan-500" : "bg-teal-500")} />
+            <p className="text-sm font-semibold vdt-emphasis font-heading">{data.name}</p>
+          </div>
+        </div>
+        <div className="px-3 py-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm vdt-muted font-heading">Revenue</span>
+            <span className="text-sm font-semibold vdt-value font-heading tabular-nums">₹{data.value.toLocaleString("en-IN")}</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              {isDC ? <Lightning weight="duotone" className="w-3.5 h-3.5 text-cyan-400" /> : <PlugCharging weight="duotone" className="w-3.5 h-3.5 text-teal-400" />}
+              <span className="text-sm vdt-muted font-heading">Sessions</span>
+            </div>
+            <span className="text-sm vdt-value font-heading tabular-nums">{data.sessions?.toLocaleString("en-IN")}</span>
+          </div>
+          {data.avgRate && (
+            <div className="flex items-center justify-between gap-4 pt-0.5 border-t vdt-divider">
+              <span className="text-sm vdt-muted font-heading">Avg. Rate</span>
+              <span className="text-sm vdt-value font-heading tabular-nums">₹{data.avgRate}/kWh</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export default function RevenueUtilization() {
   usePageEnter();
   const { data: stations = [] } = useChargingStations();
@@ -105,6 +216,7 @@ export default function RevenueUtilization() {
   const [topStationsRange, setTopStationsRange] = useState<TimeRange>("7d");
   const [peakRange, setPeakRange] = useState<TimeRange>("7d");
   const [acDcRevenueRange, setAcDcRevenueRange] = useState<TimeRange>("7d");
+  const [revenueBySourceRange, setRevenueBySourceRange] = useState<TimeRange>("7d");
 
   const weeklyPercent = (thisWeek: number, lastWeek: number) =>
     lastWeek === 0 ? 0 : Math.round(((thisWeek - lastWeek) / lastWeek) * 100);
@@ -220,36 +332,35 @@ export default function RevenueUtilization() {
   }, [analytics, peakRange]);
 
   const revenueBySourceData = useMemo(() => {
-    const total = totalRevenue.thisWeek || 1;
-    const reSeed = deterministicRandom(total * 7 + 31);
+    const days = DAY_COUNTS[revenueBySourceRange];
+    const scale = days / 7;
+    const total = Math.round((totalRevenue.thisWeek || 1) * scale);
+    const reSeed = deterministicRandom(total * 7 + 31 + days);
     const rePercent = 58 + Math.round(reSeed * 14);
     const reRevenue = Math.round(total * rePercent / 100);
     const nonReRevenue = total - reRevenue;
 
-    const solarShare = 0.44 + deterministicRandom(total * 3) * 0.08;
-    const windShare = 0.30 + deterministicRandom(total * 5) * 0.06;
+    const solarShare = 0.44 + deterministicRandom(total * 3 + days) * 0.08;
+    const windShare = 0.30 + deterministicRandom(total * 5 + days) * 0.06;
     const hydroShare = 1 - solarShare - windShare;
 
     const reRate = avgRate.thisWeek ? Math.round((avgRate.thisWeek * 0.88) * 100) / 100 : 0;
     const nonReRate = avgRate.thisWeek ? Math.round((avgRate.thisWeek * 1.18) * 100) / 100 : 0;
 
+    const solar = Math.round(reRevenue * solarShare);
+    const wind = Math.round(reRevenue * windShare);
+    const hydro = Math.round(reRevenue * hydroShare);
+
     return {
       donut: [
-        { name: "Renewable", value: reRevenue },
-        { name: "Non-Renewable", value: nonReRevenue },
+        { name: "Renewable", value: reRevenue, solar, wind, hydro, avgRate: reRate },
+        { name: "Non-Renewable", value: nonReRevenue, avgRate: nonReRate },
       ],
       rePercent,
       reRevenue,
       nonReRevenue,
-      reRate,
-      nonReRate,
-      breakdown: {
-        solar: Math.round(reRevenue * solarShare),
-        wind: Math.round(reRevenue * windShare),
-        hydro: Math.round(reRevenue * hydroShare),
-      },
     };
-  }, [totalRevenue.thisWeek, avgRate.thisWeek]);
+  }, [totalRevenue.thisWeek, avgRate.thisWeek, revenueBySourceRange]);
 
   const acDcRevenueData = useMemo(() => {
     const days = DAY_COUNTS[acDcRevenueRange];
@@ -266,16 +377,12 @@ export default function RevenueUtilization() {
 
     return {
       donut: [
-        { name: "DC Fast", value: dcRevenue },
-        { name: "AC Slow", value: acRevenue },
+        { name: "DC Fast", value: dcRevenue, sessions: dcSessions, avgRate: dcRate },
+        { name: "AC Slow", value: acRevenue, sessions: acSessions, avgRate: acRate },
       ],
       dcPercent,
       dcRevenue,
       acRevenue,
-      dcRate,
-      acRate,
-      dcSessions,
-      acSessions,
     };
   }, [totalRevenue.thisWeek, avgRate.thisWeek, energySold.thisWeek, acDcRevenueRange]);
 
@@ -539,25 +646,26 @@ export default function RevenueUtilization() {
           </div>
 
           <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full flex flex-col overflow-visible" data-testid="chart-re-revenue">
+            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-re-revenue">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">RE vs Non-RE Revenue</h3>
                   <p className="text-sm text-muted-foreground mt-2">Revenue contribution by energy source type</p>
                 </div>
+                <TimeRangeFilter value={revenueBySourceRange} onChange={setRevenueBySourceRange} variant="dropdown" testId="filter-re-revenue-timerange" />
               </div>
-              <div className="flex items-end gap-6 flex-1">
+              <div className="flex items-center gap-6 flex-1">
                 <div className="flex justify-start">
-                  <div className="relative" style={{ zIndex: 10 }}>
+                  <div className="relative">
                     <DonutChart
-                      className="h-[220px] w-[220px]"
+                      className="h-[260px] w-[260px]"
                       data={revenueBySourceData.donut}
                       category="value"
                       index="name"
                       colors={["emerald", "slate"]}
                       showLabel={false}
-                      customTooltip={createChartTooltip((v) => `₹${(v / 1000).toFixed(0)}K`, ["emerald", "slate"], undefined, { x: 0, y: -80 })}
+                      customTooltip={ReRevenueTooltip}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{revenueBySourceData.rePercent}%</span>
@@ -565,53 +673,28 @@ export default function RevenueUtilization() {
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2 pb-2 ml-auto min-w-[200px]">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">Renewable</span>
+                <div className="space-y-4 pb-2 ml-auto">
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                      <span className="text-sm text-muted-foreground">Renewable</span>
                     </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">₹{revenueBySourceData.reRevenue.toLocaleString("en-IN")}</span>
+                    <span className="text-sm font-heading tabular-nums font-semibold">₹{revenueBySourceData.reRevenue.toLocaleString("en-IN")}</span>
                   </div>
-                  <div className="ml-[18px] space-y-1">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Sun weight="duotone" className="w-3.5 h-3.5 text-amber-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Solar</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">₹{revenueBySourceData.breakdown.solar.toLocaleString("en-IN")}</span>
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+                      <span className="text-sm text-muted-foreground">Non-Renewable</span>
                     </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Wind weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Wind</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">₹{revenueBySourceData.breakdown.wind.toLocaleString("en-IN")}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Drop weight="duotone" className="w-3.5 h-3.5 text-blue-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Hydro</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">₹{revenueBySourceData.breakdown.hydro.toLocaleString("en-IN")}</span>
-                    </div>
+                    <span className="text-sm font-heading tabular-nums font-semibold">₹{revenueBySourceData.nonReRevenue.toLocaleString("en-IN")}</span>
                   </div>
-                  <p className="font-heading tabular-nums ml-[18px] text-[14px] font-medium text-[#a8b8c2]">Avg. ₹{revenueBySourceData.reRate}/kWh</p>
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">Non-Renewable</span>
-                    </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">₹{revenueBySourceData.nonReRevenue.toLocaleString("en-IN")}</span>
-                  </div>
-                  <p className="font-heading tabular-nums ml-[18px] text-[14px] text-[#a8b8c2] font-medium">Avg. ₹{revenueBySourceData.nonReRate}/kWh</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="card-span-6">
-            <div className="card-with-corners p-6 h-full flex flex-col overflow-visible" data-testid="chart-ac-dc-revenue">
+            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-ac-dc-revenue">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -620,17 +703,17 @@ export default function RevenueUtilization() {
                 </div>
                 <TimeRangeFilter value={acDcRevenueRange} onChange={setAcDcRevenueRange} variant="dropdown" testId="filter-ac-dc-revenue-timerange" />
               </div>
-              <div className="flex items-end gap-6 flex-1">
+              <div className="flex items-center gap-6 flex-1">
                 <div className="flex justify-start">
-                  <div className="relative" style={{ zIndex: 10 }}>
+                  <div className="relative">
                     <DonutChart
-                      className="h-[220px] w-[220px]"
+                      className="h-[260px] w-[260px]"
                       data={acDcRevenueData.donut}
                       category="value"
                       index="name"
                       colors={["cyan", "teal"]}
                       showLabel={false}
-                      customTooltip={createChartTooltip((v) => `₹${(v / 1000).toFixed(0)}K`, ["cyan", "teal"], undefined, { x: 0, y: -80 })}
+                      customTooltip={AcDcRevenueTooltip}
                     />
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold font-display tabular-nums">{acDcRevenueData.dcPercent}%</span>
@@ -638,41 +721,21 @@ export default function RevenueUtilization() {
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2 pb-2 ml-auto min-w-[200px]">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">DC Fast</span>
+                <div className="space-y-4 pb-2 ml-auto">
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
+                      <span className="text-sm text-muted-foreground">DC Fast</span>
                     </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">₹{acDcRevenueData.dcRevenue.toLocaleString("en-IN")}</span>
+                    <span className="text-sm font-heading tabular-nums font-semibold">₹{acDcRevenueData.dcRevenue.toLocaleString("en-IN")}</span>
                   </div>
-                  <div className="ml-[18px] space-y-1">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <Lightning weight="duotone" className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Sessions</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcRevenueData.dcSessions.toLocaleString("en-IN")}</span>
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+                      <span className="text-sm text-muted-foreground">AC Slow</span>
                     </div>
+                    <span className="text-sm font-heading tabular-nums font-semibold">₹{acDcRevenueData.acRevenue.toLocaleString("en-IN")}</span>
                   </div>
-                  <p className="font-heading tabular-nums ml-[18px] text-[14px] font-medium text-[#a8b8c2]">Avg. ₹{acDcRevenueData.dcRate}/kWh</p>
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0" />
-                      <span className="text-sm text-muted-foreground font-heading">AC Slow</span>
-                    </div>
-                    <span className="text-sm font-bold text-foreground font-heading tabular-nums">₹{acDcRevenueData.acRevenue.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="ml-[18px] space-y-1">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-1.5">
-                        <PlugCharging weight="duotone" className="w-3.5 h-3.5 text-teal-400" />
-                        <span className="text-sm text-muted-foreground font-heading">Sessions</span>
-                      </div>
-                      <span className="text-sm text-foreground font-heading tabular-nums">{acDcRevenueData.acSessions.toLocaleString("en-IN")}</span>
-                    </div>
-                  </div>
-                  <p className="font-heading tabular-nums ml-[18px] text-[14px] text-[#a8b8c2] font-medium">Avg. ₹{acDcRevenueData.acRate}/kWh</p>
                 </div>
               </div>
             </div>
