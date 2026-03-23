@@ -9,7 +9,7 @@ import {
   TrendUp,
   Clock,
 } from "@phosphor-icons/react";
-import { LineChart } from "@tremor/react";
+import { LineChart, DonutChart } from "@tremor/react";
 import { createChartTooltip, DataTooltip } from "@/components/ui/data-tooltip";
 import { useChargingStations, useCpoPerformanceAnalytics } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
@@ -131,6 +131,33 @@ export default function StationPerformance() {
       .sort((a, b) => b.baseAvg - a.baseAvg);
   }, [stations, stationRange]);
 
+  const energyMixData = useMemo(() => {
+    const totalEnergy = energy.thisWeek || 1;
+    const reSeed = deterministicRandom(totalEnergy * 7 + 31);
+    const rePercent = 62 + Math.round(reSeed * 12);
+    const reEnergy = Math.round(totalEnergy * rePercent / 100);
+    const nonReEnergy = totalEnergy - reEnergy;
+
+    const solarShare = 0.42 + deterministicRandom(totalEnergy * 3) * 0.08;
+    const windShare = 0.32 + deterministicRandom(totalEnergy * 5) * 0.06;
+    const hydroShare = 1 - solarShare - windShare;
+
+    return {
+      donut: [
+        { name: "Renewable", value: reEnergy },
+        { name: "Non-Renewable", value: nonReEnergy },
+      ],
+      rePercent,
+      reEnergy,
+      nonReEnergy,
+      breakdown: {
+        solar: Math.round(reEnergy * solarShare),
+        wind: Math.round(reEnergy * windShare),
+        hydro: Math.round(reEnergy * hydroShare),
+      },
+    };
+  }, [energy.thisWeek]);
+
   const peakHours = useMemo(() => {
     const trends = analytics?.historicalTrends || [];
     if (!trends.length) return "—";
@@ -240,7 +267,7 @@ export default function StationPerformance() {
         </div>
 
         <div className="dashboard-grid">
-          <div className="card-span-12">
+          <div className="card-span-6">
             <div className="card-with-corners p-6 h-full" data-testid="chart-utilization-trend">
               <div className="corner-accents" aria-hidden="true" />
               <div className="flex items-center justify-between mb-6">
@@ -274,6 +301,57 @@ export default function StationPerformance() {
               />
             </div>
           </div>
+          <div className="card-span-6">
+            <div className="card-with-corners p-6 h-full flex flex-col" data-testid="chart-energy-mix">
+              <div className="corner-accents" aria-hidden="true" />
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Energy Mix</h3>
+                <p className="text-sm text-muted-foreground mt-2">RE vs Non-RE energy dispensed across the network</p>
+              </div>
+              <div className="flex items-end gap-6 flex-1">
+                <div className="flex justify-start">
+                  <div className="relative">
+                    <DonutChart
+                      className="h-[220px] w-[220px]"
+                      data={energyMixData.donut}
+                      category="value"
+                      index="name"
+                      colors={["emerald", "slate"]}
+                      showLabel={false}
+                      customTooltip={createChartTooltip((v) => `${v.toLocaleString()} kWh`, ["emerald", "slate"])}
+                    />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <span className="text-3xl font-bold font-display tabular-nums">{energyMixData.rePercent}%</span>
+                      <span className="text-sm text-muted-foreground font-heading">Renewable</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3 pb-2 ml-auto">
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-1">
+                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                      <span className="text-sm text-muted-foreground">Renewable</span>
+                    </div>
+                    <span className="text-sm font-heading tabular-nums font-semibold ml-5">{energyMixData.reEnergy.toLocaleString()} kWh</span>
+                    <div className="ml-5 mt-1 space-y-0.5">
+                      <p className="text-xs text-muted-foreground/70 font-heading tabular-nums">Solar: {energyMixData.breakdown.solar.toLocaleString()} kWh</p>
+                      <p className="text-xs text-muted-foreground/70 font-heading tabular-nums">Wind: {energyMixData.breakdown.wind.toLocaleString()} kWh</p>
+                      <p className="text-xs text-muted-foreground/70 font-heading tabular-nums">Hydro: {energyMixData.breakdown.hydro.toLocaleString()} kWh</p>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-1">
+                      <div className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+                      <span className="text-sm text-muted-foreground">Non-Renewable</span>
+                    </div>
+                    <span className="text-sm font-heading tabular-nums font-semibold ml-5">{energyMixData.nonReEnergy.toLocaleString()} kWh</span>
+                    <p className="text-xs text-muted-foreground/70 font-heading tabular-nums ml-5 mt-1">Coal / Grid</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="card-span-12">
             <div className="card-with-corners p-6 h-full" data-testid="chart-regional-station-utilization">
               <div className="corner-accents" aria-hidden="true" />
