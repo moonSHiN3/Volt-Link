@@ -1,0 +1,129 @@
+make test-coverage-check
+Generating backend coverage report (all packages except generated docs)...
+cd backend && go test -count=1 -coverpkg="voltlink-backend/config,voltlink-backend/handlers,voltlink-backend/routes" -coverprofile=coverage.out ./...
+?       voltlink-backend    [no test files]
+ok      voltlink-backend/config 0.011s  coverage: 0.4% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+ok      voltlink-backend/database   0.042s  coverage: 0.0% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+?       voltlink-backend/docs   [no test files]
+ok      voltlink-backend/handlers   0.022s  coverage: 1.7% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+?       voltlink-backend/models [no test files]
+    voltlink-backend/routes     coverage: 0.0% of statements
+?       voltlink-backend/scripts/dbdrop [no test files]
+?       voltlink-backend/scripts/dbseed [no test files]
+?       voltlink-backend/seed   [no test files]
+ok      voltlink-backend/tests/handlers 2.208s  coverage: 71.1% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+ok      voltlink-backend/tests/helpers  0.033s  coverage: 0.0% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+ok      voltlink-backend/tests/routes   0.513s  coverage: 39.0% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+ok      voltlink-backend/tests/seed 0.094s  coverage: 0.0% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+ok      voltlink-backend/tests/utils    0.111s  coverage: 1.0% of statements in voltlink-backend/config, voltlink-backend/handlers, voltlink-backend/routes
+cd backend && go tool cover -html=coverage.out -o coverage.html
+Coverage report: backend/coverage.html
+make[1]: Entering directory '/home/runner/workspace'
+--- Coverage (package-level and total) ---
+voltlink-backend/config/config.go:15:               Load                    100.0%
+voltlink-backend/handlers/alert_handler.go:24:          GetAlerts               80.0%
+voltlink-backend/handlers/alert_handler.go:53:          MarkAlertRead               77.8%
+voltlink-backend/handlers/alert_handler.go:79:          MarkAllAlertsRead           77.8%
+voltlink-backend/handlers/b2c_booking_handler.go:33:        CancelBooking               92.3%
+voltlink-backend/handlers/b2c_handler.go:25:            GetFamilyMembers            77.8%
+voltlink-backend/handlers/b2c_handler.go:52:            AddFamilyMember             85.7%
+voltlink-backend/handlers/b2c_handler.go:86:            DeleteFamilyMember          83.3%
+voltlink-backend/handlers/b2c_handler.go:118:           GetSustainabilityScore          83.3%
+voltlink-backend/handlers/b2c_handler.go:150:           InitializeSustainabilityScore       75.0%
+voltlink-backend/handlers/b2c_handler.go:215:           GetSustainabilityLeaderboard        82.4%
+voltlink-backend/handlers/b2c_handler.go:264:           GetAllUserSessions          86.7%
+voltlink-backend/handlers/booking_handler.go:69:        bookingToResponse           100.0%
+voltlink-backend/handlers/booking_handler.go:105:       strictBindJSON              100.0%
+voltlink-backend/handlers/booking_handler.go:122:       GetBooking              77.8%
+voltlink-backend/handlers/booking_handler.go:148:       CreateBooking               88.9%
+voltlink-backend/handlers/booking_handler.go:218:       UpdateBooking               85.2%
+voltlink-backend/handlers/booking_handler.go:272:       DeleteBooking               66.7%
+voltlink-backend/handlers/booking_handler.go:305:       GetBookings             86.7%
+voltlink-backend/handlers/booking_handler.go:339:       GetUserComplianceLogs           66.7%
+voltlink-backend/handlers/cpo_analytics.go:57:          GetCpoDashboardAnalytics        100.0%
+voltlink-backend/handlers/cpo_analytics.go:127:         GetCpoPerformanceAnalytics      100.0%
+voltlink-backend/handlers/cpo_analytics.go:197:         GetCpoRevenueAnalytics          100.0%
+voltlink-backend/handlers/cpo_analytics.go:258:         GetCpoBookingsAnalytics         0.0%
+voltlink-backend/handlers/cpo_analytics.go:320:         GetCpoPricingBase           100.0%
+voltlink-backend/handlers/discom_handler.go:28:         GetDiscomDashboard          73.9%
+voltlink-backend/handlers/discom_handler.go:80:         GetAllDiscomPowerGenerationRecords  75.9%
+voltlink-backend/handlers/discom_handler.go:154:        GetAllDiscomConsumptionRecords      74.4%
+voltlink-backend/handlers/discom_handler.go:245:        GetAllDiscomRevenueRecords      72.0%
+voltlink-backend/handlers/discom_handler.go:345:        GetAllDiscomDemandForecasts     82.8%
+voltlink-backend/handlers/energy_credit_handler.go:51:      getOrCreateAccount          80.0%
+voltlink-backend/handlers/energy_credit_handler.go:84:      GetEnergyCreditBalance          75.0%
+voltlink-backend/handlers/energy_credit_handler.go:133:     GetEnergyCreditLedger           76.6%
+voltlink-backend/handlers/energy_credit_handler.go:235:     GetEnergyCreditTransfers        80.0%
+voltlink-backend/handlers/energy_credit_handler.go:325:     CreateEnergyCreditTransfer      69.2%
+voltlink-backend/handlers/energy_credit_handler.go:457:     EarnCreditsAndUpdateSustainability  73.3%
+voltlink-backend/handlers/energy_credit_handler.go:506:     SellEnergyCreditHandler         0.0%
+voltlink-backend/handlers/energy_credit_handler.go:591:     updateSustainabilityScore       88.5%
+voltlink-backend/handlers/energy_handler.go:24:         GetEnergySources            66.7%
+voltlink-backend/handlers/fleet_handler.go:24:          GetFleets               71.4%
+voltlink-backend/handlers/fleet_handler.go:47:          GetFleet                77.8%
+voltlink-backend/handlers/fleet_handler.go:73:          CreateFleet             75.0%
+voltlink-backend/handlers/fleet_handler.go:100:         UpdateFleet             85.7%
+voltlink-backend/handlers/fleet_handler.go:133:         DeleteFleet             60.0%
+voltlink-backend/handlers/fleet_handler.go:157:         GetFleetComplianceLogs          73.3%
+voltlink-backend/handlers/fleet_handler.go:205:         GetFleetVehicles            66.7%
+voltlink-backend/handlers/fleet_handler.go:238:         GetFleetAnalytics           100.0%
+voltlink-backend/handlers/fleet_handler.go:310:         GetFleetSessions            64.7%
+voltlink-backend/handlers/fleet_handler.go:356:         GetFleetCosts               71.4%
+voltlink-backend/handlers/fleet_handler.go:393:         GetFleetUsage               71.4%
+voltlink-backend/handlers/forecast_utils.go:24:         computeStationForecast          69.7%
+voltlink-backend/handlers/grid_handler.go:25:           GetGridLocations            71.4%
+voltlink-backend/handlers/grid_handler.go:48:           GetGridLocation             77.8%
+voltlink-backend/handlers/grid_handler.go:75:           CreateGridLocation          75.0%
+voltlink-backend/handlers/grid_handler.go:103:          UpdateGridLocation          85.7%
+voltlink-backend/handlers/grid_handler.go:137:          DeleteGridLocation          60.0%
+voltlink-backend/handlers/grid_handler.go:159:          GetGridTariffs              77.8%
+voltlink-backend/handlers/grid_handler.go:187:          GetGridTariff               77.8%
+voltlink-backend/handlers/grid_handler.go:214:          CreateGridTariff            75.0%
+voltlink-backend/handlers/grid_handler.go:242:          UpdateGridTariff            85.7%
+voltlink-backend/handlers/grid_handler.go:276:          DeleteGridTariff            60.0%
+voltlink-backend/handlers/grid_handler.go:298:          GetGridPricingChangeLogs        80.0%
+voltlink-backend/handlers/pagination.go:33:         ParsePagination             100.0%
+voltlink-backend/handlers/pagination.go:57:         Paginate                75.0%
+voltlink-backend/handlers/recommendation_handler.go:24:     GetRecommendation           77.8%
+voltlink-backend/handlers/recommendation_handler.go:50:     CreateRecommendation            75.0%
+voltlink-backend/handlers/recommendation_handler.go:77:     UpdateRecommendation            85.7%
+voltlink-backend/handlers/recommendation_handler.go:110:    DeleteRecommendation            60.0%
+voltlink-backend/handlers/recommendation_handler.go:130:    GetVehicleRecommendations       72.2%
+voltlink-backend/handlers/session_handler.go:41:        ToSessionDetailResponse         100.0%
+voltlink-backend/handlers/session_handler.go:73:        CreateSession               77.8%
+voltlink-backend/handlers/session_handler.go:154:       GetSessionByBookingID           75.0%
+voltlink-backend/handlers/session_handler.go:191:       GetSessions             82.4%
+voltlink-backend/handlers/session_handler.go:232:       GetSession              77.8%
+voltlink-backend/handlers/session_handler.go:259:       StopSession             80.9%
+voltlink-backend/handlers/session_handler.go:361:       StartSessionByID            70.8%
+voltlink-backend/handlers/station_feedback_handler.go:40:   CreateStationRating         69.2%
+voltlink-backend/handlers/station_feedback_handler.go:79:   GetAllStationRatings            60.0%
+voltlink-backend/handlers/station_feedback_handler.go:128:  ReportStationIssue          53.8%
+voltlink-backend/handlers/station_feedback_handler.go:170:  GetStationIssues            66.7%
+voltlink-backend/handlers/station_handler.go:35:        HaversineKm             100.0%
+voltlink-backend/handlers/station_handler.go:59:        GetChargingStations         73.2%
+voltlink-backend/handlers/station_handler.go:178:       GetChargingStation          83.3%
+voltlink-backend/handlers/station_handler.go:208:       CreateStation               75.0%
+voltlink-backend/handlers/station_handler.go:235:       UpdateStation               88.2%
+voltlink-backend/handlers/station_handler.go:273:       DeleteStation               75.0%
+voltlink-backend/handlers/station_handler.go:301:       GetAllStationForecastPoints     82.1%
+voltlink-backend/handlers/station_handler.go:389:       GetStationSlots             91.7%
+voltlink-backend/handlers/user_handler.go:26:           GetUsers                77.8%
+voltlink-backend/handlers/user_handler.go:54:           GetUser                 83.3%
+voltlink-backend/handlers/user_handler.go:84:           CreateUser              77.8%
+voltlink-backend/handlers/user_handler.go:114:          UpdateUser              81.2%
+voltlink-backend/handlers/user_handler.go:177:          DeleteUser              75.0%
+voltlink-backend/handlers/vehicle_handler.go:28:        GetVehicles             77.8%
+voltlink-backend/handlers/vehicle_handler.go:55:        GetVehicle              77.8%
+voltlink-backend/handlers/vehicle_handler.go:82:        CreateVehicle               83.3%
+voltlink-backend/handlers/vehicle_handler.go:117:       UpdateVehicle               72.2%
+voltlink-backend/handlers/vehicle_handler.go:157:       DeleteVehicle               60.0%
+voltlink-backend/handlers/vehicle_handler.go:177:       GetExtendedVehicle          92.9%
+voltlink-backend/handlers/vehicle_handler.go:252:       GetVehicleActiveSession         76.0%
+voltlink-backend/handlers/vehicle_handler.go:297:       checkDriverNotAssigned          71.4%
+voltlink-backend/handlers/vehicle_handler.go:310:       formatRelativeTime          100.0%
+voltlink-backend/routes/routes.go:12:               SetupRouter             100.0%
+total:                              (statements)                77.9%
+make[1]: Leaving directory '/home/runner/workspace'
+Overall coverage 77.9% is below threshold 80% (see backend/tests/README.md).
+make: *** [Makefile:84: test-coverage-check] Error 1
