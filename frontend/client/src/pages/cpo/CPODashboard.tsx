@@ -1,21 +1,14 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { usePageEnter } from "@/hooks/usePageEnter";
-import { BarChart } from "@tremor/react";
-import { createChartTooltip } from "@/components/ui/data-tooltip";
 import {
-  CaretDown,
   ChartLineUp,
   PlugCharging,
-  Info,
   Gauge,
-  WarningCircle,
   MagnifyingGlass,
-  TrendUp,
   ArrowsDownUp,
   ArrowUp as PhArrowUp,
   ArrowDown as PhArrowDown,
-  Leaf,
   CalendarBlank,
   CalendarCheck,
 } from "@phosphor-icons/react";
@@ -23,24 +16,11 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useChargingStations, useCpoDashboardAnalytics } from "@/hooks/useApi";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ChargingStation } from "@/shared/types";
 import { MapPin as PhMapPin } from "@phosphor-icons/react";
 
-type DateRangeFilter = "today" | "last-7-days" | "last-30-days" | "last-90-days";
-type BookingFilter = "all" | "Fleet" | "B2C";
-type SortKey = "date" | "durationMins" | "energyKwh" | "revenue";
 type ActivitySortColumn = "station" | "city" | "status" | "chargersInUse" | "bookings" | "utilization" | "revenue";
 type ActivitySortDirection = "asc" | "desc";
 
@@ -136,19 +116,6 @@ function ActivitySortableHeader({ label, column, activeColumn, direction, onSort
   );
 }
 
-const DATE_OPTIONS: { value: DateRangeFilter; label: string }[] = [
-  { value: "today", label: "Today" },
-  { value: "last-7-days", label: "Last 7 days" },
-  { value: "last-30-days", label: "Last 30 days" },
-  { value: "last-90-days", label: "Last 90 days" },
-];
-
-const BOOKING_OPTIONS: { value: BookingFilter; label: string }[] = [
-  { value: "all", label: "All bookings" },
-  { value: "Fleet", label: "Fleet (B2B)" },
-  { value: "B2C", label: "Consumer (B2C)" },
-];
-
 const STATION_STATUS_STYLES: Record<string, string> = {
   online: "bg-eco-green-500/15 text-eco-green-500 border-eco-green-500/20",
   offline: "bg-red-500/10 text-red-500 border-red-500/25",
@@ -160,16 +127,6 @@ const formatCurrency = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 const getReferenceDate = (records: { date: string }[]) => {
   const timestamps = records.map((record) => new Date(record.date).getTime());
   return new Date(Math.max(...timestamps));
-};
-
-const withinRange = (record: { date: string }, range: DateRangeFilter, referenceDate: Date) => {
-  const recordTime = new Date(record.date).getTime();
-  const dayMs = 24 * 60 * 60 * 1000;
-  const diffDays = Math.floor((referenceDate.getTime() - recordTime) / dayMs);
-  if (range === "today") return diffDays <= 0;
-  if (range === "last-7-days") return diffDays <= 7;
-  if (range === "last-30-days") return diffDays <= 30;
-  return diffDays <= 90;
 };
 
 export default function CPODashboard() {
@@ -197,13 +154,6 @@ export default function CPODashboard() {
     }, THIRTY_MINUTES);
     return () => clearInterval(intervalId);
   }, [queryClient]);
-  const [dateRange, setDateRange] = useState<DateRangeFilter>("last-7-days");
-  const [region, setRegion] = useState("All Regions");
-  const [bookingFilter, setBookingFilter] = useState<BookingFilter>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortKey, setSortKey] = useState<SortKey>("date");
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-  const [showBookingMenu, setShowBookingMenu] = useState(false);
   const [activitySortColumn, setActivitySortColumn] = useState<ActivitySortColumn | null>(null);
   const [activitySortDirection, setActivitySortDirection] = useState<ActivitySortDirection>("asc");
 
@@ -283,11 +233,6 @@ export default function CPODashboard() {
     return sortStationRows(filteredStationRows, activitySortColumn, activitySortDirection);
   }, [filteredStationRows, activitySortColumn, activitySortDirection]);
 
-  const referenceDate = useMemo(
-    () => getReferenceDate(analytics?.bookingRecords || []),
-    [analytics?.bookingRecords],
-  );
-
   const stationOverview = useMemo(() => {
     const totalStations = stations.length;
     if (!totalStations) {
@@ -347,103 +292,6 @@ export default function CPODashboard() {
       offlineStations,
     };
   }, [stations, analytics?.bookingRecords]);
-
-  const availabilityByRegion = useMemo(() => {
-    const grouped = new Map<string, { available: number; total: number; count: number }>();
-    stations.forEach((station) => {
-      const total = station.totalChargers ?? 0;
-      const available = station.availableChargers ?? 0;
-      const entry = grouped.get(station.city) || { available: 0, total: 0, count: 0 };
-      entry.available += available;
-      entry.total += total;
-      entry.count += 1;
-      grouped.set(station.city, entry);
-    });
-    return Array.from(grouped.entries()).map(([region, values]) => ({
-      region,
-      availability: values.total ? Math.round((values.available / values.total) * 100) : 0,
-      utilization: values.total ? Math.round(((values.total - values.available) / values.total) * 100) : 0,
-    }));
-  }, [stations]);
-
-  const regions = useMemo(() => {
-    const uniqueRegions = new Set(stations.map((station) => station.city));
-    return ["All Regions", ...Array.from(uniqueRegions).sort()];
-  }, [stations]);
-
-  const filteredRecords = useMemo(() => {
-    const records = analytics?.bookingRecords || [];
-    return records
-      .filter((record) => withinRange(record, dateRange, referenceDate))
-      .filter((record) => (region === "All Regions" ? true : record.region === region))
-      .filter((record) => (bookingFilter === "all" ? true : record.userType === bookingFilter))
-      .filter((record) => {
-        if (!searchQuery) return true;
-        const query = searchQuery.toLowerCase();
-        return record.id.toLowerCase().includes(query) || record.station.toLowerCase().includes(query);
-      });
-  }, [dateRange, region, bookingFilter, searchQuery, referenceDate]);
-
-  const sortedRecords = useMemo(() => {
-    return [...filteredRecords].sort((a, b) => {
-      const direction = sortDirection === "asc" ? 1 : -1;
-      if (sortKey === "date") {
-        return (new Date(a.date).getTime() - new Date(b.date).getTime()) * direction;
-      }
-      return (a[sortKey] - b[sortKey]) * direction;
-    });
-  }, [filteredRecords, sortDirection, sortKey]);
-
-  const segmentStats = useMemo(() => {
-    const base = {
-      Fleet: { sessions: 0, energy: 0, duration: 0 },
-      B2C: { sessions: 0, energy: 0, duration: 0 },
-    };
-    filteredRecords.forEach((record) => {
-      const entry = base[record.userType];
-      entry.sessions += 1;
-      entry.energy += record.energyKwh;
-      entry.duration += record.durationMins;
-    });
-    return {
-      Fleet: {
-        sessions: base.Fleet.sessions,
-        energy: base.Fleet.energy,
-        avgDuration: base.Fleet.sessions ? Math.round(base.Fleet.duration / base.Fleet.sessions) : 0,
-      },
-      B2C: {
-        sessions: base.B2C.sessions,
-        energy: base.B2C.energy,
-        avgDuration: base.B2C.sessions ? Math.round(base.B2C.duration / base.B2C.sessions) : 0,
-      },
-    };
-  }, [filteredRecords]);
-
-
-  const greenCreditsSummary = useMemo(() => {
-    if (!analytics?.greenCreditsSummary) {
-      return {
-        totalCredits: 0,
-        trendPercent: 0,
-        renewableShare: 0,
-        creditsSeries: [] as { month: string; credits: number }[],
-      };
-    }
-    return analytics.greenCreditsSummary;
-  }, [analytics?.greenCreditsSummary]);
-
-  const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
-      return;
-    }
-    setSortKey(key);
-    setSortDirection("desc");
-  };
-
-  const closeMenus = () => {
-    setShowBookingMenu(false);
-  };
 
   return (
     <div className="page-container">
@@ -638,300 +486,7 @@ export default function CPODashboard() {
             </div>
           </Card>
         </div>
-
-        <div className="card-with-corners p-6" data-testid="benchmarks-panel">
-          <div className="corner-accents" aria-hidden="true" />
-          <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Operational Benchmarks</h3>
-          <p className="text-sm text-muted-foreground mt-2 mb-6">Key performance indicators across your station network</p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-            {(analytics?.stationBenchmarks || []).map((benchmark) => (
-              <div key={benchmark.label}>
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">{benchmark.label}</div>
-                <div className="text-2xl font-bold font-display tabular-nums mt-1">{benchmark.value}</div>
-                <div className="text-xs text-muted-foreground mt-1">{benchmark.subtext}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-      <section className="mb-10">
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
-          <div>
-            <h2 className="text-xl !font-bold">Booking Records (Fleet & B2C)</h2>
-            <p className="text-sm text-muted-foreground">Sessions, energy consumption, and duration by segment</p>
-          </div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative w-64">
-              <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <input
-                type="search"
-                placeholder="Search bookings..."
-                className="search-input w-full h-10 text-sm"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                data-testid="input-search-bookings"
-                aria-label="Search bookings"
-              />
-            </div>
-            <div className="relative">
-              <button
-                className="search-input h-10 flex items-center gap-2 min-w-[180px] cursor-pointer"
-                onClick={() => {
-                  closeMenus();
-                  setShowBookingMenu((v) => !v);
-                }}
-                data-testid="filter-booking-type"
-              >
-                <span className="text-sm">{BOOKING_OPTIONS.find((o) => o.value === bookingFilter)?.label}</span>
-                <CaretDown className="w-4 h-4 text-muted-foreground ml-auto" weight="bold" />
-              </button>
-              {showBookingMenu && (
-                <>
-                  <div className="fixed inset-0 z-[999]" onClick={() => setShowBookingMenu(false)} />
-                  <div className="absolute top-full mt-2 right-0 w-48 z-[1000]">
-                    <div className="card-with-corners p-2">
-                      <div className="corner-accents" aria-hidden="true" />
-                      {BOOKING_OPTIONS.map((option) => (
-                        <button
-                          key={option.value}
-                          className={cn("action-menu-item", bookingFilter === option.value && "bg-muted")}
-                          onClick={() => {
-                            setBookingFilter(option.value);
-                            setShowBookingMenu(false);
-                          }}
-                          data-testid={`filter-booking-${option.value.toLowerCase()}`}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <SegmentCard
-            title="Fleet (B2B)"
-            sessions={segmentStats.Fleet.sessions}
-            energy={segmentStats.Fleet.energy}
-            avgDuration={segmentStats.Fleet.avgDuration}
-            accent="bg-eco-blue-500/20 text-eco-blue-500"
-          />
-          <SegmentCard
-            title="Consumer (B2C)"
-            sessions={segmentStats.B2C.sessions}
-            energy={segmentStats.B2C.energy}
-            avgDuration={segmentStats.B2C.avgDuration}
-            accent="bg-eco-green-500/20 text-eco-green-500"
-          />
-        </div>
-
-        <div className="card-with-corners overflow-hidden" data-testid="table-bookings">
-          <div className="corner-accents" aria-hidden="true" />
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Booking ID</TableHead>
-                <TableHead>Segment</TableHead>
-                <TableHead>Station</TableHead>
-                <TableHead>
-                  <SortButton
-                    label="Duration"
-                    active={sortKey === "durationMins"}
-                    direction={sortDirection}
-                    onClick={() => handleSort("durationMins")}
-                  />
-                </TableHead>
-                <TableHead>
-                  <SortButton
-                    label="Energy (kWh)"
-                    active={sortKey === "energyKwh"}
-                    direction={sortDirection}
-                    onClick={() => handleSort("energyKwh")}
-                  />
-                </TableHead>
-                <TableHead>
-                  <SortButton
-                    label="Revenue"
-                    active={sortKey === "revenue"}
-                    direction={sortDirection}
-                    onClick={() => handleSort("revenue")}
-                  />
-                </TableHead>
-                <TableHead>
-                  <SortButton
-                    label="Date"
-                    active={sortKey === "date"}
-                    direction={sortDirection}
-                    onClick={() => handleSort("date")}
-                  />
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedRecords.map((record) => (
-                <TableRow key={record.id}>
-                  <TableCell className="font-semibold">{record.id}</TableCell>
-                  <TableCell>
-                    <Badge className={cn(
-                      "text-xs",
-                      record.userType === "Fleet"
-                        ? "bg-eco-blue-500/15 text-eco-blue-500 border-transparent"
-                        : "bg-eco-green-500/15 text-eco-green-500 border-transparent"
-                    )}>
-                      {record.userType}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{record.station}</TableCell>
-                  <TableCell className="font-display tabular-nums">{record.durationMins} min</TableCell>
-                  <TableCell className="font-display tabular-nums">{record.energyKwh.toFixed(1)}</TableCell>
-                  <TableCell className="font-display tabular-nums">{formatCurrency(record.revenue)}</TableCell>
-                  <TableCell className="text-muted-foreground">{record.date}</TableCell>
-                </TableRow>
-              ))}
-              {sortedRecords.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                    No bookings match the selected filters.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
-
-      <section className="mb-6">
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
-          <div>
-            <h2 className="text-xl !font-bold">Green Credits Dashboard</h2>
-            <p className="text-sm text-muted-foreground">Sustainability impact and credit trends</p>
-          </div>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button className="text-xs text-muted-foreground flex items-center gap-2">
-                <Info className="w-4 h-4" weight="bold" />
-                Why credits matter
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>
-              Green credits represent verified renewable energy usage and carbon offset impact.
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="card-with-corners p-6" data-testid="green-credits-summary">
-            <div className="corner-accents" aria-hidden="true" />
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-10 h-10 rounded-lg bg-eco-green-500/15 flex items-center justify-center">
-                <Leaf weight="duotone" className="w-5 h-5 text-eco-green-500" />
-              </div>
-              <div className="text-xs text-eco-green-500 font-semibold flex items-center gap-1">
-                <TrendUp weight="duotone" className="w-4 h-4" />
-                {greenCreditsSummary.trendPercent}% MoM
-              </div>
-            </div>
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Total Credits</div>
-            <div className="text-3xl font-black font-display tabular-nums mt-2">
-              {greenCreditsSummary.totalCredits.toLocaleString()}
-            </div>
-            <div className="text-sm text-muted-foreground mt-1">
-              Renewable share: {greenCreditsSummary.renewableShare}%
-            </div>
-            <div className="mt-4">
-              <div className="text-xs text-muted-foreground mb-2">Sustainability impact</div>
-              <Progress value={greenCreditsSummary.renewableShare} className="h-2" />
-            </div>
-          </div>
-
-          <div className="card-with-corners p-6 lg:col-span-2" data-testid="green-credits-chart">
-            <div className="corner-accents" aria-hidden="true" />
-            <h3 className="text-lg font-semibold leading-none tracking-tight font-heading">Credits Trend</h3>
-            <p className="text-sm text-muted-foreground mt-2 mb-6">Monthly green credit accrual from renewable energy usage</p>
-            <BarChart
-              className="h-64"
-              data={greenCreditsSummary.creditsSeries}
-              index="month"
-              categories={["credits"]}
-              colors={["cyan"]}
-              valueFormatter={(value) => `${value.toLocaleString()} credits`}
-              showLegend={false}
-              customTooltip={createChartTooltip((v) => `${v.toLocaleString()} credits`, ["cyan"])}
-            />
-          </div>
-        </div>
       </section>
     </div>
-  );
-}
-
-
-function SegmentCard({
-  title,
-  sessions,
-  energy,
-  avgDuration,
-  accent,
-}: {
-  title: string;
-  sessions: number;
-  energy: number;
-  avgDuration: number;
-  accent: string;
-}) {
-  return (
-    <div className="card-with-corners p-6" data-testid={`segment-${title.toLowerCase().replace(/\s+/g, "-")}`}>
-      <div className="corner-accents" aria-hidden="true" />
-      <div className="flex items-center justify-between mb-4">
-        <div className="text-sm font-semibold">{title}</div>
-        <div className={cn("text-xs px-2 py-1 rounded-full", accent)}>
-          {sessions} sessions
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-4 text-center">
-        <div>
-          <div className="text-xs text-muted-foreground">Energy</div>
-          <div className="text-lg font-bold font-display tabular-nums">{energy.toFixed(1)} kWh</div>
-        </div>
-        <div>
-          <div className="text-xs text-muted-foreground">Avg Duration</div>
-          <div className="text-lg font-bold font-display tabular-nums">{avgDuration} min</div>
-        </div>
-        <div>
-          <div className="text-xs text-muted-foreground">Sessions</div>
-          <div className="text-lg font-bold font-display tabular-nums">{sessions}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SortButton({
-  label,
-  active,
-  direction,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  direction: "asc" | "desc";
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={cn("flex items-center gap-2 text-left", active && "text-foreground")}
-      onClick={onClick}
-    >
-      <span>{label}</span>
-      <ArrowsDownUp weight="duotone" className={cn("w-4 h-4", active ? "text-foreground" : "text-muted-foreground")} />
-      {active && <span className="text-xs text-muted-foreground">{direction.toUpperCase()}</span>}
-    </button>
   );
 }
