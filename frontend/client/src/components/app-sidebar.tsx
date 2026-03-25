@@ -56,12 +56,12 @@ const settingsNav = [
 const discomMainNav = [
   { title: "Dashboard", url: "/", icon: SquaresFour },
   { title: "AI Forecasting", url: "/discom/demand", icon: Brain },
-  { title: "Asset Control", url: "/discom/assets", icon: Gauge },
   { title: "Rate Configuration", url: "/discom/rates", icon: CurrencyInr },
 ];
 
 const discomInsightNav = [
   { title: "Power Generation", url: "/discom/power", icon: Lightning },
+  { title: "Asset Control", url: "/discom/assets", icon: Gauge },
   // { title: "Credits", url: "/discom/credits", icon: CoinVertical }, // Hidden for now, may need in future
 ];
 
