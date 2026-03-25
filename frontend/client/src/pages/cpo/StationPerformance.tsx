@@ -350,13 +350,13 @@ export default function StationPerformance() {
               testId="stat-avg-utilization"
             />
             <SummaryStatCard
-              label="Green Credits"
+              label="Carbon Offset"
               value={credits.thisWeek.toLocaleString()}
               suffix="kg CO₂"
               icon={<Leaf className="w-5 h-5" weight="duotone" />}
               comparison={{ percent: weeklyPercent(credits.thisWeek, credits.lastWeek), periodLabel: "vs last week" }}
               tooltip="Carbon emissions avoided through EV charging this week"
-              testId="stat-green-credits"
+              testId="stat-carbon-offset"
             />
           </div>
 
