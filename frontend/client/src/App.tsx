@@ -28,7 +28,7 @@ import DiscomDashboard from "@/pages/discom/DiscomDashboard";
 import DiscomPowerGeneration from "@/pages/discom/DiscomPowerGeneration";
 import DiscomDemand from "@/pages/discom/DiscomDemand";
 import DiscomRates from "@/pages/discom/DiscomRates";
-import DiscomCredits from "@/pages/discom/DiscomCredits";
+// import DiscomCredits from "@/pages/discom/DiscomCredits"; // Hidden for now, may need in future
 import AssetControl from "@/pages/discom/AssetControl";
 // CPO Pages
 import CPODashboard from "@/pages/cpo/CPODashboard";
@@ -104,7 +104,7 @@ function Router() {
         <Route path="/discom/power" component={DiscomPowerGeneration} />
         <Route path="/discom/demand" component={DiscomDemand} />
         <Route path="/discom/rates" component={DiscomRates} />
-        <Route path="/discom/credits" component={DiscomCredits} />
+        {/* <Route path="/discom/credits" component={DiscomCredits} /> */}{/* Hidden for now, may need in future */}
         <Route path="/discom/assets" component={AssetControl} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />

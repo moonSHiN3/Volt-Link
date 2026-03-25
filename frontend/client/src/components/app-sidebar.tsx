@@ -62,7 +62,7 @@ const discomMainNav = [
 
 const discomInsightNav = [
   { title: "Power Generation", url: "/discom/power", icon: Lightning },
-  { title: "Credits", url: "/discom/credits", icon: CoinVertical },
+  // { title: "Credits", url: "/discom/credits", icon: CoinVertical }, // Hidden for now, may need in future
 ];
 
 const cpoMainNav = [
