@@ -6,3 +6,9 @@ id = "HzQDf6STia2eq4h1wlMvX"
 uri = "file://VOLTLINK_DESIGN_SYSTEM.md"
 type = "text"
 title = "VoltLink Design System v1.0"
+
+[[outputs]]
+id = "KjpkrgC6CbclAFaotRbzw"
+uri = "file://design-tokens.md"
+type = "text"
+title = "VoltLink Design Tokens — Strict Specification"
