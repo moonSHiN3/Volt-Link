@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePageEnter } from "@/hooks/usePageEnter";
 import { Card } from "@/components/ui/card";
@@ -6,11 +7,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 import { Settings as SettingsIcon, Bell, Shield, Database } from "lucide-react";
+import { Clock } from "@phosphor-icons/react";
+
+type ReportTime = "morning" | "afternoon" | "evening";
+
+const REPORT_TIME_OPTIONS: { id: ReportTime; label: string; time: string }[] = [
+  { id: "morning", label: "Morning", time: "8:00 AM" },
+  { id: "afternoon", label: "Afternoon", time: "1:00 PM" },
+  { id: "evening", label: "Evening", time: "6:00 PM" },
+];
 
 export default function Settings() {
   useDocumentTitle("Settings");
   usePageEnter();
+  const [reportTime, setReportTime] = useState<ReportTime>("morning");
   return (
     <div>
       <div className="page-container space-y-8">
@@ -62,6 +74,36 @@ export default function Settings() {
                 </p>
               </div>
               <Switch data-testid="switch-charging-complete" />
+            </div>
+            <Separator />
+            <div className="space-y-3">
+              <div>
+                <Label className="text-sm">Automatic Report Generation</Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Select time of the day for automatic report generation
+                </p>
+              </div>
+              <div className="flex gap-2" role="radiogroup" aria-label="Report generation time">
+                {REPORT_TIME_OPTIONS.map(opt => (
+                  <button
+                    key={opt.id}
+                    role="radio"
+                    aria-checked={reportTime === opt.id}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-heading font-medium transition-colors",
+                      reportTime === opt.id
+                        ? "border-eco-green-500/50 bg-eco-green-500/10 text-eco-green-500"
+                        : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                    )}
+                    onClick={() => setReportTime(opt.id)}
+                    data-testid={`radio-report-time-${opt.id}`}
+                  >
+                    <Clock className="w-4 h-4" weight="duotone" />
+                    <span>{opt.label}</span>
+                    <span className="text-xs opacity-70">({opt.time})</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </Card>
