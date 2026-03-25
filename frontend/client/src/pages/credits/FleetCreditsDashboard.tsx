@@ -4,6 +4,7 @@ import {
   useUserEnergyCreditBalance,
   useUserEnergyCreditLedger,
   useUserEnergyCreditTransferMutation,
+  useUserEnergyCreditSellMutation,
   useEnergySources,
 } from "@/hooks/useApi";
 import { useRole } from "@/providers/RoleProvider";
@@ -27,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Wallet, ArrowUpRight, ArrowDownLeft, History, Loader2, ArrowRightLeft, Zap, Leaf } from "lucide-react";
+import { Wallet, ArrowUpRight, ArrowDownLeft, History, Loader2, ArrowRightLeft, Zap, Leaf, Banknote } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { EnergyCreditLedgerEntry, EnergySource } from "@/shared/types";
@@ -359,12 +360,19 @@ export default function FleetCreditsDashboard() {
         </CardContent>
       </Card>
 
-      {/* 4. Transfer credits */}
-      <TransferSection 
-        userId={user?.id} 
-        currentBalance={balance} 
-        energySources={energySources}
-      />
+      {/* 4. Transfer & Sell credits */}
+      <div className="grid gap-6 md:grid-cols-2">
+        <TransferSection 
+          userId={user?.id} 
+          currentBalance={balance} 
+          energySources={energySources}
+        />
+        <SellSection
+          userId={user?.id}
+          currentBalance={balance}
+          energySources={energySources}
+        />
+      </div>
     </div>
   );
 }
@@ -427,7 +435,7 @@ function TransferSection({
   };
 
   return (
-    <Card className="bg-card/50 border-border/50 max-w-md">
+    <Card className="bg-card/50 border-border/50">
       <CardHeader className="flex flex-row items-center gap-2">
         <ArrowRightLeft className="h-4 w-4 text-muted-foreground" />
         <CardTitle>Transfer Credits</CardTitle>
@@ -498,6 +506,122 @@ function TransferSection({
         >
           {transferMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
           Transfer Credits
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SellSection({
+  userId,
+  currentBalance,
+  energySources,
+}: {
+  userId?: number;
+  currentBalance: number;
+  energySources: EnergySource[];
+}) {
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+  const [energySourceId, setEnergySourceId] = useState<string>("");
+  const { toast } = useToast();
+  const sellMutation = useUserEnergyCreditSellMutation(userId);
+
+  const handleSell = () => {
+    const n = parseFloat(amount);
+
+    if (!(n > 0)) {
+      toast({ title: "Enter a valid amount", variant: "destructive" });
+      return;
+    }
+    if (n > currentBalance) {
+      toast({ title: "Insufficient balance", variant: "destructive" });
+      return;
+    }
+
+    sellMutation.mutate(
+      {
+        amount: n,
+        description: description || undefined,
+        energy_source_id: energySourceId && energySourceId !== "none" ? energySourceId : undefined,
+      },
+      {
+        onSuccess: () => {
+          toast({ title: "Credits sold successfully" });
+          setAmount("");
+          setDescription("");
+          setEnergySourceId("");
+        },
+        onError: (e) => toast({ title: e.message, variant: "destructive" }),
+      }
+    );
+  };
+
+  return (
+    <Card className="bg-card/50 border-border/50">
+      <CardHeader className="flex flex-row items-center gap-2">
+        <Banknote className="h-4 w-4 text-muted-foreground" />
+        <CardTitle>Sell Credits</CardTitle>
+      </CardHeader>
+      <CardDescription className="px-6 -mt-2">
+        Sell your energy credits to redeem their value.
+      </CardDescription>
+      <CardContent className="space-y-4 pt-4">
+        <div>
+          <Label>Amount (CR)</Label>
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            data-testid="input-sell-amount"
+          />
+          <p className="text-xs text-muted-foreground mt-1">
+            Available: {currentBalance.toFixed(2)} CR
+          </p>
+        </div>
+        <div>
+          <Label>Energy Source (optional)</Label>
+          <Select value={energySourceId} onValueChange={setEnergySourceId}>
+            <SelectTrigger data-testid="select-sell-energy-source">
+              <SelectValue placeholder="Select energy source" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No specific source</SelectItem>
+              {energySources.map((source) => (
+                <SelectItem key={source.id} value={source.id}>
+                  <div className="flex items-center gap-2">
+                    {source.category === "renewable" ? (
+                      <Leaf className="h-3.5 w-3.5 text-emerald-500" />
+                    ) : (
+                      <Zap className="h-3.5 w-3.5 text-amber-500" />
+                    )}
+                    {source.name}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>Description (optional)</Label>
+          <Input
+            type="text"
+            placeholder="e.g., Redeeming credits for payout"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            data-testid="input-sell-description"
+          />
+        </div>
+        <Button
+          onClick={handleSell}
+          disabled={sellMutation.isPending || !amount}
+          data-testid="button-sell-credits"
+        >
+          {sellMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+          Sell Credits
         </Button>
       </CardContent>
     </Card>

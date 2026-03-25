@@ -705,6 +705,28 @@ export function useUserEnergyCreditTransferMutation(userId?: number) {
   });
 }
 
+export function useUserEnergyCreditSellMutation(userId?: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { amount: number; energy_source_id?: string; description?: string }) => {
+      if (!userId) throw new Error('User ID is required');
+      const res = await fetch(`/api/v1/users/${userId}/energy-credits/sell`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({}));
+        throw new Error((e as any).error || 'Failed to sell credits');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['/api/v1/users', userId, 'energy-credits'] });
+    },
+  });
+}
+
 // Fleets API (valid endpoint)
 export function useFleets(pageSize: number = 100) {
   return useQuery<PaginatedResponse<Fleet>>({
