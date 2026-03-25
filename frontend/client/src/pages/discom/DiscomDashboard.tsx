@@ -51,13 +51,13 @@ const STATUS_PRIORITY: Record<AssetStatus, number> = {
 };
 
 const ASSETS: DERAsset[] = [
-  { id: "DER-001", name: "Pavagada Solar Park", code: "DER-001", status: "ACTIVE", capacityMW: 2.5, currentOutputMW: 2.1, type: "solar", lat: 14.1005, lng: 77.2814 },
+  { id: "DER-001", name: "Yelahanka Solar Farm", code: "DER-001", status: "ACTIVE", capacityMW: 2.5, currentOutputMW: 2.1, type: "solar", lat: 13.1007, lng: 77.5963 },
   { id: "DER-002", name: "Whitefield Grid Storage", code: "DER-002", status: "CHARGING", capacityMW: 5, currentOutputMW: -1.2, type: "battery", lat: 12.9698, lng: 77.7500 },
   { id: "DER-003", name: "Electronic City Fleet Hub", code: "DER-003", status: "DISCHARGING", capacityMW: 1.2, currentOutputMW: 0.8, type: "fleet-hub", lat: 12.8456, lng: 77.6603 },
-  { id: "DER-004", name: "Chitradurga Wind Farm", code: "DER-004", status: "LOW WIND", capacityMW: 1.8, currentOutputMW: 0.4, type: "wind", lat: 14.2226, lng: 76.3987 },
-  { id: "DER-005", name: "Tumkur Solar Array", code: "DER-005", status: "ACTIVE", capacityMW: 3.2, currentOutputMW: 2.8, type: "solar", lat: 13.3392, lng: 77.1017 },
+  { id: "DER-004", name: "Hebbal Wind Turbine", code: "DER-004", status: "LOW WIND", capacityMW: 1.8, currentOutputMW: 0.4, type: "wind", lat: 13.0358, lng: 77.5970 },
+  { id: "DER-005", name: "Sarjapur Solar Array", code: "DER-005", status: "ACTIVE", capacityMW: 3.2, currentOutputMW: 2.8, type: "solar", lat: 12.8680, lng: 77.7870 },
   { id: "DER-006", name: "Peenya Battery Storage", code: "DER-006", status: "DISCHARGING", capacityMW: 4.0, currentOutputMW: 2.4, type: "battery", lat: 13.0310, lng: 77.5199 },
-  { id: "DER-007", name: "Davangere Wind Cluster", code: "DER-007", status: "ACTIVE", capacityMW: 6.0, currentOutputMW: 4.2, type: "wind", lat: 14.4644, lng: 75.9218 },
+  { id: "DER-007", name: "Devanahalli Wind Cluster", code: "DER-007", status: "ACTIVE", capacityMW: 6.0, currentOutputMW: 4.2, type: "wind", lat: 13.2357, lng: 77.7106 },
   { id: "DER-008", name: "Koramangala Fleet Hub", code: "DER-008", status: "CHARGING", capacityMW: 2.0, currentOutputMW: -0.6, type: "fleet-hub", lat: 12.9352, lng: 77.6245 },
 ];
 
@@ -236,8 +236,8 @@ function DERMapSection() {
     if (!mapContainer.current || map.current) return;
 
     map.current = L.map(mapContainer.current, {
-      center: [13.50, 77.10],
-      zoom: 8,
+      center: [12.97, 77.60],
+      zoom: 11,
       zoomControl: false,
       attributionControl: false,
     });
