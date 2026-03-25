@@ -18,6 +18,7 @@ import {
   CurrencyCircleDollar,
   Coins,
   CalendarCheck,
+  SignOut,
 } from "@phosphor-icons/react";
 import { useLocation, Link } from "wouter";
 import {
@@ -78,7 +79,7 @@ const cpoInsightNav = [
 
 export function AppSidebar() {
   const [location] = useLocation();
-  const { role } = useRole();
+  const { role, logout } = useRole();
 
   const currentMainNav = role === "DISCOM_MANAGER" ? discomMainNav : role === "CPO" ? cpoMainNav : mainNav;
   const currentInsightNav = role === "DISCOM_MANAGER" ? discomInsightNav : role === "CPO" ? cpoInsightNav : insightNav;
@@ -164,7 +165,21 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2" />
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={logout}
+              tooltip="Sign Out"
+              className="text-muted-foreground hover:text-foreground"
+              data-testid="button-logout"
+            >
+              <SignOut className="w-5 h-5" weight="duotone" aria-hidden="true" />
+              <span>Sign Out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }

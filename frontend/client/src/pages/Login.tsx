@@ -1,24 +1,24 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useRole, type Role } from "@/providers/RoleProvider";
 import { SignIn, EnvelopeSimple } from "@phosphor-icons/react";
 
-const ROLES: { value: Role; label: string; description: string }[] = [
-  { value: "FLEET_MANAGER", label: "Fleet Manager", description: "Manage EV fleets, vehicles, and charging" },
-  { value: "DISCOM_MANAGER", label: "DISCOM Manager", description: "Grid operations, power and demand" },
-  { value: "CPO", label: "CPO Manager", description: "Charging stations, pricing and revenue" },
+const ROLES: { value: Role; label: string; description: string; email: string }[] = [
+  { value: "FLEET_MANAGER", label: "Fleet Manager", description: "Manage EV fleets, vehicles, and charging", email: "rajesh@voltlink.io" },
+  { value: "DISCOM_MANAGER", label: "DISCOM Manager", description: "Grid operations, power and demand", email: "amit@voltlink.io" },
+  { value: "CPO", label: "CPO Manager", description: "Charging stations, pricing and revenue", email: "priya@voltlink.io" },
 ];
 
 export default function Login() {
   const { setRole, login } = useRole();
-  const [email, setEmail] = useState("");
   const [selectedRole, setSelectedRole] = useState<Role>("FLEET_MANAGER");
+
+  const email = useMemo(() => ROLES.find((r) => r.value === selectedRole)?.email || "", [selectedRole]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
     setRole(selectedRole);
     login();
   };
@@ -37,25 +37,6 @@ export default function Login() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium font-heading">
-              Email
-            </label>
-            <div className="relative">
-              <EnvelopeSimple weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@voltlink.io"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="pl-9"
-                required
-                data-testid="input-email"
-              />
-            </div>
-          </div>
-
           <div className="space-y-3">
             <label className="text-sm font-medium font-heading">
               Select Role
@@ -87,10 +68,26 @@ export default function Login() {
             </RadioGroup>
           </div>
 
+          <div className="space-y-2">
+            <label htmlFor="email" className="text-sm font-medium font-heading">
+              Email
+            </label>
+            <div className="relative">
+              <EnvelopeSimple weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                readOnly
+                className="pl-9 bg-muted/30 cursor-default"
+                data-testid="input-email"
+              />
+            </div>
+          </div>
+
           <Button
             type="submit"
-            className="w-full bg-gradient-to-r from-eco-green-500 to-eco-blue-500 text-neutral-teal-950 font-semibold hover:opacity-90 transition-opacity"
-            disabled={!email.trim()}
+            className="w-full"
             data-testid="button-login"
           >
             <SignIn weight="duotone" className="w-4 h-4 mr-2" />
