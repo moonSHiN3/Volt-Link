@@ -11,4 +11,10 @@ title = "VoltLink Design System v1.0"
 id = "KjpkrgC6CbclAFaotRbzw"
 uri = "file://design-tokens.md"
 type = "text"
-title = "VoltLink Design Tokens — Strict Specification"
+title = "Design Tokens Reference"
+
+[[outputs]]
+id = "RkDNaf9j0xQ0YseV8vMJP"
+uri = "file://mobile-agent-prompt.md"
+type = "text"
+title = "Mobile Agent Prompt — Ready to Paste"
