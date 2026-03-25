@@ -22,7 +22,10 @@ interface RoleContextType {
     role: Role;
     user: RoleUser | null;
     isLoading: boolean;
+    isAuthenticated: boolean;
     setRole: (role: Role) => void;
+    login: () => void;
+    logout: () => void;
 }
 
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
@@ -31,6 +34,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
     const [role, setRoleState] = useState<Role>("FLEET_MANAGER");
     const [user, setUser] = useState<RoleUser | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem("voltlink-auth") === "true");
 
     const fetchUserForRole = useCallback(async (targetRole: Role) => {
         setIsLoading(true);
@@ -61,6 +65,11 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         
         if (savedRole && VALID_ROLES.includes(savedRole)) {
             setRoleState(savedRole);
+        }
+
+        if (!isAuthenticated) return;
+
+        if (savedRole && VALID_ROLES.includes(savedRole)) {
             if (savedUser) {
                 try {
                     setUser(JSON.parse(savedUser));
@@ -73,7 +82,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         } else {
             fetchUserForRole("FLEET_MANAGER");
         }
-    }, [fetchUserForRole]);
+    }, [fetchUserForRole, isAuthenticated]);
 
     const setRole = useCallback((newRole: Role) => {
         setRoleState(newRole);
@@ -81,8 +90,20 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
         fetchUserForRole(newRole);
     }, [fetchUserForRole]);
 
+    const login = useCallback(() => {
+        setIsAuthenticated(true);
+        localStorage.setItem("voltlink-auth", "true");
+    }, []);
+
+    const logout = useCallback(() => {
+        setIsAuthenticated(false);
+        setUser(null);
+        localStorage.removeItem("voltlink-auth");
+        localStorage.removeItem("voltlink-user");
+    }, []);
+
     return (
-        <RoleContext.Provider value={{ role, user, isLoading, setRole }}>
+        <RoleContext.Provider value={{ role, user, isLoading, isAuthenticated, setRole, login, logout }}>
             {children}
         </RoleContext.Provider>
     );
