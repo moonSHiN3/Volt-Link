@@ -18,3 +18,9 @@ id = "RkDNaf9j0xQ0YseV8vMJP"
 uri = "file://mobile-agent-prompt.md"
 type = "text"
 title = "Mobile Agent Prompt — Ready to Paste"
+
+[[outputs]]
+id = "cq3nz10Y-aF87uQNGOFA-"
+uri = "file://VoltLink-Design-System-Spec.md"
+type = "text"
+title = "VoltLink Design System Specification v1.0"
