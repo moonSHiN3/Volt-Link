@@ -1,26 +1,28 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useRole, type Role } from "@/providers/RoleProvider";
-import { SignIn, EnvelopeSimple } from "@phosphor-icons/react";
-
-const ROLES: { value: Role; label: string; description: string; email: string }[] = [
-  { value: "FLEET_MANAGER", label: "Fleet Manager", description: "Manage EV fleets, vehicles, and charging", email: "rajesh@voltlink.io" },
-  { value: "DISCOM_MANAGER", label: "DISCOM Manager", description: "Grid operations, power and demand", email: "amit@voltlink.io" },
-  { value: "CPO", label: "CPO Manager", description: "Charging stations, pricing and revenue", email: "priya@voltlink.io" },
-];
+import { useRole } from "@/providers/RoleProvider";
+import { SignIn, EnvelopeSimple, Lock } from "@phosphor-icons/react";
 
 export default function Login() {
-  const { setRole, login } = useRole();
-  const [selectedRole, setSelectedRole] = useState<Role>("FLEET_MANAGER");
+  const { loginWithCredentials, isLoading } = useRole();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-  const email = useMemo(() => ROLES.find((r) => r.value === selectedRole)?.email || "", [selectedRole]);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setRole(selectedRole);
-    login();
+    setError("");
+
+    if (!email || !password) {
+      setError("Please enter both email and password");
+      return;
+    }
+
+    const result = await loginWithCredentials(email, password);
+    if (!result.success) {
+      setError(result.error || "Invalid credentials");
+    }
   };
 
   return (
@@ -36,38 +38,7 @@ export default function Login() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-3">
-            <label className="text-sm font-medium font-heading">
-              Select Role
-            </label>
-            <RadioGroup
-              value={selectedRole}
-              onValueChange={(v) => setSelectedRole(v as Role)}
-              className="gap-3"
-              data-testid="radiogroup-role"
-            >
-              {ROLES.map((r) => (
-                <label
-                  key={r.value}
-                  htmlFor={`role-${r.value}`}
-                  className={`flex items-center gap-3 rounded-md border px-4 py-3 cursor-pointer transition-colors ${
-                    selectedRole === r.value
-                      ? "border-emerald-500/50 bg-emerald-500/5"
-                      : "border-border hover:border-muted-foreground/30"
-                  }`}
-                  data-testid={`option-role-${r.value}`}
-                >
-                  <RadioGroupItem value={r.value} id={`role-${r.value}`} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium font-heading">{r.label}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{r.description}</p>
-                  </div>
-                </label>
-              ))}
-            </RadioGroup>
-          </div>
-
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium font-heading">
               Email
@@ -78,20 +49,57 @@ export default function Login() {
                 id="email"
                 type="email"
                 value={email}
-                readOnly
-                className="pl-9 bg-muted/30 cursor-default"
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+                className="pl-9"
                 data-testid="input-email"
+                autoComplete="email"
               />
             </div>
           </div>
 
+          <div className="space-y-2">
+            <label htmlFor="password" className="text-sm font-medium font-heading">
+              Password
+            </label>
+            <div className="relative">
+              <Lock weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="pl-9"
+                data-testid="input-password"
+                autoComplete="current-password"
+              />
+            </div>
+          </div>
+
+          {error && (
+            <div className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-md px-3 py-2" data-testid="text-login-error">
+              {error}
+            </div>
+          )}
+
           <Button
             type="submit"
             className="w-full"
+            disabled={isLoading}
             data-testid="button-login"
           >
-            <SignIn weight="duotone" className="w-4 h-4 mr-2" />
-            Sign In
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <span className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+                Signing in...
+              </span>
+            ) : (
+              <>
+                <SignIn weight="duotone" className="w-4 h-4 mr-2" />
+                Sign In
+              </>
+            )}
           </Button>
         </form>
       </div>

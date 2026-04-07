@@ -242,13 +242,16 @@ func seedB2CFeatures(db *gorm.DB) {
 }
 
 func seedUsers(db *gorm.DB) {
+	// Bcrypt hash of "Ch@rgeUp!2026$Ev" at cost 10
+	passwordHash := "$2a$10$lJFQgq.5YxFAFzJvotTEfejjlWgFs2ezIn1dNyGLw3xl.oEEIIXmq"
+
 	users := []models.User{
 		// Primary users (IDs 1-5): one per role
-		{ID: 1, Name: "Rajesh Kumar", Email: "rajesh@voltlink.io", Role: "FLEET_MGR", IsActive: true},
-		{ID: 2, Name: "Priya Sharma", Email: "priya@voltlink.io", Role: "CPO_MGR", IsActive: true},
-		{ID: 3, Name: "Amit Patel", Email: "amit@voltlink.io", Role: "DISCOM_MGR", IsActive: true},
-		{ID: 4, Name: "Suresh Reddy", Email: "suresh@voltlink.io", Role: "DRIVER", IsActive: true},
-		{ID: 5, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", IsActive: true},
+		{ID: 1, Name: "Anir", Email: "anir@ecogreenpower.tech", Role: "FLEET_MGR", IsActive: true, PasswordHash: passwordHash},
+		{ID: 2, Name: "Kawalpreet", Email: "kawalpreet@ecogreenpower.tech", Role: "CPO_MGR", IsActive: true, PasswordHash: passwordHash},
+		{ID: 3, Name: "Sarabjeet", Email: "sarabjeet@ecogreenpower.tech", Role: "DISCOM_MGR", IsActive: true, PasswordHash: passwordHash},
+		{ID: 4, Name: "Suresh Reddy", Email: "suresh@voltlink.io", Role: "DRIVER", IsActive: true, PasswordHash: passwordHash},
+		{ID: 5, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", IsActive: true, PasswordHash: passwordHash},
 		// Additional drivers
 		{ID: 6, Name: "Deepa Nair", Email: "deepa@voltlink.io", Role: "DRIVER", IsActive: true},
 		{ID: 7, Name: "Vikram Singh", Email: "vikram@voltlink.io", Role: "DRIVER", IsActive: true},
@@ -278,7 +281,24 @@ func seedUsers(db *gorm.DB) {
 		{ID: 28, Name: "Harish Nambiar", Email: "harish@voltlink.io", Role: "DRIVER", IsActive: true},
 	}
 	for _, u := range users {
-		db.FirstOrCreate(&models.User{}, u)
+		var existing models.User
+		if err := db.First(&existing, u.ID).Error; err == nil {
+			// Update existing user with new data (especially password hash and changed emails)
+			updates := map[string]interface{}{
+				"name":  u.Name,
+				"email": u.Email,
+				"role":  u.Role,
+			}
+			if u.PasswordHash != "" {
+				updates["password_hash"] = u.PasswordHash
+			}
+			if u.Phone != "" {
+				updates["phone"] = u.Phone
+			}
+			db.Model(&existing).Updates(updates)
+		} else {
+			db.Create(&u)
+		}
 	}
 }
 
