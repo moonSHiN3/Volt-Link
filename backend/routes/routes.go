@@ -31,6 +31,9 @@ func SetupRouter() *gin.Engine {
 
         v1 := r.Group("/api/v1")
         {
+                // Auth
+                v1.POST("/auth/login", handlers.Login)
+
                 v1.GET("/users", handlers.GetUsers)
                 v1.GET("/users/:id", handlers.GetUser)
                 v1.POST("/users", handlers.CreateUser)

@@ -7,7 +7,8 @@ type User struct {
 	Name      string    `json:"name" binding:"required" gorm:"type:text;not null"`
 	Email     string    `json:"email" binding:"required,email" gorm:"type:text;uniqueIndex;not null"`
 	Phone     string    `json:"phone" gorm:"type:text"`
-	Role      string    `json:"role" binding:"required" gorm:"type:text;not null"`
+	Role         string    `json:"role" binding:"required" gorm:"type:text;not null"`
+	PasswordHash string    `json:"-" gorm:"type:text"`
 	IsActive  bool      `json:"is_active" gorm:"default:true"`
 	CreatedAt time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"updated_at" gorm:"autoUpdateTime"`

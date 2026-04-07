@@ -48,7 +48,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { Bell, Zap } from "lucide-react";
+import { Bell, Zap, LogOut } from "lucide-react";
 import { CaretDown } from "@phosphor-icons/react";
 
 function getInitials(name: string | undefined): string {
@@ -144,7 +144,7 @@ const sidebarStyle = {
 };
 
 function TopBarProfile() {
-  const { role, user, setRole } = useRole();
+  const { role, user, setRole, logout } = useRole();
   const [, navigate] = useLocation();
 
   return (
@@ -187,6 +187,15 @@ function TopBarProfile() {
           className={role === "CPO" ? "text-eco-green-500" : ""}
         >
           CPO Manager
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onClick={() => { logout(); }}
+          className="text-red-500 focus:text-red-500"
+          data-testid="button-logout"
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Log Out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
