@@ -27,6 +27,8 @@ definitions:
         type: string
       penalty_amount:
         type: number
+      station_name:
+        type: string
       status:
         type: string
       user:
@@ -196,6 +198,17 @@ definitions:
       total_pages:
         type: integer
     type: object
+  handlers.SellCreditsRequest:
+    properties:
+      amount:
+        type: number
+      description:
+        type: string
+      energy_source_id:
+        type: string
+    required:
+    - amount
+    type: object
   handlers.SessionDetailResponse:
     properties:
       connector_id:
@@ -252,6 +265,29 @@ definitions:
       status:
         type: string
     type: object
+  handlers.loginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  handlers.loginResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      name:
+        type: string
+      role:
+        type: string
+    type: object
   models.AIRecommendation:
     properties:
       created_at:
@@ -274,6 +310,8 @@ definitions:
         type: string
       slot:
         type: string
+      station_id:
+        type: integer
       status:
         type: string
       type:
@@ -305,6 +343,8 @@ definitions:
         type: number
       session:
         $ref: '#/definitions/models.Session'
+      station_name:
+        type: string
       status:
         type: string
       user:
@@ -1008,6 +1048,40 @@ info:
   title: VoltLink API
   version: "1.0"
 paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate a user with email and password
+      parameters:
+      - description: Login credentials
+        in: body
+        name: credentials
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.loginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.loginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Login
+      tags:
+      - auth
   /bookings:
     get:
       consumes:
@@ -2961,6 +3035,10 @@ paths:
         in: query
         name: status
         type: string
+      - description: Filter by vehicle ID
+        in: query
+        name: vehicle_id
+        type: string
       - description: If true, only return sessions linked to a booking
         in: query
         name: booked_only
@@ -3462,6 +3540,52 @@ paths:
               type: string
             type: object
       summary: Get user energy credit ledger
+      tags:
+      - energy-credits
+  /users/{id}/energy-credits/sell:
+    post:
+      consumes:
+      - application/json
+      description: Sell (redeem) energy credits from the user's account, debiting
+        the balance
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Sell details
+        in: body
+        name: sell
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SellCreditsRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.EnergyCreditLedgerEntry'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Sell energy credits
       tags:
       - energy-credits
   /users/{id}/energy-credits/transfers:

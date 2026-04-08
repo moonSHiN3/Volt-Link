@@ -15,6 +15,58 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/auth/login": {
+            "post": {
+                "description": "Authenticate a user with email and password",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Login",
+                "parameters": [
+                    {
+                        "description": "Login credentials",
+                        "name": "credentials",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.loginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.loginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/bookings": {
             "get": {
                 "description": "Get a paginated list of bookings with relevant details only. Use query params to filter by user_id and/or status.",
@@ -2907,6 +2959,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "Filter by vehicle ID",
+                        "name": "vehicle_id",
+                        "in": "query"
+                    },
+                    {
                         "type": "boolean",
                         "description": "If true, only return sessions linked to a booking",
                         "name": "booked_only",
@@ -3663,6 +3721,74 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/handlers.EnergyCreditLedgerResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}/energy-credits/sell": {
+            "post": {
+                "description": "Sell (redeem) energy credits from the user's account, debiting the balance",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "energy-credits"
+                ],
+                "summary": "Sell energy credits",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Sell details",
+                        "name": "sell",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SellCreditsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/models.EnergyCreditLedgerEntry"
                         }
                     },
                     "400": {
@@ -4661,6 +4787,9 @@ const docTemplate = `{
                 "penalty_amount": {
                     "type": "number"
                 },
+                "station_name": {
+                    "type": "string"
+                },
                 "status": {
                     "type": "string"
                 },
@@ -4915,6 +5044,23 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.SellCreditsRequest": {
+            "type": "object",
+            "required": [
+                "amount"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "number"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "energy_source_id": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.SessionDetailResponse": {
             "type": "object",
             "properties": {
@@ -5001,6 +5147,41 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.loginRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.loginResponse": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
         "models.AIRecommendation": {
             "type": "object",
             "properties": {
@@ -5033,6 +5214,9 @@ const docTemplate = `{
                 },
                 "slot": {
                     "type": "string"
+                },
+                "station_id": {
+                    "type": "integer"
                 },
                 "status": {
                     "type": "string"
@@ -5080,6 +5264,9 @@ const docTemplate = `{
                 },
                 "session": {
                     "$ref": "#/definitions/models.Session"
+                },
+                "station_name": {
+                    "type": "string"
                 },
                 "status": {
                     "type": "string"
