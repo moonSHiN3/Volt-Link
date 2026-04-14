@@ -25,7 +25,7 @@ import (
 // @Router /users [get]
 func GetUsers(c *gin.Context) {
 	var users []models.User
-	query := database.DB.Model(&models.User{})
+	query := database.DB.Model(&models.User{}).Order("id ASC")
 
 	if role := c.Query("role"); role != "" {
 		query = query.Where("role = ?", role)
