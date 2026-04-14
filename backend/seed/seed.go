@@ -19,7 +19,7 @@ import (
 // This maps license plates to their designated driver/owner user IDs.
 var userVehicleMap = map[string]int64{
 	// Fleet vehicles (drivers)
-	"KA04MS2045": 4,  // Suresh Reddy (DRIVER)
+	"KA04MS2045": 4,  // anir75 (DRIVER)
 	"KA03DL1523": 6,  // Deepa Nair (DRIVER)
 	"KA01HS2992": 7,  // Vikram Singh (DRIVER)
 	"KA02BT4789": 8,  // Anita Desai (DRIVER)
@@ -40,7 +40,7 @@ var userVehicleMap = map[string]int64{
 	"DL07VK4523": 27, // Divya Menon (DRIVER)
 	"MH01JJ2889": 28, // Harish Nambiar (DRIVER)
 	// B2C personal vehicles (customers)
-	"KA04TN2045": 5,  // Rohit Mehta (B2C_CUSTOMER)
+	"KA04TN2045": 5,  // skkh (B2C_CUSTOMER)
 	"DE02MG3344": 12, // Sneha Iyer (B2C_CUSTOMER)
 	"WB05HI7788": 13, // Arun Krishnan (B2C_CUSTOMER)
 }
@@ -250,8 +250,8 @@ func seedUsers(db *gorm.DB) {
 		{ID: 1, Name: "Anir", Email: "anir@ecogreenpower.tech", Role: "FLEET_MGR", IsActive: true, PasswordHash: passwordHash},
 		{ID: 2, Name: "Kawalpreet", Email: "kawalpreet@ecogreenpower.tech", Role: "CPO_MGR", IsActive: true, PasswordHash: passwordHash},
 		{ID: 3, Name: "Sarabjeet", Email: "sarabjeet@ecogreenpower.tech", Role: "DISCOM_MGR", IsActive: true, PasswordHash: passwordHash},
-		{ID: 4, Name: "Suresh Reddy", Email: "suresh@voltlink.io", Role: "DRIVER", IsActive: true, PasswordHash: passwordHash},
-		{ID: 5, Name: "Rohit Mehta", Email: "rohit@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", IsActive: true, PasswordHash: passwordHash},
+		{ID: 4, Name: "anir75", Email: "anir75@gmail.com", Role: "DRIVER", IsActive: true, PasswordHash: passwordHash},
+		{ID: 5, Name: "skkh", Email: "skkh7475@gmail.com", Phone: "+91-9876543210", Role: "B2C_CUSTOMER", IsActive: true, PasswordHash: passwordHash},
 		// Additional drivers
 		{ID: 6, Name: "Deepa Nair", Email: "deepa@voltlink.io", Role: "DRIVER", IsActive: true},
 		{ID: 7, Name: "Vikram Singh", Email: "vikram@voltlink.io", Role: "DRIVER", IsActive: true},
@@ -1087,7 +1087,7 @@ func seedAIRecommendations(db *gorm.DB) {
 		}
 	}
 
-	// Resolve vehicle for B2C user 5 (Rohit Mehta) - license plate KA04TN2045
+	// Resolve vehicle for B2C user 5 (skkh) - license plate KA04TN2045
 	var user5VehicleID *uint
 	var v5 models.Vehicle
 	if err := silentDB(db).First(&v5, "driver_id = ?", 5).Error; err == nil {
@@ -1559,7 +1559,7 @@ func seedB2CSessions(db *gorm.DB) {
 	}
 
 	// Create bookings first (sessions require valid booking_id FK)
-	// User 5 (Rohit Mehta) owns KA04TN2045, User 12 (Sneha Iyer) owns DE02MG3344, User 13 (Arun Krishnan) owns WB05HI7788
+	// User 5 (skkh) owns KA04TN2045, User 12 (Sneha Iyer) owns DE02MG3344, User 13 (Arun Krishnan) owns WB05HI7788
 	var b2cBookings []models.Booking
 	if id, ok := getB2CVehicleID("KA04TN2045"); ok {
 		b2cBookings = append(b2cBookings, models.Booking{
@@ -1629,7 +1629,7 @@ func seedB2CSessions(db *gorm.DB) {
 	}
 
 	// B2C charging sessions (with valid booking references)
-	// User 5 (Rohit Mehta) owns KA04TN2045
+	// User 5 (skkh) owns KA04TN2045
 	var b2cSessions []models.Session
 	if id, ok := getB2CVehicleID("DE02MG3344"); ok {
 		b2cSessions = append(b2cSessions, models.Session{
@@ -1706,7 +1706,7 @@ func seedB2CCancelledBookings(db *gorm.DB) {
 	}
 
 	var bookings []models.Booking
-	// User 5 (Rohit Mehta) - cancelled booking
+	// User 5 (skkh) - cancelled booking
 	if id, ok := b2cVehicleIDs[5]; ok {
 		bookings = append(bookings, models.Booking{
 			ID:                 "BK-B2C-CANCEL",
