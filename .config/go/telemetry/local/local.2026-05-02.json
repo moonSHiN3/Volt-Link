@@ -1,0 +1,94 @@
+{
+ "Week": "2026-05-02",
+ "LastWeek": "",
+ "X": 0.7296522596171733,
+ "Programs": [
+  {
+   "Program": "cmd/asm",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {},
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/compile",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "compile/invocations": 50
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/go",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "go/build/flag:o": 48,
+    "go/buildcache/hit": 19538,
+    "go/buildcache/miss": 48,
+    "go/env/flag:json": 4,
+    "go/goroot:other": 62,
+    "go/invocations": 62,
+    "go/list/flag:compiled": 2,
+    "go/list/flag:deps": 2,
+    "go/list/flag:e": 6,
+    "go/list/flag:export": 2,
+    "go/list/flag:f": 6,
+    "go/list/flag:find": 2,
+    "go/list/flag:json": 2,
+    "go/list/flag:pgo": 2,
+    "go/list/flag:test": 2,
+    "go/mode:gopath": 10,
+    "go/mode:module": 52,
+    "go/platform/host/linux/major-version:6": 62,
+    "go/platform/host/linux/version:6-14": 62,
+    "go/platform/target/goamd64:v1": 62,
+    "go/platform/target/goarch:amd64": 62,
+    "go/platform/target/goos:linux": 62,
+    "go/subcommand:build": 48,
+    "go/subcommand:env": 4,
+    "go/subcommand:list": 8,
+    "go/subcommand:version": 2
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "golang.org/x/tools/gopls",
+   "Version": "devel",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "gopls/client:other": 2,
+    "gopls/gotoolchain:auto": 2,
+    "gopls/goversion:1.25": 2,
+    "gopls/telemetryprompt/attempts:0": 2
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/link",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "link/flag:buildid": 48,
+    "link/flag:buildmode": 48,
+    "link/flag:extld": 48,
+    "link/flag:importcfg": 48,
+    "link/flag:o": 48,
+    "link/invocations": 96
+   },
+   "Stacks": {}
+  }
+ ],
+ "Config": "v0.0.0-0"
+}

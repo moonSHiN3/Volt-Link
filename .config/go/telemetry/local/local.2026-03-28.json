@@ -1,0 +1,171 @@
+{
+ "Week": "2026-03-28",
+ "LastWeek": "",
+ "X": 0.1056865039162933,
+ "Programs": [
+  {
+   "Program": "cmd/asm",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {},
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/cgo",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {},
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/compile",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "compile/flag:buildid": 146,
+    "compile/flag:c": 146,
+    "compile/flag:complete": 146,
+    "compile/flag:coveragecfg": 52,
+    "compile/flag:dwarf": 39,
+    "compile/flag:goversion": 146,
+    "compile/flag:importcfg": 146,
+    "compile/flag:lang": 146,
+    "compile/flag:nolocalimports": 146,
+    "compile/flag:o": 146,
+    "compile/flag:p": 146,
+    "compile/flag:pack": 146,
+    "compile/flag:std": 24,
+    "compile/flag:trimpath": 146,
+    "compile/invocations": 433
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/covdata",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "covdata/flag:i": 20,
+    "covdata/flag:o": 10,
+    "covdata/invocations": 20
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/cover",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "cover/flag:func": 20,
+    "cover/flag:html": 4,
+    "cover/flag:mode": 52,
+    "cover/flag:o": 4,
+    "cover/flag:outfilelist": 52,
+    "cover/flag:pkgcfg": 52,
+    "cover/flag:var": 52,
+    "cover/invocations": 76
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/go",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "go/build/flag:o": 122,
+    "go/buildcache/hit": 75774,
+    "go/buildcache/miss": 621,
+    "go/buildcache/stdlib-recompiled": 2,
+    "go/env/flag:json": 161,
+    "go/goroot:other": 871,
+    "go/invocations": 871,
+    "go/list/flag:compiled": 94,
+    "go/list/flag:deps": 94,
+    "go/list/flag:e": 300,
+    "go/list/flag:export": 94,
+    "go/list/flag:f": 276,
+    "go/list/flag:find": 94,
+    "go/list/flag:json": 126,
+    "go/list/flag:m": 16,
+    "go/list/flag:mod": 8,
+    "go/list/flag:pgo": 94,
+    "go/list/flag:test": 94,
+    "go/mod-tidy/flag:modfile": 23,
+    "go/mode:gopath": 407,
+    "go/mode:module": 464,
+    "go/platform/host/linux/major-version:6": 871,
+    "go/platform/host/linux/version:6-14": 871,
+    "go/platform/target/goamd64:v1": 871,
+    "go/platform/target/goarch:amd64": 871,
+    "go/platform/target/goos:linux": 871,
+    "go/subcommand:build": 122,
+    "go/subcommand:env": 169,
+    "go/subcommand:list": 406,
+    "go/subcommand:mod-tidy": 23,
+    "go/subcommand:test": 27,
+    "go/subcommand:tool-covdata": 20,
+    "go/subcommand:tool-cover": 24,
+    "go/subcommand:version": 80
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "golang.org/x/tools/gopls",
+   "Version": "devel",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "gopls/client:other": 81,
+    "gopls/completion/used:unknown": 6,
+    "gopls/gotoolchain:auto": 80,
+    "gopls/goversion:1.25": 80,
+    "gopls/telemetryprompt/attempts:0": 80
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/link",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "link/flag:X": 134,
+    "link/flag:buildid": 134,
+    "link/flag:buildmode": 134,
+    "link/flag:extld": 134,
+    "link/flag:importcfg": 134,
+    "link/flag:o": 134,
+    "link/flag:s": 68,
+    "link/flag:w": 68,
+    "link/invocations": 310
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/vet",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "vet/invocations": 562
+   },
+   "Stacks": {}
+  }
+ ],
+ "Config": "v0.0.0-0"
+}

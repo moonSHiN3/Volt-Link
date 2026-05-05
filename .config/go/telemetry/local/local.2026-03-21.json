@@ -1,0 +1,127 @@
+{
+ "Week": "2026-03-21",
+ "LastWeek": "",
+ "X": 0.9261518183091602,
+ "Programs": [
+  {
+   "Program": "cmd/asm",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {},
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/cgo",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {},
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/compile",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "compile/flag:buildid": 235,
+    "compile/flag:c": 235,
+    "compile/flag:complete": 235,
+    "compile/flag:dwarf": 8,
+    "compile/flag:goversion": 235,
+    "compile/flag:importcfg": 235,
+    "compile/flag:lang": 235,
+    "compile/flag:nolocalimports": 235,
+    "compile/flag:o": 235,
+    "compile/flag:p": 235,
+    "compile/flag:pack": 235,
+    "compile/flag:trimpath": 235,
+    "compile/invocations": 822
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/go",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "go/build/flag:o": 334,
+    "go/buildcache/hit": 144258,
+    "go/buildcache/miss": 1130,
+    "go/env/flag:json": 426,
+    "go/goroot:other": 2003,
+    "go/invocations": 2003,
+    "go/list/flag:compiled": 236,
+    "go/list/flag:deps": 236,
+    "go/list/flag:e": 707,
+    "go/list/flag:export": 236,
+    "go/list/flag:f": 707,
+    "go/list/flag:find": 236,
+    "go/list/flag:json": 254,
+    "go/list/flag:m": 36,
+    "go/list/flag:mod": 18,
+    "go/list/flag:pgo": 236,
+    "go/list/flag:test": 236,
+    "go/mod-tidy/flag:modfile": 25,
+    "go/mode:gopath": 1077,
+    "go/mode:module": 926,
+    "go/platform/host/linux/major-version:6": 2003,
+    "go/platform/host/linux/version:6-14": 2003,
+    "go/platform/target/goamd64:v1": 2003,
+    "go/platform/target/goarch:amd64": 2003,
+    "go/platform/target/goos:linux": 2003,
+    "go/subcommand:build": 334,
+    "go/subcommand:env": 444,
+    "go/subcommand:list": 961,
+    "go/subcommand:mod-tidy": 25,
+    "go/subcommand:run": 22,
+    "go/subcommand:version": 217
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "golang.org/x/tools/gopls",
+   "Version": "devel",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "gopls/client:other": 222,
+    "gopls/completion/used:unknown": 13,
+    "gopls/definition/latency:\u003c10ms": 1,
+    "gopls/gotoolchain:auto": 217,
+    "gopls/goversion:1.25": 217,
+    "gopls/hover/latency:\u003c10ms": 2,
+    "gopls/hover/latency:\u003c50ms": 1,
+    "gopls/telemetryprompt/attempts:0": 215
+   },
+   "Stacks": {}
+  },
+  {
+   "Program": "cmd/link",
+   "Version": "go1.25.5",
+   "GoVersion": "go1.25.5",
+   "GOOS": "linux",
+   "GOARCH": "amd64",
+   "Counters": {
+    "link/flag:X": 253,
+    "link/flag:buildid": 253,
+    "link/flag:buildmode": 253,
+    "link/flag:extld": 253,
+    "link/flag:importcfg": 253,
+    "link/flag:o": 253,
+    "link/flag:s": 8,
+    "link/flag:w": 8,
+    "link/invocations": 617
+   },
+   "Stacks": {}
+  }
+ ],
+ "Config": "v0.0.0-0"
+}
